@@ -1245,6 +1245,7 @@ function axis13Range(s,accounts,period,end=iso()){
  const from=period==='all'?first:period==='year'?end.slice(0,4)+'-01-01':dayShift(end,-(period==='365'?364:period==='90'?89:29));
  return {from,to:end};
 }
+function axis13Observation(t){const m=t.type==='price'&&/Quote time UTC: (\d{4}-\d{2}-\d{2})/.exec(t.note||'');return m&&m[1]<t.date&&validPostingDate(m[1])?m[1]:t.date;}
 function axis13Flows(s,accounts,from,to){
  const ids=new Set(accounts.map(a=>a.id)),virtual=new Map(lendingAccounts(s).map(a=>[a.parent,a.id])),holdingId=(id,sym)=>sym===lendingSymbol&&virtual.has(id)?virtual.get(id):id,ctx=v102Context(s),ordered=s.transactions.slice().sort(chronological),quotes=new Map(),flows=[],warnings=new Set(),counts={missingTransfer:0,staleTransfer:0,unattributed:0},earnings={income:0,fees:0};
  const add=(date,amount,kind)=>{if(date>=from&&date<=to&&Math.abs(amount)>.000001)flows.push({date,amount:money(amount),kind});};
@@ -1262,7 +1263,7 @@ function axis13Flows(s,accounts,from,to){
    const held=ids.has(holdingId(t.account,t.symbol));
    if(posted!==held){const amount=t.type==='buy'?t.amount+t.fee:t.amount-t.fee;add(t.date,amount*(t.type==='buy'?(held?1:-1):(posted?1:-1)),'Lending boundary transfer');}
   }
-  if(['buy','sell','price'].includes(t.type)&&t.price>0)quotes.set(t.symbol,{date:t.date,price:t.price});
+  if(['buy','sell','price'].includes(t.type)&&t.price>0)quotes.set(t.symbol,{date:axis13Observation(t),price:t.price});
   if(t.date<from||!['income','expense'].includes(t.type))continue;
   const a=v90Hierarchy(s)?v90Activity(s,t,ctx.loans):null,c=catName(s,t),e=t.type==='income'?v102Effective(s,t,ctx):null;
   if(e){const source=ids.has(e.earningsSourceAccount);if(source)earnings.income+=t.amount;if(source!==posted)add(t.date,source?-t.amount:t.amount,source?'Distributed investment income':'Income from outside scope');continue;}
@@ -1275,7 +1276,7 @@ function axis13Flows(s,accounts,from,to){
 function axis13Snapshots(s,accounts,dates){
  const ids=new Set(accounts.map(a=>a.id)),ordered=s.transactions.slice().sort(chronological),quotes=new Map(),rows=[];let cursor=0;
  for(const date of dates){
-  while(cursor<ordered.length&&ordered[cursor].date<=date){const t=ordered[cursor++];if(['buy','sell','price'].includes(t.type)&&t.price>0)quotes.set(t.symbol,t.date);}
+  while(cursor<ordered.length&&ordered[cursor].date<=date){const t=ordered[cursor++];if(['buy','sell','price'].includes(t.type)&&t.price>0)quotes.set(t.symbol,axis13Observation(t));}
   const l=lendingView(s,ledger(s,date,ordered)),holdings=l.holdings.filter(h=>ids.has(h.account)),cash=money(accounts.reduce((n,a)=>n+(l.cash[a.id]||0),0)),transit=scopedTransit(l,ids),value=money(accounts.reduce((n,a)=>n+(l.balances[a.id]||0),0)+transit),coverage=holdings.reduce((a,h)=>{const q=quotes.get(h.symbol);a.positions++;if(!q){a.missing++;}else if(window.AxisInvestment.days(q,date)>7){a.stale++;a.staleValue+=h.value;}else{a.recent++;a.recentValue+=h.value;}return a;},{positions:0,missing:0,stale:0,recent:0,staleValue:0,recentValue:0});
   rows.push({date,value,cash,transit,holdings,coverage,cashByAccount:Object.fromEntries(accounts.map(a=>[a.id,l.cash[a.id]||0]))});
  }
@@ -1302,10 +1303,10 @@ function axis13ReturnChart(points,bench,symbol){
  $('p',{className:'fine'},'Green: estimated portfolio return'+(symbol?' · Blue: '+symbol+' price-only return':'')));
 }
 function axis13Performance(app,r){
- const s=app.state.data,z=app.state,I=window.AxisInvestment,quotes=s.transactions.filter(t=>['buy','sell','price'].includes(t.type)&&t.price>0&&t.symbol!==lendingSymbol).slice().sort(chronological),symbols=[...new Set(quotes.map(t=>t.symbol))].sort(),symbol=symbols.includes(z.intelBenchmark)?z.intelBenchmark:'',benchmark=symbol?I.benchmark(quotes,symbol,r.snapshots.map(p=>p.date)):null,limited=r.quality.stale>0||r.counts.staleTransfer>0,coverage=r.quality.positions?100*r.quality.recent/r.quality.positions:null;
+ const s=app.state.data,z=app.state,I=window.AxisInvestment,quotes=s.transactions.filter(t=>['buy','sell','price'].includes(t.type)&&t.price>0&&t.symbol!==lendingSymbol).slice().sort(chronological),symbols=[...new Set(quotes.map(t=>t.symbol))].sort(),symbol=symbols.includes(z.intelBenchmark)?z.intelBenchmark:'',benchmark=symbol?I.benchmark(quotes.map(t=>({...t,observed:axis13Observation(t)})),symbol,r.snapshots.map(p=>p.date)):null,limited=r.quality.stale>0||r.counts.staleTransfer>0,coverage=r.quality.positions?100*r.quality.recent/r.quality.positions:null;
  return $('div',{className:'stack'},
- card('Investment performance',r.from+' → '+r.to,$('div',{className:'big '+(r.profit>=0?'positive':'negative')},v6Sign(r.profit)),$('p',{className:'fine'},'Change in account value minus net external flows. Includes recorded cash and holdings.'),
- v7Line('Opening value',usd(r.start)),v7Line('Contributions & inflows',usd(r.contributions)),v7Line('Withdrawals & outflows',usd(r.withdrawals)),v7Line('Closing value',usd(r.end)),
+ card('Investment performance',r.from+' → '+r.to,$('div',{className:'big '+(r.profit>=0?'positive':'negative')},r.invalid?'—':v6Sign(r.profit)),$('p',{className:'fine'},r.invalid?'Gain unavailable: a required valuation or in-kind transfer price is missing.':'Change in account value minus net external flows. Includes recorded cash and holdings.'),
+ v7Line('Opening value',usd(r.start)),v7Line('Contributions & inflows'+(r.invalid?' (recorded only)':''),usd(r.contributions)),v7Line('Withdrawals & outflows'+(r.invalid?' (recorded only)':''),usd(r.withdrawals)),v7Line('Closing value',usd(r.end)),
  fold('Income & fees included',v7Line('Recorded investment income',usd(r.earnings.income)),v7Line('Separately posted financial fees',usd(r.earnings.fees)),$('p',{className:'fine'},'Trade fees already reduce ledger value; income and fees are shown for context, not added again. Distributed earnings outside the selected account are counted as withdrawals. Other cash movements are treated as external flows.'))),
  card('Investment returns',r.invalid?'Missing required transfer or valuation data':limited?'Indicative estimates · incomplete price history':'Based on recorded account history',
  $('div',{className:'metrics'},metric('EST. TIME-WEIGHTED',axis13Pct(r.twr),'Linked monthly Modified Dietz'),metric('MONEY-WEIGHTED',axis13Pct(r.periodMWR),'XIRR, period-equivalent'),r.duration>=365&&metric('ANNUALIZED TWR',axis13Pct(r.annualTWR),'365-day basis'),r.duration>=365&&metric('ANNUALIZED XIRR',axis13Pct(r.irr),'365-day basis')),
@@ -1317,8 +1318,13 @@ function axis13Performance(app,r){
  benchmark&&v7Line(symbol+' price return',axis13Pct(benchmark.return)),benchmark&&benchmark.return!==null&&r.twr!==null&&v7Line('Portfolio minus benchmark',((r.twr-benchmark.return)*100).toFixed(2)+' pp'),
  benchmark&&benchmark.return===null&&$('p',{className:'fine'},'Opening or ending benchmark price missing or older than 7 days. Select another asset or add price history.'),
  (r.twr!==null||benchmark?.return!==null&&benchmark)&&axis13ReturnChart(r.series,benchmark?.points||[],symbol),$('p',{className:'fine'},'Price-only benchmark excludes dividends and reinvestment; chart gaps indicate unavailable observations. Comparison is not against a total-return index.')),
- fold('Monthly return details',...r.periods.slice().reverse().map(p=>$('div',{className:'v7-note',key:p.to},$('b',null,p.from+' → '+p.to),v7Line('Net flows',v6Sign(p.flow)),v7Line('Gain / loss',v6Sign(p.gain)),v7Line('Estimated return',axis13Pct(p.return))))),
- button('Download investment performance (CSV)',()=>downloadReport(['From','To','Opening','Closing','Net external flows','Gain','Estimated return %'],r.periods.map(p=>[p.from,p.to,p.opening,p.closing,p.flow,p.gain,p.return===null?'':p.return*100]),'axis-investment-performance'),'text'));
+ fold('Monthly return details',...r.periods.slice().reverse().map(p=>$('div',{className:'v7-note',key:p.to},$('b',null,p.from+' → '+p.to),v7Line('Net flows',v6Sign(p.flow)),v7Line('Gain / loss',r.invalid?'—':v6Sign(p.gain)),v7Line('Estimated return',r.invalid?'—':axis13Pct(p.return))))),
+ button('Download investment performance (CSV)',()=>downloadReport(['From','To','Opening','Closing','Net external flows','Gain','Estimated return %'],r.periods.map(p=>[p.from,p.to,p.opening,p.closing,p.flow,r.invalid?'':p.gain,r.invalid||p.return===null?'':p.return*100]),'axis-investment-performance'),'text'));
+}
+function axis13AllocationChart(app,items){
+ const rows=v88Treemap(items),chosen=rows.find(r=>r.symbol===app.state.intelAllocationSelected),pick=r=>app.setState({intelAllocationSelected:chosen?.symbol===r.symbol?'':r.symbol});
+ const map=$('div',{className:'v91-map v110-holdings-map',role:'group','aria-label':'Historical allocation treemap'},...rows.map(r=>$('button',{type:'button',key:r.symbol,className:'v91-tile v110-holding-tile'+(chosen&&chosen.symbol!==r.symbol?' v91-dim':'')+(chosen?.symbol===r.symbol?' v91-active':''),'aria-label':r.symbol+' '+usd(r.value)+' '+pct(r.weight),'aria-pressed':chosen?.symbol===r.symbol,style:{left:r.x+'%',top:r.y/70*100+'%',width:r.w+'%',height:r.h/70*100+'%',background:r.color},onClick:()=>pick(r)},r.w>=15&&r.h>=10&&$('span',{className:'v91-tile-label'},$('b',null,r.symbol),r.h>=20&&$('small',null,usd(r.value))))));
+ return $('div',{className:'stack'},chosen&&v7Line(chosen.symbol+' · '+pct(chosen.weight),usd(chosen.value)),v110Chart(rows,map,'ALLOCATION'),...items.map(r=>$('button',{type:'button',key:r.symbol,className:'v6-row','aria-pressed':chosen?.symbol===r.symbol,onClick:()=>pick(r)},$('span',{className:'v6-row-main'},$('b',null,r.symbol),$('small',null,pct(r.weight))),$('span',{className:'v6-row-value'},usd(r.value)))));
 }
 function axis13Allocation(app,r){
  const z=app.state,I=window.AxisInvestment,snapshot=r.snapshots.find(p=>p.date===z.intelAllocationDate)||r.snapshots.at(-1),grossCash=r.accounts.reduce((n,a)=>n+Math.max(0,ledgerCashForAllocation(snapshot,a)),0),alloc=I.allocation(snapshot.holdings,grossCash),rows=alloc.rows.map(x=>({...x,name:x.symbol,color:x.symbol==='Cash'?'#8ca6b8':v111AssetColor(x.symbol)}));
@@ -1326,8 +1332,7 @@ function axis13Allocation(app,r){
  const cash=money(snapshot.cash),debt=money(Math.max(0,grossCash-cash));
  return $('div',{className:'stack'},card('Historical allocation','Month-end or current recorded holdings · selected investment scope',
  $('label',{className:'field'},$('span',null,'Valuation date'),$('select',{value:snapshot.date,onChange:e=>app.setState({intelAllocationDate:e.target.value})},...r.snapshots.slice().reverse().map(p=>$('option',{key:p.date,value:p.date},p.date)))),
- rows.length?donut(rows):$('p',{className:'fine'},'No positive holdings or cash on this date.'),
- ...rows.map(x=>v7Line(x.symbol+' · '+x.weight.toFixed(1)+'%',usd(x.value))),v7Line('Net cash',usd(cash)),debt>0&&v7Line('Negative cash / margin',usd(debt)),snapshot.transit!==0&&v7Line('Internal transfer clearing',usd(snapshot.transit)),v7Line('Net account value',usd(snapshot.value)),
+ rows.length?axis13AllocationChart(app,rows):$('p',{className:'fine'},'No positive holdings or cash on this date.'),v7Line('Net cash',usd(cash)),debt>0&&v7Line('Negative cash / margin',usd(debt)),snapshot.transit!==0&&v7Line('Internal transfer clearing',usd(snapshot.transit)),v7Line('Net account value',usd(snapshot.value)),
  $('p',{className:'fine'},'Weights use positive holdings and positive cash; negative cash and transfer clearing are shown separately. Historical prices may be carried forward.'),
  v7Line('Stale / missing positions',snapshot.coverage.stale+' / '+snapshot.coverage.missing)),
  button('Download allocation history (CSV)',()=>downloadReport(['Date','Symbol','Value','Weight %','Stale positions','Missing positions'],r.snapshots.flatMap(p=>I.allocation(p.holdings,Object.values(p.cashByAccount||{}).reduce((n,v)=>n+Math.max(0,v),0)).rows.map(x=>[p.date,x.symbol,x.value,x.weight,p.coverage.stale,p.coverage.missing])),'axis-allocation-history'),'text'));

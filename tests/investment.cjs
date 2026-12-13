@@ -31,3 +31,7 @@ assert.equal(JSON.stringify(s),before);
 const app=Object.create(window.FolioApp.prototype);app.state={data:s,householdOwner:'Sebastian',intelTab:'performance',intelPeriod:'all'};app.go=()=>{};app.setState=x=>Object.assign(app.state,x);const txt=x=>x&&typeof x==='object'?(x.children||[]).map(txt).join(' '):typeof x==='string'?x:'';
 let page=app.investments();assert(txt(page).includes('Investment returns'));assert(txt(page).includes('Benchmark comparison'));app.state.intelTab='allocation';page=app.investments();assert(txt(page).includes('Historical allocation'));assert(txt(page).includes('Valuation date'));
 console.log('PASS actual ledger account boundaries, delayed transfers, in-kind transfers, externally distributed income, fees, owner filtering, UI and data immutability');
+
+assert.equal(I.xirr([{date:'2025-01-01',amount:100},{date:'2026-01-01',amount:-110}]),null);
+assert.equal(I.benchmark([{symbol:'VTI',date:'2024-12-31',price:100},{symbol:'VTI',date:'2025-01-31',observed:'2025-01-01',price:110}],'VTI',['2024-12-31','2025-01-31']).return,null);
+console.log('PASS stale source timestamp and reversed IRR cash-flow guards');
