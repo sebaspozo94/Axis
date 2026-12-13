@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),I=require('../investment.js');
+const near=(a,b,tol=1e-8)=>assert(a!==null&&Math.abs(a-b)<tol,String(a)+' vs '+b);
+assert.deepEqual(I.boundaries('2024-02-10','2024-03-05'),['2024-02-09','2024-02-29','2024-03-05']);
+near(I.xirr([{date:'2025-01-01',amount:-100},{date:'2026-01-01',amount:110}]),.1);
+assert.equal(I.xirr([{date:'2025-01-01',amount:-100},{date:'2025-02-01',amount:10},{date:'2025-03-01',amount:-10},{date:'2026-01-01',amount:110}]),null);
+let r=I.analyse([{date:'2024-12-31',value:1000},{date:'2025-01-31',value:1500}],[{date:'2025-01-15',amount:500}]);near(r.twr,0);assert.equal(r.profit,0);near(r.periodMWR,0);
+r=I.analyse([{date:'2024-12-31',value:1000},{date:'2025-01-31',value:1100},{date:'2025-02-28',value:1210}],[]);near(r.twr,.21);assert.equal(r.profit,210);
+assert.equal(I.analyse([{date:'2024-12-31',value:1000},{date:'2025-01-31',value:1100}],[],{invalid:true}).twr,null);
+let b=I.benchmark([{symbol:'VTI',date:'2024-12-31',price:100},{symbol:'VTI',date:'2025-01-31',price:110}],'VTI',['2024-12-31','2025-01-15','2025-01-31']);assert.equal(b.points[1].return,null);near(b.return,.1);
+assert.equal(I.benchmark([{symbol:'VTI',date:'2024-12-31',price:100}],'VTI',['2024-12-31','2025-01-31']).return,null);
+assert.equal(I.allocation([{symbol:'A',value:20},{symbol:'A',value:30},{symbol:'B',value:50}],100).total,200);
+console.log('PASS linked Modified Dietz, XIRR, ambiguity guards, no-growth cash flow, benchmark gaps, allocation aggregation');
+global.window={React:{createElement:(tag,props,...children)=>({tag,props:props||{},children}),Component:class{}},FolioFinance:require('../finance.js'),FolioV7:require('../v7.js'),AxisInvestment:I,FolioVault:{linked:()=>false}};
+require('../app.js');
+const T=window.FolioLedgerTest,s=window.FolioEmpty(),a=(id,name,type,opening,owner='Sebastian')=>({id,name,type,opening,owner});
+s.accounts=[a('a','Broker A','Brokerage',1000),a('b','Broker B','Brokerage',500),a('c','Checking','Checking',5000),a('d','Other broker','Brokerage',100,'Claudia')];
+const t=(id,date,type,account,amount,category,extra={})=>({id,date,type,account,amount,category,note:'',...extra});
+s.transactions=[
+ t('1','2025-01-01','buy','a',500,'Investment purchases',{symbol:'VTI',units:5,price:100,fee:0}),
+ t('2','2025-01-03','transfer','c',200,'Transfer',{to:'a',destinationDate:'2025-01-05'}),
+ t('3','2025-01-07','transfer','a',100,'Transfer',{to:'b',destinationDate:'2025-01-10'}),
+ t('4','2025-01-15','income','c',20,'Dividends',{earningsSourceAccount:'a',earningsKind:'dividend',earningsAttribution:'explicit',earningsSourceAsset:'VTI'}),
+ t('5','2025-01-20','expense','a',5,'Financial Fees'),
+ t('6','2025-01-25','asset_transfer','a',0,'Asset transfer',{to:'b',symbol:'VTI',units:1,fee:0}),
+ t('7','2025-01-31','price','a',0,'Price',{symbol:'VTI',units:0,price:120,fee:0})
+];
+const before=JSON.stringify(s),scope={householdOwner:'Sebastian'},f=T.axis13Flows(s,T.axis13Scope(s,scope),'2025-01-01','2025-01-31');assert.equal(f.flows.length,2);assert.equal(f.flows.reduce((n,x)=>n+x.amount,0),180);assert.equal(f.earnings.income,20);assert.equal(f.earnings.fees,5);
+r=T.axis13Report(s,scope,'','all','2025-01-31');assert.equal(r.start,1500);assert.equal(r.end,1795);assert.equal(r.net,180);assert.equal(r.profit,115);assert.equal(r.accounts.length,2);assert.equal(r.quality.stale,0);
+const single=T.axis13Report(s,scope,'a','all','2025-01-31');assert.equal(single.net,-20);assert.equal(single.profit,95);assert(single.counts.staleTransfer>0);
+assert.equal(JSON.stringify(s),before);
+const app=Object.create(window.FolioApp.prototype);app.state={data:s,householdOwner:'Sebastian',intelTab:'performance',intelPeriod:'all'};app.go=()=>{};app.setState=x=>Object.assign(app.state,x);const txt=x=>x&&typeof x==='object'?(x.children||[]).map(txt).join(' '):typeof x==='string'?x:'';
+let page=app.investments();assert(txt(page).includes('Investment returns'));assert(txt(page).includes('Benchmark comparison'));app.state.intelTab='allocation';page=app.investments();assert(txt(page).includes('Historical allocation'));assert(txt(page).includes('Valuation date'));
+console.log('PASS actual ledger account boundaries, delayed transfers, in-kind transfers, externally distributed income, fees, owner filtering, UI and data immutability');
