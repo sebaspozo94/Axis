@@ -1,3 +1,11 @@
+# AXIS V1.1 — Reliability (development candidate)
+
+- Up to five encrypted, device-local recovery points. Automatic snapshot before the first edit or sync of each UTC day; manual snapshots and downloadable encrypted files.
+- Sync diagnostics show last attempt, last successful sync and a credential-free result category.
+- Existing restore guards and conflict protection remain intact. Recovery points are not off-device backups; export a copy separately. Restore remains blocked while connected to sync.
+- No ledger schema or financial calculation change. Dashboard layout unchanged.
+- Synthetic regression checks protect deposit-excluded investment returns, YTD labels, savings earnings and checkpoint retention. Live iPhone and multi-device sync verification still required.
+
 # AXIS V1.0
 
 Rebrand of Folio V10.13. Same financial engine, encryption, sync protocol, import format and growth calculations. New display name, icon and AXIS-specific static cache.
