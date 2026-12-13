@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict');
+const R={createElement:(tag,props,...children)=>({tag,props:props||{},children}),Component:class{}};
+global.window={React:R,FolioFinance:require('../finance.js'),FolioV7:require('../v7.js'),FolioVault:{linked:()=>false}};
+require('../app.js');
+const T=window.FolioLedgerTest,s=window.FolioEmpty(),end='2026-12-13';
+const a=(id,name,type,opening,owner='Sebastian',extra={})=>({id,name,type,opening,owner,...extra});
+s.accounts=[a('cash','Checking','Checking',1000),a('sav','HYSA','HYSA',4000),a('cc','Card','Credit card',-200),a('cd','CD','CD',1000),a('restricted','Credit Builder','Savings',60),a('neg','Overdraft','Checking',-50),a('loan','Loan payable · Test','Loan',-500),a('other','Claudia checking','Checking',300,'Claudia'),a('closed','Closed checking','Checking',100,'Sebastian',{closed:true,archived:true})];
+const H={Income:{Employment:['Main Employment']},Expense:{Home:['Rent'],Travel:['Trip']},'Other Movement':{Reimbursements:['Home'],'Internal Transfer':['Between Accounts']}};
+s.categories=[{name:'Home',kind:'expense',color:'#123456'},{name:'Travel',kind:'expense',color:'#123456'},{name:'Employment',kind:'income',color:'#123456'}];
+s.budgets=[{category:'Home',limit:100}];
+const t=(id,date,type,account,amount,category,sub,extra={})=>({id,date,type,account,amount,category,note:'',...extra});
+const rows=[
+[t('0','2025-12-13','expense','cash',99,'Home'),'Expense','Home','Rent'],
+[t('1','2025-12-14','expense','cash',30,'Home'),'Expense','Home','Rent'],
+[t('2','2026-01-01','expense','cash',20,'Home'),'Expense','Home','Rent'],
+[t('3','2026-09-01','income','cash',300,'Employment'),'Income','Employment','Main Employment'],
+[t('4','2026-09-02','expense','cash',100,'Home'),'Expense','Home','Rent'],
+[t('5','2026-10-01','income','cash',300,'Employment'),'Income','Employment','Main Employment'],
+[t('6','2026-10-02','expense','cash',100,'Home'),'Expense','Home','Rent'],
+[t('7','2026-11-01','income','cash',300,'Employment'),'Income','Employment','Main Employment'],
+[t('8','2026-11-02','expense','cash',100,'Home'),'Expense','Home','Rent'],
+[t('9','2026-12-01','expense','cash',80,'Home'),'Expense','Home','Rent'],
+[t('10','2026-12-02','income','cash',10,'Reimbursement'),'Other Movement','Reimbursements','Home'],
+[t('11','2026-12-03','expense','cash',40,'Travel'),'Expense','Travel','Trip'],
+[t('12','2026-12-04','expense','other',5,'Home'),'Expense','Home','Rent'],
+[t('13','2026-12-14','expense','cash',999,'Home'),'Expense','Home','Rent'],
+[t('14','2026-12-05','transfer','cash',50,'Transfer','',{to:'sav'}),'Other Movement','Internal Transfer','Between Accounts']];
+s.transactions=rows.map(r=>r[0]);s.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{expense:H.Expense,income:H.Income},records:rows.map(([x,type,category,subcategory])=>({transaction_id:x.id,activity_type:type,activity_category:category,activity_subcategory:subcategory,category:x.category,subcategory}))};
+const before=JSON.stringify(s),scope={householdOwner:'Sebastian'};
+const m=T.axis121BudgetSummary(s,scope,'month','2026-12',end),y=T.axis121BudgetSummary(s,scope,'ytd','2026-12',end),r=T.axis121BudgetSummary(s,scope,'365','2026-12',end);
+assert.equal(m.limit,100);assert.equal(m.tracked,70);assert.equal(m.spent,110);assert.equal(m.remaining,30);assert.equal(m.unlimitedSpending,40);assert.equal(m.reimbursements,10);
+assert.equal(y.from,'2026-01-01');assert.equal(y.limit,1200);assert.equal(y.tracked,390);assert.equal(y.remaining,810);
+assert.equal(r.from,'2025-12-14');assert.equal(r.limit,1200);assert.equal(r.tracked,420);assert.equal(r.remaining,780);assert.equal(r.to,end);assert.equal(T.axis121BudgetSummary(s,{},'month','2026-12',end).tracked,75);
+assert.equal(T.axis121BudgetRange('month','2026-02',end).to,'2026-02-28');assert.equal(T.axis121BudgetRange('month','2024-02',end).to,'2024-02-29');assert.equal(T.axis121BudgetRange('month','2027-01',end).month,'2026-12');
+const h=T.axis121HealthSummary(s,scope,end);assert.equal(h.cash,5341);assert.equal(h.overdrafts,50);assert.equal(h.cardDebt,200);assert.equal(h.otherDebt,500);assert.equal(h.available,5091);assert.equal(h.avgIncome,300);assert.equal(h.avgExpense,100);assert.equal(h.avgSavings,200);assert.equal(h.runway,50.91);assert.equal(h.from,'2026-09-01');assert.equal(h.to,'2026-11-30');
+assert.equal(T.axis121HealthSummary(window.FolioEmpty(),{},end).runway,null);
+assert.equal(JSON.stringify(s),before);
+const app=Object.create(window.FolioApp.prototype),calls=[];app.state={data:s,householdOwner:'Sebastian',selectedMonth:'2026-12',budgetPeriod:'ytd',v6BudgetTab:'month'};app.go=(...args)=>calls.push(args);app.open=(...args)=>calls.push(args);app.setState=x=>Object.assign(app.state,x);
+const nodes=x=>x&&typeof x==='object'?[x,...(x.children||[]).flatMap(nodes)]:[],txt=x=>x&&typeof x==='object'?(x.children||[]).map(txt).join(' '):typeof x==='string'?x:'';
+let page=app.budget();assert(txt(page).includes('365 days'));assert(txt(page).includes('YTD budget'));assert(txt(page).includes('$1,200.00'));assert(txt(page).includes('not prorated'));
+const edit=nodes(page).find(n=>n.tag==='button'&&txt(n)==='Edit monthly limit');assert(edit);edit.props.onClick();assert.equal(calls.at(-1)[1].limit,100);
+app.state.v6BudgetTab='health';page=app.budget();assert(txt(page).includes('Cash available'));assert(txt(page).includes('Cash runway'));assert(txt(page).includes('Monthly cash flow'));assert(txt(page).includes('Recurring expense candidates'));
+console.log('PASS monthly, 365-day and YTD budgets, leap-year date ranges, limits, reimbursements, ownership, unchanged monthly edit, cash health and UI');

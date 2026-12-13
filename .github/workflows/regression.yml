@@ -2,7 +2,7 @@ name: AXIS regression checks
 on:
   pull_request:
   push:
-    branches: [main, axis-v1.1-reliability]
+    branches: [main, axis-v1.1-reliability, axis-v1.2.1-budget-health]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,3 +22,5 @@ jobs:
 
           node tests/navigation.cjs
           node tests/intelligence.cjs
+
+          node tests/budget-health.cjs
