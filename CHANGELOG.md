@@ -3,6 +3,7 @@
 - Up to five encrypted, device-local recovery points. Automatic snapshot before the first edit or sync of each UTC day; manual snapshots and downloadable encrypted files.
 - Sync diagnostics show last attempt, last successful sync and a credential-free result category.
 - Existing restore guards and conflict protection remain intact. Recovery points are not off-device backups; export a copy separately. Restore remains blocked while connected to sync.
+- Consolidate Settings into Reports & planning, Accounts & activity, Data & security, and Preferences. Reports uses Trends, Spending, Compare, and Wealth sections; preserve custom wealth date ranges and household attribution. Remove the legacy Dashboard copy and redundant Settings links to portfolio and price tools. Centralize price coverage on Asset prices with all-account and scoped views; retain per-account price badges. Collapse workspace reset controls. Existing routes remain accessible.
 - No ledger schema or financial calculation change. Dashboard layout unchanged.
 - Synthetic regression checks protect deposit-excluded investment returns, YTD labels, savings earnings and checkpoint retention. Live iPhone and multi-device sync verification still required.
 
