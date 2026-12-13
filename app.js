@@ -1040,7 +1040,7 @@ App.prototype.settings=function(){
 function axisReportDates(app){
  const z=app.state;
  return card('Report period','Applies to trends and detailed spending reports',
- $('div',{className:'filter-grid'},...['From','To'].map((label,i)=>$('label',{className:'field'},$('span',null,label),$('input',{type:'date',max:iso(),value:i?z.analyticsTo||'':z.analyticsFrom||'',onChange:e=>app.setState({[i?'analyticsTo':'analyticsFrom']:e.target.value})}))),
+ $('div',{className:'filter-grid'},...['From','To'].map((label,i)=>$('label',{className:'field'},$('span',null,label),$('input',{type:'date',max:iso(),value:i?z.analyticsTo||'':z.analyticsFrom||'',onChange:e=>app.setState({[i?'analyticsTo':'analyticsFrom']:e.target.value})})))),
  button('All time',()=>app.setState({analyticsFrom:'',analyticsTo:''}),'text'));
 }
 function axisWealthReport(app){
