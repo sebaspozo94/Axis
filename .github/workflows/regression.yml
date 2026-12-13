@@ -21,3 +21,4 @@ jobs:
           node tests/ledger.cjs
 
           node tests/navigation.cjs
+          node tests/intelligence.cjs

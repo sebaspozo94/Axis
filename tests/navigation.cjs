@@ -9,11 +9,11 @@ app.setState=patch=>Object.assign(app.state,patch);
 const nodes=x=>x&&typeof x==='object'?[x,...(x.children||[]).flatMap(nodes)]:[];
 const txt=x=>x&&typeof x==='object'?(x.children||[]).map(txt).join(' '):typeof x==='string'?x:'';
 const tree=app.settings(),buttons=nodes(tree).filter(n=>n.tag==='button'&&n.props.className==='v6-row');
-assert.equal(buttons.length,12);
+assert.equal(buttons.length,11);
 for(const name of ['Reports & planning','Accounts & activity','Data & security','Preferences'])assert(txt(tree).includes(name));
 for(const name of ['Portfolio tools','Asset prices','Net worth history','Optional breakdowns on Home'])assert(!txt(tree).includes(name));
 buttons.forEach(x=>x.props.onClick());
-assert.deepEqual(calls.map(c=>c[0]),['analytics','budget','health','plan','accountTools','categoryTools','review','dataHealth','exchangePage','sync','backupTools','appearance']);
+assert.deepEqual(calls.map(c=>c[0]),['analytics','budget','plan','accountTools','categoryTools','review','dataHealth','exchangePage','sync','backupTools','appearance']);
 assert.equal(calls[0][1].analyticsTab,'trends');
 app.state.page='analytics';
 app.state.analyticsTab='compare';
@@ -22,3 +22,9 @@ assert(nodes(report).filter(n=>n.props['aria-label']==='Report section').length=
 app.state.analyticsTab='wealth';report=app.analytics();assert(txt(report).includes('Net worth history'));assert(txt(report).includes('Calculate wealth attribution'));assert(!txt(report).includes('Monthly cash flow'));assert(!txt(report).includes('Account balances'));
 assert(txt(app.overviewTools()).includes('Net worth history'));
 console.log('PASS grouped Settings routes, canonical report sections, legacy wealth link');
+
+app.state.page='plan';app.state.planTab='goals';let plan=app.plan();assert(txt(plan).includes('Financial goals'));assert(!txt(plan).includes('PROJECTED VALUE'));
+app.state.planTab='projection';plan=app.plan();assert(txt(plan).includes('PROJECTED VALUE'));assert(!txt(plan).includes('Linked goals'));
+app.state.page='review';let review=app.review();assert(txt(review).includes('Statement reconciliation'));
+app.state.page='analytics';app.state.analyticsTab='trends';report=app.analytics();assert(txt(report).includes('SAVINGS RATE'));assert(txt(report).includes('Historical trends'));
+console.log('PASS goals/projections, statement reconciliation and financial trends screen');
