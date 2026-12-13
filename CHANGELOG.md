@@ -1,3 +1,11 @@
+# AXIS V1.5 — Calendar and review automation
+
+- Interactive monthly financial calendar with previous/next month, today, date selection, income/outflow/internal-transfer indicators, selected-day and upcoming agenda, one-time and recurring schedule entry. Scheduled dates are not proof of payment. Existing 30/60/90-day forecast remains separate.
+- Settings → Reconciliation & automation: Balance, Statements, Suggestions, Alerts. Statement CSV matching uses signed USD and dates within three days, requires mutual uniqueness for a candidate, flags ambiguous or unmatched records, and exports review CSV. Local review only; excludes security trades.
+- Classification suggestions for unresolved ordinary movements only; at least three earlier matching descriptions in the same account/direction with unanimous valid reviewed classification. Individual confirmation required; no automatic changes to approved classifications. Same-day potential duplicates grouped for manual review, never auto-deleted.
+- In-app alerts for monthly budget usage, projected shortfalls, stale/missing valuations, unavailable schedules, upcoming seven days, and possible increases in recurring charges. No background push alerts or automatic ledger postings.
+- No new ledger schema or changes to Dashboard, existing budgets, schedules, or stored records on update. Full browser and private-ledger behavior still require validation.
+
 # AXIS V1.4 — Cash flow planning
 
 - Goals & planning now has Cash flow, Savings goals and Projection tabs. Financial health links to the canonical recurring schedule tool.
