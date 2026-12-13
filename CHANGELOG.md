@@ -1,9 +1,9 @@
 # AXIS V1.2 — Financial intelligence and tool consolidation
 
 - Monthly and annual income, net expenses, net savings and savings-rate history with explicit partial-period labels, owner filtering and CSV exports. Rates are not defined for nonpositive income.
-- Period comparisons include savings-rate differences in percentage points, category spending changes and owner comparisons. Partial periods are raw totals, not annualized.
+- Period comparisons include savings-rate differences in percentage points, category spending changes and owner comparisons. Optional equal-elapsed-day comparison for partial periods (default on); totals are not annualized.
 - Monthly and annual household wealth attribution splits investment income, support, explicit financial fees, external money, reconciliation, and remaining movements without double counting. Trade fees are included in trading/valuation change; unexplained residual is shown.
-- Combine budget and financial health; separate savings goals from projections; consolidate statement comparison and verified balance entry. Repair recurring-expense category mapping for the approved hierarchy.
+- Combine budget and financial health; separate savings goals from projections; consolidate statement comparison and verified balance entry. Use approved recurring-expense subcategories and distinguish trading P/L from asset growth.
 - Retain all existing ledger, categories, ownership, investment calculations, Dashboard, vault identifiers and sync schema. No migration. V1.1 recovery and diagnostics included. Live browser and multi-device validation still required.
 
 # AXIS V1.1 — Reliability (development candidate)
