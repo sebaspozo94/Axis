@@ -1,3 +1,11 @@
+# AXIS V1.3 — Investment intelligence
+
+- Investments has Accounts, Performance and Allocation tabs; existing account and asset detail routes preserved. All investment accounts or a specific account, existing owner filter, YTD/30D/90D/365D/lifetime periods.
+- Cash-inclusive investment performance bridge using opening value, external inflows, outflows, closing value and dollar growth. Cross-account transfers, in-kind movements, and separately distributed earnings are handled at the selected account boundary. Income and separate financial fees disclosed without adding them twice. The separately displayed Coinbase lending savings sleeve is excluded from investment scope.
+- Estimated time-weighted return: linked monthly Modified Dietz with midpoint day weighting; not exact intraday TWR. XIRR period-equivalent and annualized measures when supported; conservative suppression for multiple sign changes or unsupported capital. Price-coverage warnings use recorded valuation observations; missing required valuation suppresses rates.
+- Optional recorded asset price benchmark, excluding dividends; unavailable endpoint observations produce no comparison. No external benchmark service or synthetic quotes. Historical month-end/current allocation with cash and margin separation, existing treemap/pie preference, chart selection, and CSV export. Quote freshness considers recorded source timestamps when available.
+- No financial schema change, no private data, no Dashboard changes. Returns and allocation are computed from the ledger without modifying transactions. Live iPhone performance and full private-ledger results remain to be validated.
+
 # AXIS V1.2.1 — Budget periods and clearer financial health
 
 - Monthly, rolling 365 calendar days (including today), and YTD budgets. Both longer periods use current monthly limits × 12; YTD is a full-year limit, not prorated. All edits apply to the original monthly limits. Spending is net of reimbursements; remaining applies only to limited categories. Date-filtered transaction drill-downs.
