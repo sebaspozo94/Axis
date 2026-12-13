@@ -1,3 +1,10 @@
+# AXIS V1.4 — Cash flow planning
+
+- Goals & planning now has Cash flow, Savings goals and Projection tabs. Financial health links to the canonical recurring schedule tool.
+- 30/60/90-day cash scenarios, calendar agenda, expected inflows/outflows, lowest cash and first shortfall; filter by owner or active cash account. Start with recorded cash through today. Only confirmed schedules from tomorrow are included; future unscheduled spending is not estimated. Cash-account transfers net to zero in combined scope; credit-card payments reduce cash on their scheduled date.
+- Create, edit, pause, delete and skip a single planned occurrence. Monthly/yearly dates clamp to shorter months; weekly and two-week intervals supported. No automatic ledger postings. Suggest recurring income, expenses and card payments from repeated historical descriptions for manual confirmation.
+- Optional `cashFlowSchedules` collection in the encrypted vault and encrypted backup; compatible with older ledgers without schedules. Sync merges separate schedule IDs and rejects competing changes to the same schedule. Transaction JSON export remains transaction-only. Update all clients before schedule edits. No existing financial transaction or Dashboard change.
+
 # AXIS V1.3 — Investment intelligence
 
 - Investments has Accounts, Performance and Allocation tabs; existing account and asset detail routes preserved. All investment accounts or a specific account, existing owner filter, YTD/30D/90D/365D/lifetime periods.
