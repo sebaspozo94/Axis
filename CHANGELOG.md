@@ -1,0 +1,156 @@
+# AXIS V1.0
+
+Rebrand of Folio V10.13. Same financial engine, encryption, sync protocol, import format and growth calculations. New display name, icon and AXIS-specific static cache.
+
+## Previous Folio releases
+
+# V10.13 — Dashboard growth correction
+
+- Restore savings earnings and investment profit instead of account balance change. Apply the selected YTD/lifetime period consistently.
+- Checking and credit card groups and rows show balances only.
+- Shorten YTD labels; retain all prior chart, account lifecycle, reconciliation and update improvements.
+- Update version labels and worker cache version. No data migration.
+
+# Folio changelog
+
+## V10.12 — clean deployment and update fix
+- Correct all visible version labels and bump asset/cache versions.
+- Consolidate release documentation and identical icons.
+- Check for updates on foreground/online and offer a reload after activation.
+- Retain V10.11 behavior and unchanged vault, financial engine and sync.
+
+---
+
+# Folio V10.11 — Dashboard growth & account management
+
+Application baseline: V10.10. Database baseline: `Folio_V7_Ownership_Corrected_2026-12-12.json` (unchanged; not bundled).
+
+## Changes
+- Dashboard distribution: tap either a chart segment or its legend to highlight both without leaving the Dashboard. Tap again or Clear selection to reset. Assets and liabilities have independent selections. Selected account, balance and share appear above the chart. Works in treemap and donut mode. Account and asset detail navigation elsewhere is unchanged.
+- Holdings: use the same muted asset palette as Dashboard assets; a deterministic symbol-based color is shared by chart and legend, independent of rank. The palette is finite, so some symbols share a color. Custom expense/category colors are retained.
+- Appearance → Dashboard growth period: Current year (YTD, default) or Lifetime. Applies simultaneously to net worth and all four Dashboard account groups and expanded account rows. YTD = current balance minus prior December 31 balance. Lifetime = current balance minus opening balance. Net worth uses the existing transfer-clearing treatment and owner scope. Coinbase lending is split out for displayed balances. Account group growth includes contributions/withdrawals and is not investment profit. Account detail and Accounts page retain their existing lifetime earnings/trading performance metrics. History chart range is independent.
+- Appearance → Account visibility: optional hide zero-balance active accounts in Dashboard and Accounts lists; totals and growth do not change; archived and closed records remain accessible in Other accounts. Both preferences are local to each device.
+- Manage account: Active, Archived, Closed. Existing archived accounts remain archived. Closing date is optional; nonzero closure requires confirmation. No automatic adjustment or deletion. Closed and archived use the existing inactive-account filtering. Historical activities and balances remain included in the ledger. Status and date are saved in existing account records.
+- Last balance reconciliation: manually enter the statement date and signed balance, compared to the recorded account value on that date. Save only if matched to the cent. For Coinbase, verification refers to the entire stored account including the virtual lending view. A saved verification documents the balance at verification time; later edits can require re-verification. No financial transaction is created.
+- Stale investment price: show last recorded valuation or trade price date for holdings and asset detail; flag no price or a price older than 7 calendar days. This is a recorded-price freshness indicator, not a live-market availability guarantee.
+
+## Installation
+1. Export an encrypted backup from the current application.
+2. Extract the ZIP and replace the application files in the existing deployment/repository. No private JSON is included. Preserve the existing encrypted vault and sync settings.
+3. Deploy, reopen online, and verify V10.11. The service worker cache and script query versions are bumped.
+4. Select the preferred growth period and zero-balance setting in Appearance. No database reimport is needed.
+
+## Tests performed
+- `node tests/v111-growth-status.cjs <baseline.json>`: YTD and lifetime for all owners, Sebastian and Claudia; every display-account delta and transfer clearing; lifecycle and reconciliation round-trip; stable colors; price age boundary; unchanged original data.
+- `python tests/v110-charts-browser.py <baseline.json>`: treemap/pie selection, holdings drilldown, account analysis and activity filters; 32 width/theme combinations; persistent chart preference and unchanged sample data.
+- `python tests/v111-browser.py <baseline.json>`: synchronized Dashboard labels, unchanged balances, zero visibility, close warning/cancel, status transitions, balance reconciliation, stale indicators.
+- `node tests/v107-baseline.cjs <baseline.json>`: all 11,464 records and valid ownership; 311 earnings attributions; ledger, metadata, export/reimport, repeated import.
+- `node tests/v109-source.cjs <baseline.json>`: 41 lending rewards ($30.29), source filtering and unchanged postings.
+- `node tests/reconciliation.cjs`: eight synthetic financial integrity tests.
+- `node tests/v88-treemap.cjs`: geometry and proportions.
+- `node tests/v106-vault-unit.cjs`: WebCrypto, session expiry and revoke using simulated IndexedDB/DOM.
+- `node --check app.js`; compared finance.js, v7.js, vault.js, sync.js byte-for-byte against V10.10.
+
+Local Chromium and Node tests, not live deployment, iPhone Safari, or real GitHub synchronization. Not a full rerun of every historical migration test. The input baseline was not modified. New lifecycle/reconciliation fields are only written when the user saves them. Advanced report charts that previously used a fixed chart format retain their original format.
+
+---
+
+# Folio V10.10 — Account layout and interactive chart preference
+
+Based on V10.9. No database migration or reimport needed.
+
+- Accounts: removed the prominent + Account block. Add account is now in Settings > Advanced account settings, also reachable from the small link at the bottom of Accounts.
+- Holdings & performance: interactive treemap replaces the fixed donut. Select a holding to open its asset detail; the existing list, values and trading gains are preserved.
+- Settings > Appearance > Chart style: Treemap (default) or Pie / donut. The preference is stored locally on each device. The switch applies to all existing interactive treemaps: Dashboard assets/liabilities, Activity category distribution, account income/expense analysis, and account holdings. Other chart types and legacy fixed graphs in advanced reports are unchanged.
+- Both formats use the same selection callbacks, monetary weights, colors and accessible labels. Legends remain interactive, including for very small segments. Pie sectors support keyboard activation.
+- The dashboard default layout, top navigation, financial calculations, encryption and synchronization remain unchanged. The only optional Dashboard visual change is its distribution chart format.
+
+## Installation
+Back up the existing encrypted vault, extract this archive into the existing application repository, deploy and reopen online. Confirm V10.10. Do not reimport the working database unless needed for recovery.
+
+## Tests
+- `node tests/v107-baseline.cjs <baseline.json>`: verified 11,464 transactions, 42 accounts, all ownership, earnings metadata, full export/reimport, repeat import, unchanged ledger.
+- `node tests/v109-source.cjs <baseline.json>`: 41 lending rewards ($30.29), correct source attribution and unchanged postings.
+- `node tests/v88-treemap.cjs`: area and layout geometry.
+- `python tests/v110-charts-browser.py <baseline.json>`: advanced account entry, both chart modes, chart and legend selection, real pointer hit tests, keyboard interaction, four widths and four themes per mode, preference read/write using a localStorage test double, unchanged synthetic ledger. Browser tests use Chromium, not actual iPhone Safari. Live deployment and synchronization not tested.
+
+The archive contains code and tests only, not personal financial data.
+
+---
+
+# Folio V10.9 — Quiet header and earnings-source views
+
+Based on Folio V10.8, using the confirmed `Folio_V7_Ownership_Corrected_2026-12-12.json` as the test baseline. No dataset is included in this archive.
+
+## Changes
+
+- Fixed header: Back | + Activity | FOLIO. | + Earnings | Forward. The title is centered using symmetrical grid columns, even at 320px. Both actions use small, muted, unfilled text with 44px-high touch targets and a subtle hover/focus state. They open the same existing forms.
+- Activity labels and account filters now use the effective earnings source for attributed investment earnings. This includes lending, interest, dividends and staking. Account income analysis uses the same matching logic as Activity drill-down. Non-earnings continue to use their original account rules. Actual posting destinations remain unchanged in transaction details and ledger computations.
+- Lending rewards are distinct from Crypto earnings. Stablecoin vault yield calculations and actual account balances remain unchanged.
+- Updated application and service-worker cache version to 10.9.
+
+## Verification
+
+- `node tests/v109-source.cjs <baseline>`: 41 Coinbase Lending rewards totaling $30.29, correct account labels and filters, no Crypto lending income, source attribution for all 311 earnings, unchanged data and posting destinations.
+- `node tests/v107-baseline.cjs <baseline>`: import, 11,464 records, all owners, financial ledger, export/reimport, duplicate import protection.
+- `node tests/v103-account-analysis.cjs <baseline>`: 200 account/date/type scopes; exact analysis and Activity drill-down parity.
+- `python tests/v109-quick-actions.py <baseline>`: 24 width/theme combinations; centered title, button bounds, navigation and form opening.
+- `python tests/v107-activity-browser.py <baseline>`: activity entry, owner, metadata, reimbursement linking, earnings routing.
+
+Tests ran locally in Node and Chromium; real iPhone Safari and live synchronization were not tested. Ledger, Dashboard content, storage and sync modules are unchanged.
+
+## Install
+
+Make an encrypted backup. Extract this archive into the existing application repository, replacing the corresponding app files. Deploy to the same URL/origin. Close and reopen Folio online to obtain the new service-worker cache. Verify the version indicator shows V10.9. No database reimport is required.
+
+---
+
+# Folio V10.8 — Top navigation quick actions
+
+Based on V10.7 Activity and Ownership. The official ownership-corrected JSON database remains unchanged and is not included in this archive.
+
+- Moved the general Add action from the page heading to the fixed top navigation row.
+- Added two distinct shortcuts: **+ Activity** opens the general entry form; **+ Earnings** opens the existing earnings event form (interest, dividends, staking and lending).
+- Back and forward remain next to each other on the left; the two shortcuts are on the right. At widths of 350px or less, the wordmark is hidden to preserve space.
+- With no accounts yet, either shortcut opens account setup first. Existing save, ownership, classification, earnings, vault, sync and dashboard content logic remain unchanged.
+- Bumped the asset and service worker cache version to 10.8.
+
+## Upgrade
+Back up the existing vault, replace the deployed root-level app files with those in this archive, keep the existing site origin and reload online. No database reimport or reset is needed. Tests and release notes need not be deployed. Close/reopen the installed PWA if the prior version is cached.
+
+## Verification
+- Navigation unit test passed (updated expected cache and Add label).
+- V10.7 mobile activity regression test passed using the official baseline category registry.
+- V10.8 Chromium test passed at 320, 350, 375, 390, 430 and 1000 px in four themes, including both shortcut destinations, back/forward, removal of the old Add button, no overflow and no saved data changes.
+- Actual iPhone Safari and live deployment/sync were not tested.
+
+---
+
+# Folio V10.7 — Activity entry & reconciled database compatibility
+
+**Source:** Folio V10.6 Asset Earnings and Daily Unlock. **Working data baseline:** `Folio_V7_Ownership_Corrected_2026-12-12.json` (the database export version is independent of the application version). The financial JSON is not included in this app archive.
+
+## Upgrade
+1. Finish syncing and export an encrypted backup from the current app. Keep the confirmed working JSON separately and private.
+2. Replace the existing deployed app files with the corresponding root-level files in this archive. Keep the same website origin/path to retain IndexedDB, encrypted vault, and sync settings. Do not upload any personal financial JSON to the web repository. `tests/`, this file, and `README.md` are developer documentation/test files, not needed on the deployed web root.
+3. Reload online; the service-worker cache is bumped to V10.7. Close and reopen the installed PWA if needed. Unlock normally if the existing 24-hour trusted session has expired.
+4. If the ownership-corrected baseline is already imported, do not import it again just to upgrade. No reset is required. If using a new empty vault, import the confirmed JSON via the normal import preview. A different or locally edited vault retains existing import conflict safeguards; do not force a replacement.
+5. Check account balances and try a small real entry only when ready; an activity save can be undone using the existing undo action.
+
+## Activity workflow
+- Required ordinary activity fields: type, category, subcategory, posting date, account, positive amount magnitude, description. Categories come from the loaded registry; one-option subcategories are automatically selected. Expense display and cash direction still use the existing ledger.
+- Owner is shown from the chosen account. New/edited accounts require Sebastian or Claudia; newly created loan accounts inherit the bank account owner. A loan-origin repayment uses the receiving bank account for activity ownership.
+- Expense spending purpose defaults to the normalized category rules, can be edited, and is marked Not applicable for other movements. Optional activity details are collapsed: beneficiary, frequency, project, location, life stage, reimbursable. Blank new values are omitted when not already present.
+- Reimbursements default to money in, select the expense category and optional detail, and can link a recent original expense. The chooser shows up to 100 matching recent expenses, prioritizing an existing link. A new link is validated against category and date, and inherits the original expense subcategory.
+- Income / Investments / Interest, Dividends, Staking or Lending routes new entries to the dedicated earnings form. Cash, in-kind receipt and reinvestment retain existing linked-event accounting; each generates income once. Historical automatic attribution now recognizes separate Staking and Lending labels, including the reviewed Coinbase corrections. Promotional rewards are ordinary Cashback & Bonuses income, not investment earnings.
+- The existing transaction, purchase funding and loan workflows remain. Loan repayment reversals still require reconciliation using the existing tools rather than a new reversal wizard. Existing historical linked earnings events remain protected.
+
+## Verification performed
+Using the confirmed ownership-corrected baseline:
+- `node tests/reconciliation.cjs /private/path/to/baseline.json` — 14 passes; full import/export and repeat-import, monthly and annual wealth reconciliation.
+- `node tests/v107-baseline.cjs /private/path/to/baseline.json` — 11,464 transactions, all metadata and accounts retained; no ledger change on startup; all 311 earnings attributions preserved (92 interest, 42 dividends, 136 staking, 41 lending); full export/reimport and repeated import.
+- `python tests/v107-activity-browser.py /private/path/to/baseline.json` — Chromium mobile viewport, synthetic entries using actual baseline category registry; tested expense, owner, spending purpose, optional metadata, linked refund, and staking routing.
+- `python tests/v106-browser.py /private/path/to/baseline.json` — mobile Chromium test of staking reinvestment, linked editing, asset detail, deletion and undo.
+- `node tests/v106-vault-unit.cjs` — existing 24-hour non-sliding trusted unlock, WebCrypto, lock/revocation and password opt-out in simulated IndexedDB/DOM.
+
+Actual iPhone Safari, live GitHub synchronization and deployment were not tested. The Dashboard implementation was not changed; existing vault and synchronization scripts are byte-identical to V10.6. No baseline JSON or live vault was changed. Older historical tests may expect older snapshot data and are not claimed to have passed with this baseline.
