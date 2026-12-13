@@ -1,17 +1,17 @@
-# AXIS V1.0 — Personal Finance
+# AXIS V1.2 — Personal Finance
 
-AXIS is the renamed Folio V10.13 production build. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
+AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
 
 ## Deploy on GitHub Pages
 1. Keep the original application and private data repositories intact. If possible, export a fresh encrypted backup from the old app before using the new app. The December 12 baseline is a fallback, not a backup of later transactions.
-2. Create a new repository named `axis-app`. For standard free GitHub Pages hosting, choose Public for application code only. Keep the existing data repository private; never upload plain financial JSON, passwords or access tokens to the application repository.
-3. Extract the ZIP and upload the 12 files directly to the repository root, then commit to `main`.
+2. Create a new repository named `Axis`. For standard free GitHub Pages hosting, choose Public for application code only. Keep the existing data repository private; never upload plain financial JSON, passwords or access tokens to the application repository.
+3. Extract the ZIP and upload the application files directly to the repository root, then commit to `main`.
 4. In repository Settings → Pages, choose Deploy from a branch → main → / (root), then Save. Use the published URL shown in Pages settings after deployment.
-5. Open the published app in Safari while online. Confirm the wordmark is AXIS. and the version is V1.0. The new path may reuse browser storage if the origin is the same, but installed web apps can use separate storage. Do not initialize a new vault or import older data over a working vault unnecessarily.
+5. Open the published app in Safari while online. Confirm the wordmark is AXIS. and the version is V1.2. The new path may reuse browser storage if the origin is the same, but installed web apps can use separate storage. Do not initialize a new vault or import older data over a working vault unnecessarily.
 6. If the app has no current data, reconnect to the original private encrypted sync repository using the existing credentials and encryption phrase, or restore a fresh encrypted backup. Confirm balances, the most recent transactions, and synchronization before retiring the old site. Do not clear website data.
 
 ## Compatibility
-Internal Folio identifiers intentionally remain unchanged (vault storage keys, sync metadata, data schema and export names). AXIS-specific application caches avoid deleting the old Folio site's caches. Settings and dashboard behavior remain as in V10.13. The local vault uses origin-scoped storage, not a repository-specific key; do not reset either app while recovering data. Use only one app for edits until recovery is verified.
+Internal Folio identifiers intentionally remain unchanged (vault storage keys, sync metadata, data schema and export names). AXIS-specific application caches avoid deleting the old Folio site's caches. The Dashboard and financial calculations remain compatible with V10.13. The local vault uses origin-scoped storage, not a repository-specific key; do not reset either app while recovering data. Use only one app for edits until recovery is verified.
 
 ## Files
-index.html, app.js, finance.js, v7.js, vault.js, sync.js, sw.js, manifest.webmanifest, icon-192.png, icon-512.png, README.md, CHANGELOG.md.
+index.html, app.js, finance.js, v7.js, vault.js, sync.js, reliability.js, sw.js, manifest.webmanifest, icon-192.png, icon-512.png, README.md, CHANGELOG.md.

@@ -1,3 +1,20 @@
+# AXIS V1.2 — Financial intelligence and tool consolidation
+
+- Monthly and annual income, net expenses, net savings and savings-rate history with explicit partial-period labels, owner filtering and CSV exports. Rates are not defined for nonpositive income.
+- Period comparisons include savings-rate differences in percentage points, category spending changes and owner comparisons. Optional equal-elapsed-day comparison for partial periods (default on); totals are not annualized.
+- Monthly and annual household wealth attribution splits investment income, support, explicit financial fees, external money, reconciliation, and remaining movements without double counting. Trade fees are included in trading/valuation change; unexplained residual is shown.
+- Combine budget and financial health; separate savings goals from projections; consolidate statement comparison and verified balance entry. Use approved recurring-expense subcategories and distinguish trading P/L from asset growth.
+- Retain all existing ledger, categories, ownership, investment calculations, Dashboard, vault identifiers and sync schema. No migration. V1.1 recovery and diagnostics included. Live browser and multi-device validation still required.
+
+# AXIS V1.1 — Reliability (development candidate)
+
+- Up to five encrypted, device-local recovery points. Automatic snapshot before the first edit or sync of each UTC day; manual snapshots and downloadable encrypted files.
+- Sync diagnostics show last attempt, last successful sync and a credential-free result category.
+- Existing restore guards and conflict protection remain intact. Recovery points are not off-device backups; export a copy separately. Restore remains blocked while connected to sync.
+- Consolidate Settings into Reports & planning, Accounts & activity, Data & security, and Preferences. Reports uses Trends, Spending, Compare, and Wealth sections; preserve custom wealth date ranges and household attribution. Remove the legacy Dashboard copy and redundant Settings links to portfolio and price tools. Centralize price coverage on Asset prices with all-account and scoped views; retain per-account price badges. Collapse workspace reset controls. Existing routes remain accessible.
+- No ledger schema or financial calculation change. Dashboard layout unchanged.
+- Synthetic regression checks protect deposit-excluded investment returns, YTD labels, savings earnings and checkpoint retention. Live iPhone and multi-device sync verification still required.
+
 # AXIS V1.0
 
 Rebrand of Folio V10.13. Same financial engine, encryption, sync protocol, import format and growth calculations. New display name, icon and AXIS-specific static cache.

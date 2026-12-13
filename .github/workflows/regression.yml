@@ -1,0 +1,24 @@
+name: AXIS regression checks
+on:
+  pull_request:
+  push:
+    branches: [main, axis-v1.1-reliability]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and financial regression checks
+        run: |
+          for f in app.js finance.js v7.js vault.js sync.js sw.js reliability.js; do node --check "$f"; done
+          node tests/reliability.cjs
+          node tests/ledger.cjs
+
+          node tests/navigation.cjs
+          node tests/intelligence.cjs
