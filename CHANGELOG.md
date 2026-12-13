@@ -1,3 +1,9 @@
+# AXIS V1.5.1 — Activity calendar
+
+- Activity has List and Calendar views with shared account, owner, category, subcategory, movement type and advanced search filters. Calendar uses a single selected month; switching back to List retains the month and filters.
+- Monthly grid shows actual daily income less net expenses, using existing Activity posting dates and earnings-source attribution. Matching reimbursements reduce expenses. Transfers, loan principal and investment trades do not count toward net income/expenses; matching movements remain in the daily transaction list. No price observations are included. Day cells show abbreviated amounts and record counts; the selected day displays exact income, net expenses and balance.
+- Previous/next month and Today, selected-day transaction list with existing detail/edit workflow. Monthly totals reflect the same filters. No schema, transaction or Dashboard changes.
+
 # AXIS V1.5 — Calendar and review automation
 
 - Interactive monthly financial calendar with previous/next month, today, date selection, income/outflow/internal-transfer indicators, selected-day and upcoming agenda, one-time and recurring schedule entry. Scheduled dates are not proof of payment. Existing 30/60/90-day forecast remains separate.
