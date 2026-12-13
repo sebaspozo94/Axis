@@ -1,3 +1,8 @@
+# AXIS V1.2.1 — Budget periods and clearer financial health
+
+- Monthly, rolling 365 calendar days (including today), and YTD budgets. Both longer periods use current monthly limits × 12; YTD is a full-year limit, not prorated. All edits apply to the original monthly limits. Spending is net of reimbursements; remaining applies only to limited categories. Date-filtered transaction drill-downs.
+- Financial health: cash and accessible-type savings less credit card debt and overdrafts, separate other debt, cash runway, and average net cash flow over up to three completed months. Explicitly excludes investments, CDs, closed accounts and named credit-builder/restricted savings accounts from cash availability; other restrictions may not be known. Recurring expense candidates are collapsed, not confirmed bills. No automatic changes to balances, budgets, classifications or Dashboard.
+
 # AXIS V1.2 — Financial intelligence and tool consolidation
 
 - Monthly and annual income, net expenses, net savings and savings-rate history with explicit partial-period labels, owner filtering and CSV exports. Rates are not defined for nonpositive income.
