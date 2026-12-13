@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),A=require('../automation.js'),C=require('../cashflow.js');
+global.window={React:{createElement:(tag,props,...children)=>({tag,props:props||{},children}),Component:class{}},FolioFinance:require('../finance.js'),FolioV7:require('../v7.js'),AxisCashFlow:C,AxisAutomation:A,FolioVault:{linked:()=>false}};
+require('../app.js');
+const T=window.FolioLedgerTest,s=window.FolioEmpty();
+s.accounts=[{id:'a',name:'Checking',type:'Checking',opening:1000,owner:'Sebastian'},{id:'b',name:'Savings',type:'HYSA',opening:0,owner:'Sebastian'},{id:'c',name:'Other checking',type:'Checking',opening:100,owner:'Claudia'}];
+const H={Income:{Employment:['Main Employment']},Expense:{Home:['Rent','Utilities'],Travel:['Trip']},'Other Movement':{Reimbursements:['Home'],'Internal Transfer':['Between Accounts']}};
+const t=(id,date,type,account,amount,category,extra={})=>({id,date,type,account,amount,category,note:id,...extra});
+const rows=[
+[t('salary','2025-01-05','income','a',500,'Employment'),'Income','Employment','Main Employment'],
+[t('rent','2025-01-05','expense','a',100,'Home'),'Expense','Home','Rent'],
+[t('utility','2025-01-05','expense','a',20,'Home'),'Expense','Home','Utilities'],
+[t('refund','2025-01-05','income','a',10,'Refund / reimbursement · Home'),'Other Movement','Reimbursements','Home'],
+[t('transfer','2025-01-05','transfer','a',30,'Internal transfers',{to:'b',destinationDate:'2025-01-06'}),'Other Movement','Internal Transfer','Between Accounts'],
+[t('travel','2025-01-07','expense','a',25,'Travel'),'Expense','Travel','Trip'],
+[t('other','2025-01-05','expense','c',15,'Home'),'Expense','Home','Rent'],
+[t('prior','2024-12-31','expense','a',90,'Home'),'Expense','Home','Rent'],
+[t('next','2025-02-01','expense','a',100,'Home'),'Expense','Home','Rent']];
+s.transactions=rows.map(x=>x[0]);s.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{income:H.Income,expense:H.Expense},records:rows.map(([t,type,category,subcategory])=>({transaction_id:t.id,activity_type:type,activity_category:category,activity_subcategory:subcategory,category:t.category,subcategory}))};
+const before=JSON.stringify(s),z={activityYear:'2025',activityMonth:'01',activityCalendarDay:'2025-01-05'};
+let c=T.axis151ActivityCalendar(s,z,'2025-01','2025-01-31');assert.equal(c.selected.count,6);assert.equal(c.selected.income,500);assert.equal(c.selected.expense,125);assert.equal(c.selected.net,375);assert.equal(c.total.net,350);assert.equal(c.total.count,7);assert.equal(c.days.get('2025-01-06').count,0);
+c=T.axis151ActivityCalendar(s,{...z,householdOwner:'Sebastian',activityAccount:'a'},'2025-01','2025-01-31');assert.equal(c.selected.net,390);assert.equal(c.selected.count,5);assert.equal(c.total.net,365);
+c=T.axis151ActivityCalendar(s,{...z,activityAccount:'b',activityCalendarDay:'2025-01-06'},'2025-01','2025-01-31');assert.equal(c.selected.count,1);assert.equal(c.selected.net,0);
+c=T.axis151ActivityCalendar(s,{...z,activityCategory:'Home',activitySubcategory:'Rent'},'2025-01','2025-01-31');assert.equal(c.selected.count,2);assert.equal(c.selected.net,-115);
+c=T.axis151ActivityCalendar(s,{...z,activityQuick:'income'},'2025-01','2025-01-31');assert.equal(c.selected.net,500);assert.equal(c.selected.count,1);
+c=T.axis151ActivityCalendar(s,{...z,activityQuick:'other'},'2025-01','2025-01-31');assert.equal(c.selected.net,10);assert.equal(c.selected.count,2);
+assert.equal(T.axis151Month(z),'2025-01');assert.equal(T.axis151Month({activityFrom:'2024-02-14'}),'2024-02');assert.equal(JSON.stringify(s),before);
+const app=Object.create(window.FolioApp.prototype);app.state={data:s,...z,activityView:'calendar'};app.setState=x=>Object.assign(app.state,x);app.go=()=>{};
+const nodes=x=>x&&typeof x==='object'?[x,...(x.children||[]).flat(Infinity).flatMap(nodes)]:[],txt=x=>x&&typeof x==='object'?(x.children||[]).flat(Infinity).map(txt).join(' '):typeof x==='string'?x:'';
+let page=app.transactions();assert(txt(page).includes('Activity calendar'));assert(txt(page).includes('Transactions · 2025-01-05'));assert(txt(page).includes('Day balance'));let btn=nodes(page).find(n=>n.props['aria-label']?.startsWith('2025-01-07 ·'));assert(btn);btn.props.onClick();assert.equal(app.state.activityCalendarDay,'2025-01-07');page=app.transactions();assert(txt(page).includes('Transactions · 2025-01-07'));assert(nodes(page).filter(n=>n.props.className==='v83-tx').length===1);
+const account=nodes(page).find(n=>n.tag==='select'&&n.props['aria-label']==='Account');assert(account);account.props.onChange({target:{value:'a'}});assert.equal(app.state.activityAccount,'a');
+page=app.transactions();const next=nodes(page).find(n=>n.props['aria-label']==='Next activity month');next.props.onClick();assert.equal(app.state.activityMonth,'02');assert.equal(app.state.activityCalendarDay,'');page=app.transactions();assert(txt(page).includes('February 2025'));const list=nodes(page).find(n=>n.tag==='button'&&txt(n)==='List');list.props.onClick();assert.equal(app.state.activityView,'list');assert.equal(app.state.activityMonth,'02');assert.equal(app.state.activityAccount,'a');assert(!txt(app.transactions()).includes('Activity calendar'));
+console.log('PASS Activity calendar daily/month totals, reimbursements, excluded transfers, account posting dates, owner/category/subcategory filters, selected-day list and navigation');
