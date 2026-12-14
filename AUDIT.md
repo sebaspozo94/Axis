@@ -1,3 +1,13 @@
+# AXIS V3.0 RC2 — local validation and recovery rehearsal
+
+RC2 adds a single read-only validation screen in Database health. It compares annual, owner and budget totals, detects ledger integrity issues, and localizes summary/detail differences by year and owner. It does not resolve bookkeeping semantics or verify bank statements. The CSV is user-initiated and contains potentially private discrepancy amounts and owner labels.
+
+Vault & backups now includes Verify encrypted backup: decrypt and validate an exported backup without restoring it, report counts and equality with the current ledger, and reject wrong passwords. No recovery data or credentials are added to storage. A matching backup proves file readability and ledger equality, not recovery from device loss; the user must retain an external copy.
+
+Browser smoke workflow exercises a synthetic ledger with real Chromium desktop and WebKit mobile viewport, including IndexedDB vault creation, navigation, chart presence, validation, backup download/decrypt and wrong-password rejection. This does not emulate an actual iPhone or test the user's private repository. Independent-device merge and same-record conflict tests extend mocked GitHub sync coverage.
+
+Release gates remaining: actual private-ledger validation, statements, current-device layout review, cross-device live sync and external backup retention. Do not declare a stable release solely on synthetic tests.
+
 # AXIS V3.0 RC1 audit and release gate
 
 Baseline: V2.5 commit fe812a07017ca069c7c8b4081fe7b975f865f10c. Scope: source code, regression fixtures and GitHub deployment history. No access to private financial data or real mobile browser sessions.
