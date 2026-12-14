@@ -43,3 +43,5 @@ assert.equal(T.axis23Risk({...p,coverage:{missing:0,stale:1}},[{symbol:'A',weigh
 assert.equal(T.axis23Risk(p,[],{showTargets:false}).drift.length,0);assert.equal(JSON.stringify(s),before);
 app.state.intelTab='risk';assert(txt(app.investments()).includes('Portfolio risk'));assert(txt(app.investments()).includes('Market stress test'));console.log('PASS V2.3 concentration, allocation targets, stress test and risk UI');
 }
+
+{const p={holdings:[{symbol:'A',value:600},{symbol:'B',value:400}],cash:0,cashByAccount:{a:0},value:1000,coverage:{missing:0,stale:0}};let r=T.axis23Risk(p,[{symbol:'A',weight:100}],{showTargets:true});assert.equal(r.validTargets,false);assert(r.drift.every(x=>x.dollars===null));r=T.axis23Risk(p,[{symbol:'A',weight:100},{symbol:'B',weight:0}],{showTargets:true});assert.equal(r.validTargets,true);assert.equal(r.drift.find(x=>x.symbol==='B').dollars,-400);assert.equal(r.drift.reduce((v,x)=>v+x.dollars,0),0);console.log('PASS complete target coverage gate');}

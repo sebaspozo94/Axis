@@ -14,7 +14,7 @@ for(const name of ['Reports & planning','Accounts & activity','Data & security',
 for(const name of ['Portfolio tools','Asset prices','Net worth history','Optional breakdowns on Home'])assert(!txt(tree).includes(name));
 buttons.forEach(x=>x.props.onClick());
 assert.deepEqual(calls.map(c=>c[0]),['analytics','budget','plan','accountTools','categoryTools','review','dataHealth','exchangePage','sync','backupTools','appearance']);
-assert.equal(calls[0][1].analyticsTab,'trends');
+assert.equal(calls[0][1].analyticsTab,'insights');assert.equal(calls[5][1].autoTab,'center');
 app.state.page='analytics';
 app.state.analyticsTab='compare';
 let report=app.analytics();assert(txt(report).includes('Compare periods')||txt(report).includes('Compare'));
@@ -28,3 +28,5 @@ app.state.planTab='projection';plan=app.plan();assert(txt(plan).includes('PROJEC
 app.state.page='review';let review=app.review();assert(txt(review).includes('Statement reconciliation'));
 app.state.page='analytics';app.state.analyticsTab='trends';report=app.analytics();assert(txt(report).includes('SAVINGS RATE'));assert(txt(report).includes('Historical trends'));
 console.log('PASS goals/projections, statement reconciliation and financial trends screen');
+
+{const p=Object.create(window.FolioApp.prototype);p.state={data:window.FolioEmpty(),page:'accounts'};p.backStack=[];p.forwardStack=[];p.routeSnapshot=()=>({values:p.state});let route;p.navigateRoute=x=>route=x;global.localStorage={getItem:k=>k==='axis-activity-view'?'calendar':null};p.go('transactions');assert.equal(route.activityView,'calendar');p.go('transactions',{activityView:'list',activityAccount:'a'});assert.equal(route.activityView,'list');assert.equal(route.activityAccount,'a');console.log('PASS RC1 Activity preference on normal navigation; explicit drilldown preserved');}
