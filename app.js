@@ -1964,7 +1964,7 @@ function axis41ProgressPanel(app){
 function axis43GoalRows(s,asOf=iso(),months=12){
  const horizon=[3,6,12,24].includes(months)?months:12,balances=ledger(s,asOf).balances,accounts=new Map(s.accounts.map(a=>[a.id,a])),uses=new Map();
  for(const g of s.goals)if(g.linkedAccount)uses.set(g.linkedAccount,(uses.get(g.linkedAccount)||0)+1);
- return s.goals.map(g=>{const a=accounts.get(g.linkedAccount),missing=!!g.linkedAccount&&!a,saved=missing?null:g.linkedAccount?Math.max(0,balances[g.linkedAccount]||0):Math.max(0,g.saved||0),gap=saved===null?null:money(Math.max(0,g.target-saved)),complete=gap===0;return {g,a,saved,gap,complete,overlap:!!g.linkedAccount&&uses.get(g.linkedAccount)>1,monthly:gap===null?null:Math.ceil(gap*100/horizon)/100};}).sort((a,b)=>Number(a.complete)-Number(b.complete)||Number(b.saved===null)-Number(a.saved===null)||a.g.name.localeCompare(b.g.name));
+ return s.goals.map(g=>{const a=accounts.get(g.linkedAccount),missing=!!g.linkedAccount&&!a,saved=missing?null:g.linkedAccount?Math.max(0,balances[g.linkedAccount]||0):Math.max(0,g.saved||0),gap=saved===null?null:money(Math.max(0,g.target-saved)),complete=gap===0;return {g,a,saved,gap,complete,overlap:!!g.linkedAccount&&uses.get(g.linkedAccount)>1,monthly:gap===null?null:Math.ceil(Math.round(gap*100)/horizon)/100};}).sort((a,b)=>Number(a.complete)-Number(b.complete)||Number(b.saved===null)-Number(a.saved===null)||a.g.name.localeCompare(b.g.name));
 }
 function axis43GoalPanel(app){
  const s=app.state.data,z=app.state,months=[3,6,12,24].includes(z.axis43GoalMonths)?z.axis43GoalMonths:12,rows=v7Cached(s,'axis43-goals-'+months,()=>axis43GoalRows(s,iso(),months)),open=rows.filter(x=>!x.complete),done=rows.filter(x=>x.complete);
@@ -1977,7 +1977,7 @@ function axis43GoalPanel(app){
  x.a&&!axis14Eligible(x.a)&&$('small',{className:'fine'},'Linked value may not be available as liquid cash.'),
  $('div',{className:'page-actions'},...v81Children(app.editActions('goals',x.g))));
  return $('div',{className:'stack'},button('+ Financial goal',()=>app.open('goals'),'primary'),
- card('Savings goals','All recorded goals · '+open.length+' active · '+done.length+' reached',
+ card('Financial goals','All recorded goals · '+open.length+' active · '+done.length+' reached',
  rows.length?$('div',{className:'stack'},$('small',null,'Plan to reach each target in:'),
  $('div',{className:'segmented v6-tabs',role:'group','aria-label':'Goal planning horizon'},...[3,6,12,24].map(n=>button(n+' mo',()=>app.setState({axis43GoalMonths:n}),months===n?'selected':'text',{'aria-pressed':months===n}))),
  ...open.map(row),done.length>0&&fold('Reached goals ('+done.length+')',...done.map(row)),
