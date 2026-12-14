@@ -1,3 +1,9 @@
+# AXIS V4.2 — Personal insights (release candidate)
+
+- Focused, Balanced and Detailed review sensitivity presets saved on the current device; cash shortfall and report discrepancy signals are never filtered. Balanced retains V4.1 defaults. Detailed lowers budget and change thresholds; Focused raises them and limits unusual expense signals to $100 or more. Full reports remain accessible.
+- Explicit On/Off price preference with pending-save feedback; prevent a price refresh from starting while the preference is being persisted. Browser test now verifies the actual saved preference and manual refresh.
+- No ledger, encrypted vault format, Dashboard, or synchronization changes. Candidate must pass regression and mobile browser checks before merging.
+
 # AXIS V4.1 — Actionable financial intelligence
 
 - Reports → Insights starts with a compact prioritized list of actionable observations, using existing cash forecasts, report consistency, budget limits, unusual spending and spending change calculations. Each links to its underlying review screen; no automated actions.
