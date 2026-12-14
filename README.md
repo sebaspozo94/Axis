@@ -27,3 +27,6 @@ Activity → Calendar shows filtered daily income less net expenses, including m
 
 ## Integrity and storage audit
 Settings → Database health → Run integrity & storage audit. The audit is read-only and estimates encrypted sync size against the existing 25 MiB limit. At 85% utilization a warning appears. Keep encrypted backups; do not delete history to recover space. No storage format migration in V2.0.
+
+## V2.0.1: lossless cloud compression
+Update every device before enabling this optional upgrade. In Settings → Synchronization, estimate the compressed size, export an encrypted backup, sync all devices, then explicitly enable compressed sync. Cloud format 2 authenticates the format version in AES-GCM associated data and compresses JSON before encryption. New clients read both formats; older clients cannot read format 2. Local vault, encrypted backups and transaction exports remain unchanged. No automatic conversion on install. The 25 MiB cloud envelope limit remains; decompressed data is bounded at 128 MiB.

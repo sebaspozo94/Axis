@@ -18,3 +18,6 @@ Scope: V1.5.1 production source and synthetic regression fixtures. Private-ledge
 ## Release gate
 
 Run all existing regression tests and the new audit tests. Preserve transaction IDs, financial amounts, owner assignments, classifications, price history and Dashboard layout. Do not commit real account data or access tokens. Production device behavior and statement accuracy must be checked separately.
+
+## V2.0.1 follow-up
+Cloud compression support implemented as explicit opt-in. Original local encrypted storage and backup encoding intentionally retained. This is not a local IndexedDB compression migration. Update all devices and verify encrypted backup before activation.
