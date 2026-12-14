@@ -20,6 +20,7 @@ async function smoke(engine,name,viewport){
  assert.equal(await page.locator('.axis32-legend-row').count(),5);
  const legendText=await page.locator('.axis32-legend').innerText();
  assert.equal(legendText.includes('$'),false);
+ const treemap=page.getByRole('group',{name:'Holdings treemap'}),legend=page.getByRole('group',{name:'Compact holdings legend'}),vti=treemap.getByRole('button',{name:/^Select VTI /}),vtiLegend=legend.getByRole('button',{name:/^Select asset VTI /});await vti.click();assert.equal(await vtiLegend.getAttribute('aria-pressed'),'true');await vtiLegend.click();assert.equal(await vti.getAttribute('aria-pressed'),'false');await legend.getByRole('button',{name:/^Select asset SPMO /}).click();assert.equal(await treemap.getByRole('button',{name:/^Select SPMO /}).getAttribute('aria-pressed'),'true');await page.getByRole('button',{name:'View investment assets ›',exact:true}).click();await page.getByRole('button',{name:'Go back',exact:true}).click();await treemap.waitFor();assert.equal(await legend.getByRole('button',{name:/^Select asset SPMO /}).getAttribute('aria-pressed'),'true');
  await btn('Performance',page.getByRole('group',{name:'Account investment section'})).click();
  const carousel=page.getByRole('region',{name:'Asset performance carousel'});
  await carousel.waitFor();
