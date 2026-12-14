@@ -1,3 +1,8 @@
+# AXIS V3.0 RC3 — Compact investment account holdings and performance cards
+
+- Holdings keeps the existing allocation chart; compact clickable ticker and allocation percentage legend replaces detailed asset rows. Closed positions remain behind a fold.
+- Performance tab shows horizontally swipeable active-asset cards with navigation arrows, allocation/gain/name sorting, lifetime trading P/L, open-position return, calendar-day flow-adjusted 1D/7D/30D trading gains, average cost, units, recorded-price date and 30-day price sparkline. Price freshness and missing-history qualifications are explicit. No changes to Dashboard, financial records, encryption or synchronization.
+
 # AXIS V3.0 RC2 — Guided validation and recovery
 
 - One read-only validation center for integrity, annual and owner splits, category reconciliation and budget arithmetic; optional private CSV.
