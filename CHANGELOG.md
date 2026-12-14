@@ -1,3 +1,11 @@
+# AXIS V4.0 — Quick answers, advanced tools
+
+- Activity list: filtered income, net spending and net balance at a glance, visible search, expandable date/account/category filters, and direct budget/insight shortcuts. Calendar, category map, advanced filters, bulk edits and transaction history preserved.
+- Accounts: instant name/type/owner search, auto-expanded matching groups without changing group totals, statement reconciliation shortcut; existing group structure and growth calculation retained.
+- Investments: price update and compact counter remain at the top, with permanent Asset prices, all assets/tools and trade links across all tabs. Quick account comparison marks unavailable history and carried-forward quotes; a compact coverage warning links to details. Existing account treemap and performance carousel remain.
+- More: direct advanced portfolio, price, risk and net worth report entry; existing reports, planning, automation, data, backup and appearance tools retained. Dashboard, financial engine, vault, sync and schema unchanged.
+- Fix prior browser test navigation to price settings by making the control reachable on every investment tab. Verify mock quote updates, filtering and navigation in regression tests.
+
 # AXIS V3.0 RC5 — One-tap asset price refresh
 
 - Put a compact Update prices control at the top of all Investments tabs. Save valid quotes automatically, no approval or scrolling. Counter shows actual new/replaced saved observations / all active asset symbols; progress indicates checked targets. Unchanged or unavailable quotes do not inflate the saved count. Startup automatic refresh retains its existing eligibility rules.
