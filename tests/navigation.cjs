@@ -9,12 +9,12 @@ app.setState=patch=>Object.assign(app.state,patch);
 const nodes=x=>x&&typeof x==='object'?[x,...(x.children||[]).flatMap(nodes)]:[];
 const txt=x=>x&&typeof x==='object'?(x.children||[]).map(txt).join(' '):typeof x==='string'?x:'';
 const tree=app.settings(),buttons=nodes(tree).filter(n=>n.tag==='button'&&n.props.className==='v6-row');
-assert.equal(buttons.length,15);
+assert.equal(buttons.length,13);
 for(const name of ['Reports & planning','Accounts & activity','Data & security','Preferences'])assert(txt(tree).includes(name));
-for(const name of ['Portfolio tools','Asset prices','Net worth history','Risk & strategy'])assert(txt(tree).includes(name));assert(!txt(tree).includes('Optional breakdowns on Home'));
+for(const name of ['Portfolio tools','Asset prices'])assert(txt(tree).includes(name));assert(!txt(tree).includes('Optional breakdowns on Home'));
 buttons.forEach(x=>x.props.onClick());
-assert.deepEqual(calls.map(c=>c[0]),['analytics','budget','plan','analytics','portfolioTools','valuations','investments','accountTools','categoryTools','review','dataHealth','exchangePage','sync','backupTools','appearance']);
-assert.equal(calls[0][1].analyticsTab,'insights');assert.equal(calls[9][1].autoTab,'center');
+assert.deepEqual(calls.map(c=>c[0]),['analytics','budget','plan','portfolioTools','valuations','accountTools','categoryTools','review','dataHealth','exchangePage','sync','backupTools','appearance']);
+assert.equal(calls[0][1].analyticsTab,'insights');assert.equal(calls[7][1].autoTab,'center');
 app.state.page='analytics';
 app.state.analyticsTab='compare';
 let report=app.analytics();assert(txt(report).includes('Compare periods')||txt(report).includes('Compare'));
@@ -30,3 +30,5 @@ app.state.page='analytics';app.state.analyticsTab='trends';report=app.analytics(
 console.log('PASS goals/projections, statement reconciliation and financial trends screen');
 
 {const p=Object.create(window.FolioApp.prototype);p.state={data:window.FolioEmpty(),page:'accounts'};p.backStack=[];p.forwardStack=[];p.routeSnapshot=()=>({values:p.state});let route;p.navigateRoute=x=>route=x;global.localStorage={getItem:k=>k==='axis-activity-view'?'calendar':null};p.go('transactions');assert.equal(route.activityView,'calendar');p.go('transactions',{activityView:'list',activityAccount:'a'});assert.equal(route.activityView,'list');assert.equal(route.activityAccount,'a');console.log('PASS RC1 Activity preference on normal navigation; explicit drilldown preserved');}
+
+assert(!txt(tree).includes('Net worth history'));assert(!txt(tree).includes('Risk & strategy'));console.log('PASS single canonical routes for wealth and risk');
