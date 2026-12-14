@@ -60,3 +60,11 @@ const f=window.FolioLedgerTest.axis24Simulate(1000,100,1,[0,5,10]);assert.equal(
 assert.deepEqual(window.FolioLedgerTest.axis24CashScenario([{date:'2025-01-01',value:100},{date:'2025-01-02',value:80}],30).map(p=>p.value),[100,81]);
 console.log('PASS V2.4 scenario math and Insights chart availability');
 }
+
+{
+const d=structuredClone(s),today=new Date(),asOf=new Date(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())).toISOString().slice(0,10),ago=n=>C.shift(asOf,-n);
+d.transactions=[];d.classificationMetadata.records=[];
+for(const [i,day] of [120,110,85,60,50,40,10].entries()){const id='plot'+i;d.transactions.push(t(id,ago(day),'expense','a',i===6?200:50,'Home'));d.classificationMetadata.records.push({transaction_id:id,category:'Home',subcategory:'Rent',activity_type:'Expense',activity_category:'Home',activity_subcategory:'Rent'});}
+app.state={data:d,analyticsTab:'insights'};const page=app.analytics(),labels=nodes(page).filter(n=>n.tag==='svg').map(n=>n.props['aria-label']);assert(labels.includes('Recent versus usual financial activity'));assert(labels.includes('Net expense changes by category'));assert(labels.includes('Unusual gross expense versus historical median'));assert(nodes(page).some(n=>n.props.className==='donut-wrap'));
+window.AxisInvestment=require('../investment.js');app.state={data:d,planTab:'simulator'};const sim=app.plan();assert(txt(sim).includes('Financial simulator'));assert(nodes(sim).some(n=>n.props['aria-label']==='Hypothetical investment growth'));assert(nodes(sim).some(n=>n.props['aria-label']==='Cash flow sensitivity'));console.log('PASS actual Insights chart rendering and simulator chart rendering');
+}
