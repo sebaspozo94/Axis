@@ -1,3 +1,11 @@
+# AXIS V4.6 — Consistency and simplification (candidate)
+
+- Shared YTD/Lifetime earnings and investment-growth calculation and labels in Dashboard (unchanged), Accounts, account details and Investments account summaries; short-term 1D/7D trading gains explicitly distinguished.
+- Insights shows one period at a time: last 30 days, month-to-date or completed months. Preserve deep reports and navigation state; remove redundant comparison lines and duplicate wealth/risk Settings routes.
+- Consolidate investment-income and fee detail into one panel; preserve all recorded income attribution and advanced tools.
+- Scope personal-loan count to selected owner. Keep historical/closed account access and approved financial data, schema, Dashboard and sync unchanged.
+- Whole-app route audit in AUDIT.md; regression and browser validation required before release.
+
 # AXIS V4.2 — Personal insights (combined V4.2–V4.5 release candidate)
 
 - Focused, Balanced and Detailed review sensitivity presets saved on the current device; cash shortfall and report discrepancy signals are never filtered. Balanced retains V4.1 defaults. Detailed lowers budget and change thresholds; Focused raises them and limits unusual expense signals to $100 or more. Full reports remain accessible.
