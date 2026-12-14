@@ -37,6 +37,21 @@ if(opt.method==='PUT'){attempted++;const body=JSON.parse(opt.body);assert.equal(
 if(url.includes('/contents/'))return response({type:'file',sha,size:Buffer.byteLength(JSON.stringify(row))});
 if(url.includes('/git/blobs/'))return response(row);throw Error('Unexpected endpoint');};
 let recovered=await S.run(changed,meta,persist);assert.equal(attempted,1);assert.equal(recovered.meta.sha,sha);assert.deepEqual(await S.open(row,meta),changed);
+let testPath='',testWrites=0,testDeletes=0;
+global.fetch=async(url,opt={})=>{if(url.endsWith('/repos/example/private-vault'))return response({id:123,private:true,visibility:'private',default_branch:'main'});
+if(opt.method==='PUT'){testPath=url;assert.match(url,/axis-sync-test-[0-9a-f]{24}\.txt$/);assert(!url.includes('financial-vault'));assert.equal(Buffer.from(JSON.parse(opt.body).content,'base64').toString(),'AXIS write permission test. No financial information.\n');testWrites++;return response({content:{sha:'c'.repeat(40)}});}
+if(opt.method==='DELETE'){assert.equal(url,testPath);assert.equal(JSON.parse(opt.body).sha,'c'.repeat(40));testDeletes++;return response({});}throw Error('Unexpected endpoint');};
+assert.deepEqual(await S.testWrite(opts),{cleaned:true});assert.equal(testWrites,1);assert.equal(testDeletes,1);
+global.fetch=async(url,opt={})=>{if(url.endsWith('/repos/example/private-vault'))return response({id:123,private:true,visibility:'private',default_branch:'main'});
+if(opt.method==='PUT')return new Response(JSON.stringify({message:'Bad credentials'}),{status:401,headers:{'x-github-request-id':'AB12:CD34'}});
+throw Error('Unexpected endpoint');};
+await assert.rejects(S.testWrite(opts),/HTTP 401.*Bad credentials.*AB12:CD34/);
+let initial;
+global.fetch=async(url,opt={})=>{if(url.endsWith('/repos/example/private-vault'))return response({id:123,private:true,visibility:'private',default_branch:'main'});
+if(opt.method==='PUT'){initial=JSON.parse(Buffer.from(JSON.parse(opt.body).content,'base64'));return response({content:{sha:'d'.repeat(40)}});}
+if(url.includes('/contents/'))return new Response('',{status:404});throw Error('Unexpected endpoint');};
+const created=await S.connect({...opts,phrase:'test passphrase at least sixteen',mode:'publish'},ledger,null,persist);assert.equal(initial.envelope.format,2);assert.equal(created.meta.format,2);assert.deepEqual(await S.open(initial,created.meta),ledger);
+console.log('PASS write probe isolation and cleanup, HTTP diagnostics, compressed initial publish');
 console.log('PASS read-only connection test, transient read retry, verified interrupted upload');
 console.log('PASS lossless gzip, legacy AES-GCM, authenticated version and revision, corruption rejection, explicit cloud upgrade, second-device adoption, compressed edits and rollback guard');
 })().catch(e=>{console.error(e);process.exitCode=1;});

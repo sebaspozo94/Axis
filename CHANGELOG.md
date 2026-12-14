@@ -1,3 +1,9 @@
+# AXIS V2.0.3 — Write diagnostics and smaller first upload
+
+- Explicit, confirmed write test creates and deletes a random non-financial file on the private default branch; never touches the financial vault. Reports cleanup failures.
+- Include HTTP status, recognized GitHub error messages, request ID when exposed, and encrypted upload request size. Do not display arbitrary API response content or secrets.
+- Newly created vaults use existing authenticated gzip format when supported; existing vaults are unchanged. All current devices should support format 2 (V2.0.1+).
+
 # AXIS V2.0.2 — GitHub synchronization diagnostics
 
 - Read-only connection test checks the private repository, default branch and vault presence; does not establish write access or publish data.
