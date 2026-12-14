@@ -35,3 +35,11 @@ console.log('PASS actual ledger account boundaries, delayed transfers, in-kind t
 assert.equal(I.xirr([{date:'2025-01-01',amount:100},{date:'2026-01-01',amount:-110}]),null);
 assert.equal(I.benchmark([{symbol:'VTI',date:'2024-12-31',price:100},{symbol:'VTI',date:'2025-01-31',observed:'2025-01-01',price:110}],'VTI',['2024-12-31','2025-01-31']).return,null);
 console.log('PASS stale source timestamp and reversed IRR cash-flow guards');
+
+{
+const p={holdings:[{symbol:'A',value:600},{symbol:'B',value:400}],cash:200,cashByAccount:{a:200},value:1200,coverage:{missing:0,stale:0}},q=T.axis23Risk(p,[{symbol:'A',weight:50},{symbol:'B',weight:50}],{showTargets:true,shock:20});
+assert.equal(q.topOne,60);assert.equal(q.topThree,100);near(q.effective,1/.52);assert.equal(q.impact,-200);assert.equal(q.stressValue,1000);assert.equal(q.drift.find(x=>x.symbol==='A').dollars,-100);assert.equal(q.drift.find(x=>x.symbol==='B').dollars,100);
+assert.equal(T.axis23Risk({...p,coverage:{missing:0,stale:1}},[{symbol:'A',weight:100}],{showTargets:true}).validTargets,false);
+assert.equal(T.axis23Risk(p,[],{showTargets:false}).drift.length,0);assert.equal(JSON.stringify(s),before);
+app.state.intelTab='risk';assert(txt(app.investments()).includes('Portfolio risk'));assert(txt(app.investments()).includes('Market stress test'));console.log('PASS V2.3 concentration, allocation targets, stress test and risk UI');
+}

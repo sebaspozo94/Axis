@@ -52,3 +52,11 @@ assert.equal(q.from,'2025-04-01');assert.equal(q.to,'2025-04-30');assert.equal(q
 assert.equal(T.axis22Insights(d,{householdOwner:'Claudia'},'2025-05-01').ready,false);assert.equal(T.axis22Insights(d,{},'2025-05-01').now.expense,680);assert.equal(JSON.stringify(d),before22);
 app.state={data:d,analyticsTab:'insights'};assert(txt(app.analytics()).includes('Financial pulse'));assert(txt(app.analytics()).includes('Unusual expenses'));console.log('PASS V2.2 matched windows, owner scope, reimbursement netting, insufficient history, unusual expenses and immutable ledger');
 }
+
+{
+app.state={data:s,analyticsTab:'insights'};
+const page25=app.analytics();assert(txt(page25).includes('Financial pulse'));assert(nodes(page25).some(n=>n.tag==='svg'||n.props.className==='donut-wrap')||txt(page25).includes('No positive net category expenses'));
+const f=window.FolioLedgerTest.axis24Simulate(1000,100,1,[0,5,10]);assert.equal(f.contributions,1200);assert.equal(f.series[0].end,2200);assert(f.series[2].end>f.series[1].end);assert.throws(()=>window.FolioLedgerTest.axis24Simulate(1000,-1,1,[0]));
+assert.deepEqual(window.FolioLedgerTest.axis24CashScenario([{date:'2025-01-01',value:100},{date:'2025-01-02',value:80}],30).map(p=>p.value),[100,81]);
+console.log('PASS V2.4 scenario math and Insights chart availability');
+}
