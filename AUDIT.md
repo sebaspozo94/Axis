@@ -1,3 +1,9 @@
+# AXIS V4.1 — follow-up audit
+
+V4.0 deployed successfully and passed core regression checks. Chromium desktop smoke passed, but mobile WebKit timed out at mocked quote refresh. V4.1 tests disable scheduled automatic refresh before configuring synthetic provider credentials, retain manual refresh assertions and give enough time for request timeout handling. This isolates manual refresh from a possible background timer race; it does not prove the cause of the earlier failure.
+
+Insights previously presented multiple analyses without ordering what to investigate first. V4.1 groups the highest-priority observations and exposes matching calendar-month progress, with explicit date and coverage caveats. Thresholds are descriptive review rules, not predictions or personalized financial advice. The approved Dashboard and underlying calculations remain untouched.
+
 # AXIS V4.0 — Usability audit
 
 Source audit baseline RC5 78bb86a87739e3449be79e5aeba89f4d72b17281. Approach: progressive disclosure and task-oriented navigation; preserve approved Dashboard and every existing analysis/management workflow.

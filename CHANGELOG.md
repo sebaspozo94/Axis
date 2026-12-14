@@ -1,3 +1,9 @@
+# AXIS V4.1 — Actionable financial intelligence
+
+- Reports → Insights starts with a compact prioritized list of actionable observations, using existing cash forecasts, report consistency, budget limits, unusual spending and spending change calculations. Each links to its underlying review screen; no automated actions.
+- Add month-to-date progress against the same number of completed days last month, with exact date ranges, income, net spending and savings comparisons. Withhold comparison when recorded coverage is insufficient. Keep all previous reports.
+- Activity filter scope includes movement type; shortcuts preserve the owner and use the selected starting month for budget review. No financial schema, core engine, Dashboard or sync changes.
+
 # AXIS V4.0 — Quick answers, advanced tools
 
 - Activity list: filtered income, net spending and net balance at a glance, visible search, expandable date/account/category filters, and direct budget/insight shortcuts. Calendar, category map, advanced filters, bulk edits and transaction history preserved.
