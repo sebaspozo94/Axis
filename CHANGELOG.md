@@ -1,3 +1,9 @@
+# AXIS V2.0.2 — GitHub synchronization diagnostics
+
+- Read-only connection test checks the private repository, default branch and vault presence; does not establish write access or publish data.
+- Stage-specific progress and network errors; 180-second upload timeout; one retry for transient reads. Interrupted writes are checked against the exact encrypted envelope before one retry; conflicts and missing existing vaults remain blocked.
+- Preserve non-secret connection settings after failure and avoid resetting the form unless sync succeeds. Credentials are not saved as drafts. Existing vault format and financial calculations unchanged.
+
 # AXIS V2.0.1 — Lossless cloud compression
 
 - Optional, explicit cloud sync upgrade: gzip serialized ledger before AES-GCM encryption, with authenticated format version. Read original and compressed formats; keep existing merge, validation, revision and SHA checks. Require compatible browsers and all devices updated before upgrade.

@@ -22,5 +22,21 @@ let changed={...ledger,transactions:[...ledger.transactions,{id:'new',date:'2026
 other=await S.run(changed,other.meta,persist);assert.equal(writes,2);assert.equal(row.envelope.format,2);assert.deepEqual(await S.open(row,meta),changed);
 const adopted=await S.run(ledger,r.meta,persist);assert.deepEqual(adopted.data,changed);assert.equal(adopted.meta.format,2);
 row={revision:4,envelope:await S.seal(changed,{...meta,format:1},4)};sha='f'.repeat(40);await assert.rejects(S.run(changed,adopted.meta,persist),/older format/);assert.equal(writes,2);assert.equal(JSON.stringify(ledger),before);
+// Connection checks and ambiguous write recovery, using only mock GitHub responses.
+let attempted=0,networkReads=0,readOnlyWrites=0;
+const response=x=>new Response(JSON.stringify(x),{status:200});
+const opts={owner:'example',repo:'private-vault',token:'github_pat_test'};
+global.fetch=async(url,opt={})=>{if(opt.method==='PUT'){readOnlyWrites++;throw Error('Unexpected write');}
+if(url.endsWith('/repos/example/private-vault')){if(networkReads++===0)throw new TypeError('offline');return response({id:123,private:true,visibility:'private',default_branch:'main'});}
+if(url.includes('/branches/'))return response({name:'main'});
+if(url.includes('/contents/'))return new Response('',{status:404});throw Error('Unexpected endpoint');};
+assert.deepEqual(await S.testConnection(opts),{branch:'main',exists:false,push:true});assert.equal(readOnlyWrites,0);assert.equal(networkReads,2);
+row={revision:1,envelope:v1};sha=meta.sha;
+global.fetch=async(url,opt={})=>{if(url.endsWith('/repos/example/private-vault'))return response({id:123,private:true,visibility:'private',default_branch:'main'});
+if(opt.method==='PUT'){attempted++;const body=JSON.parse(opt.body);assert.equal(body.sha,sha);row=JSON.parse(Buffer.from(body.content,'base64'));sha='b'.repeat(40);throw new TypeError('response lost after commit');}
+if(url.includes('/contents/'))return response({type:'file',sha,size:Buffer.byteLength(JSON.stringify(row))});
+if(url.includes('/git/blobs/'))return response(row);throw Error('Unexpected endpoint');};
+let recovered=await S.run(changed,meta,persist);assert.equal(attempted,1);assert.equal(recovered.meta.sha,sha);assert.deepEqual(await S.open(row,meta),changed);
+console.log('PASS read-only connection test, transient read retry, verified interrupted upload');
 console.log('PASS lossless gzip, legacy AES-GCM, authenticated version and revision, corruption rejection, explicit cloud upgrade, second-device adoption, compressed edits and rollback guard');
 })().catch(e=>{console.error(e);process.exitCode=1;});
