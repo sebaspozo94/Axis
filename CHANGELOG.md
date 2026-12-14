@@ -1,3 +1,10 @@
+# AXIS V3.0 RC2 — Guided validation and recovery
+
+- One read-only validation center for integrity, annual and owner splits, category reconciliation and budget arithmetic; optional private CSV.
+- Verify encrypted backup without restoring or syncing; compare contents with active ledger and reject incorrect passwords.
+- Add browser smoke workflow and tests for independent device edits and conflicting edits; real private ledger and iPhone checks remain outstanding.
+- No Dashboard, financial engine, sync, vault format or schema changes.
+
 # AXIS V3.0 RC1 — Consolidation and audit
 
 - Fix ordinary Activity entry preference, open Insights and Review center by default, expose inherited owner scope on applicable planning/review views.
