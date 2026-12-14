@@ -1,3 +1,21 @@
+# AXIS V4.6 — Consistency and simplification (candidate)
+
+- Shared YTD/Lifetime earnings and investment-growth calculation and labels in Dashboard (unchanged), Accounts, account details and Investments account summaries; short-term 1D/7D trading gains explicitly distinguished.
+- Insights shows one period at a time: last 30 days, month-to-date or completed months. Preserve deep reports and navigation state; remove redundant comparison lines and duplicate wealth/risk Settings routes.
+- Consolidate investment-income and fee detail into one panel; preserve all recorded income attribution and advanced tools.
+- Scope personal-loan count to selected owner. Keep historical/closed account access and approved financial data, schema, Dashboard and sync unchanged.
+- Whole-app route audit in AUDIT.md; regression and browser validation required before release.
+
+# AXIS V4.2 — Personal insights (combined V4.2–V4.5 release candidate)
+
+- Focused, Balanced and Detailed review sensitivity presets saved on the current device; cash shortfall and report discrepancy signals are never filtered. Balanced retains V4.1 defaults. Detailed lowers budget and change thresholds; Focused raises them and limits unusual expense signals to $100 or more. Full reports remain accessible.
+- Explicit On/Off price preference with pending-save feedback; prevent a price refresh from starting while the preference is being persisted. Browser test now verifies the actual saved preference and manual refresh.
+- Planning → Savings goals: single planning horizon selector (3, 6, 12 or 24 months), remaining funding and monthly amount per goal; completed goals grouped separately, missing links and overlapping linked accounts explicitly flagged. No target dates or automatic transfers are created.
+- Investments → Performance: recorded income breakdown by type, source account and month for the existing selected period; CSV includes all recorded receipts in scope. Uses the performance report's attribution rules and checks totals against it. No additional financial transactions or forecast yields.
+- Reports → Insights: compact completed-month review with income, net spending, savings rate, prior-month differences when sufficient recorded history exists, and direct links to activity, budget and period comparison. Current partial month remains in the existing progress panel. Repeated period/owner comparisons reuse bounded, date- and dataset-keyed cache entries; no new stored financial data.
+- Keep strict CSP intact: browser test waits for visible persisted-setting confirmation instead of eval-based polling, which WebKit blocked. Quote mocking remains isolated; live provider behavior is not established by synthetic tests.
+- No ledger, encrypted vault format, Dashboard, or synchronization changes. Candidate must pass regression and mobile browser checks before merging.
+
 # AXIS V4.1 — Actionable financial intelligence
 
 - Reports → Insights starts with a compact prioritized list of actionable observations, using existing cash forecasts, report consistency, budget limits, unusual spending and spending change calculations. Each links to its underlying review screen; no automated actions.
