@@ -52,3 +52,19 @@ assert.equal(q.from,'2025-04-01');assert.equal(q.to,'2025-04-30');assert.equal(q
 assert.equal(T.axis22Insights(d,{householdOwner:'Claudia'},'2025-05-01').ready,false);assert.equal(T.axis22Insights(d,{},'2025-05-01').now.expense,680);assert.equal(JSON.stringify(d),before22);
 app.state={data:d,analyticsTab:'insights'};assert(txt(app.analytics()).includes('Financial pulse'));assert(txt(app.analytics()).includes('Unusual expenses'));console.log('PASS V2.2 matched windows, owner scope, reimbursement netting, insufficient history, unusual expenses and immutable ledger');
 }
+
+{
+app.state={data:s,analyticsTab:'insights'};
+const page25=app.analytics();assert(txt(page25).includes('Financial pulse'));assert(nodes(page25).some(n=>n.tag==='svg'||n.props.className==='donut-wrap')||txt(page25).includes('No positive net category expenses'));
+const f=window.FolioLedgerTest.axis24Simulate(1000,100,1,[0,5,10]);assert.equal(f.contributions,1200);assert.equal(f.series[0].end,2200);assert(f.series[2].end>f.series[1].end);assert.throws(()=>window.FolioLedgerTest.axis24Simulate(1000,-1,1,[0]));
+assert.deepEqual(window.FolioLedgerTest.axis24CashScenario([{date:'2025-01-01',value:100},{date:'2025-01-02',value:80}],30).map(p=>p.value),[100,81]);
+console.log('PASS V2.4 scenario math and Insights chart availability');
+}
+
+{
+const d=structuredClone(s),today=new Date(),asOf=new Date(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())).toISOString().slice(0,10),ago=n=>C.shift(asOf,-n);
+d.transactions=[];d.classificationMetadata.records=[];
+for(const [i,day] of [120,110,85,60,50,40,10].entries()){const id='plot'+i;d.transactions.push(t(id,ago(day),'expense','a',i===6?200:50,'Home'));d.classificationMetadata.records.push({transaction_id:id,category:'Home',subcategory:'Rent',activity_type:'Expense',activity_category:'Home',activity_subcategory:'Rent'});}
+app.state={data:d,analyticsTab:'insights'};const page=app.analytics(),labels=nodes(page).filter(n=>n.tag==='svg').map(n=>n.props['aria-label']);assert(labels.includes('Recent versus usual financial activity'));assert(labels.includes('Net expense changes by category'));assert(labels.includes('Unusual gross expense versus historical median'));assert(nodes(page).some(n=>n.props.className==='donut-wrap'));
+window.AxisInvestment=require('../investment.js');app.state={data:d,planTab:'simulator'};const sim=app.plan();assert(txt(sim).includes('Financial simulator'));assert(nodes(sim).some(n=>n.props['aria-label']==='Hypothetical investment growth'));assert(nodes(sim).some(n=>n.props['aria-label']==='Cash flow sensitivity'));console.log('PASS actual Insights chart rendering and simulator chart rendering');
+}

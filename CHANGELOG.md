@@ -1,3 +1,19 @@
+# AXIS V2.5 — Advanced review automation
+
+- Review center consolidates existing budget, cash, duplicate, classification, unusual expense and recurrence signals. Past scheduled movements are compared with exact recorded amounts, account/direction and a three-day window; ambiguous and unmatched occurrences remain review-only. No autoposting, bank access or background notifications.
+
+# AXIS V2.4 — Financial simulator
+
+- Planning → Simulator: editable starting capital, monthly contributions, horizon and three constant-return scenarios, plus 90-day scheduled cash flow sensitivity. Actual ledger is read-only; assumptions are hypothetical, not predictions.
+
+# AXIS V2.3 — Portfolio strategy & risk
+
+- Investments → Risk & strategy: ticker concentration, effective positions, portfolio-wide target drift, uniform market shock and historical estimated period-end drawdown when valuation coverage is adequate. No trade execution or look-through data; no tax or fee modelling.
+
+# AXIS V2.2.1 — Insights charts
+
+- Add actual SVG comparisons and category-change bars, a spending concentration ring and unusual-amount comparison plots. Existing Insights numbers and drilldowns remain.
+
 # AXIS V2.2 — Personal financial intelligence
 
 - Reports → Insights: last 30 completed days against the preceding 90 days normalized to 30; suppress comparison when scope begins inside baseline or any baseline window has no activity. Owner filter follows existing report scope.
