@@ -1,3 +1,8 @@
+# AXIS V3.0 RC5 — One-tap asset price refresh
+
+- Put a compact Update prices control at the top of all Investments tabs. Save valid quotes automatically, no approval or scrolling. Counter shows actual new/replaced saved observations / all active asset symbols; progress indicates checked targets. Unchanged or unavailable quotes do not inflate the saved count. Startup automatic refresh retains its existing eligibility rules.
+- Asset prices retains per-symbol results (saved, already recorded, unavailable or skipped), quote dates, previous prices, settings and manual entry. Keep refresh status across navigation. Preserve validated historical dates, cooldown, active-asset scope, concurrency checks, and encrypted synchronization. No financial schema or Dashboard changes.
+
 # AXIS V3.0 RC4 — Interactive holdings selection
 
 - Account holdings treemap/pie and compact legend share a toggleable selection, without navigating away. Explicit View investment assets button opens the existing account-scoped portfolio tools. Performance carousel and asset detail links remain unchanged. Preserve investment tabs and selection on Back/Forward; reset on fresh navigation. No financial data or Dashboard changes.
