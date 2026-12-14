@@ -1,3 +1,9 @@
+# AXIS V2.0.1 — Lossless cloud compression
+
+- Optional, explicit cloud sync upgrade: gzip serialized ledger before AES-GCM encryption, with authenticated format version. Read original and compressed formats; keep existing merge, validation, revision and SHA checks. Require compatible browsers and all devices updated before upgrade.
+- Estimate original and compressed envelope sizes locally. No network access or changes when estimating. No automatic conversion on update; local encrypted vault and backups remain original format. Preserve every ledger field, historical record, account, schedule and classification.
+- Tests cover gzip round-trip, authenticated encryption, legacy reading, corrupt data, explicit same-revision upgrade, old-format rollback detection, second-device adoption and subsequent compressed writes using mocked GitHub API. Live device migration still requires user verification.
+
 # AXIS V2.0 — Audit and optimization foundation
 
 - Reuse chronological transaction ordering and transfer subsets across read-only ledger calculations. Ledger order and financial formulas unchanged. Reuse a single loan-account set per classified breakdown; avoid redundant legacy category resolution in hierarchy mode.

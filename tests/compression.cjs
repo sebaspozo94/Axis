@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),C=require('../compression.js'),crypto=require('node:crypto').webcrypto;
+global.crypto=crypto;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const ledger={accounts:[{id:'a',name:'Savings — café',opening:1000,owner:'Example'}],transactions:Array.from({length:1500},(_,i)=>({id:'t'+i,date:'2026-01-01',type:'expense',account:'a',amount:i+.01,note:'Recurring description — café'})),holdings:[],targets:[],budgets:[],goals:[],cashFlowSchedules:[],classificationMetadata:{records:Array.from({length:1500},(_,i)=>({transaction_id:'t'+i,category:'Home',activity_type:'Expense',activity_subcategory:'Rent'}))}};
+global.window={AxisCompression:C,FolioLedgerTest:{validate:s=>assert(Array.isArray(s.transactions))},FolioEmpty:()=>({accounts:[],transactions:[],holdings:[],targets:[],budgets:[],goals:[]})};
+require('../sync.js');const S=window.FolioSync,raw=Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64'),salt=Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64'),uid='github:123:main',meta={provider:'github',owner:'example',repo:'private-vault',token:'github_pat_test',branch:'main',raw,salt,uid,rev:1,sha:'a'.repeat(40),base:structuredClone(ledger)};
+(async()=>{
+const before=JSON.stringify(ledger),plain=enc.encode(before),gz=await C.pack(plain);
+assert.equal(dec.decode(await C.unpack(gz)),before);assert(gz.byteLength<plain.byteLength*.3);assert((await C.estimate(ledger)).compressedBytes<(await C.estimate(ledger)).legacyBytes);await assert.rejects(C.unpack(new Uint8Array([1,2,3])));
+const v1=await S.seal(ledger,meta,1),v2=await S.seal(ledger,{...meta,format:2},2);assert.equal(v1.format,1);assert.equal(v2.format,2);assert.deepEqual(await S.open({revision:1,envelope:v1},meta),ledger);assert.deepEqual(await S.open({revision:2,envelope:v2},meta),ledger);assert(v2.cipher.length<v1.cipher.length*.3);
+await assert.rejects(S.open({revision:2,envelope:{...v2,format:1}},meta),/decrypt/);await assert.rejects(S.open({revision:3,envelope:v2},meta),/decrypt/);const corrupt=Buffer.from(v2.cipher,'base64');corrupt[5]^=1;await assert.rejects(S.open({revision:2,envelope:{...v2,cipher:corrupt.toString('base64')}},meta),/decrypt/);
+let row={revision:1,envelope:v1},sha=meta.sha,writes=0,saved=null;
+global.fetch=async (url,opt={})=>{const response=x=>new Response(JSON.stringify(x),{status:200,headers:{'Content-Type':'application/json'}});if(url.endsWith('/repos/example/private-vault'))return response({id:123,private:true,visibility:'private',default_branch:'main'});
+if(opt.method==='PUT'){const body=JSON.parse(opt.body);assert.equal(body.sha,sha);row=JSON.parse(Buffer.from(body.content,'base64'));sha=String(++writes+1).padStart(40,'0');return response({content:{sha}});}
+if(url.includes('/contents/'))return response({type:'file',sha,size:Buffer.byteLength(JSON.stringify(row))});
+if(url.includes('/git/blobs/'))return response(row);throw Error('Unexpected endpoint');};
+const persist=async(data,m)=>{saved={data,m:structuredClone(m)};};
+let r=await S.run(ledger,meta,persist);assert.equal(writes,0);assert.equal(r.meta.format,undefined);
+r=await S.run(ledger,meta,persist,{upgrade:true});assert.equal(writes,1);assert.equal(row.revision,2);assert.equal(row.envelope.format,2);assert.equal(saved.m.format,2);assert.deepEqual(r.data,ledger);assert.deepEqual(await S.open(row,meta),ledger);
+let other=await S.run(ledger,meta,persist);assert.equal(writes,1);assert.equal(other.meta.format,2);assert.deepEqual(other.data,ledger);
+let changed={...ledger,transactions:[...ledger.transactions,{id:'new',date:'2026-01-02',account:'a',type:'income',amount:5}]};
+other=await S.run(changed,other.meta,persist);assert.equal(writes,2);assert.equal(row.envelope.format,2);assert.deepEqual(await S.open(row,meta),changed);
+const adopted=await S.run(ledger,r.meta,persist);assert.deepEqual(adopted.data,changed);assert.equal(adopted.meta.format,2);
+row={revision:4,envelope:await S.seal(changed,{...meta,format:1},4)};sha='f'.repeat(40);await assert.rejects(S.run(changed,adopted.meta,persist),/older format/);assert.equal(writes,2);assert.equal(JSON.stringify(ledger),before);
+console.log('PASS lossless gzip, legacy AES-GCM, authenticated version and revision, corruption rejection, explicit cloud upgrade, second-device adoption, compressed edits and rollback guard');
+})().catch(e=>{console.error(e);process.exitCode=1;});
