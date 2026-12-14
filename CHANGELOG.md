@@ -1,3 +1,10 @@
+# AXIS V2.1 — Everyday Activity UX
+
+- Remember the explicitly chosen List or Calendar view on this device across reloads. Existing account/category drilldowns and filter behavior are unchanged.
+- Add current-month, current-year and all-date shortcuts to the list, preserving other active filters.
+- Start an activity from the selected calendar day with its date prefilled; existing classification, validation and save path remain intact.
+- No Dashboard, ledger, encrypted vault, sync or migration changes.
+
 # AXIS V2.0.3 — Write diagnostics and smaller first upload
 
 - Explicit, confirmed write test creates and deletes a random non-financial file on the private default branch; never touches the financial vault. Reports cleanup failures.
