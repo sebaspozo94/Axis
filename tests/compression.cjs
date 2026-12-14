@@ -51,6 +51,9 @@ global.fetch=async(url,opt={})=>{if(url.endsWith('/repos/example/private-vault')
 if(opt.method==='PUT'){initial=JSON.parse(Buffer.from(JSON.parse(opt.body).content,'base64'));return response({content:{sha:'d'.repeat(40)}});}
 if(url.includes('/contents/'))return new Response('',{status:404});throw Error('Unexpected endpoint');};
 const created=await S.connect({...opts,phrase:'test passphrase at least sixteen',mode:'publish'},ledger,null,persist);assert.equal(initial.envelope.format,2);assert.equal(created.meta.format,2);assert.deepEqual(await S.open(initial,created.meta),ledger);
+// Two devices independently edit the same base, then reconcile; conflicting edits must not persist.
+const base=structuredClone(ledger),left=structuredClone(base),right=structuredClone(base);left.transactions[0].amount=11;right.transactions[1].amount=22;const merged=S.merge(base,left,right);assert.equal(merged.transactions[0].amount,11);assert.equal(merged.transactions[1].amount,22);right.transactions[0].amount=33;assert.throws(()=>S.merge(base,left,right),/conflict/i);assert.equal(base.transactions[0].amount,ledger.transactions[0].amount);
+console.log('PASS independent device edits and same-record conflict preservation');
 console.log('PASS write probe isolation and cleanup, HTTP diagnostics, compressed initial publish');
 console.log('PASS read-only connection test, transient read retry, verified interrupted upload');
 console.log('PASS lossless gzip, legacy AES-GCM, authenticated version and revision, corruption rejection, explicit cloud upgrade, second-device adoption, compressed edits and rollback guard');
