@@ -1,4 +1,4 @@
-# AXIS V2.0 — Personal Finance
+# AXIS V3.0 RC1 — Personal Finance
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
 
@@ -7,7 +7,7 @@ AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics
 2. Create a new repository named `Axis`. For standard free GitHub Pages hosting, choose Public for application code only. Keep the existing data repository private; never upload plain financial JSON, passwords or access tokens to the application repository.
 3. Extract the ZIP and upload the application files directly to the repository root, then commit to `main`.
 4. In repository Settings → Pages, choose Deploy from a branch → main → / (root), then Save. Use the published URL shown in Pages settings after deployment.
-5. Open the published app in Safari while online. Confirm the wordmark is AXIS. and the version is V2.0. The new path may reuse browser storage if the origin is the same, but installed web apps can use separate storage. Do not initialize a new vault or import older data over a working vault unnecessarily.
+5. Open the published app in Safari while online. Confirm the wordmark is AXIS. and the version is V3.0 RC1. The new path may reuse browser storage if the origin is the same, but installed web apps can use separate storage. Do not initialize a new vault or import older data over a working vault unnecessarily.
 6. If the app has no current data, reconnect to the original private encrypted sync repository using the existing credentials and encryption phrase, or restore a fresh encrypted backup. Confirm balances, the most recent transactions, and synchronization before retiring the old site. Do not clear website data.
 
 ## Compatibility
@@ -30,3 +30,7 @@ Settings → Database health → Run integrity & storage audit. The audit is rea
 
 ## V2.0.1: lossless cloud compression
 Update every device before enabling this optional upgrade. In Settings → Synchronization, estimate the compressed size, export an encrypted backup, sync all devices, then explicitly enable compressed sync. Cloud format 2 authenticates the format version in AES-GCM associated data and compresses JSON before encryption. New clients read both formats; older clients cannot read format 2. Local vault, encrypted backups and transaction exports remain unchanged. No automatic conversion on install. The 25 MiB cloud envelope limit remains; decompressed data is bounded at 128 MiB.
+
+## V3.0 release candidate
+
+Existing installation: reopen the deployed app while online and confirm V3.0 RC1. Do not clear storage or reconnect a working vault. Reports opens Insights, Reconciliation & automation opens Review center, and applicable planning/review pages show the owner scope. Use Database health → Report consistency for read-only report comparisons. See AUDIT.md for release gates; RC1 is not yet a verified stable release on the private ledger.
