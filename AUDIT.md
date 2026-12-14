@@ -1,3 +1,18 @@
+# AXIS V4.0 — Usability audit
+
+Source audit baseline RC5 78bb86a87739e3449be79e5aeba89f4d72b17281. Approach: progressive disclosure and task-oriented navigation; preserve approved Dashboard and every existing analysis/management workflow.
+
+| User question | RC5 friction | V4.0 change |
+|---|---|---|
+| What happened during my selected period? | Activity requires scrolling through filters before seeing records. No list totals. | Compact filtered totals, visible search, expandable secondary filters. Calendar remains as before. |
+| Where is a particular account? | Multiple collapsed groups; need to know account type. | Search by name/type/owner; matching groups expand, full group totals unchanged. |
+| Which balances have been reconciled? | Statement checks buried under More. | Direct statement reconciliation from Accounts. Count identifies absent reconciliation dates, not incorrect balances. |
+| How are investments doing? | Daily/weekly gains could display zero for unavailable history, and total did not mark carried quotes. | Existing comparison marks unavailable values and carried endpoints; compact coverage note where needed. |
+| Can I manage prices from a risk or performance view? | Asset prices link only on Accounts tab; RC5 browser test timed out. | Persistent links to price settings and deeper asset tools on every investment tab. |
+| Where do I investigate? | More omitted direct portfolio/price/wealth destinations. | Grouped advanced routes; reports and automation retained. |
+
+No user ledger inspected. All new results are derived locally. No claim of measured performance improvements or complete user acceptance. Synthetic regression and browser checks are the release verification; live provider, private ledger and iPhone validation remain separate.
+
 # AXIS V3.0 RC2 — local validation and recovery rehearsal
 
 RC2 adds a single read-only validation screen in Database health. It compares annual, owner and budget totals, detects ledger integrity issues, and localizes summary/detail differences by year and owner. It does not resolve bookkeeping semantics or verify bank statements. The CSV is user-initiated and contains potentially private discrepancy amounts and owner labels.

@@ -1,4 +1,4 @@
-# AXIS V3.0 RC2 — Personal Finance
+# AXIS V4.0 — Personal Finance
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
 
@@ -7,7 +7,7 @@ AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics
 2. Create a new repository named `Axis`. For standard free GitHub Pages hosting, choose Public for application code only. Keep the existing data repository private; never upload plain financial JSON, passwords or access tokens to the application repository.
 3. Extract the ZIP and upload the application files directly to the repository root, then commit to `main`.
 4. In repository Settings → Pages, choose Deploy from a branch → main → / (root), then Save. Use the published URL shown in Pages settings after deployment.
-5. Open the published app in Safari while online. Confirm the wordmark is AXIS. and the version is V3.0 RC2. The new path may reuse browser storage if the origin is the same, but installed web apps can use separate storage. Do not initialize a new vault or import older data over a working vault unnecessarily.
+5. Open the published app in Safari while online. Confirm the wordmark is AXIS. and the version is V4.0. The new path may reuse browser storage if the origin is the same, but installed web apps can use separate storage. Do not initialize a new vault or import older data over a working vault unnecessarily.
 6. If the app has no current data, reconnect to the original private encrypted sync repository using the existing credentials and encryption phrase, or restore a fresh encrypted backup. Confirm balances, the most recent transactions, and synchronization before retiring the old site. Do not clear website data.
 
 ## Compatibility
@@ -33,8 +33,12 @@ Update every device before enabling this optional upgrade. In Settings → Synch
 
 ## V3.0 release candidate
 
-Existing installation: reopen the deployed app while online and confirm V3.0 RC2. Do not clear storage or reconnect a working vault. Reports opens Insights, Reconciliation & automation opens Review center, and applicable planning/review pages show the owner scope. Use Database health → Report consistency for read-only report comparisons. See AUDIT.md for release gates; RC1 is not yet a verified stable release on the private ledger.
+Existing installation: reopen the deployed app while online and confirm V4.0. Do not clear storage or reconnect a working vault. Reports opens Insights, Reconciliation & automation opens Review center, and applicable planning/review pages show the owner scope. Use Database health → Report consistency for read-only report comparisons. See AUDIT.md for release gates; RC1 is not yet a verified stable release on the private ledger.
 
 ## RC2 guided validation
 
 Settings → Database health → Run complete validation. Expand annual/owner differences or privately download the optional CSV. Review any nonzero results rather than changing data automatically. Settings → Vault & backups → Verify encrypted backup checks a backup without restoring it. Use the original local vault password, not the GitHub token or sync phrase. Current device and live cross-device checks remain manual.
+
+## V4.0 quick and advanced navigation
+
+Dashboard remains unchanged. Activity shows filtered list totals and search, with date/account/category filters expandable. Accounts has name/type/owner search; group totals retain their full scope. Investments provides one-tap price updates and permanent shortcuts to asset prices, portfolio tools and trades. More organizes deeper reports, investment tools, planning, automation, data and preferences. No migration or token reset is required.
