@@ -1,7 +1,9 @@
-# AXIS V4.2 — Personal insights (release candidate)
+# AXIS V4.2 — Personal insights (combined V4.2–V4.4 release candidate)
 
 - Focused, Balanced and Detailed review sensitivity presets saved on the current device; cash shortfall and report discrepancy signals are never filtered. Balanced retains V4.1 defaults. Detailed lowers budget and change thresholds; Focused raises them and limits unusual expense signals to $100 or more. Full reports remain accessible.
 - Explicit On/Off price preference with pending-save feedback; prevent a price refresh from starting while the preference is being persisted. Browser test now verifies the actual saved preference and manual refresh.
+- Planning → Savings goals: single planning horizon selector (3, 6, 12 or 24 months), remaining funding and monthly amount per goal; completed goals grouped separately, missing links and overlapping linked accounts explicitly flagged. No target dates or automatic transfers are created.
+- Investments → Performance: recorded income breakdown by type, source account and month for the existing selected period; CSV includes all recorded receipts in scope. Uses the performance report's attribution rules and checks totals against it. No additional financial transactions or forecast yields.
 - No ledger, encrypted vault format, Dashboard, or synchronization changes. Candidate must pass regression and mobile browser checks before merging.
 
 # AXIS V4.1 — Actionable financial intelligence
