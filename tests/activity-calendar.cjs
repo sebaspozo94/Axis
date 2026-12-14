@@ -37,3 +37,18 @@ const prefs21=new Map();global.localStorage={getItem:k=>prefs21.get(k)||null,set
 app.state={data:s,...z,activityView:'calendar'};let draft21;app.open=(...args)=>{draft21=args};let view21=app.transactions();const add21=nodes(view21).find(n=>txt(n)==='Add activity on 2025-01-05'&&n.tag==='button');assert(add21);add21.props.onClick();assert.deepEqual(draft21,['transactions',null,{type:'expense',date:'2025-01-05'}]);
 nodes(view21).find(n=>n.tag==='button'&&txt(n)==='List').props.onClick();assert.equal(prefs21.get('axis-activity-view'),'list');view21=app.transactions();const all21=nodes(view21).find(n=>n.tag==='button'&&txt(n)==='All dates');assert(all21);all21.props.onClick();assert.equal(app.state.activityYear,'all');assert.equal(app.state.activityMonth,'all');view21=app.transactions();nodes(view21).find(n=>n.tag==='button'&&txt(n)==='Calendar').props.onClick();assert.equal(prefs21.get('axis-activity-view'),'calendar');assert.equal(JSON.stringify(s),before);console.log('PASS V2.1 activity view preference, date shortcuts and calendar entry draft');
 }
+
+{
+const d=structuredClone(s);d.transactions=[];d.classificationMetadata.records=[];
+function add22(id,date,type,amount,cat,sub,account='a',rawType='expense',rawCat=cat){d.transactions.push(t(id,date,rawType,account,amount,rawCat));d.classificationMetadata.records.push({transaction_id:id,activity_type:type,activity_category:cat,activity_subcategory:sub,category:rawCat,subcategory:sub});}
+for(const [i,date] of ['2025-01-01','2025-01-10','2025-02-05','2025-03-01','2025-03-15','2025-03-25'].entries())add22('old'+i,date,'Expense',50,'Home','Rent');
+add22('new','2025-04-05','Expense',200,'Home','Rent');
+add22('pay','2025-04-07','Income',1000,'Employment','Main Employment','a','income');
+add22('refund','2025-04-08','Other Movement',20,'Reimbursements','Home','a','income','Refund / reimbursement · Home');
+add22('other','2025-04-09','Expense',500,'Home','Rent','c');
+add22('today','2025-05-01','Expense',900,'Home','Rent');
+const before22=JSON.stringify(d),q=T.axis22Insights(d,{householdOwner:'Sebastian'},'2025-05-01');
+assert.equal(q.from,'2025-04-01');assert.equal(q.to,'2025-04-30');assert.equal(q.ready,true);assert.equal(q.now.income,1000);assert.equal(q.now.expense,180);assert.equal(q.now.savings,820);assert.equal(q.avg.expense,100);assert.equal(q.changes[0].delta,80);assert.equal(q.top[0].share,100);assert.equal(q.unusual.length,1);assert.equal(q.unusual[0].id,'new');assert.equal(q.unusual[0].median,50);
+assert.equal(T.axis22Insights(d,{householdOwner:'Claudia'},'2025-05-01').ready,false);assert.equal(T.axis22Insights(d,{},'2025-05-01').now.expense,680);assert.equal(JSON.stringify(d),before22);
+app.state={data:d,analyticsTab:'insights'};assert(txt(app.analytics()).includes('Financial pulse'));assert(txt(app.analytics()).includes('Unusual expenses'));console.log('PASS V2.2 matched windows, owner scope, reimbursement netting, insufficient history, unusual expenses and immutable ledger');
+}

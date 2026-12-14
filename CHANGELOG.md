@@ -1,3 +1,9 @@
+# AXIS V2.2 — Personal financial intelligence
+
+- Reports → Insights: last 30 completed days against the preceding 90 days normalized to 30; suppress comparison when scope begins inside baseline or any baseline window has no activity. Owner filter follows existing report scope.
+- Rank net category changes and positive spending concentration, link to underlying Activity filters; flag unusual gross expenses using at least five prior observations, twice median and $50 difference. These are review signals, not fraud or savings predictions.
+- Local, read-only calculations with bounded existing report cache; no ledger, Dashboard, sync, encryption or schema changes.
+
 # AXIS V2.1 — Everyday Activity UX
 
 - Remember the explicitly chosen List or Calendar view on this device across reloads. Existing account/category drilldowns and filter behavior are unchanged.
