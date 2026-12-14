@@ -1,3 +1,28 @@
+# AXIS V4.6 — whole-app consistency and simplification audit
+
+Baseline: V4.2–V4.5 candidate 6a9a11290cebee00e15767f39b733d09e22b1188, both regression and browser checks passed. Review method: inspect route registry, effective screen implementations (including prototype overrides), period and scope calculations, links and persisted preferences; keep approved Dashboard as presentation reference. No user vault inspected or changed.
+
+| Screen / capability | Finding and disposition |
+| --- | --- |
+| Dashboard / net worth / allocation | Approved layout untouched. Balance change, earnings and trading performance are distinct; retain distribution, history and clearing. |
+| Accounts / account detail | Lifetime growth previously disagreed with Dashboard's YTD preference. Reuse v113DashboardReturns, identical period labels, group ordering, visibility and owner scope. Archived/closed accounts retain access; loan count scoped by owner. |
+| Investment accounts / holdings / assets | Same selected growth period for balance summaries. Keep 1D/7D trading-only comparisons explicitly labeled, treemap selection, asset carousel and detailed historic trading metrics. |
+| Investments / performance / income | Remove duplicate income total; retain income by kind/source/month, fees, return methodology and CSV. Performance dates independent of quick-balance display preference and clearly labeled. |
+| Allocation / risk / portfolio tools | Maintain advanced allocations, targets, benchmarks and risk scenarios; remove duplicate risk entry from Settings. Portfolio tools remain for maintenance and asset history. |
+| Asset prices | One-tap refresh at top of Investments, separate detailed provider settings and coverage. No duplicate approval step; unchanged quotes not counted as new records. |
+| Activity / list / calendar / category map | Maintain one filtered activity scope, explicit date range, quick totals, details, edit/bulk actions, loans and reimbursement filtering. Calendar and list are alternate views, not independent ledgers. |
+| Budget / health | Retain monthly, rolling 365-day and YTD limits with explicit annual scaling; health concerns liquidity and runway, not an additional budget. |
+| Reports / Insights | Consolidate 30-day, matched MTD and completed-month summaries into a single period selector; only selected view rendered. Remove repeated baseline savings line. Priorities remain based on their own defined review windows. |
+| Reports / trends / spending / compare / wealth | Preserve distinct questions: historical series, category/travel detail, selected period comparison, net worth attribution. Wealth reachable from Reports, not redundant Settings entry. |
+| Planning / calendar / goals / projection / simulator | Keep confirmed schedules and cash forecast distinct from historical activity; goal funding scenarios separate from investment simulations; retain all original controls. |
+| Loans | Keep principal accounting and consolidated loan screen, no income or expense duplication. |
+| Account management / categories / rules | Preserve add/merge/archive, classification, review and manual edit; contextual links lead to shared screens. |
+| Reconciliation / automation / data health | Retain statements, duplicate suggestions, consistency diagnostics and review; read-only until confirmed actions. |
+| Import/export / sync / encrypted backups | Preserve file exchange versus encrypted recovery distinction, diagnostics, backup verification, undo and explicit destructive confirmations. |
+| Appearance / preferences | One shared growth-display period for Dashboard and account summaries, independent chart horizon. Preserve themes and chart style. |
+
+Remaining deliberate repetitions: a balance is visible both in a summary and its drilldown, contextual shortcuts connect screens, and comparison periods are explicit. These are navigational context rather than redundant same-screen analytics. No claim that real-device visual QA or actual user data has been verified. Full candidate must pass regression and mobile browser checks before deployment.
+
 # AXIS V4.1 — follow-up audit
 
 V4.0 deployed successfully and passed core regression checks. Chromium desktop smoke passed, but mobile WebKit timed out at mocked quote refresh. V4.1 tests disable scheduled automatic refresh before configuring synthetic provider credentials, retain manual refresh assertions and give enough time for request timeout handling. This isolates manual refresh from a possible background timer race; it does not prove the cause of the earlier failure.
