@@ -1,3 +1,10 @@
+# AXIS V2.0 — Audit and optimization foundation
+
+- Reuse chronological transaction ordering and transfer subsets across read-only ledger calculations. Ledger order and financial formulas unchanged. Reuse a single loan-account set per classified breakdown; avoid redundant legacy category resolution in hierarchy mode.
+- Bound shared report memoization to 32 entries per ledger state (least recently used). Reuse calendar month summaries across day selection; changed filters or a new ledger state invalidate results. Remove unused recurring-expense and calendar-agenda computations.
+- Add opt-in, read-only integrity and storage diagnostics to Database health. Counts duplicate IDs, missing/orphan metadata, invalid classifications and references, ownership and invalid schedule references, future records, ledger clearing arithmetic and estimated encrypted sync envelope size. Warn at 85% of existing 25 MiB cap. This is not bank statement verification.
+- No Dashboard layout or financial schema changes. Existing encryption, recovery and sync protocols retained. Full mobile browser, cross-device and source-layer consolidation remain audit follow-ups. Do not remove old page implementations without tracing their wrapper dependencies.
+
 # AXIS V1.5.1 — Activity calendar
 
 - Activity has List and Calendar views with shared account, owner, category, subcategory, movement type and advanced search filters. Calendar uses a single selected month; switching back to List retains the month and filters.

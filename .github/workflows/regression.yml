@@ -2,7 +2,7 @@ name: AXIS regression checks
 on:
   pull_request:
   push:
-    branches: [main, axis-v1.1-reliability, axis-v1.2.1-budget-health, axis-v1.3-investment-intelligence, axis-v1.4-cash-flow, axis-v1.5-automation, axis-v1.5.1-activity-calendar]
+    branches: [main, axis-v1.1-reliability, axis-v1.2.1-budget-health, axis-v1.3-investment-intelligence, axis-v1.4-cash-flow, axis-v1.5-automation, axis-v1.5.1-activity-calendar, axis-v2.0-audit]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,3 +32,5 @@ jobs:
           node tests/automation.cjs
 
           node tests/activity-calendar.cjs
+
+          node tests/audit.cjs

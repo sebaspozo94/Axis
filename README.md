@@ -1,4 +1,4 @@
-# AXIS V1.5.1 — Personal Finance
+# AXIS V2.0 — Personal Finance
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
 
@@ -7,7 +7,7 @@ AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics
 2. Create a new repository named `Axis`. For standard free GitHub Pages hosting, choose Public for application code only. Keep the existing data repository private; never upload plain financial JSON, passwords or access tokens to the application repository.
 3. Extract the ZIP and upload the application files directly to the repository root, then commit to `main`.
 4. In repository Settings → Pages, choose Deploy from a branch → main → / (root), then Save. Use the published URL shown in Pages settings after deployment.
-5. Open the published app in Safari while online. Confirm the wordmark is AXIS. and the version is V1.5.1. The new path may reuse browser storage if the origin is the same, but installed web apps can use separate storage. Do not initialize a new vault or import older data over a working vault unnecessarily.
+5. Open the published app in Safari while online. Confirm the wordmark is AXIS. and the version is V2.0. The new path may reuse browser storage if the origin is the same, but installed web apps can use separate storage. Do not initialize a new vault or import older data over a working vault unnecessarily.
 6. If the app has no current data, reconnect to the original private encrypted sync repository using the existing credentials and encryption phrase, or restore a fresh encrypted backup. Confirm balances, the most recent transactions, and synchronization before retiring the old site. Do not clear website data.
 
 ## Compatibility
@@ -24,3 +24,6 @@ Review tools run locally when opened. Statement CSV requires date, description a
 
 ## Activity calendar
 Activity → Calendar shows filtered daily income less net expenses, including matching reimbursements. Other movements remain visible but are not counted as income or expenses. Switch to List for the full selected month; account/category/subcategory filters are shared.
+
+## Integrity and storage audit
+Settings → Database health → Run integrity & storage audit. The audit is read-only and estimates encrypted sync size against the existing 25 MiB limit. At 85% utilization a warning appears. Keep encrypted backups; do not delete history to recover space. No storage format migration in V2.0.
