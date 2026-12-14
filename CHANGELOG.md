@@ -1,3 +1,12 @@
+# AXIS V3.0 RC1 — Consolidation and audit
+
+- Fix ordinary Activity entry preference, open Insights and Review center by default, expose inherited owner scope on applicable planning/review views.
+- Improve new charts with visible values, date-proportional time spacing, expandable exact endpoints and empty-series guards.
+- Prevent incomplete target adjustment calculations; improve schedule matching boundary guards and index candidates.
+- Add read-only report consistency diagnostics and flag discrepancies in Insights. Shared financial formulas and the Dashboard remain unchanged.
+- Reuse bounded cached calculations and loan-ID sets; no data migration, sync, encryption, backup or schema changes.
+- Release candidate pending private-ledger review and live mobile/desktop testing.
+
 # AXIS V2.5 — Advanced review automation
 
 - Review center consolidates existing budget, cash, duplicate, classification, unusual expense and recurrence signals. Past scheduled movements are compared with exact recorded amounts, account/direction and a three-day window; ambiguous and unmatched occurrences remain review-only. No autoposting, bank access or background notifications.
