@@ -1,3 +1,7 @@
+# AXIS V3.0 RC4 — Interactive holdings selection
+
+- Account holdings treemap/pie and compact legend share a toggleable selection, without navigating away. Explicit View investment assets button opens the existing account-scoped portfolio tools. Performance carousel and asset detail links remain unchanged. Preserve investment tabs and selection on Back/Forward; reset on fresh navigation. No financial data or Dashboard changes.
+
 # AXIS V3.0 RC3 — Compact investment account holdings and performance cards
 
 - Holdings keeps the existing allocation chart; compact clickable ticker and allocation percentage legend replaces detailed asset rows. Closed positions remain behind a fold.
