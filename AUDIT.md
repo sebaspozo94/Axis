@@ -1,3 +1,7 @@
+# V7.9 UI release criteria
+
+Explicit user-approved change to Dashboard Distribution only; other Dashboard balance and growth calculations unchanged. Shared cards preserve historical valuation cutoff, signed liabilities, account scope and price-staleness labels. New navigation retains previous tools. No private data modifications. Merge only after exact-head regression and desktop/mobile browser checks pass.
+
 # V7.8 release candidate
 
 Audit snapshots record new committed activity changes, not past edits or all internal bookkeeping fields. Initial import is a baseline. Full portable export includes history, but earlier special migration routes may require encrypted backup for complete transfer. No automatic reimbursement linking. Broad legacy UI modularization and live iPhone/private ledger/structural sync testing remain outstanding. Update all devices before editing or syncing. Require exact-head regression and browser checks before merge.

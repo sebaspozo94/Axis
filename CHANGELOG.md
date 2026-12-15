@@ -1,3 +1,10 @@
+# AXIS V7.9 — Shared carousels and consolidated Investments (candidate)
+
+- Replace only Dashboard Distribution legends with separate asset and liability account carousels linked to chart selection.
+- Use the shared Portfolio asset cards in Accounts → Asset growth and historical allocation. Show daily trading P/L, lifetime growth, realized and unrealized gains, attributed earnings and recorded-price trend. Historical cards use selected valuation date; positive cash is shown separately without invented returns.
+- Consolidate four investment tabs and separate portfolio navigation into Accounts, Portfolio and Analysis. Keep historical allocation, detailed asset/group history, risk, targets, tools and existing deep links accessible. No financial records or schemas changed.
+- Add unit and desktop/mobile browser coverage for new navigation and selection.
+
 # AXIS V7.8 — Activity audit and reimbursement review (candidate)
 
 - Capture before/after transaction snapshots on successful local saves, including edits, deletion, new entries, and undo; track selected classification fields. No automated price audit. Initial imported history is excluded; no historical edits invented.
