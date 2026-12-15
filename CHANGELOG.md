@@ -1,3 +1,11 @@
+# AXIS V7.0 — Local vault protection (candidate)
+
+- Reject competing stale-tab writes using atomic IndexedDB comparison before save; no ledger format migration.
+- Require fresh encrypted recovery point for reset and restore; block replacement if sync is connected or checkpoint fails.
+- Stop automatic sync after unsuccessful local save; validate backup envelope before password derivation; clarify export feedback.
+- Add desktop/mobile shared-storage stale-tab and forced recovery test. Existing clients must be updated before multi-tab editing.
+- Dashboard, financial calculations, classifications and GitHub-only hosting unchanged.
+
 # AXIS V5.1 — Interactive budget breakdown
 
 - Use the Reports category palette and selectable donut/legend in classified budgets. One legend shows net spending, period limit and limit usage; selection reveals remaining/over-limit, reimbursements, subcategories and explicit actions.

@@ -1,4 +1,4 @@
-# AXIS V4.0 — Personal Finance
+# AXIS V7.0 — Personal Finance
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
 
@@ -46,3 +46,6 @@ Dashboard remains unchanged. Activity shows filtered list totals and search, wit
 ## Release workflow
 
 Prepare all related changes, including app release, HTML asset version, service-worker cache, and tests, in a single commit or a dedicated staging branch. Do not publish intermediate file-by-file changes to `main`. Run syntax and financial regression checks plus desktop Chromium and mobile WebKit smoke checks before merging a release pull request. Verify the final Pages deployment against the same commit. Superseded checks on the same branch are cancelled. Version tests compare the app release against the HTML title and cache rather than duplicating a manually maintained expected version. Test-only maintenance need not change the visible version. GitHub Pages currently publishes from the production branch; the staging workflow is a release procedure, not a server-side deployment gate. Never clear the user's vault to resolve a release problem.
+ 
+## V7.0 protection release
+Update every device and close old AXIS tabs before editing. Local encrypted writes now compare the previously opened encrypted record inside the same IndexedDB transaction; a stale tab is rejected instead of overwriting a newer copy. Reload that tab before retrying an edit. Legacy clients do not enforce this guard. Reset and restore require a fresh encrypted recovery point; if the point cannot be saved, replacement is blocked. Backup files remain compatible; no ledger migration or automatic deletion is introduced. This is the first maturity phase, not completion of the entire V7 roadmap.
