@@ -1,6 +1,6 @@
 // Only static application assets are cached. The encrypted vault lives in IndexedDB.
-const CACHE='axis-app-v7-7';
-const ASSETS=['./index.html','./app.js?v=axis-7.7','./automation.js?v=axis-7.7','./cashflow.js?v=axis-7.7','./investment.js?v=axis-7.7','./finance.js?v=axis-7.7','./v7.js?v=axis-7.7','./reliability.js?v=axis-7.7','./vault.js?v=axis-7.7','./compression.js?v=axis-7.7','./sync.js?v=axis-7.7','./manifest.webmanifest?v=axis-7.7','./icon-192.png','./icon-512.png'];
+const CACHE='axis-app-v7-8';
+const ASSETS=['./index.html','./app.js?v=axis-7.8','./activity-audit.js?v=axis-7.8','./automation.js?v=axis-7.8','./cashflow.js?v=axis-7.8','./investment.js?v=axis-7.8','./finance.js?v=axis-7.8','./v7.js?v=axis-7.8','./reliability.js?v=axis-7.8','./vault.js?v=axis-7.8','./compression.js?v=axis-7.8','./sync.js?v=axis-7.8','./manifest.webmanifest?v=axis-7.8','./icon-192.png','./icon-512.png'];
 const STATIC=new Set(ASSETS.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('axis-app-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

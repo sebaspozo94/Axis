@@ -65,3 +65,7 @@ console.log('PASS write probe isolation and cleanup, HTTP diagnostics, compresse
 console.log('PASS read-only connection test, transient read retry, verified interrupted upload');
 console.log('PASS lossless gzip, legacy AES-GCM, authenticated version and revision, corruption rejection, explicit cloud upgrade, second-device adoption, compressed edits and rollback guard');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+{window.AxisActivityAudit=require('../activity-audit.js');const b={accounts:[],transactions:[],holdings:[],targets:[],budgets:[],goals:[]},t={id:'t',type:'expense',date:'2026-12-01',amount:20,account:'a',category:'Home'},at='2026-12-14T00:00:00Z',l=window.AxisActivityAudit.record(b,{...b,transactions:[t]},{at,makeId:()=> 'left'}),r=window.AxisActivityAudit.record(b,{...b,transactions:[{...t,id:'other'}]},{at,makeId:()=> 'right'});const m=S.merge(b,l,r);assert.equal(m.activityAudit.length,2);assert.equal(m.transactions.length,2);console.log('PASS independent encrypted audit entries merge without history loss');}
+
+{const b=structuredClone(ledger),l=structuredClone(b),r=structuredClone(b);b.classificationMetadata.records[1].linked_purchase_id='t0';l.classificationMetadata.records[1].linked_purchase_id='t0';r.classificationMetadata.records[1].linked_purchase_id='t0';l.transactions[0].amount=20;r.transactions[0].amount=21;assert.equal(S.mergePlan(b,l,r).conflicts[0].canResolve,false);console.log('PASS linked original expense conflict blocked');}
