@@ -1,3 +1,10 @@
+# AXIS V7.8 — Activity audit and reimbursement review (candidate)
+
+- Capture before/after transaction snapshots on successful local saves, including edits, deletion, new entries, and undo; track selected classification fields. No automated price audit. Initial imported history is excluded; no historical edits invented.
+- Preserve encrypted audit history in backup and merge concurrent event IDs; retain history in full portable exports and compatible imports. Full portable exports are plaintext.
+- Add activity detail history and Database Health → History, including deleted records. Add explicit same-owner/category reimbursement suggestions with partial payment capacity and stale review protection.
+- Separate pure history and reimbursement logic into activity-audit.js. Add unit and synchronization tests. Existing Dashboard and financial calculations unchanged.
+
 # AXIS V7.7 — Statement history and financial explanations (candidate)
 
 - Preserve statement verification history and recheck previous statement dates; surface transfer clearing pairs in Accounts.

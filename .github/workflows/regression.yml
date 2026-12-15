@@ -38,4 +38,5 @@ jobs:
 
           node tests/audit.cjs
 
+          node tests/activity-audit.cjs
           node tests/compression.cjs

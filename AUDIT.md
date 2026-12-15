@@ -1,3 +1,7 @@
+# V7.8 release candidate
+
+Audit snapshots record new committed activity changes, not past edits or all internal bookkeeping fields. Initial import is a baseline. Full portable export includes history, but earlier special migration routes may require encrypted backup for complete transfer. No automatic reimbursement linking. Broad legacy UI modularization and live iPhone/private ledger/structural sync testing remain outstanding. Update all devices before editing or syncing. Require exact-head regression and browser checks before merge.
+
 # V7.7 follow-up
 
 Statement history starts from the last existing verification and new verified dates; no older history invented. Budget history uses current monthly limits, not unknown prior settings. Essential coverage uses recorded purpose metadata and gross expenses; ratios withheld for incomplete classification. Duplicate draft is not a transaction. Investment bridge includes a residual for basis transfers and cash effects. All changes preserve Dashboard and existing history. Remaining roadmap items include larger module refactor, dedicated transaction edit audit, additional matching workflows and real-device/private-ledger validation.
