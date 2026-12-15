@@ -1,3 +1,10 @@
+# AXIS V7.6 — Guarded conflict review and saved views (candidate)
+
+- Add device-local encrypted named activity views (up to five), with save, restore and delete controls; not synced or backed up.
+- Read-only sync conflict preview and explicit local/remote choice for ordinary cash records with paired classification metadata when hierarchy is unchanged. Reject stale review, incomplete choices, structural and concurrent trade conflicts. Require fresh encrypted checkpoint before applying.
+- Add mocked GitHub conflict and stale review tests, persistent filter browser tests and Chromium offline vault reload test.
+- Existing dashboard, database and GitHub-only hosting unchanged. Broader architectural cleanup, actual iPhone/private ledger checks and remaining advanced roadmap items are not claimed complete.
+
 # AXIS V7.5 — Maturity release candidate
 
 - Protection: coordinate queued vault writes/sync across updated tabs where Web Locks is supported, show local revision, pending local changes, backup preparation/verification and sync diagnostics. Preserve conflict safeguards.
