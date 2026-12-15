@@ -1,3 +1,7 @@
+# V7.7 follow-up
+
+Statement history starts from the last existing verification and new verified dates; no older history invented. Budget history uses current monthly limits, not unknown prior settings. Essential coverage uses recorded purpose metadata and gross expenses; ratios withheld for incomplete classification. Duplicate draft is not a transaction. Investment bridge includes a residual for basis transfers and cash effects. All changes preserve Dashboard and existing history. Remaining roadmap items include larger module refactor, dedicated transaction edit audit, additional matching workflows and real-device/private-ledger validation.
+
 # V7.6 follow-up — release criteria
 
 V7.5 baseline abcee565. Targeted gap closure: encrypted persistent filters, guarded record-level conflict workflow and offline synthetic browser coverage. Do not merge before exact-head regression and browser checks succeed. Structural and investment conflicts are intentionally manual; real iPhone, live private sync and private-ledger tests remain outstanding, as do broader UI/refactoring proposals.
