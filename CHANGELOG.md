@@ -1,3 +1,11 @@
+# AXIS V7.7 — Statement history and financial explanations (candidate)
+
+- Preserve statement verification history and recheck previous statement dates; surface transfer clearing pairs in Accounts.
+- Duplicate ordinary classified cash activity as an unsaved new draft; no copied IDs, links or historical audit fields.
+- Add historical budget comparison against current limits and essential cash coverage using explicit recorded spending purposes, with incomplete-coverage guards.
+- Show selected-period realized/unrealized P/L changes, attributed income, separate fees and a visible residual in investment performance.
+- Keep calculation helpers in finance/investment modules. Actual bank statements, private ledger and physical-device checks remain manual.
+
 # AXIS V7.6 — Guarded conflict review and saved views (candidate)
 
 - Add device-local encrypted named activity views (up to five), with save, restore and delete controls; not synced or backed up.
