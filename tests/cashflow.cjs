@@ -26,3 +26,5 @@ const txt=x=>x&&typeof x==='object'?(x.children||[]).flat(Infinity).map(txt).joi
 let page=app.plan();assert(txt(page).includes('Cash flow forecast'));assert(txt(page).includes('Financial calendar'));assert(txt(page).includes('Manage schedules'));assert(txt(page).includes('Recurring expense candidates'));assert(!txt(page).includes('PROJECTED VALUE'));
 app.state.planTab='goals';assert(txt(app.plan()).includes('Financial goals'));app.state.planTab='projection';assert(txt(app.plan()).includes('PROJECTED VALUE'));
 console.log('PASS ledger cash scope, optional encrypted sync collection, concurrent schedule conflicts and planning UI');
+
+{const rows=[{id:'out',name:'Bill',kind:'expense',account:'a',amount:120,frequency:'once',start:'2026-01-02',paused:false}],balances={a:100,b:1000};assert.equal(C.forecast(rows,balances,'2026-01-01','2026-01-05',['a','b'],['a','b']).firstShortfall,null);const x=C.accountShortfalls(rows,balances,'2026-01-01','2026-01-05',['a','b'],['a','b']);assert.deepEqual(x,[{account:'a',firstShortfall:'2026-01-02',low:-20,lowDate:'2026-01-02',end:-20}]);console.log('PASS individual account shortfall despite positive household cash');}

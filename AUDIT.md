@@ -1,3 +1,7 @@
+# AXIS V7.5 candidate — maturity scope and verification
+
+Baseline: V7.0 production d1304e59. All six domains receive targeted changes; this is not a claim that every item of the broad roadmap is finished. Existing financial calculations, Dashboard, classifications, encrypted formats and data remain compatible. Review both GitHub checks before merge; confirm Pages for the merge commit. Real iPhone, private data, live cross-device conflicts, offline service worker and broader refactoring still need independent validation. See CHANGELOG for specific implementation.
+
 # AXIS V4.6 — whole-app consistency and simplification audit
 
 Baseline: V4.2–V4.5 candidate 6a9a11290cebee00e15767f39b733d09e22b1188, both regression and browser checks passed. Review method: inspect route registry, effective screen implementations (including prototype overrides), period and scope calculations, links and persisted preferences; keep approved Dashboard as presentation reference. No user vault inspected or changed.
