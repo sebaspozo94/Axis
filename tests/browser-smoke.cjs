@@ -36,7 +36,7 @@ async function smoke(engine,name,viewport){
  await carousel.getByText('2 / 5 · SPHY',{exact:true}).waitFor();
  await carousel.locator('.axis32-slide').nth(1).getByRole('button',{name:'View asset details ›'}).click();
  await text('Price freshness');
- await nav('Investments');await btn('Risk & strategy').click();await text('Portfolio risk');await page.getByRole('img',{name:'Portfolio ticker weights'}).waitFor();
+ await nav('Investments');await btn('Analysis',page.getByRole('group',{name:'Investment section'})).click();await btn('Risk & strategy',page.getByRole('group',{name:'Investment analysis'})).click();await text('Portfolio risk');await page.getByRole('img',{name:'Portfolio ticker weights'}).waitFor();
  await openMore();await page.getByRole('button',{name:/^Goals & planning /}).click();await btn('Simulator').click();await text('Financial simulator');await page.getByRole('img',{name:'Hypothetical investment growth'}).waitFor();assert.equal(await page.getByRole('combobox',{name:'Household owner'}).count(),0);await nav('Accounts');await page.getByRole('combobox',{name:'Household owner'}).selectOption('Sebastian');
  await openMore();await page.getByRole('button',{name:/^Financial checklist & reconciliation /}).click();await text('Financial checklist');await page.locator('.axis49-check').first().waitFor({state:'attached'});
  await openMore();await page.getByRole('button',{name:/^Database health /}).click();await btn('Run complete validation').click();await btn('Download validation summary (CSV)').waitFor();await text('Validation center');
