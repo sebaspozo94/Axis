@@ -1,3 +1,9 @@
+# AXIS V5.0 — Unified category analysis
+
+- Annual, quarterly and monthly trends for income and expenses, including category/subcategory, net totals, partial-period averages and CSV.
+- Theme-consistent category palette; selectable donut segments and legend, amount/share readout and distinct explicit transaction action. Spending concentration uses the same interaction.
+- Preserve expense reimbursement breakdown and savings earnings. No financial data, Dashboard or synchronization changes.
+
 # AXIS V4.9 — Financial checklist and release clarity
 
 - Remove Worth reviewing and sensitivity presets from Insights. Consolidate important items into the linked Financial checklist in Reconciliation; automatic checks and no-detected-issue items separated. No automatic changes.
