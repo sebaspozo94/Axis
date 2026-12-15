@@ -42,3 +42,7 @@ Settings → Database health → Run complete validation. Expand annual/owner di
 ## V4.0 quick and advanced navigation
 
 Dashboard remains unchanged. Activity shows filtered list totals and search, with date/account/category filters expandable. Accounts has name/type/owner search; group totals retain their full scope. Investments provides one-tap price updates and permanent shortcuts to asset prices, portfolio tools and trades. More organizes deeper reports, investment tools, planning, automation, data and preferences. No migration or token reset is required.
+
+## Release workflow
+
+Prepare all related changes, including app release, HTML asset version, service-worker cache, and tests, in a single commit or a dedicated staging branch. Do not publish intermediate file-by-file changes to `main`. Run syntax and financial regression checks plus desktop Chromium and mobile WebKit smoke checks before merging a release pull request. Verify the final Pages deployment against the same commit. Superseded checks on the same branch are cancelled. Version tests compare the app release against the HTML title and cache rather than duplicating a manually maintained expected version. Test-only maintenance need not change the visible version. GitHub Pages currently publishes from the production branch; the staging workflow is a release procedure, not a server-side deployment gate. Never clear the user's vault to resolve a release problem.

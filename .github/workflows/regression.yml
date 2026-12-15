@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, axis-v1.1-reliability, axis-v1.2.1-budget-health, axis-v1.3-investment-intelligence, axis-v1.4-cash-flow, axis-v1.5-automation, axis-v1.5.1-activity-calendar, axis-v2.0-audit, axis-v2.0.1-compression]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -16,7 +19,7 @@ jobs:
           node-version: '22'
       - name: Syntax and financial regression checks
         run: |
-          for f in app.js finance.js v7.js vault.js sync.js sw.js reliability.js investment.js cashflow.js automation.js compression.js; do node --check "$f"; done
+          for f in *.js tests/*.cjs; do node --check "$f"; done
           node tests/reliability.cjs
           node tests/ledger.cjs
 

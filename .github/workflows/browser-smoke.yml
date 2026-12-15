@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -15,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check browser test syntax before installing dependencies
+        run: node --check tests/browser-smoke.cjs
       - name: Install isolated browser test dependencies
         run: |
           npm install --no-save --no-package-lock playwright@1.51.1
