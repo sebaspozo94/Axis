@@ -1,3 +1,7 @@
+# V7.6 follow-up — release criteria
+
+V7.5 baseline abcee565. Targeted gap closure: encrypted persistent filters, guarded record-level conflict workflow and offline synthetic browser coverage. Do not merge before exact-head regression and browser checks succeed. Structural and investment conflicts are intentionally manual; real iPhone, live private sync and private-ledger tests remain outstanding, as do broader UI/refactoring proposals.
+
 # AXIS V7.5 candidate — maturity scope and verification
 
 Baseline: V7.0 production d1304e59. All six domains receive targeted changes; this is not a claim that every item of the broad roadmap is finished. Existing financial calculations, Dashboard, classifications, encrypted formats and data remain compatible. Review both GitHub checks before merge; confirm Pages for the merge commit. Real iPhone, private data, live cross-device conflicts, offline service worker and broader refactoring still need independent validation. See CHANGELOG for specific implementation.
