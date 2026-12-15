@@ -1,4 +1,4 @@
-# AXIS V7.0 — Personal Finance
+# AXIS V7.5 — Personal Finance
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
 
@@ -49,3 +49,6 @@ Prepare all related changes, including app release, HTML asset version, service-
  
 ## V7.0 protection release
 Update every device and close old AXIS tabs before editing. Local encrypted writes now compare the previously opened encrypted record inside the same IndexedDB transaction; a stale tab is rejected instead of overwriting a newer copy. Reload that tab before retrying an edit. Legacy clients do not enforce this guard. Reset and restore require a fresh encrypted recovery point; if the point cannot be saved, replacement is blocked. Backup files remain compatible; no ledger migration or automatic deletion is introduced. This is the first maturity phase, not completion of the entire V7 roadmap.
+ 
+## V7.5 maturity candidate
+Builds on V7.0 without changing the ledger or backup schema. Includes device-local protection status, browser lock coordination where supported, quarterly budgets and wealth attribution, expanded consistency checks, session filter shortcuts, statement verification age and drift, and individual cash account shortfalls. Browser lock support varies; revision checks still guard local writes. Backup timestamps record preparation/verification, not proof that a download was retained. No automatic conflict resolution or financial edits. Update every device before editing. Physical-device and private-ledger validation remain the user's local checks.

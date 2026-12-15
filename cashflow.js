@@ -19,7 +19,7 @@ function expand(r,from,to){if(r.paused||from>to||to<r.start)return [];let i=0;
 }
 function forecast(rows,balances,from,to,scope,availableIds){
  const ids=new Set(scope),known=new Set(availableIds),invalid=rows.filter(r=>!r.paused&&(!known.has(r.account)||r.kind==='transfer'&&!known.has(r.to))),events=[];
- for(const r of rows){if(invalid.includes(r))continue;const a=ids.has(r.account),b=r.kind==='transfer'&&ids.has(r.to);if(!a&&!b)continue;
+ const invalidSet=new Set(invalid);for(const r of rows){if(invalidSet.has(r))continue;const a=ids.has(r.account),b=r.kind==='transfer'&&ids.has(r.to);if(!a&&!b)continue;
   for(const e of expand(r,from,to)){const amount=money(r.amount*(r.kind==='income'?(a?1:0):r.kind==='expense'?(a?-1:0):(b?1:0)-(a?1:0)));events.push({...e,delta:amount});}}
  events.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
  const start=money(scope.reduce((n,k)=>n+(balances[k]||0),0)),byDay=new Map();for(const e of events)byDay.set(e.date,(byDay.get(e.date)||0)+e.delta);
@@ -36,6 +36,7 @@ function candidates(observations,asOf){
   if(!frequency||days(dates.at(-1),asOf)>g*1.7)continue;const last=list.at(-1),amount=money(median(list.map(o=>o.amount))),draft={...last,amount,frequency,start:dates.at(-1),paused:false};delete draft.date;let i=1,next=occurrence(draft,i);while(next<=asOf&&i<100){next=occurrence(draft,++i);}out.push({...draft,start:next,count:dates.length,last:dates.at(-1)});}
  return out.sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
 }
-const api={validDate,shift,days,validate,occurrence,expand,forecast,candidates,kinds,frequencies};
+function accountShortfalls(rows,balances,from,to,scope,availableIds){return [...new Set(scope)].map(account=>{const p=forecast(rows,balances,from,to,[account],availableIds);return {account,firstShortfall:p.firstShortfall,low:p.low,lowDate:p.lowDate,end:p.end};}).filter(p=>p.firstShortfall).sort((a,b)=>a.firstShortfall.localeCompare(b.firstShortfall)||a.low-b.low||a.account.localeCompare(b.account));}
+const api={validDate,shift,days,validate,occurrence,expand,forecast,accountShortfalls,candidates,kinds,frequencies};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.AxisCashFlow=api;
 })(typeof window==='object'?window:globalThis);

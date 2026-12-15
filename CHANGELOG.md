@@ -1,3 +1,12 @@
+# AXIS V7.5 — Maturity release candidate
+
+- Protection: coordinate queued vault writes/sync across updated tabs where Web Locks is supported, show local revision, pending local changes, backup preparation/verification and sync diagnostics. Preserve conflict safeguards.
+- Financial accuracy: quarterly budget and income/expense split checks, wealth attribution residual and arithmetic, historical statement verification drift.
+- Usability: session-only remembered activity filters and reset; account statement search guidance; reconciliation freshness.
+- Intelligence: calendar-quarter budgets and wealth drivers, individual cash shortfall alerts even when combined liquidity is positive.
+- Architecture: shared bounded cache and statement status in finance module; cached projection and account-specific forecast helper in cashflow module.
+- Validation: extend regression and browser tests; no data schema, Dashboard, or hosting changes. Further granular conflict resolution, persistent saved views, broader refactoring and real-device/private-ledger verification remain outstanding.
+
 # AXIS V7.0 — Local vault protection (candidate)
 
 - Reject competing stale-tab writes using atomic IndexedDB comparison before save; no ledger format migration.
