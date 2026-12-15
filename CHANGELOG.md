@@ -1,3 +1,10 @@
+# AXIS V4.9 — Financial checklist and release clarity
+
+- Remove Worth reviewing and sensitivity presets from Insights. Consolidate important items into the linked Financial checklist in Reconciliation; automatic checks and no-detected-issue items separated. No automatic changes.
+- Remove account cash movements from Trends; retain the date- and owner-filtered report in advanced account settings with CSV export.
+- Fix stale V4.1 status-strip label; all visible application release labels use AXIS_RELEASE and tests verify HTML/cache version consistency.
+- Dashboard, financial ledger, schema and sync unchanged.
+
 # AXIS V4.8 — Decision-oriented reports
 
 - Quarterly or annual historical trends, exact calendar-quarter boundaries, preserved period CSV and partial-period flags.

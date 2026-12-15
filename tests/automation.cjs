@@ -31,6 +31,6 @@ const fixture=structuredClone(s);fixture.cashFlowSchedules=[{id:'p1',name:'Payme
 console.log('PASS V2.5 past schedule matching, mutual uniqueness and read-only review');
 }
 
-app.state={data:s,autoTab:'center',householdOwner:'Sebastian'};assert(txt(app.review()).includes('Review center'));assert(txt(app.review()).includes('Scheduled movement review'));assert.equal(JSON.stringify(s),before);console.log('PASS advanced review center UI');
+app.state={data:s,autoTab:'center',householdOwner:'Sebastian'};assert(txt(app.review()).includes('Financial checklist'));assert(txt(app.review()).includes('Scheduled movement review'));assert.equal(JSON.stringify(s),before);console.log('PASS advanced review center UI');
 
 {const d=structuredClone(s);d.transactions=[{id:'edge',date:'2025-01-01',type:'expense',account:'a',amount:90,note:'Same',category:'Home'}];d.cashFlowSchedules=[{id:'a1',name:'A',kind:'expense',account:'a',amount:90,frequency:'once',start:'2024-12-31',paused:false},{id:'a2',name:'B',kind:'expense',account:'a',amount:90,frequency:'once',start:'2025-01-02',paused:false}];const r=T.axis25ScheduleReview(d,{},'2025-01-31');assert.equal(r.length,1);assert.equal(r[0].id,'a2');assert.equal(r[0].status,'ambiguous');console.log('PASS schedule window boundary mutual uniqueness');}
