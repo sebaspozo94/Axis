@@ -1,3 +1,9 @@
+## V8.1 — Asset selection
+
+- Purchases accept existing or new ticker symbols; sales and in-kind transfers select held assets in the source account on the transaction date.
+- Reinvested and direct earnings select recorded assets in the receiving investment account. Existing historical records remain editable; saving rejects unknown selections.
+- No changes to ledger format, Dashboard, or financial formulas.
+
 # AXIS V8.0 — Richer distribution cards and responsiveness (candidate)
 
 - Add account-specific balance/debt changes, investments and cash, net earnings/growth, last activity and statement verification to Dashboard Distribution cards. Retain signed liabilities and chart-linked swipes.
