@@ -2137,7 +2137,7 @@ class Axis58Carousel extends Axis32Carousel{componentDidUpdate(prev){if(this.pro
 /* V6.0 — read-only financial intelligence extensions. */
 function axis60BudgetPace(s,z,x,b,today=iso()){
  if(b.month!==today.slice(0,7)||b.multiplier!==1||!(x.limit>0))return null;
- const days=Number(today.slice(-2)),total=Number(new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7),0)).toISOString().slice(-8,-6)),last=dayShift(b.from,-1),first=dayShift(last.slice(0,7)+'-01',-1).slice(0,7)+'-01',priorFirst=dayShift(first,-1).slice(0,7)+'-01',records=v6Rows(s,z).filter(t=>t.type!=='price'&&t.date<=last),earliest=records.reduce((d,t)=>t.date<d?t.date:d,today),history=earliest<=priorFirst?breakdown(s,records.filter(t=>t.date>=priorFirst)).spent[x.name]/3:null;
+ const days=Number(today.slice(-2)),total=Number(new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7),0)).toISOString().slice(8,10)),last=dayShift(b.from,-1),first=dayShift(last.slice(0,7)+'-01',-1).slice(0,7)+'-01',priorFirst=dayShift(first,-1).slice(0,7)+'-01',records=v6Rows(s,z).filter(t=>t.type!=='price'&&t.date<=last),earliest=records.reduce((d,t)=>t.date<d?t.date:d,today),history=earliest<=priorFirst?breakdown(s,records.filter(t=>t.date>=priorFirst)).spent[x.name]/3:null;
  const projected=money(x.value/days*total),remaining=money(x.limit-x.value);
  return {days,total,projected,remaining,perDay:total>days?money(Math.max(0,remaining)/(total-days)):null,history:Number.isFinite(history)?money(history):earliest<=priorFirst?0:null};
 }
