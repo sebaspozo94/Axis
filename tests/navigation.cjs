@@ -19,14 +19,14 @@ app.state.page='analytics';
 app.state.analyticsTab='compare';
 let report=app.analytics();assert(txt(report).includes('Compare periods')||txt(report).includes('Compare'));
 assert(nodes(report).filter(n=>n.props['aria-label']==='Report section').length===1);
-app.state.analyticsTab='wealth';report=app.analytics();assert(txt(report).includes('Net worth history'));assert(txt(report).includes('Calculate wealth attribution'));assert(!txt(report).includes('Monthly cash flow'));assert(!txt(report).includes('Account balances'));
-assert(txt(app.overviewTools()).includes('Net worth history'));
+app.state.analyticsTab='wealth';report=app.analytics();assert(!txt(report).includes('Net worth history')||txt(report).includes('Net worth history remains on Dashboard'));assert(txt(report).includes('Wealth attribution'));assert(txt(report).includes('Calculate wealth attribution'));assert(!txt(report).includes('Monthly cash flow'));assert(!txt(report).includes('Account balances'));
+assert(txt(app.overviewTools()).includes('Wealth attribution'));
 console.log('PASS grouped Settings routes, canonical report sections, legacy wealth link');
 
 app.state.page='plan';app.state.planTab='goals';let plan=app.plan();assert(txt(plan).includes('Financial goals'));assert(!txt(plan).includes('PROJECTED VALUE'));
 app.state.planTab='projection';plan=app.plan();assert(txt(plan).includes('PROJECTED VALUE'));assert(!txt(plan).includes('Linked goals'));
 app.state.page='review';let review=app.review();assert(txt(review).includes('Statement reconciliation'));
-app.state.page='analytics';app.state.analyticsTab='trends';report=app.analytics();assert(txt(report).includes('SAVINGS RATE'));assert(txt(report).includes('Historical trends'));
+app.state.page='analytics';app.state.analyticsTab='trends';report=app.analytics();assert(txt(report).includes('SAVINGS RATE'));assert(txt(report).includes('Historical trends'));assert(txt(report).includes('Quarterly'));
 console.log('PASS goals/projections, statement reconciliation and financial trends screen');
 
 {const p=Object.create(window.FolioApp.prototype);p.state={data:window.FolioEmpty(),page:'accounts'};p.backStack=[];p.forwardStack=[];p.routeSnapshot=()=>({values:p.state});let route;p.navigateRoute=x=>route=x;global.localStorage={getItem:k=>k==='axis-activity-view'?'calendar':null};p.go('transactions');assert.equal(route.activityView,'calendar');p.go('transactions',{activityView:'list',activityAccount:'a'});assert.equal(route.activityView,'list');assert.equal(route.activityAccount,'a');console.log('PASS RC1 Activity preference on normal navigation; explicit drilldown preserved');}
