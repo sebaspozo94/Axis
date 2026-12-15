@@ -1,3 +1,9 @@
+# AXIS V8.0 — Richer distribution cards and responsiveness (candidate)
+
+- Add account-specific balance/debt changes, investments and cash, net earnings/growth, last activity and statement verification to Dashboard Distribution cards. Retain signed liabilities and chart-linked swipes.
+- Reuse bounded in-memory view models, portfolio cards, valuation snapshots, small performance windows and number formatters. Owner-specific net worth charts no longer replay every date twice. Keep the full data and calculation engine intact.
+- Add cache invalidation, owner-scope, debt-sign and browser UI tests. No persistent storage or private data change.
+
 # AXIS V7.9 — Shared carousels and consolidated Investments (candidate)
 
 - Replace only Dashboard Distribution legends with separate asset and liability account carousels linked to chart selection.

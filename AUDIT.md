@@ -1,3 +1,7 @@
+# V8.0 release criteria
+
+Richer Dashboard Distribution only; existing account totals and return definitions preserved. Read-only view caches keyed by immutable ledger state, date, owner and relevant scope, bounded in memory and discarded on new ledger state. Financial ledger replay, backup, import, validation and synchronization unchanged. Validate fresh data after edit and owner switching. Synthetic tests do not establish actual iPhone speed. Require exact-head regression and browser tests before deployment.
+
 # V7.9 UI release criteria
 
 Explicit user-approved change to Dashboard Distribution only; other Dashboard balance and growth calculations unchanged. Shared cards preserve historical valuation cutoff, signed liabilities, account scope and price-staleness labels. New navigation retains previous tools. No private data modifications. Merge only after exact-head regression and desktop/mobile browser checks pass.
