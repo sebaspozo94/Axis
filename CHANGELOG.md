@@ -1,3 +1,11 @@
+# AXIS V4.7 — Compact financial insights
+
+- Replace internal chart terminology with labeled color swatches in rolling and MTD views.
+- Combine spending-change bars, dollar differences, recent/typical amounts and transaction links into compact tappable tornado rows; remaining categories expandable.
+- One spending donut and one actionable legend showing category, dollars and percentage. No repeated progress bars or category lists.
+- Unusual expense cards use horizontal swipe, arrows and keyboard navigation with all flagged expenses accessible, actual/typical values, reason and transaction detail.
+- Presentation-only changes; Dashboard, calculations, records, storage and sync unchanged.
+
 # AXIS V4.6 — Consistency and simplification (candidate)
 
 - Shared YTD/Lifetime earnings and investment-growth calculation and labels in Dashboard (unchanged), Accounts, account details and Investments account summaries; short-term 1D/7D trading gains explicitly distinguished.
