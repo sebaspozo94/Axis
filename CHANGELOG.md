@@ -1,3 +1,9 @@
+# AXIS V5.1 — Interactive budget breakdown
+
+- Use the Reports category palette and selectable donut/legend in classified budgets. One legend shows net spending, period limit and limit usage; selection reveals remaining/over-limit, reimbursements, subcategories and explicit actions.
+- Preserve monthly limit editing, 365-day/YTD scaling, refund and zero-value categories; no financial data changes. Legacy budget editing retained.
+- Increment visible release and cache versions.
+
 # AXIS V5.0 — Unified category analysis
 
 - Annual, quarterly and monthly trends for income and expenses, including category/subcategory, net totals, partial-period averages and CSV.
