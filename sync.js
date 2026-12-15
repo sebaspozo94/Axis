@@ -10,7 +10,7 @@ const stamp=t=>Date.parse((t?.note||'').match(/Quote time UTC: ([^ |]+)/)?.[1]||
 const fields={accounts:'id',transactions:'id',holdings:'id',targets:'symbol',budgets:'category',goals:'id'};
 function mergePlan(base,local,remote,choices=null){
  let out=clone(remote),conflicts=[],used=new Set();
- const plain=t=>!t||(['income','expense'].includes(t.type)&&!t.symbol&&!t.to&&!t.earningsSourceAsset);
+ const plain=t=>!t||(['income','expense'].includes(t.type)&&!t.symbol&&!t.to&&!t.earningsSourceAsset&&!t.earningsSourceAccount&&!/reimburse|refund|investment|dividend|interest|loan|reconcil|realized/i.test(t.category||''));
  const ordinary=(t,m)=>plain(t)&&(!m||(['Income','Expense'].includes(m.activity_type)&&m.activity_category!=='Investments'&&!m.linked_purchase_id&&!m.reimbursed_expense_subcategory&&!m.v7_0_bookkeeping_allocation&&!m.activity_excluded));
  const choose=(b,l,r,label,safe=false)=>{if(eq(l,r))return l;if(eq(l,b))return r;if(eq(r,b))return l;if(daily(l)&&daily(r)&&l.id===r.id&&l.symbol===r.symbol&&l.date===r.date&&l.account===r.account&&stamp(l)>0&&stamp(r)>0)return stamp(l)>stamp(r)?l:stamp(r)>stamp(l)?r:JSON.stringify(norm(l))>JSON.stringify(norm(r))?l:r;
  const choice=choices&&Object.hasOwn(choices,label)?choices[label]:null;conflicts.push({key:label,canResolve:safe,...(safe?{local:l??null,remote:r??null}:{})});if(safe&&['local','remote'].includes(choice)){used.add(label);return choice==='local'?l:r;}return r;};
@@ -24,7 +24,7 @@ function mergePlan(base,local,remote,choices=null){
  if(paired){
   const maps=all.map((x,i)=>({t:new Map(x.transactions.map(t=>[t.id,t])),m:new Map(metadata[i].records.map(r=>[r.transaction_id,r]))}));
   const order=[...new Set([2,1,0].flatMap(i=>[...maps[i].t.keys(),...maps[i].m.keys()]))],transactions=[],records=[];
-  for(const id of order){const [b,l,r]=maps.map(x=>x.t.has(id)||x.m.has(id)?{transaction:x.t.get(id),classification:x.m.get(id)}:undefined),safe=[b,l,r].every(x=>!x||ordinary(x.transaction,x.classification));const v=choose(b,l,r,'transactions / '+id,safe);if(v?.transaction)transactions.push(v.transaction);if(v?.classification)records.push(v.classification);}
+  for(const id of order){const [b,l,r]=maps.map(x=>x.t.has(id)||x.m.has(id)?{transaction:x.t.get(id),classification:x.m.get(id)}:undefined),safe=[b,l,r].every(x=>!x||ordinary(x.transaction,x.classification));const lt=l?.transaction,rt=r?.transaction;const sameQuote=daily(lt)&&daily(rt)&&lt.id===rt.id&&lt.symbol===rt.symbol&&lt.date===rt.date&&lt.account===rt.account&&stamp(lt)>0&&stamp(rt)>0&&eq(l.classification,r.classification);const v=sameQuote?(stamp(lt)>stamp(rt)?l:stamp(rt)>stamp(lt)?r:JSON.stringify(norm(lt))>JSON.stringify(norm(rt))?l:r):choose(b,l,r,'transactions / '+id,safe);if(v?.transaction)transactions.push(v.transaction);if(v?.classification)records.push(v.classification);}
   out.transactions=transactions;out.classificationMetadata={...metadata[2],records};
  }
  if(all.some(x=>x.cashFlowSchedules!==undefined)){const f='cashFlowSchedules',[bm,lm,rm]=all.map(x=>new Map((x[f]||[]).map(r=>[r.id,r])));out[f]=[...new Set([...rm.keys(),...lm.keys(),...bm.keys()])].map(id=>choose(bm.get(id),lm.get(id),rm.get(id),f+' / '+id)).filter(x=>x!==undefined);}
@@ -32,8 +32,9 @@ function mergePlan(base,local,remote,choices=null){
  // Concurrent same-day trades, including removals, are deliberately not resolved interactively.
  const isTrade=t=>t&&!daily(t)&&['buy','sell','asset_transfer','price'].includes(t.type),bm=new Map(base.transactions.map(t=>[t.id,t]));
  const changes=x=>{const m=new Map(x.transactions.map(t=>[t.id,t]));return [...new Set([...bm.keys(),...m.keys()])].flatMap(id=>{const b=bm.get(id),t=m.get(id);if(eq(b,t))return [];return [b,t].filter(isTrade).map(y=>({id,date:y.date,symbol:y.symbol,value:t}));});};
- const left=changes(local),right=changes(remote);if(left.some(l=>right.some(r=>l.date===r.date&&l.symbol===r.symbol&&(l.id!==r.id||!eq(l.value,r.value)))))conflicts.push({key:'Concurrent same-day investment trades',canResolve:false});
+ const left=changes(local),right=changes(remote),byDay=new Map();for(const r of right){const k=JSON.stringify([r.date,r.symbol]);if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(r);}if(left.some(l=>(byDay.get(JSON.stringify([l.date,l.symbol]))||[]).some(r=>l.id!==r.id||!eq(l.value,r.value))))conflicts.push({key:'Concurrent same-day investment trades',canResolve:false});
  delete out.lastImport;
+ for(const k of Object.keys(out))if(out[k]===undefined)delete out[k];
  const complete=conflicts.every(c=>c.canResolve&&used.has(c.key))&&(!choices||Object.keys(choices).every(k=>used.has(k)));
  return {data:out,conflicts,complete};
 }
