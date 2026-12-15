@@ -1,3 +1,12 @@
+# AXIS V4.8 — Decision-oriented reports
+
+- Quarterly or annual historical trends, exact calendar-quarter boundaries, preserved period CSV and partial-period flags.
+- Travel instead of Everyday vs Travel: named trips, gross/reimbursements/net, date-range candidate selection and individually selected metadata assignments. Existing trip labels retained; no balance changes.
+- Savings earnings in income trends; detailed expense category totals in expense trends.
+- Compact period comparison, quarterly option, visual income/spending/savings and integrated tornado category changes. Advanced movements and household breakdown remain collapsible.
+- Drivers replaces duplicate Wealth history; wealth attribution remains accessible and Dashboard unchanged.
+- Fix date input overflow on mobile. No data migration, no new financial movements, no changes to sync.
+
 # AXIS V4.7 — Compact financial insights
 
 - Replace internal chart terminology with labeled color swatches in rolling and MTD views.
