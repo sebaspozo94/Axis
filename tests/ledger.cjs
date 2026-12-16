@@ -35,3 +35,4 @@ prefs.set('folio-v111-period','lifetime');const life=labels(app.accounts());asse
  const deposit=T.axis87SaveLending(edited,{account:'cash',to:virtual,amount:'50',date:'2025-02-03',note:'Deposit'},null,'test-deposit');assert.equal(T.ledger(deposit).cash.cash,150);assert.equal(T.ledger(deposit).cash.p,500);assert.equal(T.ledger(deposit).holdings.find(h=>h.symbol===sym).shares,450);
  }
  
+// V8.7 route IDs remain ordinary ledger records, with no virtual account persisted.
