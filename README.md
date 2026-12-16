@@ -1,4 +1,4 @@
-# AXIS V8.6 — Personal Finance
+# AXIS V8.7 — Personal Finance
 
 **Continuing development in a new chat or coding agent? Read [AGENTS.md](AGENTS.md) first.** It is the canonical project handoff: approved design decisions, financial semantics, security constraints, source map and release verification procedure. Check the current production branch rather than assuming historical README examples are current.
 
@@ -83,3 +83,6 @@ Previous/next day arrows alongside the calendar transaction heading update the s
 
 ## V8.6 Daily activity summary
 Show gross expenses before reimbursement, reimbursements separately and the unchanged day balance. Income appears only when nonzero; the movement count remains in the transaction list. Monthly net totals, filters and daily calculations are unchanged.
+
+## V8.7 Lending transfers
+Use Other Movement → Internal Transfer → Between Accounts for lending deposits and withdrawals. Choose the cash account directly. Existing vault records are unchanged; optional linked cash settlement uses standard ledger records. Review estimated shares and posting dates before saving.

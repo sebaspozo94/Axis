@@ -182,3 +182,6 @@ The selected-day Transactions heading includes previous/next day arrows in Calen
 
 ### V8.6 Daily summary (candidate until verified)
 Calendar selected-day summary shows income only when nonzero, gross expenses before reimbursements, reimbursements and day balance. Remove redundant matching movement count (transaction card retains record count). Monthly net totals and all financial calculations, filters, sync and Dashboard remain unchanged.
+
+### V8.7 lending transfer candidate
+Standard cash transfer form includes virtual lending accounts. Reuse existing vault trades and link ordinary cash settlement by deterministic ID. Do not migrate or replace any historical records automatically. Editing an existing vault withdrawal can correct the destination; linked legs delete together. Use synthetic data only.
