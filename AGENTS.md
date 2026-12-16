@@ -173,3 +173,6 @@ Outstanding independent validation: physical iPhone/Safari installed-PWA usabili
 Suggested user prompt: **"Continue AXIS development. Read AGENTS.md in sebaspozo94/Axis on main first, check the current release and deployment status, then implement my requested changes and verify deployment."**
 
 For the assistant: fetch this file from GitHub rather than asking the user to restate prior decisions. Use CHANGELOG.md, AUDIT.md and targeted current code/tests for additional detail. Keep conversation concise. Do not repeat work already committed or ask the user to check deployment on your behalf. Record changes in this handoff when relevant, and distinguish actual results from assumptions and planned work.
+
+### V8.4 approved behavior (candidate until verified)
+Automatic cloud sync is limited to once every 15 minutes per open app session, with the first eligible check at launch; immediate encrypted local saves, explicit Sync now and existing conflict protections are retained. Focus/online/visibility callbacks only check whether sync is due. A closed or suspended app cannot guarantee synchronization; use Sync now before switching devices. Activity calendar month/year heading opens compact direct month/year selection, retaining other filters and resetting selected day on period changes. Dashboard and financial semantics unchanged.
