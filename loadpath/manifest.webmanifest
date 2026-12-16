@@ -1,0 +1,11 @@
+{
+  "id": "./",
+  "name": "LOADPATH",
+  "short_name": "LOADPATH",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101a27",
+  "theme_color": "#101a27",
+  "description": "Structural optimization puzzle"
+}
