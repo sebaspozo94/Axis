@@ -1,3 +1,7 @@
+## V8.7 — Lending transfers
+- Add lending to the standard transfer form, route settlement to the selected cash account, and retain existing vault share/cost-basis semantics.
+- Preserve existing database format and historical records. Link cash settlement for atomic save/edit/delete.
+
 ## V8.3 — Calendar-first and canonical planning screens
 
 ## V8.6 — Daily activity summary
