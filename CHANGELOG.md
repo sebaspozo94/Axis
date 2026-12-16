@@ -1,5 +1,10 @@
 ## V8.3 — Calendar-first and canonical planning screens
 
+## V8.6 — Daily activity summary
+- Display gross expenses and reimbursements separately, hide zero income and redundant movement count, and end with unchanged day balance. Preserve monthly net expense totals and all accounting semantics.
+- Add synthetic over-reimbursement and browser summary tests.
+
+
 ## V8.5 — Activity day arrows
 - Add previous/next calendar day controls beside the selected transaction heading, preserving filters and handling month/year changes and leap days. Reset page/selection on day change; disable navigation beyond today or before the supported calendar range.
 - Add synthetic and browser regression coverage. No sync, Dashboard or financial model changes.
