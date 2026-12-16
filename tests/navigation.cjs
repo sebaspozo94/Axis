@@ -14,7 +14,7 @@ for(const name of ['Accounts & activity','Data & security','Preferences'])assert
 for(const name of ['Portfolio tools','Asset prices','Reports','Budget & financial health'])assert(!txt(tree).includes(name));assert(!txt(tree).includes('Optional breakdowns on Home'));
 buttons.forEach(x=>x.props.onClick());
 assert.deepEqual(calls.map(c=>c[0]),['accountTools','categoryTools','dataHealth','exchangePage','sync','backupTools','appearance']);
-calls.length=0;const hub=app.planning(),links=nodes(hub).filter(n=>n.tag==='button'&&n.props.className==='v6-row');assert.equal(links.length,6);links.forEach(n=>n.props.onClick());assert.deepEqual(calls.map(c=>c[0]),['budget','budget','plan','plan','analytics','review']);assert.equal(calls[0][1].v6BudgetTab,'health');assert.equal(calls[2][1].planTab,'cashflow');assert.equal(calls[4][1].analyticsTab,'insights');assert.equal(calls[5][1].autoTab,'center');assert(!txt(hub).includes('Vault & backups'));
+calls.length=0;const hub=app.planning(),links=nodes(hub).filter(n=>n.tag==='button'&&n.props.className==='v6-row');assert.equal(links.length,6);links.forEach(n=>n.props.onClick());assert.deepEqual(calls.map(c=>c[0]),['health','budget','cashflow','plan','analytics','review']);assert.equal(calls[0][1],undefined);assert.equal(calls[2][1],undefined);assert.equal(calls[3][1].planTab,'goals');assert.equal(calls[4][1].analyticsTab,'insights');assert.equal(calls[5][1].autoTab,'center');assert(!txt(hub).includes('Vault & backups'));
 app.state.page='analytics';
 app.state.analyticsTab='compare';
 let report=app.analytics();assert(txt(report).includes('Compare periods')||txt(report).includes('Compare'));
@@ -23,13 +23,13 @@ app.state.analyticsTab='wealth';report=app.analytics();assert(!txt(report).inclu
 assert(txt(app.overviewTools()).includes('Wealth attribution'));
 console.log('PASS grouped Settings routes, canonical report sections, legacy wealth link');
 
-app.state.page='plan';app.state.planTab='goals';let plan=app.plan();assert(txt(plan).includes('Financial goals'));assert(!txt(plan).includes('PROJECTED VALUE'));
+app.state.page='plan';app.state.planTab='goals';let plan=app.plan();assert(txt(plan).includes('Financial goals'));assert(!txt(plan).includes('PROJECTED VALUE'));assert(!nodes(plan).some(n=>n.tag==='button'&&txt(n)==='Cash flow'));
 app.state.planTab='projection';plan=app.plan();assert(txt(plan).includes('PROJECTED VALUE'));assert(!txt(plan).includes('Linked goals'));
 app.state.page='review';let review=app.review();assert(txt(review).includes('Statement reconciliation'));
 app.state.page='analytics';app.state.analyticsTab='trends';report=app.analytics();assert(txt(report).includes('SAVINGS RATE'));assert(txt(report).includes('Historical trends'));assert(txt(report).includes('Quarterly'));
 console.log('PASS goals/projections, statement reconciliation and financial trends screen');
 
-{const p=Object.create(window.FolioApp.prototype);p.state={data:window.FolioEmpty(),page:'accounts'};p.backStack=[];p.forwardStack=[];p.routeSnapshot=()=>({values:p.state});let route;p.navigateRoute=x=>route=x;global.localStorage={getItem:k=>k==='axis-activity-view'?'calendar':null};p.go('transactions');assert.equal(route.activityView,'calendar');p.go('transactions',{activityView:'list',activityAccount:'a'});assert.equal(route.activityView,'list');assert.equal(route.activityAccount,'a');console.log('PASS RC1 Activity preference on normal navigation; explicit drilldown preserved');}
+{const p=Object.create(window.FolioApp.prototype);p.state={data:window.FolioEmpty(),page:'accounts'};p.backStack=[];p.forwardStack=[];p.routeSnapshot=()=>({values:p.state});let route;p.navigateRoute=x=>route=x;global.localStorage={getItem:()=>null};p.go('transactions');assert.equal(route.activityView,'calendar');global.localStorage={getItem:k=>k==='axis-activity-view-v83'?'list':null};p.go('transactions');assert.equal(route.activityView,'list');p.go('budget',{v6BudgetTab:'health'});assert.equal(route.page,'health');p.go('plan',{planTab:'cashflow'});assert.equal(route.page,'cashflow');p.go('transactions',{activityView:'list',activityAccount:'a'});assert.equal(route.activityView,'list');assert.equal(route.activityAccount,'a');console.log('PASS RC1 Activity preference on normal navigation; explicit drilldown preserved');}
 
 assert(!txt(tree).includes('Net worth history'));assert(!txt(tree).includes('Risk & strategy'));console.log('PASS single canonical routes for wealth and risk');
 
