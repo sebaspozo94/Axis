@@ -9,12 +9,12 @@ app.setState=patch=>Object.assign(app.state,patch);
 const nodes=x=>x&&typeof x==='object'?[x,...(x.children||[]).flatMap(nodes)]:[];
 const txt=x=>x&&typeof x==='object'?(x.children||[]).map(txt).join(' '):typeof x==='string'?x:'';
 const tree=app.settings(),buttons=nodes(tree).filter(n=>n.tag==='button'&&n.props.className==='v6-row');
-assert.equal(buttons.length,13);
-for(const name of ['Reports & planning','Accounts & activity','Data & security','Preferences'])assert(txt(tree).includes(name));
-for(const name of ['Portfolio tools','Asset prices'])assert(txt(tree).includes(name));assert(!txt(tree).includes('Optional breakdowns on Home'));
+assert.equal(buttons.length,7);
+for(const name of ['Accounts & activity','Data & security','Preferences'])assert(txt(tree).includes(name));
+for(const name of ['Portfolio tools','Asset prices','Reports','Budget & financial health'])assert(!txt(tree).includes(name));assert(!txt(tree).includes('Optional breakdowns on Home'));
 buttons.forEach(x=>x.props.onClick());
-assert.deepEqual(calls.map(c=>c[0]),['analytics','budget','plan','portfolioTools','valuations','accountTools','categoryTools','review','dataHealth','exchangePage','sync','backupTools','appearance']);
-assert.equal(calls[0][1].analyticsTab,'insights');assert.equal(calls[7][1].autoTab,'center');
+assert.deepEqual(calls.map(c=>c[0]),['accountTools','categoryTools','dataHealth','exchangePage','sync','backupTools','appearance']);
+calls.length=0;const hub=app.planning(),links=nodes(hub).filter(n=>n.tag==='button'&&n.props.className==='v6-row');assert.equal(links.length,6);links.forEach(n=>n.props.onClick());assert.deepEqual(calls.map(c=>c[0]),['budget','budget','plan','plan','analytics','review']);assert.equal(calls[0][1].v6BudgetTab,'health');assert.equal(calls[2][1].planTab,'cashflow');assert.equal(calls[4][1].analyticsTab,'insights');assert.equal(calls[5][1].autoTab,'center');assert(!txt(hub).includes('Vault & backups'));
 app.state.page='analytics';
 app.state.analyticsTab='compare';
 let report=app.analytics();assert(txt(report).includes('Compare periods')||txt(report).includes('Compare'));
@@ -33,7 +33,7 @@ console.log('PASS goals/projections, statement reconciliation and financial tren
 
 assert(!txt(tree).includes('Net worth history'));assert(!txt(tree).includes('Risk & strategy'));console.log('PASS single canonical routes for wealth and risk');
 
-assert.match(window.FolioLedgerTest.AXIS_RELEASE,/^V\d+\.\d+(?:\.\d+)?$/);assert(!txt(report).includes('Account cash movements'));const fs=require('node:fs'),path=require('node:path');const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');assert(html.includes('<title>AXIS '+window.FolioLedgerTest.AXIS_RELEASE));assert(sw.includes('axis-app-v'+window.FolioLedgerTest.AXIS_RELEASE.slice(1).replace('.','-')));assert(txt(tree).includes('Financial checklist & reconciliation'));console.log('PASS consistent release label, cache version, canonical checklist route and uncluttered trends');
+assert.match(window.FolioLedgerTest.AXIS_RELEASE,/^V\d+\.\d+(?:\.\d+)?$/);assert(!txt(report).includes('Account cash movements'));const fs=require('node:fs'),path=require('node:path');const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');assert(html.includes('<title>AXIS '+window.FolioLedgerTest.AXIS_RELEASE));assert(sw.includes('axis-app-v'+window.FolioLedgerTest.AXIS_RELEASE.slice(1).replace('.','-')));assert(txt(hub).includes('Financial checklist & reconciliation'));console.log('PASS consistent release label, cache version, canonical checklist route and uncluttered trends');
 
 // V6.6 pure intelligence calculations.
 {const T=window.FolioLedgerTest,q={validTargets:true,invested:1000,drift:[{symbol:'A',value:800,target:60},{symbol:'B',value:200,target:40}]},r=T.axis60Rebalance(q,200);assert.equal(r.reduce((n,x)=>n+x.add,0),200);assert.equal(r.find(x=>x.symbol==='B').add,200);assert.equal(T.axis60Rebalance({...q,validTargets:false},200),null);const o=T.axis60Overlap('AAPL, 10\nMSFT, 20','AAPL, 8\nMSFT, 22');assert.equal(o.rows.reduce((n,x)=>n+x.value,0),28);assert.throws(()=>T.axis60Overlap('AAPL, 101','AAPL, 8'));const p=T.axis60BudgetPace(window.FolioEmpty(),{},{name:'Dining',value:140,limit:300},{month:'2026-12',from:'2026-12-01',multiplier:1},'2026-12-14');assert.equal(p.total,31);assert.equal(p.projected,310);assert.equal(p.remaining,160);assert.equal(T.axis60BudgetPace(window.FolioEmpty(),{},{name:'Dining',value:140,limit:300},{month:'2026-11',from:'2026-11-01',multiplier:1},'2026-12-14'),null);console.log('PASS V6.6 contribution-only allocation, manual ETF overlap and calendar-aware budget forecast');}
