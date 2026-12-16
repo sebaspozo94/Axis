@@ -1,4 +1,4 @@
-# AXIS V8.3 — Personal Finance
+# AXIS V8.4 — Personal Finance
 
 **Continuing development in a new chat or coding agent? Read [AGENTS.md](AGENTS.md) first.** It is the canonical project handoff: approved design decisions, financial semantics, security constraints, source map and release verification procedure. Check the current production branch rather than assuming historical README examples are current.
 
@@ -74,3 +74,6 @@ Planning is a main destination for existing financial health, budget, cash flow,
 
 ## V8.3 calendar-first navigation
 Planning opens standalone Financial health, Budget, Cash flow and Savings goals screens. Legacy contextual links route to the same screens. Activity initially opens Calendar; explicit List selection is remembered on this device for future visits. Both views have a single expandable filter panel, and list summaries are optional. The calendar grid comes before monthly totals. Investment price details open from the update status; trades and dividends are available in Activity filters. No calculation or storage schema changes.
+
+## V8.4 sync and calendar navigation
+Encrypted local saves remain immediate. Automatic cloud sync checks on initial open and no more often than every 15 minutes while online, visible and not busy; closing editors or refreshing prices no longer triggers immediate cloud sync. Manual Sync now remains available in Settings → Synchronization. Sync before switching devices; an inactive or closed app may not run the timer. Tap the month/year heading in Activity Calendar to jump directly to another period while retaining filters.

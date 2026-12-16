@@ -1,5 +1,11 @@
 ## V8.3 — Calendar-first and canonical planning screens
 
+## V8.4 — Sync and calendar navigation
+- Batch automatic cloud synchronization to a 15-minute interval while the app is open, online and idle; preserve immediate encrypted local saves and explicit Sync now. No editor-close or price-update cloud trigger. Conflict and revision safeguards unchanged.
+- Tap the Activity calendar month/year heading for direct period selection; preserve filters, day reset and Today shortcut.
+- Synthetic scheduler and calendar regression coverage; browser month/year jump checks.
+
+
 - Remove duplicate Budget/Health and Cash flow/Goals tabs; preserve separate planning routes, contextual links and goals projection/simulator.
 - Calendar is the initial Activity view, with one compact expandable filter panel and monthly totals below the calendar; list summary is expandable. Remember explicit view selection.
 - Remove redundant investment shortcut row; saved asset prices are accessible via update status, and trades/dividends via Activity filters. Use shared category color keys.
