@@ -23,7 +23,7 @@ assert.equal(window.FolioSync.merge(old,old,old).cashFlowSchedules,undefined);
 assert.deepEqual(window.FolioSync.clean(a).cashFlowSchedules,a.cashFlowSchedules);
 const app=Object.create(window.FolioApp.prototype);app.state={data:s,householdOwner:'Sebastian',planTab:'cashflow'};app.go=()=>{};app.setState=x=>Object.assign(app.state,x);
 const txt=x=>x&&typeof x==='object'?(x.children||[]).flat(Infinity).map(txt).join(' '):typeof x==='string'?x:'';
-let page=app.plan();assert(txt(page).includes('Cash flow forecast'));assert(txt(page).includes('Financial calendar'));assert(txt(page).includes('Manage schedules'));assert(txt(page).includes('Recurring expense candidates'));assert(!txt(page).includes('PROJECTED VALUE'));
+let page=app.cashflow();assert(txt(page).includes('Cash flow forecast'));assert(txt(page).includes('Financial calendar'));assert(txt(page).includes('Manage schedules'));assert(txt(page).includes('Recurring expense candidates'));assert(!txt(page).includes('PROJECTED VALUE'));
 app.state.planTab='goals';assert(txt(app.plan()).includes('Financial goals'));app.state.planTab='projection';assert(txt(app.plan()).includes('PROJECTED VALUE'));
 console.log('PASS ledger cash scope, optional encrypted sync collection, concurrent schedule conflicts and planning UI');
 
