@@ -1,5 +1,10 @@
 ## V8.3 — Calendar-first and canonical planning screens
 
+## V8.5 — Activity day arrows
+- Add previous/next calendar day controls beside the selected transaction heading, preserving filters and handling month/year changes and leap days. Reset page/selection on day change; disable navigation beyond today or before the supported calendar range.
+- Add synthetic and browser regression coverage. No sync, Dashboard or financial model changes.
+
+
 ## V8.4 — Sync and calendar navigation
 - Batch automatic cloud synchronization to a 15-minute interval while the app is open, online and idle; preserve immediate encrypted local saves and explicit Sync now. No editor-close or price-update cloud trigger. Conflict and revision safeguards unchanged.
 - Tap the Activity calendar month/year heading for direct period selection; preserve filters, day reset and Today shortcut.
