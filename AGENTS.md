@@ -176,3 +176,6 @@ For the assistant: fetch this file from GitHub rather than asking the user to re
 
 ### V8.4 approved behavior (candidate until verified)
 Automatic cloud sync is limited to once every 15 minutes per open app session, with the first eligible check at launch; immediate encrypted local saves, explicit Sync now and existing conflict protections are retained. Focus/online/visibility callbacks only check whether sync is due. A closed or suspended app cannot guarantee synchronization; use Sync now before switching devices. Activity calendar month/year heading opens compact direct month/year selection, retaining other filters and resetting selected day on period changes. Dashboard and financial semantics unchanged.
+
+### V8.5 Activity day navigation (candidate until verified)
+The selected-day Transactions heading includes previous/next day arrows in Calendar mode only. Move one calendar day including empty days, preserve filters and update month/year and selected day together; reset list pagination and selected transactions. Prevent future dates and dates before 1900. Keep V8.4 synchronization and Dashboard unchanged.
