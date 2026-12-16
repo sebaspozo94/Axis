@@ -179,3 +179,6 @@ Automatic cloud sync is limited to once every 15 minutes per open app session, w
 
 ### V8.5 Activity day navigation (candidate until verified)
 The selected-day Transactions heading includes previous/next day arrows in Calendar mode only. Move one calendar day including empty days, preserve filters and update month/year and selected day together; reset list pagination and selected transactions. Prevent future dates and dates before 1900. Keep V8.4 synchronization and Dashboard unchanged.
+
+### V8.6 Daily summary (candidate until verified)
+Calendar selected-day summary shows income only when nonzero, gross expenses before reimbursements, reimbursements and day balance. Remove redundant matching movement count (transaction card retains record count). Monthly net totals and all financial calculations, filters, sync and Dashboard remain unchanged.
