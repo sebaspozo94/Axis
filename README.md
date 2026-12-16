@@ -1,4 +1,4 @@
-# AXIS V8.4 — Personal Finance
+# AXIS V8.5 — Personal Finance
 
 **Continuing development in a new chat or coding agent? Read [AGENTS.md](AGENTS.md) first.** It is the canonical project handoff: approved design decisions, financial semantics, security constraints, source map and release verification procedure. Check the current production branch rather than assuming historical README examples are current.
 
@@ -77,3 +77,6 @@ Planning opens standalone Financial health, Budget, Cash flow and Savings goals 
 
 ## V8.4 sync and calendar navigation
 Encrypted local saves remain immediate. Automatic cloud sync checks on initial open and no more often than every 15 minutes while online, visible and not busy; closing editors or refreshing prices no longer triggers immediate cloud sync. Manual Sync now remains available in Settings → Synchronization. Sync before switching devices; an inactive or closed app may not run the timer. Tap the month/year heading in Activity Calendar to jump directly to another period while retaining filters.
+
+## V8.5 Activity day navigation
+Previous/next day arrows alongside the calendar transaction heading update the selected day, month/year, daily totals and matching list, preserving other filters. Navigate across month and year boundaries, including empty days. Next is disabled on today; no future dates are shown. List pagination is unchanged.
