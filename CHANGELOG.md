@@ -1,3 +1,9 @@
+## V8.3 — Calendar-first and canonical planning screens
+
+- Remove duplicate Budget/Health and Cash flow/Goals tabs; preserve separate planning routes, contextual links and goals projection/simulator.
+- Calendar is the initial Activity view, with one compact expandable filter panel and monthly totals below the calendar; list summary is expandable. Remember explicit view selection.
+- Remove redundant investment shortcut row; saved asset prices are accessible via update status, and trades/dividends via Activity filters. Use shared category color keys.
+
 ## V8.2 — Planning and compact navigation
 
 - Dedicated Planning destination; Settings is a fixed header action. Existing tools remain reachable, including legacy Settings routes.
