@@ -1,4 +1,4 @@
-# AXIS V8.0 — Personal Finance
+# AXIS V8.2 — Personal Finance
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
 
@@ -66,3 +66,6 @@ Distribution now uses separate asset/liability account carousels beneath the exi
 
 ## V8.0 Dashboard and responsiveness
 Distribution cards include 1D/30D balance or amount-owed change, cash and investment position breakdown where applicable, recorded net earnings/growth for supported accounts, last posted activity and last recorded statement verification. Balance movements include contributions and transfers. All values are recorded, not bank feeds. Cache repeated view calculations by ledger revision, date and owner/scope, reuse price card calculations and formatters, and avoid replaying the full portfolio twice for owner-specific history. Bounded caches are transient memory only; new state objects invalidate them. No financial engine or ledger schema change. Actual speed varies by dataset and device; no physical iPhone benchmark yet.
+
+## V8.2 navigation and compact interface
+Planning is a main destination for existing financial health, budget, cash flow, goals, reports and checklist tools. Settings is accessible in the fixed header for workspace management, data protection and preferences. Advanced benchmark and risk details are expandable, and the cash forecast precedes its calendar. Shared category and asset colors are reused outside the locked Dashboard. No new financial model or ledger changes.

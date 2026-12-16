@@ -1,3 +1,9 @@
+## V8.2 — Planning and compact navigation
+
+- Dedicated Planning destination; Settings is a fixed header action. Existing tools remain reachable, including legacy Settings routes.
+- Cash forecast comes first; optional benchmark, position details, stress test and drawdown collapse by default. Clearer Wealth label.
+- Consistent non-Dashboard tab controls and category/asset chart colors. Existing Dashboard and ledger unchanged.
+
 ## V8.1 — Asset selection
 
 - Purchases accept existing or new ticker symbols; sales and in-kind transfers select held assets in the source account on the transaction date.
