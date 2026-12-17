@@ -126,3 +126,6 @@ Run all existing regression tests and the new audit tests. Preserve transaction 
 
 ## V2.0.1 follow-up
 Cloud compression support implemented as explicit opt-in. Original local encrypted storage and backup encoding intentionally retained. This is not a local IndexedDB compression migration. Update all devices and verify encrypted backup before activation.
+
+## V11.0 candidate
+Read-only household spending headroom and signed wealth creation derived from existing ledger/forecast/attribution; no private ledger accessed. Explicit reserve assumptions and card-payment offset, synthetic arithmetic and browser coverage added. Exact candidate and production CI and deployment results pending.

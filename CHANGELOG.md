@@ -1,3 +1,9 @@
+# V11.0 — Financial intelligence (candidate)
+
+- Conservative available-to-spend estimate, explicit reserve/goal assumptions, no double deduction of scheduled card payments, no future income or investment/lending credit.
+- Wealth creation efficiency within existing attribution and improved read-only financial briefing with links to existing tools.
+- Synthetic regression and responsive browser checks. No ledger changes. Pending release verification.
+
 # V10.2 — Earnings and Dashboard visual consistency (candidate)
 
 - Earnings editor uses the activity editor’s segmented controls, prominent amount, compact source/destination/date fields, optional detail disclosure and amount-aware Save. Cash, direct receipt and reinvestment logic preserved.
