@@ -1,3 +1,7 @@
+# V16.4 — descriptive pie-chart centers (candidate)
+
+- All interactive allocation pie charts and spending/budget rings display the selected asset, account or category name above its value instead of SELECTED. Long names wrap to two lines with a full accessible label; exceptionally long names are shortened visually. Unselected total labels and chart values remain unchanged.
+
 # V16.3 — asset carousel sorting (candidate)
 
 - Sort current and historical asset carousels by recorded value, daily trading P/L ($), or daily trading P/L divided by current recorded asset value (%). Reverse ordering, missing metrics last, chart selection follows the first sorted asset and carousel navigation. Allocation chart geometry and financial records unchanged. Historical sort preferences separate. No database migration.
