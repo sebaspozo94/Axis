@@ -2253,7 +2253,7 @@ function axis111MonthlyReport(s,z={},asOf=iso(),selected=''){
  if(q.a.count){
   if(issues)add('quality','warning','Review report completeness','Missing classification or inconsistent category totals.','Review','dataHealth');
   if(valuationIssues>0)add('prices','warning','Historical investment valuations need review','Stale or missing prices at one or both month boundaries.',String(valuationIssues),'valuations',{valuationCoverage:'scoped',valuationCoverageAccount:''});
-  if(over.length)add('budget','warning',over.length+' category'+(over.length===1?'':'ies')+' over budget',over[0].category+' exceeded its current monthly limit by '+usd(money(over[0].spent-over[0].limit))+'.',usd(money(over.reduce((n,x)=>n+x.spent-x.limit,0))),'budget',{budgetPeriod:'month',selectedMonth:q.key});
+  if(over.length)add('budget','warning',over.length+(over.length===1?' category':' categories')+' over budget',over[0].category+' exceeded its current monthly limit by '+usd(money(over[0].spent-over[0].limit))+'.',usd(money(over.reduce((n,x)=>n+x.spent-x.limit,0))),'budget',{budgetPeriod:'month',selectedMonth:q.key});
   else if(near.length)add('budget','warning','Budget limits nearly reached',near.length+' category(s) at 85–100% of today’s monthly limits.',near.length+' categories','budget',{budgetPeriod:'month',selectedMonth:q.key});
   else if(limits.length)add('budget','positive','Tracked categories within limits','Based on today’s monthly limits; unbudgeted spending is separate.',usd(budget.tracked),'budget',{budgetPeriod:'month',selectedMonth:q.key});
   if(q.b&&q.a.expense!==q.b.expense){const d=money(q.a.expense-q.b.expense);add('spending',d<0?'positive':'warning',d<0?'Net spending decreased':'Net spending increased','Compared with the prior completed month.',v6Sign(d),'analytics',{analyticsTab:'compare',v7ComparisonMode:'month',v7CompareA:q.key,v7CompareB:q.prior.from.slice(0,7),analyticsMatchDays:false});}
@@ -2266,17 +2266,17 @@ function axis111MonthlyReport(s,z={},asOf=iso(),selected=''){
  return {...q,owner,gross:money(f.expense+f.reimbursements),reimbursements:money(f.reimbursements),budget:{limit:budget.limit,tracked:budget.tracked,unlimited:budget.unlimitedSpending,over,near,configured:limits.length},wealth,wealthChange:w?.change??null,priorWealthChange:priorWealth?.change??null,priorReturns:priorInvestment?.returns??null,valuationIssues,reserve,notes,issues};
 }
 class Axis111MonthChecklist extends R.Component{
- constructor(p){super(p);this.state={rows:{},ready:false,busy:false,error:''};}
+ constructor(p){super(p);this.state={rows:{},ready:false,busy:false,pendingTask:null,error:''};}
  componentDidMount(){this.live=true;this.load();}
  componentWillUnmount(){this.live=false;}
  async load(){try{const rows=await window.FolioVault.monthlyChecklist();if(this.live)this.setState({rows,ready:true,error:''});}catch(e){if(this.live)this.setState({error:'Checklist unavailable: '+e.message});}}
- async change(task,checked){if(this.pending||!this.state.ready)return;this.pending=true;this.setState({busy:true,error:''});try{const rows=await window.FolioVault.changeMonthlyChecklist({month:this.props.month,task,checked});if(this.live)this.setState({rows,busy:false});}catch(e){if(this.live)this.setState({busy:false,error:e.message});}finally{this.pending=false;}}
- render(){const {app,month}=this.props,{rows,ready,busy,error}=this.state,done=rows[month]||[],next=axis111MonthShift(month,1);
+ async change(task,checked){if(this.pending||!this.state.ready)return;this.pending=true;this.setState({busy:true,pendingTask:{id:task,checked},error:''});try{const rows=await window.FolioVault.changeMonthlyChecklist({month:this.props.month,task,checked});if(this.live)this.setState({rows,busy:false,pendingTask:null});}catch(e){if(this.live)this.setState({busy:false,pendingTask:null,error:e.message});}finally{this.pending=false;}}
+ render(){const {app,month}=this.props,{rows,ready,busy,pendingTask,error}=this.state,done=rows[month]||[],next=axis111MonthShift(month,1);
  return card('Month-end checklist',month+' · manual review progress',
  $('div',{className:'cash-row'},$('b',null,ready?done.length+' / '+axis111Tasks.length+' completed':'Loading checklist…'),ready&&done.length===axis111Tasks.length&&$('span',{className:'positive'},'Review complete')),
  $('div',{className:'bar-track',role:'progressbar','aria-label':'Month-end checklist completion','aria-valuemin':0,'aria-valuemax':5,'aria-valuenow':done.length},$('div',{className:'bar-fill',style:{width:done.length/5*100+'%',background:'var(--positive)'}})),
- ...axis111Tasks.map(([id,label,page,extra])=>$('div',{className:'axis111-check-row',key:id},$('label',null,$('input',{type:'checkbox',checked:done.includes(id),disabled:!ready||busy,onChange:e=>this.change(id,e.target.checked)}),$('span',null,label)),button('Open ›',()=>app.go(page,{householdOwner:'',...extra,...(id==='budget'?{budgetPeriod:'month',selectedMonth:month}:id==='plan'?{cashflowCalendarMonth:next,cashflowCalendarDay:next+'-01'}:{})}),'text',{'aria-label':'Open '+label}))),
- error&&$('p',{className:'negative',role:'alert'},error),!ready&&error&&button('Retry',()=>this.load(),'secondary'),
+ ...axis111Tasks.map(([id,label,page,extra])=>$('div',{className:'axis111-check-row',key:id},$('label',null,$('input',{type:'checkbox',checked:pendingTask?.id===id?pendingTask.checked:done.includes(id),disabled:!ready||busy,onChange:e=>this.change(id,e.target.checked)}),$('span',null,label)),button('Open ›',()=>app.go(page,{householdOwner:'',...extra,...(id==='budget'?{budgetPeriod:'month',selectedMonth:month}:id==='plan'?{cashflowCalendarMonth:next,cashflowCalendarDay:next+'-01'}:{})}),'text',{'aria-label':'Open '+label}))),
+ busy&&$('small',{role:'status',className:'fine'},'Saving checklist…'),error&&$('p',{className:'negative',role:'alert'},error),!ready&&error&&button('Retry',()=>this.load(),'secondary'),
  $('p',{className:'fine'},'Checking an item records that you reviewed it; it does not verify, post, reconcile or change any financial record. Progress is encrypted on this device only, separate from the ledger, and is not synced or backed up.'));
  }
 }
