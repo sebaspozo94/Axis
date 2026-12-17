@@ -147,3 +147,6 @@ Annual tax-year report captures exact existing replay basis/gain without changin
 
 ## V16.0 historical price candidate
 Historical quotes reuse zero-amount price observations with stable daily IDs, retain all recorded rows, omit non-holding dates and today's partial candles, validate provider symbol/currency/interval, and fail safely on provider errors. Private key device-encrypted. Test immutability, source validation, pagination, save/cancel and existing history integration; no private ledger or live key used.
+
+## V16.2 responsive candidate
+Removed legacy 1050px horizontal-grid rule that caused a desktop sidebar with mobile columns; aligned compact breakpoints and added short-landscape adjustments. Test navigation geometry, no page overflow, modal visibility on rotation, collapsed price list, and preserved synthetic ledger.

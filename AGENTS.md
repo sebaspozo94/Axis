@@ -245,3 +245,6 @@ On-demand historical price preview in Asset prices, one symbol at a time from re
 
 ### V16.1 price tools
 Historical tool after Coverage scope and collapsed by default. Compact active saved price list. ANT Nasdaq public stock pricing enabled from 2026-11-19, not crypto or ambiguous account types. No ledger migration. Verify exact CI and Pages.
+
+### V16.2 responsive layout
+Keep latest saved prices in a collapsed disclosure. Common compact breakpoint <=900 CSS px or <=1100 wide and <=500 high; desktop sidebar single vertical column. Landscape bottom navigation stays on one row; respect safe-area padding and keep editor accessible. Test rotation without reload, desktop 980px, and portrait return; no financial changes.
