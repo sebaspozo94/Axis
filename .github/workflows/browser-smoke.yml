@@ -20,6 +20,13 @@ jobs:
           node-version: '22'
       - name: Check browser test syntax before installing dependencies
         run: node --check tests/browser-smoke.cjs
+      - name: Cache npm downloads and pinned Playwright browser binaries
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-ubuntu24-node22-playwright-1.51.1-v1
       - name: Install isolated browser test dependencies
         run: |
           npm install --no-save --no-package-lock playwright@1.51.1
