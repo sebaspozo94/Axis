@@ -1,3 +1,7 @@
+# V16.2 — responsive rotation and saved prices (candidate)
+
+- Latest saved prices now collapsed by default; existing price list and export remain inside. Corrected conflicting navigation breakpoints, including short landscape phones and medium desktop widths. Compact landscape bottom navigation, safe-area padding, scrollable transaction modal. Updated desktop AXIS branding. No ledger changes.
+
 # V16.1 — streamlined price tools (candidate)
 
 - Compact latest saved prices list: ticker, date and unit price; tap to edit or manually add. Historical prices collapsed after Coverage scope. ANT stock allowed for Finnhub and Twelve Data; public observations from 2026-11-19 only; crypto/mixed ANT stays manual. No data migration or change to recorded activity.
