@@ -185,3 +185,6 @@ Calendar selected-day summary shows income only when nonzero, gross expenses bef
 
 ### V8.7 lending transfer candidate
 Standard cash transfer form includes virtual lending accounts. Reuse existing vault trades and link ordinary cash settlement by deterministic ID. Do not migrate or replace any historical records automatically. Editing an existing vault withdrawal can correct the destination; linked legs delete together. Use synthetic data only.
+
+### V9.0 approved financial briefing (candidate until verified)
+Planning opens with a compact household briefing: three highest priority observations, expandable remainder and data limitations. Reuse existing financial tools and link to them. No global score, automatic changes, external AI, new main navigation, Dashboard changes or ledger migration. Thresholds are disclosed; recorded data is not verified bank data.
