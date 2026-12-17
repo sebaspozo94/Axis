@@ -24,7 +24,7 @@ assert(txt(app.overviewTools()).includes('Wealth attribution'));
 console.log('PASS grouped Settings routes, canonical report sections, legacy wealth link');
 
 app.state.page='plan';app.state.planTab='goals';let plan=app.plan();assert(txt(plan).includes('Financial goals'));assert(!txt(plan).includes('PROJECTED VALUE'));assert(!nodes(plan).some(n=>n.tag==='button'&&txt(n)==='Cash flow'));
-app.state.planTab='projection';plan=app.plan();assert(txt(plan).includes('PROJECTED VALUE'));assert(!txt(plan).includes('Linked goals'));
+app.state.planTab='projection';plan=app.plan();const simulatorNode=nodes(plan).find(n=>n.tag?.name==='Axis130Independence');assert(simulatorNode,'Legacy projection route must reach the actual independence simulator');const simulator=new simulatorNode.tag(simulatorNode.props);simulator.props=simulatorNode.props;const simulatorView=simulator.render();assert(txt(simulatorView).includes('Financial independence projection'));assert.equal(nodes(simulatorView).find(n=>n.props['data-testid']==='fi-target').children[0],'$900,000.00');assert(!txt(simulatorView).includes('Linked goals'));
 app.state.page='review';let review=app.review();assert(txt(review).includes('Statement reconciliation'));
 app.state.page='analytics';app.state.analyticsTab='trends';report=app.analytics();assert(txt(report).includes('SAVINGS RATE'));assert(txt(report).includes('Historical trends'));assert(txt(report).includes('Quarterly'));
 console.log('PASS goals/projections, statement reconciliation and financial trends screen');
