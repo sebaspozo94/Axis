@@ -307,7 +307,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 const ico={overview:'▦',accounts:'▤',transactions:'⇄',investments:'⌁',budget:'◷',analytics:'▥',plan:'◎',settings:'⚙'};
-const AXIS_RELEASE='V15.0';
+const AXIS_RELEASE='V16.0';
 const AXIS_AUTO_SYNC_MS=15*60*1000;
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
 const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
@@ -2862,6 +2862,81 @@ window.FolioApp=App;window.FolioDemo=demo;window.FolioEmpty=empty;
   const choose=value=>this.setState({detailAccount:value,detailHistoryPage:0,detailChartTab:'balance',detailGainMode:'total'});
   return $('div',{className:'stack'},i>=0&&$('div',{className:'axis150-account-switch'},button('‹',()=>choose(rows[i-1].id),'secondary',{'aria-label':'Previous detail account',disabled:i===0}),$('label',{className:'field'},$('span',null,'Account'),$('select',{'aria-label':'Select detail account',value:z.detailAccount,onChange:e=>choose(e.target.value)},...rows.map(a=>$('option',{key:a.id,value:a.id},a.name)))),button('›',()=>choose(rows[i+1].id),'secondary',{'aria-label':'Next detail account',disabled:i===rows.length-1})),axis150Detail.call(this));
  };
+
+
+ // V16: historical prices are explicitly fetched and reviewed; never run at startup.
+ class Axis160History extends R.Component{
+  constructor(p){super(p);this.state={symbol:'',from:'',to:'',busy:false,preview:null,message:'',accept:false};this.mounted=true;}
+  componentWillUnmount(){this.mounted=false;this.controller?.abort();}
+  get targets(){return v7Cached(this.props.app.state.data,'axis160-targets',()=>window.AxisHistorical.targets(this.props.app.state.data,iso()));}
+  selection(){const t=this.targets.find(t=>t.symbol===this.state.symbol)||this.targets.find(t=>t.kind!=='manual')||this.targets[0];return {t,from:this.state.from||(t?.from||''),to:this.state.to||(t?.to||'')};}
+  reset(p={}){this.setState({...p,preview:null,accept:false,message:''});}
+  async keySave(key){
+   const app=this.props.app;if(app.saving||app.quoteBusy||app.marketPrefsPending||this.state.busy)return;
+   app.marketPrefsPending=true;this.setState({busy:true,message:''});
+   try{await window.FolioVault.saveMarketPrefs({...window.FolioVault.marketPrefs(),historyKey:key});if(this.mounted)this.setState({message:key?'Historical key saved in the encrypted device vault.':'Historical key removed.'});}
+   catch{if(this.mounted)this.setState({message:'Could not save historical price settings.'});}
+   finally{app.marketPrefsPending=false;if(this.mounted)this.setState({busy:false});}
+  }
+  async retrieve(){
+   const app=this.props.app,{t,from,to}=this.selection(),H=window.AxisHistorical,base=app.state.data,today=iso();
+   if(this.state.busy||app.saving||app.quoteBusy||app.marketPrefsPending||app.state.busy||app.state.modal)return;
+   let jobs;try{jobs=H.plan(t,from,to);}catch(e){return this.setState({message:e.message,preview:null});}
+   const key=window.FolioVault.marketPrefs()?.historyKey||'';
+   if(t.kind==='stock'&&!key)return this.setState({message:'Save a free Twelve Data key before requesting stocks or ETFs.'});
+   if(!jobs.length)return this.setState({message:'No missing candidate dates within the selected holding periods.',preview:null});
+   this.controller=new AbortController();this.setState({busy:true,preview:null,accept:false,message:'Requesting 0 / '+jobs.length+' windows…'});
+   const rows=[],errors=[];let done=0;
+   try{
+    for(const job of jobs){
+     if(this.controller.signal.aborted||!this.mounted)break;
+     try{rows.push(...await H.fetchWindow(job,key,fetch,this.controller.signal));}
+     catch(e){errors.push(job.from+' → '+job.to+': '+e.message);if(/rate limit|access denied|cancelled/.test(e.message))break;}
+     done++;if(this.mounted)this.setState({message:'Checked '+done+' / '+jobs.length+' windows…'});
+    }
+    if(!this.mounted||this.controller.signal.aborted)return;
+    if(base!==app.state.data||today!==iso())return this.setState({message:'Ledger or date changed. Fetch again before saving.'});
+    const prepared=H.prepare(base,rows,today);
+    this.setState({preview:{base,today,rows,records:prepared.records,errors,symbol:t.symbol,kind:t.kind,checked:done,total:jobs.length,from,to},message:prepared.count+' new closing prices · '+rows.length+' returned observations · '+errors.length+' request errors.'});
+   }catch(e){if(this.mounted)this.setState({message:e.message||'Historical request failed.'});}
+   finally{this.controller=null;if(this.mounted)this.setState({busy:false});}
+  }
+  async apply(){
+   const app=this.props.app,p=this.state.preview,H=window.AxisHistorical;
+   if(!p||!p.records.length||this.state.busy||app.saving||app.quoteBusy||app.marketPrefsPending||app.state.busy||app.state.modal||p.kind==='stock'&&!this.state.accept)return;
+   if(p.base!==app.state.data||p.today!==iso())return this.reset({message:'Ledger changed. Fetch again before saving.'});
+   this.setState({busy:true,message:'Saving encrypted price observations…'});
+   try{
+    const x=H.prepare(app.state.data,p.rows,iso());if(x.count!==p.records.length)throw Error('Price observations changed. Fetch again.');
+    await app.save(x.next,{auditSource:'historical-prices'});
+    if(this.mounted)this.setState({preview:null,accept:false,message:x.count+' historical prices saved. Cash, quantities and trade records unchanged.'});
+   }catch(e){if(this.mounted)this.setState({message:e.message||'No new prices confirmed saved.'});}
+   finally{if(this.mounted)this.setState({busy:false});}
+  }
+  render(){
+   const app=this.props.app,{t,from,to}=this.selection(),p=this.state.preview,busy=this.state.busy,targets=this.targets,key=window.FolioVault.marketPrefs?.()?.historyKey;
+   return card('Historical prices','On demand · stocks / ETFs via Twelve Data · crypto via Coinbase Exchange',
+    $('p',{className:'fine'},'Fetch completed daily closes for recorded holding periods, including sold assets. Existing price records are never replaced. Missing sessions remain missing; no prices are fabricated.'),
+    $('details',null,$('summary',null,key?'Twelve Data key connected':'Set up historical stock & ETF prices'),$('p',{className:'fine'},'Free personal-use account. Your key stays in the encrypted device vault; requests send only the symbol, dates and key to Twelve Data. Crypto uses public USD pairs.'),
+      $('a',{href:'https://twelvedata.com/register',target:'_blank',rel:'noopener noreferrer',style:{color:'var(--accent)'}},'Create a Twelve Data key'),
+      $('form',{onSubmit:e=>{e.preventDefault();const form=e.currentTarget,k=form.elements.historyKey.value.trim();if(k){this.keySave(k);form.reset();}}},
+      $('label',{className:'field'},$('span',null,'Twelve Data API key'),$('input',{name:'historyKey',type:'password',autoComplete:'off',maxLength:256,required:true})),
+      $('div',{className:'page-actions'},$('button',{type:'submit',className:'btn secondary',disabled:busy},'Save historical key'),key&&button('Forget historical key',()=>this.keySave(''),'text',{disabled:busy})))),
+    !t?$('p',{className:'fine'},'No recorded investment holding periods.'): $('div',{className:'stack'},
+     $('label',{className:'field'},$('span',null,'Asset'),$('select',{'aria-label':'Historical asset',value:t.symbol,disabled:busy,onChange:e=>this.reset({symbol:e.target.value,from:'',to:''})},...targets.map(x=>$('option',{key:x.symbol,value:x.symbol},x.symbol+' · '+(x.kind==='stock'?'Stock / ETF':x.kind==='crypto'?'Crypto':'Manual only'))))),
+     v7Line('Recorded holding period',t.from+' → '+t.to),v7Line('Dates with saved prices',String(t.saved)),
+     $('div',{className:'filter-grid'},$('label',{className:'field'},$('span',null,'From'),$('input',{type:'date','aria-label':'Historical from',value:from,min:t.from,max:t.to,disabled:busy,onChange:e=>this.reset({from:e.target.value})})), $('label',{className:'field'},$('span',null,'Through'),$('input',{type:'date','aria-label':'Historical through',value:to,min:t.from,max:t.to,disabled:busy,onChange:e=>this.reset({to:e.target.value})}))),
+     $('p',{className:'fine'},'Daily closing prices only. Market holidays and unavailable symbols may have gaps. Unadjusted prices require share quantities consistent with historical splits. Lending valuations remain manual.'),
+     $('div',{className:'page-actions'},button(busy?'Working…':'Preview missing prices',()=>this.retrieve(),'primary',{disabled:busy||!!app.state.busy||t.kind==='manual'}),busy&&this.controller&&button('Cancel request',()=>{this.controller.abort();this.setState({message:'Request cancelled. Nothing saved.'});},'text')),
+     this.state.message&&$('p',{role:'status',className:'fine'},this.state.message),
+     p&&$('div',{className:'stack'},$('h3',null,'Review '+p.symbol+' · '+p.records.length+' new prices'),v7Line('Requested range',p.from+' → '+p.to),v7Line('Windows checked',p.checked+' / '+p.total),...p.errors.map((x,i)=>$('p',{key:i,className:'warning'},x)),
+       p.records.length>0&&$('div',{className:'stack'},...p.records.slice(0,4).map(r=>v7Line(r.date,displayPrice(r.price))),p.records.length>4&&$('small',null,'… '+(p.records.length-4)+' more; latest '+p.records.at(-1).date+' · '+displayPrice(p.records.at(-1).price)),
+       p.kind==='stock'&&$('label',{className:'check-label'},$('input',{type:'checkbox',checked:this.state.accept,onChange:e=>this.setState({accept:e.target.checked})}),'I have checked that recorded share quantities are consistent with historical stock splits.'),
+       $('div',{className:'page-actions'},button('Save '+p.records.length+' prices',()=>this.apply(),'primary',{disabled:busy||p.kind==='stock'&&!this.state.accept}),button('Discard preview',()=>this.reset(),'text',{disabled:busy}))))));
+  }
+ }
+ const axis160OldValuations=App.prototype.valuations;
+ App.prototype.valuations=function(){return $('div',{className:'stack'},$(Axis160History,{app:this}),axis160OldValuations.call(this));};
 
 window.FolioLedgerTest={axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
 })();
