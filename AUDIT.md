@@ -150,3 +150,6 @@ Historical quotes reuse zero-amount price observations with stable daily IDs, re
 
 ## V16.2 responsive candidate
 Removed legacy 1050px horizontal-grid rule that caused a desktop sidebar with mobile columns; aligned compact breakpoints and added short-landscape adjustments. Test navigation geometry, no page overflow, modal visibility on rotation, collapsed price list, and preserved synthetic ledger.
+
+## V16.3 candidate
+Sort existing cached asset metrics on a copied array, never mutate financial data. Percentage is daily P/L/current recorded position value, not time-weighted return; zero denominator unavailable. Regression covers signed ordering, missing metrics, immutability; browser covers sorting and chart highlight.

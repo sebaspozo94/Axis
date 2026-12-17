@@ -1,3 +1,7 @@
+# V16.3 — asset carousel sorting (candidate)
+
+- Sort current and historical asset carousels by recorded value, daily trading P/L ($), or daily trading P/L divided by current recorded asset value (%). Reverse ordering, missing metrics last, chart selection follows the first sorted asset and carousel navigation. Allocation chart geometry and financial records unchanged. Historical sort preferences separate. No database migration.
+
 # V16.2 — responsive rotation and saved prices (candidate)
 
 - Latest saved prices now collapsed by default; existing price list and export remain inside. Corrected conflicting navigation breakpoints, including short landscape phones and medium desktop widths. Compact landscape bottom navigation, safe-area padding, scrollable transaction modal. Updated desktop AXIS branding. No ledger changes.
