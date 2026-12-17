@@ -1,3 +1,7 @@
+# V16.1 — streamlined price tools (candidate)
+
+- Compact latest saved prices list: ticker, date and unit price; tap to edit or manually add. Historical prices collapsed after Coverage scope. ANT stock allowed for Finnhub and Twelve Data; public observations from 2026-11-19 only; crypto/mixed ANT stays manual. No data migration or change to recorded activity.
+
 # V16.0 — historical asset prices (candidate)
 
 - Asset prices → Historical prices: explicit ticker/date preview and save, including previously sold holdings. Twelve Data raw USD daily closes for US stocks/ETFs and Coinbase Exchange UTC candles for crypto. Existing observations retained; lending/manual assets unchanged. No startup requests or schema migration. Device-encrypted optional historical API key. Split consistency requires user review; no invented holiday or unavailable quotes. Personal use only. Pending release checks and live provider verification.

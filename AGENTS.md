@@ -242,3 +242,6 @@ User approved Parts 5 and 6 simultaneously. Reports → Tax is a read-only recor
 
 ### V16.0 historical asset prices (candidate)
 On-demand historical price preview in Asset prices, one symbol at a time from recorded holding periods (including sold assets). Twelve Data USD unadjusted daily closes and Coinbase Exchange UTC daily candles, paginated; preserve all existing price rows, no cash/quantity changes, no synthetic prices. Key encrypted locally, independent of Finnhub and excluded from exported/synced ledger. No startup fetch. Explicit split-consistency acknowledgment for stocks. No new schema. Verify exact CI and Pages; actual provider entitlement requires user key.
+
+### V16.1 price tools
+Historical tool after Coverage scope and collapsed by default. Compact active saved price list. ANT Nasdaq public stock pricing enabled from 2026-11-19, not crypto or ambiguous account types. No ledger migration. Verify exact CI and Pages.
