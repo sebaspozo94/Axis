@@ -191,3 +191,6 @@ Planning opens with a compact household briefing: three highest priority observa
 
 ### V9.1 approved cash forecasting (candidate until verified)
 Cash flow shows expected (confirmed schedules only) and editable alternative cash projection together, retaining horizons, account scope, calendar and schedules. Default illustrative extra outflow $300/30 days and zero buffer, not inferred expenses. Scenario assumptions are view state only; headroom is minimum projected cash minus chosen buffer floored at zero, not available-to-spend advice. Keep individual-account shortfall warning. Dashboard and ledger unchanged.
+
+### V9.2 approved liquidity separation (candidate until verified)
+Financial Health separately presents cash, recorded redeemable lending, potential total and net liquidity. Lending is not guaranteed available cash or insured; potential coverage assumes full recorded redemption. Keep actual cash forecasts and emergency cash-only metrics unchanged. Show lending separately in briefing and forecast; valuation staleness disclosed. No ledger migration or Dashboard change.
