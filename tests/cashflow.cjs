@@ -28,3 +28,13 @@ app.state.planTab='goals';assert(txt(app.plan()).includes('Financial goals'));ap
 console.log('PASS ledger cash scope, optional encrypted sync collection, concurrent schedule conflicts and planning UI');
 
 {const rows=[{id:'out',name:'Bill',kind:'expense',account:'a',amount:120,frequency:'once',start:'2026-01-02',paused:false}],balances={a:100,b:1000};assert.equal(C.forecast(rows,balances,'2026-01-01','2026-01-05',['a','b'],['a','b']).firstShortfall,null);const x=C.accountShortfalls(rows,balances,'2026-01-01','2026-01-05',['a','b'],['a','b']);assert.deepEqual(x,[{account:'a',firstShortfall:'2026-01-02',low:-20,lowDate:'2026-01-02',end:-20}]);console.log('PASS individual account shortfall despite positive household cash');}
+
+{ const before=JSON.stringify(p),q=T.axis91ForecastScenario(p,-300,100);
+ assert.equal(q.points[0].value,p.start);assert.equal(q.end,p.end-300);
+ assert.equal(q.low,Math.min(...q.points.map(x=>x.value)));assert.equal(q.headroom,Math.max(0,q.low-100));assert.equal(JSON.stringify(p),before);
+ const zero=T.axis91ForecastScenario(p,0,0);assert.deepEqual(zero.points,p.points);
+ const severe=T.axis91ForecastScenario(p,-30000,100);assert(severe.firstShortfall);assert(severe.firstBufferBreach);assert.equal(severe.headroom,0);
+ assert.equal(T.axis91ForecastScenario(p,'',100),null);assert.equal(T.axis91ForecastScenario(p,0,-1),null);
+ assert.equal(T.axis91ForecastScenario(p,300,0).end,p.end+300);
+ const p90=T.axis14Projection(s,{householdOwner:'Sebastian',cashflowHorizon:90},'2025-12-31');assert.equal(T.axis91ForecastScenario(p90,-300,0).end,p90.end-900);
+ console.log('PASS V9.1 expected versus scenario forecast, 30/90 day adjustment, cash buffer, headroom, invalid input and immutability');}
