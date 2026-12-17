@@ -1,3 +1,7 @@
+# V9.5 — Consolidated transaction efficiency (candidate)
+
+Adds encrypted device-local named templates and favorite transfer routes, explicit same-account description suggestions from agreeing history, and read-only possible transfer pairing with ambiguity flags. No automatic posting, matching mutations or ledger changes. Template preferences are not synced or backed up; no amount or date is saved. Supersedes the first V9.5 candidate; exact new head must pass both gates.
+
 # V9.5 — Faster transaction entry (candidate)
 
 - Optional recent account/classification choices for new ordinary activity; retains blank amount and description.
