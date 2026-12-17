@@ -135,3 +135,6 @@ Monthly review reuses canonical breakdown and attribution. Checklist preferences
 
 ## V12.0 candidate
 Reviewed import, split and bulk operations validate existing classifications, audit changes, and retain undo. Claims use existing metadata; planned payment review is separate encrypted local data. No private ledger accessed. Exact release checks pending.
+
+## V13.0 candidate
+Read-only financial independence simulation follows approved interface and effective annual return convention. Optional recorded inputs remain explicitly selected; no private ledger accessed, no schema changes. Prior simulator preserved. Exact candidate/production checks pending.
