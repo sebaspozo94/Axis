@@ -1250,9 +1250,9 @@ function axis22Panel(app){
  card('How to use insights','Local analysis only',$('p',{className:'fine'},'These are recorded-data observations, not proof that the ledger is complete or predictions. No automatic transactions, external AI requests or new stored data. Use Spending and Compare for custom periods.')));
 }
 App.prototype.analytics=function(){
- const s=this.state.data,z=this.state,tabs=[['insights','Insights'],['trends','Trends'],...(v90Hierarchy(s)?[['spending','Travel']]:[]),['compare','Compare'],['tax','Tax']],active=tabs.some(t=>t[0]===z.analyticsTab)?z.analyticsTab:'insights';
+ const s=this.state.data,z=this.state,tabs=[['insights','Insights'],['trends','Trends'],...(v90Hierarchy(s)?[['spending','Travel']]:[]),['compare','Compare'],['tax','Tax']],active=z.analyticsTab==='wealth'?'wealth':tabs.some(t=>t[0]===z.analyticsTab)?z.analyticsTab:'insights';
  return $('div',{className:'stack'},$('div',{className:'segmented v6-tabs',role:'group','aria-label':'Report section'},...tabs.map(([k,label])=>button(label,()=>this.setState({analyticsTab:k}),active===k?'selected':'text',{'aria-pressed':active===k,key:k}))),
- active==='insights'?axis22Panel(this):active==='spending'?axis48Travel(this):active==='compare'?axis12CompareReport(this):active==='tax'?$(Axis140TaxCenter,{key:'tax-center',app:this,s}):axis12TrendReport(this));
+ active==='wealth'?axisWealthReport(this):active==='insights'?axis22Panel(this):active==='spending'?axis48Travel(this):active==='compare'?axis12CompareReport(this):active==='tax'?$(Axis140TaxCenter,{key:'tax-center',app:this,s}):axis12TrendReport(this));
 };
 App.prototype.valuations=function(){
  const z=this.state,s=z.data,mode=z.valuationCoverage==='scoped'?'scoped':'all',accounts=portfolioAccounts(s).filter(a=>v6OwnerMatch(a,z)),account=accounts.some(a=>a.id===z.valuationCoverageAccount)?z.valuationCoverageAccount:'';
