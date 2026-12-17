@@ -1,3 +1,9 @@
+# V9.4 — Distinct investment tabs (candidate)
+
+- Accounts: account-level balances and comparisons, explicit link to all portfolio holdings. Removed duplicate asset growth cards and calculation path.
+- Portfolio: retained scope selector, holdings treemap and full asset growth carousel, historical allocation; removed duplicate account list.
+- Analysis and account detail capabilities retained. No Dashboard, ledger or schema changes. Added synthetic regression and browser assertions; pending verification.
+
 # V9.3 — Briefing and investment attribution (candidate)
 
 Compact swipeable briefing, budget progress, minor individual account discrepancy priority, consolidated investment return breakdown with explicit residual. Existing detailed reports retained. Pending CI and visual verification.
