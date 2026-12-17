@@ -1,3 +1,9 @@
+# V9.5 — Faster transaction entry (candidate)
+
+- Optional recent account/classification choices for new ordinary activity; retains blank amount and description.
+- Explicit possible duplicate warning for ordinary income/expense before saving. Existing edit, undo and linked-operation safeguards retained.
+- No new ledger fields, automatic posting or Dashboard changes. Full test/deployment verification pending.
+
 # Release operations maintenance (candidate; application V9.4 unchanged)
 
 - Cache npm downloads and pinned Chromium/WebKit browser binaries; still install and verify system dependencies and execute both complete browser smoke suites.
