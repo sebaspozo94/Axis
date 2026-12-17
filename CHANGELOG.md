@@ -1,3 +1,10 @@
+# V9.6 — Performance and responsiveness (candidate)
+
+- Batch historical chart replay for cent-exact histories, with exact legacy fallback for edge cases; retains all chart dates and balances.
+- Avoid building unchanged activity audit snapshots and unnecessary earnings inference.
+- Give startup rendering and open transaction editors priority before automatic synchronization/price checks.
+- Synthetic large-ledger parity and timing tests; all security and validation gates retained. No migration or Dashboard design change.
+
 # V9.5 — Consolidated transaction efficiency (candidate)
 
 Adds encrypted device-local named templates and favorite transfer routes, explicit same-account description suggestions from agreeing history, and read-only possible transfer pairing with ambiguity flags. No automatic posting, matching mutations or ledger changes. Template preferences are not synced or backed up; no amount or date is saved. Supersedes the first V9.5 candidate; exact new head must pass both gates.
