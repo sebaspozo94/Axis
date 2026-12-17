@@ -29,7 +29,7 @@ r=T.axis13Report(s,scope,'','all','2025-01-31');assert.equal(r.start,1500);asser
 const single=T.axis13Report(s,scope,'a','all','2025-01-31');assert.equal(single.net,-20);assert.equal(single.profit,95);assert(single.counts.staleTransfer>0);
 assert.equal(JSON.stringify(s),before);
 const app=Object.create(window.FolioApp.prototype);app.state={data:s,householdOwner:'Sebastian',intelTab:'performance',intelPeriod:'all'};app.go=()=>{};app.setState=x=>Object.assign(app.state,x);const txt=x=>x&&typeof x==='object'?(x.children||[]).map(txt).join(' '):typeof x==='string'?x:'';
-let page=app.investments();assert(txt(page).includes('Investment returns'));assert(txt(page).includes('Benchmark comparison'));app.state.intelTab='allocation';page=app.investments();assert(txt(page).includes('Historical allocation'));assert(txt(page).includes('Valuation date'));
+let page=app.investments();assert(txt(page).includes('Investment returns'));assert(!txt(page).includes('Benchmark comparison'));assert(txt(page).includes('Recent valuation coverage'));assert(txt(page).includes('Monthly return details'));assert(txt(page).includes('Download investment performance'));app.state.intelTab='allocation';page=app.investments();assert(txt(page).includes('Historical allocation'));assert(txt(page).includes('Valuation date'));
 console.log('PASS actual ledger account boundaries, delayed transfers, in-kind transfers, externally distributed income, fees, owner filtering, UI and data immutability');
 
 assert.equal(I.xirr([{date:'2025-01-01',amount:100},{date:'2026-01-01',amount:-110}]),null);

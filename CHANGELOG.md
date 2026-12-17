@@ -1,3 +1,5 @@
+# V15.0 — staged navigation and report simplification, account switch, lending growth, expanded safe favorites. Eight palettes (existing four plus Ocean, Sand, Plum and Teal); configurable System day/night palettes, device-local. Historical quotes deferred by user. Restore legacy wealth route; simulator and investment UI checks follow actual simplified screens. Required checks pending.
+
 # V14.0 — Tax center and performance (candidate)
 
 - Annual recorded investment-income and average-cost disposal summary, owner/account scope, manual document comparison, CSV, separate lending redemptions. Not a tax calculation.
