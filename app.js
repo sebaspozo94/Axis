@@ -2870,7 +2870,7 @@ window.FolioApp=App;window.FolioDemo=demo;window.FolioEmpty=empty;
   componentWillUnmount(){this.mounted=false;this.controller?.abort();}
   get targets(){return v7Cached(this.props.app.state.data,'axis160-targets',()=>window.AxisHistorical.targets(this.props.app.state.data,iso()));}
   selection(){const t=this.targets.find(t=>t.symbol===this.state.symbol)||this.targets.find(t=>t.kind!=='manual')||this.targets[0];return {t,from:this.state.from||(t?.from||''),to:this.state.to||(t?.to||'')};}
-  reset(p={}){this.setState({...p,preview:null,accept:false,message:''});}
+  reset(p={}){this.setState({preview:null,accept:false,message:'',...p});}
   async keySave(key){
    const app=this.props.app;if(app.saving||app.quoteBusy||app.marketPrefsPending||this.state.busy)return;
    app.marketPrefsPending=true;this.setState({busy:true,message:''});
@@ -2908,7 +2908,7 @@ window.FolioApp=App;window.FolioDemo=demo;window.FolioEmpty=empty;
    this.setState({busy:true,message:'Saving encrypted price observations…'});
    try{
     const x=H.prepare(app.state.data,p.rows,iso());if(x.count!==p.records.length)throw Error('Price observations changed. Fetch again.');
-    await app.save(x.next,{auditSource:'historical-prices'});
+    await app.save(x.next);
     if(this.mounted)this.setState({preview:null,accept:false,message:x.count+' historical prices saved. Cash, quantities and trade records unchanged.'});
    }catch(e){if(this.mounted)this.setState({message:e.message||'No new prices confirmed saved.'});}
    finally{if(this.mounted)this.setState({busy:false});}
