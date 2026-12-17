@@ -251,3 +251,6 @@ Keep latest saved prices in a collapsed disclosure. Common compact breakpoint <=
 
 ### V16.3 asset sorting
 Portfolio asset carousel and historical allocation carousel share read-only sort options: value, daily trading P/L dollars, daily P/L divided by current recorded position value. Signed ordering in either direction, missing ratios last, carried-price markers retained. Change selects first sorted symbol and synchronizes chart highlight; chart allocation order stays unchanged. No financial changes.
+
+### V16.4 pie chart labels
+Shared allocation pie and spending/budget ring show the selected item name, retain the amount and default total label, fit long names within two lines, retain full accessible name. No changes to financial calculations or selections.

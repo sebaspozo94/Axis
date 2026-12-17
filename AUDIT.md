@@ -153,3 +153,6 @@ Removed legacy 1050px horizontal-grid rule that caused a desktop sidebar with mo
 
 ## V16.3 candidate
 Sort existing cached asset metrics on a copied array, never mutate financial data. Percentage is daily P/L/current recorded position value, not time-weighted return; zero denominator unavailable. Regression covers signed ordering, missing metrics, immutability; browser covers sorting and chart highlight.
+
+## V16.4 candidate
+Replace generic selected caption in v110Chart and Axis50Ring only. Preserve value, highlighting, chart modes and ledger. Verify selected asset/account/category and clear selection in browser; test fitting and totals in regression.
