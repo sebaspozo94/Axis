@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
 global.window={React:{createElement:(tag,props,...children)=>({tag,props,children}),Component:class{}},FolioFinance:require('../finance.js'),FolioV7:require('../v7.js')};
+window.AxisCashFlow=require('../cashflow.js');window.AxisInvestment=require('../investment.js');
 require('../app.js');
 const T=window.FolioLedgerTest,s=window.FolioEmpty();
 s.accounts=[{id:'c',name:'Checking',type:'Checking',opening:1000,owner:'Owner A'},{id:'d',name:'Savings',type:'HYSA',opening:0,owner:'Owner B'}];
@@ -31,3 +32,9 @@ const recurring=window.FolioFinance.recurring(['2025-01-01','2025-02-01','2025-0
 console.log('PASS comparable partial periods and approved recurring expense subcategories');
 
 {const q=T.axis12Periods(s,{},'quarter','2025-01-01','2025-03-15');assert.equal(q.length,1);assert.equal(q[0].key,'2025 Q1');assert.equal(q[0].savings,735);assert(q[0].partial);const all=T.axis12Periods(s,{},'quarter','2024-01-01','2024-12-31');assert.deepEqual(all.map(r=>r.key),['2024 Q1','2024 Q2','2024 Q3','2024 Q4']);assert.equal(all[0].to,'2024-03-31');assert.equal(all[3].to,'2024-12-31');assert.equal(JSON.stringify(s),before);console.log('PASS calendar quarters and conservation of period totals');}
+
+{ const d='2025-01-31',x=JSON.parse(JSON.stringify(s));x.budgets=[{category:'Home',limit:300}];x.cashFlowSchedules=[{id:'due',name:'Synthetic bill',kind:'expense',account:'c',amount:4000,frequency:'once',start:'2025-02-03'}];const snapshot=JSON.stringify(x),q=T.axis90Brief(x,d);
+ assert.equal(q.items[0].priority,0);assert(q.items.some(i=>i.id==='cash'&&i.page==='cashflow'));assert(q.items.some(i=>i.id==='due'&&i.value.includes('4,000')));assert(q.items.some(i=>i.id==='budget'));assert(q.gaps.length>0);assert.equal(JSON.stringify(x),snapshot);assert.strictEqual(T.axis90Brief(x,d),q);
+ const empty=T.axis90Brief(window.FolioEmpty(),d);assert(empty.gaps.length>0);assert(!empty.items.some(i=>i.id==='wealth'||i.id==='reserves'||i.id==='cash'));
+ const edited={...x,budgets:[{category:'Home',limit:1000}]};assert(!T.axis90Brief(edited,d).items.some(i=>i.id==='budget'));
+ console.log('PASS V9.0 financial briefing priorities, planned outflows, budget, incomplete history, immutability and cache invalidation');}

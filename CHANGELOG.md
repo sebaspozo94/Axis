@@ -1,3 +1,8 @@
+# V9.0 — Financial briefing (candidate)
+
+- Planning starts with three prioritized, read-only household observations and expandable remaining findings and data limitations. Links open existing tools. Reuses recorded financial calculation helpers, with bounded immutable-ledger/date caching. Thresholds: budget 85%, essential coverage 3 months, ticker concentration 40%; no global financial score or automatic actions.
+- Dashboard, ledger schemas, encryption, data and existing navigation unchanged. Synthetic regression and desktop/mobile smoke coverage added. Deployment pending exact-head CI and Pages verification.
+
 ## V8.7 — Lending transfers
 - Add lending to the standard transfer form, route settlement to the selected cash account, and retain existing vault share/cost-basis semantics.
 - Preserve existing database format and historical records. Link cash settlement for atomic save/edit/delete.
