@@ -239,3 +239,6 @@ User approved Parts 5 and 6 simultaneously. Reports → Tax is a read-only recor
 
 
 ### V15.0 — staged navigation and report simplification, account switch, lending growth, expanded safe favorites. Historical quotes deferred by user. Retain four original palettes and four additional palettes (Ocean, Sand, Plum, Teal), with user-selectable System day and night palettes, stored on device. Preserve ledger and encryption. Verify exact candidate and production checks and Pages.
+
+### V16.0 historical asset prices (candidate)
+On-demand historical price preview in Asset prices, one symbol at a time from recorded holding periods (including sold assets). Twelve Data USD unadjusted daily closes and Coinbase Exchange UTC daily candles, paginated; preserve all existing price rows, no cash/quantity changes, no synthetic prices. Key encrypted locally, independent of Finnhub and excluded from exported/synced ledger. No startup fetch. Explicit split-consistency acknowledgment for stocks. No new schema. Verify exact CI and Pages; actual provider entitlement requires user key.
