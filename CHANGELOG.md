@@ -1,3 +1,8 @@
+# V9.2 — Lending liquidity (candidate)
+
+- Financial Health separates settled cash and savings, recorded redeemable lending, potential total liquidity and net potential liquidity after card balances and overdrafts. Potential runway and essential coverage assume full redemption; ordinary cash coverage remains unchanged. Recorded lending valuation date and stale indicator visible in expandable account details. Planning briefing and cash forecast disclose lending separately; no forecast cash is credited until a recorded settlement. No insured-savings or guaranteed-redemption claim.
+- Dashboard, database, and existing cash engine unchanged. Synthetic tests and browser coverage added; deployment pending exact-head verification.
+
 # V9.1 — Cash flow forecasting (candidate)
 
 - Cash flow forecast displays expected and alternative daily balances together with 30/60/90-day horizons. The alternative is an explicit editable unscheduled net cash assumption (illustrative default −$300 per 30 days); configurable cash buffer, minimum cash/date and scenario headroom are calculated without changing ledger or schedules. Individual-account shortfalls and calendar retained. Historical expense reference and reset are expandable. No automatic estimates of unrecorded transactions.
