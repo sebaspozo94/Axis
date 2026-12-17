@@ -1,3 +1,7 @@
+# V16.0 — historical asset prices (candidate)
+
+- Asset prices → Historical prices: explicit ticker/date preview and save, including previously sold holdings. Twelve Data raw USD daily closes for US stocks/ETFs and Coinbase Exchange UTC candles for crypto. Existing observations retained; lending/manual assets unchanged. No startup requests or schema migration. Device-encrypted optional historical API key. Split consistency requires user review; no invented holiday or unavailable quotes. Personal use only. Pending release checks and live provider verification.
+
 # V15.0 — staged navigation and report simplification, account switch, lending growth, expanded safe favorites. Eight palettes (existing four plus Ocean, Sand, Plum and Teal); configurable System day/night palettes, device-local. Historical quotes deferred by user. Restore legacy wealth route; simulator and investment UI checks follow actual simplified screens. Required checks pending.
 
 # V14.0 — Tax center and performance (candidate)
