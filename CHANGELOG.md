@@ -1,3 +1,9 @@
+# V10.1 — Approved preview fidelity (candidate)
+
+- Actual segmented activity-type selector, compact icon-backed native account/category/date rows, amount-linked Save and grouped optional details.
+- Favorite template title and route separated; calendar solid selected state; portfolio value, lifetime growth, price trend and secondary metrics with expandable valuation detail; treemap weights.
+- Actual synthetic Chromium and WebKit screenshots uploaded as workflow artifacts. Locked Dashboard, ledger format, security and financial engine unchanged. Full deployment verification pending.
+
 # V10.0 — Unified design and mobile transaction experience (candidate)
 
 - Scoped shared presentation tokens, typography, cards, controls and chart styling across non-Dashboard screens and all existing themes.

@@ -33,3 +33,11 @@ jobs:
           npx playwright install --with-deps chromium webkit
       - name: Browser navigation and encrypted recovery rehearsal
         run: node tests/browser-smoke.cjs
+      - name: Upload actual synthetic UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axis-visual-verification
+          path: visual-verification/*.png
+          if-no-files-found: warn
+          retention-days: 14
