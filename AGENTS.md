@@ -248,3 +248,6 @@ Historical tool after Coverage scope and collapsed by default. Compact active sa
 
 ### V16.2 responsive layout
 Keep latest saved prices in a collapsed disclosure. Common compact breakpoint <=900 CSS px or <=1100 wide and <=500 high; desktop sidebar single vertical column. Landscape bottom navigation stays on one row; respect safe-area padding and keep editor accessible. Test rotation without reload, desktop 980px, and portrait return; no financial changes.
+
+### V16.3 asset sorting
+Portfolio asset carousel and historical allocation carousel share read-only sort options: value, daily trading P/L dollars, daily P/L divided by current recorded position value. Signed ordering in either direction, missing ratios last, carried-price markers retained. Change selects first sorted symbol and synchronizes chart highlight; chart allocation order stays unchanged. No financial changes.
