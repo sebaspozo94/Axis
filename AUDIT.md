@@ -129,3 +129,6 @@ Cloud compression support implemented as explicit opt-in. Original local encrypt
 
 ## V11.0 candidate
 Read-only household spending headroom and signed wealth creation derived from existing ledger/forecast/attribution; no private ledger accessed. Explicit reserve assumptions and card-payment offset, synthetic arithmetic and browser coverage added. Exact candidate and production CI and deployment results pending.
+
+## V11.1 candidate
+Monthly review reuses canonical breakdown and attribution. Checklist preferences are separate encrypted local records, validated and serialized, with atomic compare; never financial transactions. No private data accessed. Exact candidate/production gates pending.
