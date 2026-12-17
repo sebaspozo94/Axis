@@ -197,3 +197,6 @@ Financial Health separately presents cash, recorded redeemable lending, potentia
 
 ### V9.3 candidate
 Briefing uses existing swipe carousel, budget utilization and compact values; individual account discrepancies up to $1 are informational, exact balances unchanged. Investment performance consolidates capital, signed profit components and returns; residual reconciles to reported profit. Detailed asset/income reports remain expandable. Dashboard and ledger unchanged.
+
+### V9.4 approved investment navigation (candidate until verified)
+Accounts shows account balances and daily/weekly comparisons only, with an explicit shortcut to all portfolio holdings. Portfolio alone shows the current asset treemap and growth cards, account scope selector and optional historical allocation. Remove redundant Accounts list in Portfolio and asset growth carousel from Accounts, including its unused calculations. Analysis, account detail routes, Dashboard, prices and ledger semantics remain unchanged.
