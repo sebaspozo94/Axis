@@ -188,3 +188,6 @@ Standard cash transfer form includes virtual lending accounts. Reuse existing va
 
 ### V9.0 approved financial briefing (candidate until verified)
 Planning opens with a compact household briefing: three highest priority observations, expandable remainder and data limitations. Reuse existing financial tools and link to them. No global score, automatic changes, external AI, new main navigation, Dashboard changes or ledger migration. Thresholds are disclosed; recorded data is not verified bank data.
+
+### V9.1 approved cash forecasting (candidate until verified)
+Cash flow shows expected (confirmed schedules only) and editable alternative cash projection together, retaining horizons, account scope, calendar and schedules. Default illustrative extra outflow $300/30 days and zero buffer, not inferred expenses. Scenario assumptions are view state only; headroom is minimum projected cash minus chosen buffer floored at zero, not available-to-spend advice. Keep individual-account shortfall warning. Dashboard and ledger unchanged.

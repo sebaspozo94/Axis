@@ -1,3 +1,8 @@
+# V9.1 — Cash flow forecasting (candidate)
+
+- Cash flow forecast displays expected and alternative daily balances together with 30/60/90-day horizons. The alternative is an explicit editable unscheduled net cash assumption (illustrative default −$300 per 30 days); configurable cash buffer, minimum cash/date and scenario headroom are calculated without changing ledger or schedules. Individual-account shortfalls and calendar retained. Historical expense reference and reset are expandable. No automatic estimates of unrecorded transactions.
+- Synthetic regression and desktop/mobile browser checks added. Deployment pending exact-head CI and Pages verification.
+
 # V9.0 — Financial briefing (candidate)
 
 - Planning starts with three prioritized, read-only household observations and expandable remaining findings and data limitations. Links open existing tools. Reuses recorded financial calculation helpers, with bounded immutable-ledger/date caching. Thresholds: budget 85%, essential coverage 3 months, ticker concentration 40%; no global financial score or automatic actions.
