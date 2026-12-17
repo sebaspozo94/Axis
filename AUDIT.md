@@ -132,3 +132,6 @@ Read-only household spending headroom and signed wealth creation derived from ex
 
 ## V11.1 candidate
 Monthly review reuses canonical breakdown and attribution. Checklist preferences are separate encrypted local records, validated and serialized, with atomic compare; never financial transactions. No private data accessed. Exact candidate/production gates pending.
+
+## V12.0 candidate
+Reviewed import, split and bulk operations validate existing classifications, audit changes, and retain undo. Claims use existing metadata; planned payment review is separate encrypted local data. No private ledger accessed. Exact release checks pending.

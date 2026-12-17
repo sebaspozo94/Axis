@@ -1,3 +1,9 @@
+# V12.0 — Transaction management (candidate)
+
+- Reviewed unmatched CSV import, guarded bulk classification/account moves, 2–8-part expense splitting with statement match grouping.
+- Explicit planned-payment confirmations, expected reimbursement tracking and subscription charge history in existing reconciliation tools.
+- No automatic posting or new ledger schema. Payment confirmations encrypted device-local. Synthetic regression coverage; CI and Pages verification pending.
+
 # V11.1 — Monthly financial review (candidate)
 
 - Expanded existing completed-month review with four KPIs, comparisons, gross expenses and reimbursements, investment contribution, observations and budget review. Planning shortcut to the canonical report.
