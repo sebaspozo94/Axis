@@ -141,3 +141,6 @@ Read-only financial independence simulation follows approved interface and effec
 
 ## V14.0 candidate
 Annual tax-year report captures exact existing replay basis/gain without changing replay math, and distinguishes ledger amounts from tax amounts. Performance changes confined to immutable view caches and equivalent migration work; no private ledger or cryptographic changes. Synthetic benchmark and browser timing evidence to be checked. Exact candidate/production checks pending.
+
+
+## V15.0 — staged navigation and report simplification, account switch, lending growth, expanded safe favorites. Historical quotes and themes still to add; do not merge until full release passes.

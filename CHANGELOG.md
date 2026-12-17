@@ -1,3 +1,5 @@
+# V15.0 — staged navigation and report simplification, account switch, lending growth, expanded safe favorites. Historical quotes and themes still to add; do not merge until full release passes.
+
 # V14.0 — Tax center and performance (candidate)
 
 - Annual recorded investment-income and average-cost disposal summary, owner/account scope, manual document comparison, CSV, separate lending redemptions. Not a tax calculation.
