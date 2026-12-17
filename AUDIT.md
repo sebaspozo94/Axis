@@ -138,3 +138,6 @@ Reviewed import, split and bulk operations validate existing classifications, au
 
 ## V13.0 candidate
 Read-only financial independence simulation follows approved interface and effective annual return convention. Optional recorded inputs remain explicitly selected; no private ledger accessed, no schema changes. Prior simulator preserved. Exact candidate/production checks pending.
+
+## V14.0 candidate
+Annual tax-year report captures exact existing replay basis/gain without changing replay math, and distinguishes ledger amounts from tax amounts. Performance changes confined to immutable view caches and equivalent migration work; no private ledger or cryptographic changes. Synthetic benchmark and browser timing evidence to be checked. Exact candidate/production checks pending.

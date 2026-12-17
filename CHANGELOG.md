@@ -1,3 +1,9 @@
+# V14.0 — Tax center and performance (candidate)
+
+- Annual recorded investment-income and average-cost disposal summary, owner/account scope, manual document comparison, CSV, separate lending redemptions. Not a tax calculation.
+- Bounded immutable view-revision replay and Activity caches, indexed lending routes, reused display names, cheaper earnings metadata scan. No encryption, ledger schema or financial semantics changes.
+- Synthetic parity, timing and browser regression coverage. Release verification pending.
+
 # V13.0 — Financial independence projection (candidate)
 
 - Match approved interactive simulator: three amount inputs, live return/inflation/horizon sliders, nominal vs real wealth and real 4% withdrawal target, target coverage.

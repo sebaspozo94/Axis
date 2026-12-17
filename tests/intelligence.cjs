@@ -61,3 +61,19 @@ console.log('PASS comparable partial periods and approved recurring expense subc
  for(const args of [[-1,0,1000,7,2,20],[0,-1,1000,7,2,20],[0,0,0,7,2,20],[0,0,1000,13,2,20],[0,0,1000,7,7,20],[0,0,1000,7,2,4],[0,0,1000,7,2,20.5],['',0,1000,7,2,20],[0,NaN,1000,7,2,20]])assert.throws(()=>T.axis130Projection(...args));
  const b=JSON.stringify(s),empty=T.axis130RecordedInputs(window.FolioEmpty(),{},'2025-04-16');assert.equal(empty.start,null);assert.equal(empty.spending,null);assert.equal(empty.monthly,null);const recorded=T.axis130RecordedInputs(s,{},'2025-04-16');assert.equal(recorded.start,null);assert.equal(recorded.spending,null);assert.equal(recorded.monthly,null);assert.equal(JSON.stringify(s),b);
  console.log('PASS V13 nominal and real compound projection, 4% target, zero returns/inflation, target overshoot, input bounds, missing data and immutable ledger');}
+
+{const d=window.FolioEmpty(),H={Income:{Investments:['Interest','Dividends','Staking','Lending','Rewards'],Employment:['Salary']},Expense:{Home:['Rent']},'Other Movement':{Investments:['Buy','Sell'],Reimbursements:['Home'],'Internal Transfer':['Between Accounts']}};d.accounts=[{id:'bank',name:'Savings',type:'HYSA',owner:'A',opening:1000},{id:'inv',name:'Brokerage',type:'Brokerage',owner:'B',opening:1000},{id:'crypto',name:'Crypto',type:'Crypto',owner:'B',opening:1000}];
+ const data=[
+ [tx('prior','2024-12-01','buy','inv',100,'Investment purchases',{symbol:'XYZ',units:10,price:10,fee:2}),'Other Movement','Investments','Buy'],
+ [tx('interest','2025-01-01','income','bank',20,'Investments'),'Income','Investments','Interest'],
+ [tx('div','2025-01-02','income','inv',10,'Investments'),'Income','Investments','Dividends'],
+ [tx('reinvest','2025-01-02','buy','inv',10,'Investment purchases',{symbol:'XYZ',units:1,price:10,fee:0}),'Other Movement','Investments','Buy'],
+ [tx('staking','2025-01-03','income','crypto',4,'Investments'),'Income','Investments','Staking'],
+ [tx('lend','2025-01-04','income','crypto',3,'Investments'),'Income','Investments','Lending'],
+ [tx('other','2025-01-04','income','crypto',2,'Investments'),'Income','Investments','Rewards'],
+ [tx('refund','2025-01-05','income','bank',100,'Home reimbursement'),'Other Movement','Reimbursements','Home'],
+ [tx('salary','2025-01-05','income','bank',300,'Employment'),'Income','Employment','Salary'],
+ [tx('sale','2025-02-01','sell','inv',60,'Investment sales',{symbol:'XYZ',units:3,price:20,fee:1}),'Other Movement','Investments','Sell'],
+ [tx('future','2025-12-01','income','bank',50,'Investments'),'Income','Investments','Interest']];
+ d.transactions=data.map(x=>x[0]);d.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:H,records:data.map(x=>mk(...x))};
+ const before=JSON.stringify(d),r=T.axis140TaxYear(d,2025,'2025-06-01'),all=T.axis140TaxScope(r);assert.equal(all.total,39);assert.deepEqual(all.earnings,{interest:20,dividend:10,staking:4,lending:3,other:2});assert.equal(all.proceeds,60);assert.equal(all.fees,1);assert.equal(all.basis,30.55);assert.equal(all.gain,28.45);assert.equal(T.axis140TaxScope(r,'A').total,20);assert.equal(T.axis140TaxScope(r,'B','inv').total,10);assert.equal(T.axis140TaxScope(r,'B','inv').gain,28.45);assert.equal(T.axis140TaxScope(r,'A','inv').total,0);assert.equal(T.axis140TaxYear(d,2024,'2025-06-01').sales.length,0);assert.equal(T.axis140TaxComparison('18.00',20),2);assert.equal(T.axis140TaxComparison('',20),null);assert.equal(T.axis140TaxComparison('x',20),null);assert.throws(()=>T.axis140TaxYear(d,2026,'2025-06-01'));assert.equal(JSON.stringify(d),before);console.log('PASS V14 recorded annual investment earnings, reinvestment counted once, average-cost disposals, year/owner/account filters, statement comparison and immutable ledger');}
