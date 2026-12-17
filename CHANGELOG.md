@@ -1,3 +1,9 @@
+# V10.2 — Earnings and Dashboard visual consistency (candidate)
+
+- Earnings editor uses the activity editor’s segmented controls, prominent amount, compact source/destination/date fields, optional detail disclosure and amount-aware Save. Cash, direct receipt and reinvestment logic preserved.
+- Dashboard restyled with user approval: theme-consistent net worth card, growth-period switch, segmented ranges, account icons and consistent distribution cards. No calculations changed.
+- New browser screenshot and behavior checks; no database changes.
+
 # V10.1 — Approved preview fidelity (candidate)
 
 - Actual segmented activity-type selector, compact icon-backed native account/category/date rows, amount-linked Save and grouped optional details.
