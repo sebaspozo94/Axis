@@ -1,3 +1,9 @@
+# V11.1 — Monthly financial review (candidate)
+
+- Expanded existing completed-month review with four KPIs, comparisons, gross expenses and reimbursements, investment contribution, observations and budget review. Planning shortcut to the canonical report.
+- Encrypted device-local month-specific closing checklist with five manual tasks and links. No PDF, financial ledger changes or new navigation destination.
+- Synthetic financial and browser coverage. Pending release verification.
+
 # V11.0 — Financial intelligence (candidate)
 
 - Conservative available-to-spend estimate, explicit reserve/goal assumptions, no double deduction of scheduled card payments, no future income or investment/lending credit.
