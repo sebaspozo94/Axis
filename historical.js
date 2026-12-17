@@ -25,8 +25,9 @@ function targets(s,today){
   let units=0,start='',periods=[];
   for(const [d,v] of [...byDate].sort((a,b)=>a[0].localeCompare(b[0]))){if(!start&&v.buy)start=d;units+=v.delta;if(start&&units<=1e-12){periods.push({from:start,to:d<until?d:until});start='';units=0;}}
   if(start)periods.push({from:start,to:until});
+  if(g.symbol==='ANT'&&g.kinds.size===1&&g.kinds.has('stock'))periods=periods.map(p=>({...p,from:p.from<'2026-11-19'?'2026-11-19':p.from}));
   periods=periods.filter(p=>p.from<=p.to);if(!periods.length)continue;
-  const kind=g.kinds.size!==1||g.symbol==='ANT'?'manual':[...g.kinds][0],account=[...g.accounts].sort()[0],existing=prices.get(g.symbol)||new Set();
+  const kind=g.kinds.size!==1||g.symbol==='ANT'&&!g.kinds.has('stock')?'manual':[...g.kinds][0],account=[...g.accounts].sort()[0],existing=prices.get(g.symbol)||new Set();
   const saved=[...existing].filter(d=>periods.some(p=>p.from<=d&&d<=p.to)).length;
   result.push({symbol:g.symbol,kind,account,periods,from:periods[0].from,to:periods.at(-1).to,saved,existing});
  }
