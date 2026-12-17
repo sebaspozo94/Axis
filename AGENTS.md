@@ -194,3 +194,6 @@ Cash flow shows expected (confirmed schedules only) and editable alternative cas
 
 ### V9.2 approved liquidity separation (candidate until verified)
 Financial Health separately presents cash, recorded redeemable lending, potential total and net liquidity. Lending is not guaranteed available cash or insured; potential coverage assumes full recorded redemption. Keep actual cash forecasts and emergency cash-only metrics unchanged. Show lending separately in briefing and forecast; valuation staleness disclosed. No ledger migration or Dashboard change.
+
+### V9.3 candidate
+Briefing uses existing swipe carousel, budget utilization and compact values; individual account discrepancies up to $1 are informational, exact balances unchanged. Investment performance consolidates capital, signed profit components and returns; residual reconciles to reported profit. Detailed asset/income reports remain expandable. Dashboard and ledger unchanged.

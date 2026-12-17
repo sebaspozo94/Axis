@@ -1,3 +1,7 @@
+# V9.3 — Briefing and investment attribution (candidate)
+
+Compact swipeable briefing, budget progress, minor individual account discrepancy priority, consolidated investment return breakdown with explicit residual. Existing detailed reports retained. Pending CI and visual verification.
+
 # V9.2 — Lending liquidity (candidate)
 
 - Financial Health separates settled cash and savings, recorded redeemable lending, potential total liquidity and net potential liquidity after card balances and overdrafts. Potential runway and essential coverage assume full redemption; ordinary cash coverage remains unchanged. Recorded lending valuation date and stale indicator visible in expandable account details. Planning briefing and cash forecast disclose lending separately; no forecast cash is credited until a recorded settlement. No insured-savings or guaranteed-redemption claim.
