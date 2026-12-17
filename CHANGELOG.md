@@ -1,3 +1,8 @@
+# Release operations maintenance (candidate; application V9.4 unchanged)
+
+- Cache npm downloads and pinned Chromium/WebKit browser binaries; still install and verify system dependencies and execute both complete browser smoke suites.
+- Avoid per-release polling tasks and obsolete notifications; verify actual production SHA and pause terminal monitors. Native auto-merge remains disabled until required branch protections are confirmed.
+
 # V9.4 — Distinct investment tabs (candidate)
 
 - Accounts: account-level balances and comparisons, explicit link to all portfolio holdings. Removed duplicate asset growth cards and calculation path.
