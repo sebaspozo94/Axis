@@ -1,3 +1,10 @@
+# V10.0 — Unified design and mobile transaction experience (candidate)
+
+- Scoped shared presentation tokens, typography, cards, controls and chart styling across non-Dashboard screens and all existing themes.
+- Amount-first native transaction editor, sticky save/cancel, grouped destructive action. Calendar selection, compact daily summary and category icons.
+- Asset value first, secondary valuation/earnings detail disclosure, emphasized conditional liquidity and briefing status.
+- Preserve Dashboard, all existing features, financial semantics, security, database format and V9.6 performance improvements. Synthetic responsive and theme tests added. Deployment pending verification.
+
 # V9.6 — Performance and responsiveness (candidate)
 
 - Batch historical chart replay for cent-exact histories, with exact legacy fallback for edge cases; retains all chart dates and balances.
