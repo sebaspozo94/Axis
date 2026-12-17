@@ -1,6 +1,6 @@
 // Only static application assets are cached. The encrypted vault lives in IndexedDB.
-const CACHE='axis-app-v12-0';
-const ASSETS=['./index.html','./app.js?v=axis-12.0','./activity-audit.js?v=axis-12.0','./automation.js?v=axis-12.0','./cashflow.js?v=axis-12.0','./investment.js?v=axis-12.0','./finance.js?v=axis-12.0','./v7.js?v=axis-12.0','./reliability.js?v=axis-12.0','./vault.js?v=axis-12.0','./compression.js?v=axis-12.0','./sync.js?v=axis-12.0','./manifest.webmanifest?v=axis-12.0','./icon-192.png','./icon-512.png'];
+const CACHE='axis-app-v13-0';
+const ASSETS=['./index.html','./app.js?v=axis-13.0','./activity-audit.js?v=axis-13.0','./automation.js?v=axis-13.0','./cashflow.js?v=axis-13.0','./investment.js?v=axis-13.0','./finance.js?v=axis-13.0','./v7.js?v=axis-13.0','./reliability.js?v=axis-13.0','./vault.js?v=axis-13.0','./compression.js?v=axis-13.0','./sync.js?v=axis-13.0','./manifest.webmanifest?v=axis-13.0','./icon-192.png','./icon-512.png'];
 const STATIC=new Set(ASSETS.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('axis-app-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

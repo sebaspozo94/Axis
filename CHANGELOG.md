@@ -1,3 +1,9 @@
+# V13.0 — Financial independence projection (candidate)
+
+- Match approved interactive simulator: three amount inputs, live return/inflation/horizon sliders, nominal vs real wealth and real 4% withdrawal target, target coverage.
+- Optional explicit recorded-input estimates; previous advanced scenarios remain expandable. No financial records changed or saved assumptions.
+- Synthetic arithmetic and browser regression coverage. Pending release verification.
+
 # V12.0 — Transaction management (candidate)
 
 - Reviewed unmatched CSV import, guarded bulk classification/account moves, 2–8-part expense splitting with statement match grouping.
