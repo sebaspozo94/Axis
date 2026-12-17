@@ -38,3 +38,5 @@ console.log('PASS comparable partial periods and approved recurring expense subc
  const empty=T.axis90Brief(window.FolioEmpty(),d);assert(empty.gaps.length>0);assert(!empty.items.some(i=>i.id==='wealth'||i.id==='reserves'||i.id==='cash'));
  const edited={...x,budgets:[{category:'Home',limit:1000}]};assert(!T.axis90Brief(edited,d).items.some(i=>i.id==='budget'));
  console.log('PASS V9.0 financial briefing priorities, planned outflows, budget, incomplete history, immutability and cache invalidation');}
+
+{const r={start:1000,contributions:200,withdrawals:100,profit:90,invalid:false},q={realized:30,unrealized:40,fees:5},income={byKind:{dividend:15,staking:5,lending:5}},m=T.axis93ReturnParts(r,q,income);assert.equal(m.capital,1100);assert.equal(m.residual,0);assert.equal(m.parts.reduce((n,x)=>n+x[1],0),90);assert.equal(T.axis93ReturnParts({...r,invalid:true},q,income),null);console.log('PASS V9.3 attribution conservation and missing valuation suppression');}
