@@ -144,3 +144,6 @@ Annual tax-year report captures exact existing replay basis/gain without changin
 
 
 ## V15.0 — staged navigation and report simplification, account switch, lending growth, expanded safe favorites. Historical quotes deferred. Eight complete token palettes, device-local system day/night selectors; default preferences unchanged. Legacy wealth route preserved and simulator regression exercises actual rendered component. Candidate and production checks required.
+
+## V16.0 historical price candidate
+Historical quotes reuse zero-amount price observations with stable daily IDs, retain all recorded rows, omit non-holding dates and today's partial candles, validate provider symbol/currency/interval, and fail safely on provider errors. Private key device-encrypted. Test immutability, source validation, pagination, save/cancel and existing history integration; no private ledger or live key used.

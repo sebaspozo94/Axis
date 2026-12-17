@@ -29,6 +29,7 @@ jobs:
           node tests/budget-health.cjs
 
           node tests/investment.cjs
+          node tests/historical.cjs
 
           node tests/cashflow.cjs
 
