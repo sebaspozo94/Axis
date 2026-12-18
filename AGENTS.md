@@ -295,3 +295,10 @@ The lending subledger is keyed by original posting ID. It retains exact statemen
 Estimated lifetime earnings equal redeemable balance minus deposits plus withdrawals and paid lending rewards. Recorded receipts exclude accrued yield. Conversions and reinvestments do not create extra income. Posted cash stays at cent precision. Ratios and observations are estimates between quotes. A provider comparison uses a dated observation and never creates a balancing transaction.
 
 Use the transaction import preview to apply matching V19 evidence. Review net worth and changes before confirming. An existing vault keeps its local accounts, settings, unrelated classification records and audit history. A filtered JSON export cannot replace an encrypted backup. Make an encrypted backup before migration. The prior 6 PM Chicago and manual sync policy continues.
+
+## V19.1 · Dashboard and account earnings
+
+- The household budget prioritizes the three highest percentages of category limits used. Expand the remaining categories and cumulative spending trend in place. Account balances precede the financial summary.
+- The dashboard shows one summary card at a time. Horizontal touch gestures change cards in either direction with wraparound. Vertical gestures scroll the page. Arrow controls, keyboard navigation and expanded forms remain available.
+- Savings, HYSA and CD accounts show cumulative interest by source and posting date. Monthly details open under Earnings breakdown. The lending chart stays in the account with its reconciliation and valuation controls collapsed. The investment income breakdown remains available.
+- View changes only. No data migration, reimport, sync or valuation changes.
