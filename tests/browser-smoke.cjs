@@ -168,6 +168,7 @@ async function smoke(engine,name,viewport){
   await earn183.locator('input[name=amount]').fill('2.50');
   await earn183.getByRole('button',{name:/Save earnings/}).click();await earn183.waitFor({state:'hidden',timeout:7000});
   assert.deepEqual(await page.evaluate(()=>{const s=window.FolioVault.data,T=window.FolioLedgerTest,rows=s.transactions.filter(t=>t.linkedEventId),l=T.ledger(s),before=T.ledger({...s,transactions:s.transactions.filter(t=>!t.linkedEventId)});return [rows.length,rows.filter(t=>t.type==='income').length,l.cash.cash-before.cash.cash,l.balances.p-before.balances.p]}),[3,1,0,2.5]);
+  await nav('Dashboard');await page.getByText('Earnings breakdown',{exact:true}).first().click();await page.getByText('Estimated lifetime earnings',{exact:true}).first().waitFor();await nav('Activity');
   await openMore();await page.getByText('Manage activity',{exact:true}).click();
   const manage=page.getByRole('dialog',{name:'Manage activity'});
   await manage.locator('input[type=search]').fill('USDC lending reward');

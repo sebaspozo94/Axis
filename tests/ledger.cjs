@@ -29,6 +29,20 @@ prefs.set('folio-v111-period','lifetime');const life=labels(app.accounts());asse
  x.transactions=[{id:'seed-vault',date:day,type:'buy',account:'p',amount:500,category:'Investment purchases',note:'Seed vault',symbol:sym,units:500,price:1,fee:0}];
  x.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{income:H.Income,expense:H.Expense},v7_0_reorganization:{},records:[]};
  const virtual='view:coinbase-lending:p', before=JSON.stringify(x);
+ // V19 reconciles an existing position without adding any cash.
+ const seed={...x,classificationMetadata:{...x.classificationMetadata,records:[{transaction_id:'seed-vault'}]}};
+ const original=T.portableExport(seed).transactions[0];
+ const quote={id:'obs',type:'price',account:'Coinbase',category:'Market price observation',amount:0,units:0,price:1.01,date:'2025-02-02',symbol:sym,fee:0,note:'Observation'};
+ const doc={axis19Migration:{originals:[original],quote:quote.id},transactions:[original,quote],classification_metadata:{records:[
+  {transaction_id:original.id,lending19:{kind:'deposit',usd:'500.003',date:day,amount:500}},
+  {transaction_id:quote.id,lending19:{kind:'balance',date:quote.date,balance:505,reported:4.99}}
+ ]}};
+ const migrated=T.preview19(seed,doc).next,a=T.displayAccounts(migrated).find(a=>a.virtualLending);
+ assert.equal(T.lending19(migrated,a).total,5);
+ assert.equal(T.lending19(migrated,a).statement.reported,4.99);
+ assert.equal(T.preview19(migrated,doc).next,migrated);
+ assert.throws(()=>T.preview19({...seed,transactions:[{...x.transactions[0],note:'Changed'}]},doc),/Lending records changed/);
+ assert.equal(T.ledger(migrated).cash.p,T.ledger(seed).cash.p);
  const next=T.axis87SaveLending(x,{account:virtual,to:'cash',amount:'100',date:'2025-02-02',note:'Withdrawal'},null,'test-withdraw');
  assert.equal(JSON.stringify(x),before);const l=T.ledger(next);assert.equal(l.cash.p,500);assert.equal(l.cash.cash,300);assert.equal(l.holdings.find(h=>h.symbol===sym).shares,400);assert.equal(T.axis87Draft(next,next.transactions.find(t=>t.id==='test-withdraw')).to,'cash');
  const edited=T.axis87SaveLending(next,{account:virtual,to:'saving',amount:'100',date:'2025-02-02',note:'Correct destination'},next.transactions.find(t=>t.id==='test-withdraw'),'test-withdraw');assert.equal(T.ledger(edited).cash.cash,200);assert.equal(T.ledger(edited).cash.saving,100);assert.equal(T.ledger(edited).cash.p,500);
