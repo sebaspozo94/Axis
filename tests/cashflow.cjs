@@ -40,3 +40,27 @@ console.log('PASS ledger cash scope, optional encrypted sync collection, concurr
  console.log('PASS V9.1 expected versus scenario forecast, 30/90 day adjustment, cash buffer, headroom, invalid input and immutability');}
 
 { const f=window.FolioEmpty();f.accounts=[{id:'p',name:'Coinbase',type:'Crypto',opening:1000,owner:'Sebastian'},{id:'cash',name:'Coinbase Cash',type:'Checking',opening:200,owner:'Sebastian'}];f.transactions=[{id:'vault',date:'2025-12-01',type:'buy',account:'p',amount:500,category:'Investment purchases',note:'Synthetic',symbol:'SIRLOINUSDC',units:500,price:1,fee:0}];const p=T.axis14Projection(f,{householdOwner:'Sebastian',cashflowHorizon:30},'2025-12-31');assert.equal(p.start,200);assert.equal(p.end,200);assert.equal(T.axis92LendingLiquidity(f,{householdOwner:'Sebastian'},'2025-12-31').value,500);assert.equal(T.axis91ForecastScenario(p,-300,0).end,-100);console.log('PASS V9.2 recorded lending excluded from cash forecast until settled');}
+
+// V18: dated, read-only previews and activity filters.
+{
+ const V=require('../axis18.js');
+ const p=C.forecast([sched('Pay','income','c',800,'2026-02-01','once'),sched('Rent','expense','c',650,'2026-01-31','once')],{c:2000},'2026-01-01','2026-03-31',['c'],['c']);
+ const baseline=JSON.stringify(p);
+ assert.equal(V.available(p,'2026-02-01',100,200).balance,1050);
+ assert.equal(V.available(p,'2026-02-01',-10,0),null);
+ assert.equal(V.available({...p,invalid:[{}]},'2026-02-01',10,0),null);
+ const one=V.scenario(p,'2026-01-31',1200,300,'once');
+ assert.equal(one.low.value,150);assert.equal(one.breach,'2026-01-31');
+ assert.equal(V.scenario(p,'2026-01-31',200,300,'monthly').end,1550);
+ assert.equal(V.scenario(p,'2026-02-01',0,300,'pause').end,1350);
+ assert.equal(V.scenario(p,'2026-04-01',50,300,'once'),null);
+ assert.equal(JSON.stringify(p),baseline);
+ assert.equal(V.estimate(1400,1200,10,30),1800);
+ assert.equal(V.estimate(1200,1200,1,31),1200);
+ assert.equal(V.search('Market >50 December')(51,['Market Place','December']),true);
+ assert.equal(V.search('Market >50')(50,['Market']),false);
+ const q={validTargets:true,invested:1000,drift:[{symbol:'A',value:800,target:60},{symbol:'B',value:200,target:40}]};
+ assert.deepEqual(V.trades(q,100,true,[]).map(x=>x.change),[240,-140]);
+ assert.deepEqual(V.trades(q,100,false,[{symbol:'B',add:100}]).map(x=>x.change),[100,0]);
+ console.log('PASS V18 payday, scenarios, budget, contribution and search');
+}
