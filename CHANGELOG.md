@@ -1,5 +1,13 @@
 ## V18.3 · Daily sync and activity management
 
+## V19.0 · Coinbase lending
+
+The lending subledger is keyed by original posting ID. It retains exact statement amounts, vault quantities and separate provider observations in classification records. The existing Coinbase position still backs the displayed account, so there is only one position in net worth. No live vault is migrated automatically.
+
+Estimated lifetime earnings equal redeemable balance minus deposits plus withdrawals and paid lending rewards. Recorded receipts exclude accrued yield. Conversions and reinvestments do not create extra income. Posted cash stays at cent precision. Ratios and observations are estimates between quotes. A provider comparison uses a dated observation and never creates a balancing transaction.
+
+Use the transaction import preview to apply matching V19 evidence. Review net worth and changes before confirming. An existing vault keeps its local accounts, settings, unrelated classification records and audit history. A filtered JSON export cannot replace an encrypted backup. Make an encrypted backup before migration. The prior 6 PM Chicago and manual sync policy continues.
+
 - Linked, unlocked devices attempt sync during the 6 PM minute in America/Chicago while visible, online and idle. No off-schedule catch-up. Use Sync now before switching devices. Local saves and conflict protections remain in place.
 - Settings → Manage activity supports multiple selection across filters. Review dates, descriptions, classifications, account changes or deletion before saving. Account and classification changes use ordinary cash record safeguards. Linked earnings, lending routes and splits stay together. Historical linked receipts remain protected.
 - Add earnings → Lending → Reinvest in lending records a full same-day USDC reinvestment in one save. Check the selected cash account and supply exact vault shares when available. Otherwise AXIS estimates shares from the last recorded rate. No external trades or transfers.
