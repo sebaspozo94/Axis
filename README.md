@@ -1,8 +1,18 @@
-# AXIS V8.7 — Personal Finance
+# AXIS V18.0 — Personal Finance
 
 **Continuing development in a new chat or coding agent? Read [AGENTS.md](AGENTS.md) first.** It is the canonical project handoff: approved design decisions, financial semantics, security constraints, source map and release verification procedure. Check the current production branch rather than assuming historical README examples are current.
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
+
+## V18.0 · Cumulative mobile release
+
+- Tap Status for device saves, sync and recovery. Hide covers the open app without closing a draft. Screen density is under Appearance.
+- Dashboard has synchronized chart periods, YTD context and six financial summary cards. Check the proposed payday, scheduled bills, checking account and reserves before relying on available cash. The selected date includes all scheduled outflows that day and excludes incoming cash. Draft estimates reset on reload.
+- Investments → Analysis shows the contribution bridge and passive income across accounts in the selected owner scope. Portfolio sorting remembers the metric and direction on each device. Risk & strategy has a contribution-only or hypothetical sales preview for portfolios with complete targets and current valuations.
+- Budget separates spending with and without limits. Fixed essentials count once, other net spending follows current daily pace. Health adds a household snapshot and runway target. Cash flow can simulate a dated expense, monthly change or loss of scheduled income.
+- Activity supports multiword search with amount operators and month names, repeat with review, immediate undo on supported changes, and local encrypted receipts for existing transactions. One JPEG, PNG or PDF up to 2 MiB per transaction. Receipts are independent device records, excluded from backup and synchronization. Keep originals and remove attachments separately before deleting activity.
+- No change to financial schema, import/export format, sync protocol, account identifiers or existing ledger records. Never replace an active vault with a historical fixture. Test with synthetic data only.
+- New read-only calculations are in axis18.js. Release checks cover calendar and dashboard responsiveness, form state, projected cash, sort order, receipts, vault reload, conflict handling, offline caching and immutable ledger snapshots.
 
 ## Deploy on GitHub Pages
 1. Keep the original application and private data repositories intact. If possible, export a fresh encrypted backup from the old app before using the new app. The December 12 baseline is a fallback, not a backup of later transactions.
