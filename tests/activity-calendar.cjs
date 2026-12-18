@@ -126,3 +126,22 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
  await test.startupPrices();assert.equal(calls,0);clock+=1000;
  await test.startupPrices();assert.equal(calls,1);await test.startupPrices();assert.equal(calls,1);
  await test.save(data);assert.equal(saves,1);assert.match(test.state.syncStatus,/Sync pending/);test.state.modal={};test.close();await new Promise(r=>setTimeout(r,10));assert.equal(calls,1);clock+=86399999;await test.startupPrices();assert.equal(calls,1);clock++;test.state.modal={};await test.startupPrices();assert.equal(calls,1);test.close();await test.startupPrices();assert.equal(calls,2);await test.syncNow();assert.equal(calls,3);fail=true;clock+=86400000;await test.startupPrices();assert.equal(calls,4);assert.match(test.state.syncStatus,/Sync paused/);await test.save(data);assert.match(test.state.syncStatus,/Sync paused/);await test.startupPrices();assert.equal(calls,4);clock+=900000;await test.startupPrices();assert.equal(calls,4);console.log('PASS Chicago 6 PM only, DST, immediate local save, manual, editor and conflict guard');}finally{Date.now=now;window.FolioVault=oldVault;}})().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Calendar markers compare absolute net flow across both signs, never gross transfers.
+{
+ const dot=(net,peak=100)=>T.balanceDot192({net,count:1},peak);
+ assert.equal(T.balanceDot192({net:0,count:0},0),null);
+ assert.equal(dot(0,0).background,'var(--muted)');
+ assert.equal(dot(-25).background,'var(--danger)');
+ assert.equal(dot(25).background,'var(--positive)');
+ assert.equal(dot(-25).width,dot(25).width);
+ assert.equal(dot(-100).width,'12px');
+ assert.equal(dot(-25,25).width,'12px');
+ assert(parseFloat(dot(1).width)<parseFloat(dot(-25).width));
+ const scope=window.FolioEmpty(),parent={id:'p',name:'Coinbase',type:'Crypto',opening:0};
+ scope.accounts=[parent];scope.transactions=[{symbol:'SIRLOINUSDC',account:'p',type:'buy'}];
+ scope.classificationMetadata={v7_0_reorganization:{}};
+ const views=txt(T.accountViews192(scope,parent));
+ assert(views.includes('Coinbase — Crypto')&&views.includes('Coinbase Lending'));
+ assert.equal(T.accountViews192(scope,{id:'cash'}),null);
+}
