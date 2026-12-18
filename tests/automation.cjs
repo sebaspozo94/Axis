@@ -44,3 +44,13 @@ app.state={data:s,autoTab:'center',householdOwner:'Sebastian'};assert(txt(app.re
  const sub=structuredClone(d);sub.classificationMetadata.activity_hierarchy.Expense.Subscriptions=['Streaming'];sub.transactions=sub.transactions.slice(0,3).map((t,i)=>({...t,category:'Subscriptions',note:'Service',amount:10+i}));sub.classificationMetadata.records=sub.transactions.map(t=>({transaction_id:t.id,activity_type:'Expense',activity_category:'Subscriptions',activity_subcategory:'Streaming',category:'Subscriptions',subcategory:'Streaming'}));const hist=T.axis120SubscriptionHistory(sub,{},'2025-04-07');assert.equal(hist.length,1);assert.equal(hist[0].delta,1);
  console.log('PASS V12 reviewed statement import, duplicate rejection, multi-split conservation and statement grouping, bulk guards, explicit claims and subscription history');}
 {const d=structuredClone(s);d.cashFlowSchedules=[{id:'payment',name:'Payment',kind:'transfer',account:'a',to:'b',amount:10,frequency:'once',start:'2025-01-01',paused:false}];const x=T.axis25ScheduleReview(d,{},'2025-01-20')[0],rows=T.axis120MatchChange(d,[],{...x,checked:true},'2025-01-20');assert.equal(rows.length,1);assert.equal(rows[0].signature,T.axis120ScheduleFingerprint(d,x));assert.deepEqual(T.axis120MatchChange(d,rows,{...x,checked:false},'2025-01-20'),[]);assert.throws(()=>T.axis120MatchChange(d,[],{...x,transactionId:'other',checked:true},'2025-01-20'));assert.notEqual(T.axis120ScheduleFingerprint({...d,transactions:d.transactions.map(t=>t.id==='t'?{...t,amount:11}:t)},x),rows[0].signature);console.log('PASS V12 explicit payment confirmation, stale fingerprint, invalid match and unconfirm');}
+
+{
+ const ids=['1','2'],d=T.batch183(classified,ids,{action:'date',day:'2025-03-12'});
+ assert(d.transactions.slice(0,2).every(t=>t.date==='2025-03-12'));
+ assert.equal(T.batch183(d,ids,{action:'note',note:'New'}).transactions[1].note,'New');
+ assert.equal(T.batch183(d,ids,{action:'delete'}).transactions.length,d.transactions.length-2);
+ assert.throws(()=>T.batch183(d,ids,{action:'date',day:'2099-01-01'}));
+ assert.throws(()=>T.batch183(d,['missing'],{action:'delete'}));assert.equal(JSON.stringify(classified),original);
+ console.log('PASS multi-select date, description, deletion and stale guard');
+}

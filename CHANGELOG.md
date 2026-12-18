@@ -1,3 +1,9 @@
+## V18.3 · Daily sync and activity management
+
+- Linked, unlocked devices attempt sync during the 6 PM minute in America/Chicago while visible, online and idle. No off-schedule catch-up. Use Sync now before switching devices. Local saves and conflict protections remain in place.
+- Settings → Manage activity supports multiple selection across filters. Review dates, descriptions, classifications, account changes or deletion before saving. Account and classification changes use ordinary cash record safeguards. Linked earnings, lending routes and splits stay together. Historical linked receipts remain protected.
+- Add earnings → Lending → Reinvest in lending records a full same-day USDC reinvestment in one save. Check the selected cash account and supply exact vault shares when available. Otherwise AXIS estimates shares from the last recorded rate. No external trades or transfers.
+
 ## V18.2 · Mobile follow-up
 
 - Carousels size to the visible card, including after expanding details. A new swipe past either end, the arrow buttons and arrow keys wrap around. Budget and holding selections follow the active card.
