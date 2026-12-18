@@ -1,8 +1,14 @@
-# AXIS V18.2 — Personal Finance
+# AXIS V18.3 — Personal Finance
 
 **Continuing development in a new chat or coding agent? Read [AGENTS.md](AGENTS.md) first.** It is the canonical project handoff: approved design decisions, financial semantics, security constraints, source map and release verification procedure. Check the current production branch rather than assuming historical README examples are current.
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
+
+## V18.3 · Daily sync and activity management
+
+- Linked, unlocked devices attempt sync during the 6 PM minute in America/Chicago while visible, online and idle. No off-schedule catch-up. Use Sync now before switching devices. Local saves and conflict protections remain in place.
+- Settings → Manage activity supports multiple selection across filters. Review dates, descriptions, classifications, account changes or deletion before saving. Account and classification changes use ordinary cash record safeguards. Linked earnings, lending routes and splits stay together. Historical linked receipts remain protected.
+- Add earnings → Lending → Reinvest in lending records a full same-day USDC reinvestment in one save. Check the selected cash account and supply exact vault shares when available. Otherwise AXIS estimates shares from the last recorded rate. No external trades or transfers.
 
 ## V18.2 · Mobile follow-up
 
@@ -103,7 +109,7 @@ Planning is a main destination for existing financial health, budget, cash flow,
 Planning opens standalone Financial health, Budget, Cash flow and Savings goals screens. Legacy contextual links route to the same screens. Activity initially opens Calendar; explicit List selection is remembered on this device for future visits. Both views have a single expandable filter panel, and list summaries are optional. The calendar grid comes before monthly totals. Investment price details open from the update status; trades and dividends are available in Activity filters. No calculation or storage schema changes.
 
 ## V8.4 sync and calendar navigation
-Encrypted local saves remain immediate. Automatic cloud sync checks on initial open and no more often than every 15 minutes while online, visible and not busy; closing editors or refreshing prices no longer triggers immediate cloud sync. Manual Sync now remains available in Settings → Synchronization. Sync before switching devices; an inactive or closed app may not run the timer. Tap the month/year heading in Activity Calendar to jump directly to another period while retaining filters.
+Encrypted local saves remain immediate. As of V18.3 automatic cloud sync checks only at 6 PM Chicago time while online, visible and idle; closing editors or refreshing prices no longer triggers immediate cloud sync. Manual Sync now remains available in Settings → Synchronization. Sync before switching devices; an inactive or closed app may not run the timer. Tap the month/year heading in Activity Calendar to jump directly to another period while retaining filters.
 
 ## V8.5 Activity day navigation
 Previous/next day arrows alongside the calendar transaction heading update the selected day, month/year, daily totals and matching list, preserving other filters. Navigate across month and year boundaries, including empty days. Next is disabled on today; no future dates are shown. List pagination is unchanged.
