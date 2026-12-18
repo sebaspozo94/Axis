@@ -1,5 +1,9 @@
 ## V18.3 · Daily sync and activity management
 
+## V19.2 · Activity calendar
+
+Daily net balances use green for positive, red for negative and gray for recorded activity that nets to zero. Empty days have no marker. Diameter ranges from 4 to 12 CSS pixels using a square root scale based on the largest absolute daily net in the filtered month. The selected day retains its color. Account management and the name editor explain the two views of a stored Coinbase account. Display only, with no change to balances, transaction classification or storage.
+
 ## V19.1 · Dashboard and account earnings
 
 - The household budget prioritizes the three highest percentages of category limits used. Expand the remaining categories and cumulative spending trend in place. Account balances precede the financial summary.
