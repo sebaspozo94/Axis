@@ -1,11 +1,11 @@
 // Only static application assets are cached. The encrypted vault lives in IndexedDB.
-const CACHE='axis-app-v18-1';
-const ASSETS=['./index.html','./axis18.js?v=axis-18.1','./app.js?v=axis-18.1','./historical.js?v=axis-18.1','./activity-audit.js?v=axis-18.1','./automation.js?v=axis-18.1','./cashflow.js?v=axis-18.1','./investment.js?v=axis-18.1','./finance.js?v=axis-18.1','./v7.js?v=axis-18.1','./reliability.js?v=axis-18.1','./vault.js?v=axis-18.1','./compression.js?v=axis-18.1','./sync.js?v=axis-18.1','./manifest.webmanifest?v=axis-18.1','./icon-192.png','./icon-512.png'];
+const CACHE='axis-app-v18-2';
+const ASSETS=['./index.html','./axis18.js?v=axis-18.2','./app.js?v=axis-18.2','./historical.js?v=axis-18.2','./activity-audit.js?v=axis-18.2','./automation.js?v=axis-18.2','./cashflow.js?v=axis-18.2','./investment.js?v=axis-18.2','./finance.js?v=axis-18.2','./v7.js?v=axis-18.2','./reliability.js?v=axis-18.2','./vault.js?v=axis-18.2','./compression.js?v=axis-18.2','./sync.js?v=axis-18.2','./manifest.webmanifest?v=axis-18.2','./icon-192.png','./icon-512.png'];
 const STATIC=new Set(ASSETS.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('axis-app-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
- if(e.request.mode==='navigate'){e.respondWith((async()=>{try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok)return r;}catch{}const c=await caches.open(CACHE);return (await c.match(new URL('./index.html','./axis18.js?v=axis-18.1',self.registration.scope)))||Response.error();})());return;}
+ if(e.request.mode==='navigate'){e.respondWith((async()=>{try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok)return r;}catch{}const c=await caches.open(CACHE);return (await c.match(new URL('./index.html','./axis18.js?v=axis-18.2',self.registration.scope)))||Response.error();})());return;}
  if(STATIC.has(url.href)){e.respondWith(caches.open(CACHE).then(async c=>(await c.match(e.request))||fetch(e.request,{cache:'no-store'})));return;}
  // Never fall back to a different version of a script. Unrecognized requests go to the network.
  e.respondWith(fetch(e.request,{cache:'no-store'}));

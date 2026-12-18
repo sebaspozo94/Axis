@@ -1,3 +1,12 @@
+## V18.2 · Mobile follow-up
+
+- Carousels size to the visible card, including after expanding details. A new swipe past either end, the arrow buttons and arrow keys wrap around. Budget and holding selections follow the active card.
+- Calendar and List share the transaction row, including directional icons, amounts and description. The calendar shows the day heading once and retains repeat and day navigation.
+- Tap the dot beside AXIS for device, cloud and backup details. Settings → Preferences → Save and sync colors explains its four states. A save failure or paused sync is still called out. The eye hides financial information.
+- Investments → Analysis → Income uses stacked bars for HYSA interest, other interest, dividends, staking, lending, bonuses and promotions, and other investment income. Week is the last seven days. Quarter and Year offer historical selection. YTD and All are also available. Tap a year in All to open its months. Tap a month or day to filter the sources and receipts below. Deposits, transfers and sale proceeds are excluded. The portfolio return calculation is unchanged.
+- Dashboard → Monthly budget appears directly under Net Worth. The household line follows cumulative spending in categories with limits, net of reimbursements. The diagonal indicates even daily pace. The horizontal line is the monthly limit. Spending outside limits is separate. With no limits it shows total net spending.
+- No vault, ledger schema, migration, sync protocol or import changes. The new regression tests exercise source attribution, calendar boundaries, spending and statuses. Browser tests cover the carousel, dot, period and selection controls and daily row styling.
+
 ## V18.1 · Mobile layouts
 
 - Investments opens Portfolio with the holdings chart, an account picker, Sort assets and swipeable summaries. The saved sort affects cards only. Analysis offers Performance, Income, Risk & strategy and Rebalance. Performance separates net contributions from investment gains. Income spans all accounts for the selected owner. Rebalance previews the full portfolio with valid targets and current prices.

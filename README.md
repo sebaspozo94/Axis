@@ -1,8 +1,17 @@
-# AXIS V18.1 — Personal Finance
+# AXIS V18.2 — Personal Finance
 
 **Continuing development in a new chat or coding agent? Read [AGENTS.md](AGENTS.md) first.** It is the canonical project handoff: approved design decisions, financial semantics, security constraints, source map and release verification procedure. Check the current production branch rather than assuming historical README examples are current.
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
+
+## V18.2 · Mobile follow-up
+
+- Carousels size to the visible card, including after expanding details. A new swipe past either end, the arrow buttons and arrow keys wrap around. Budget and holding selections follow the active card.
+- Calendar and List share the transaction row, including directional icons, amounts and description. The calendar shows the day heading once and retains repeat and day navigation.
+- Tap the dot beside AXIS for device, cloud and backup details. Settings → Preferences → Save and sync colors explains its four states. A save failure or paused sync is still called out. The eye hides financial information.
+- Investments → Analysis → Income uses stacked bars for HYSA interest, other interest, dividends, staking, lending, bonuses and promotions, and other investment income. Week is the last seven days. Quarter and Year offer historical selection. YTD and All are also available. Tap a year in All to open its months. Tap a month or day to filter the sources and receipts below. Deposits, transfers and sale proceeds are excluded. The portfolio return calculation is unchanged.
+- Dashboard → Monthly budget appears directly under Net Worth. The household line follows cumulative spending in categories with limits, net of reimbursements. The diagonal indicates even daily pace. The horizontal line is the monthly limit. Spending outside limits is separate. With no limits it shows total net spending.
+- No vault, ledger schema, migration, sync protocol or import changes. The new regression tests exercise source attribution, calendar boundaries, spending and statuses. Browser tests cover the carousel, dot, period and selection controls and daily row styling.
 
 ## V18.1 · Mobile layouts
 

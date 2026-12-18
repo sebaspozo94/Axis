@@ -61,3 +61,42 @@ console.log('PASS monthly, 365-day and YTD budgets, leap-year date ranges, limit
 {const snapshot=JSON.stringify(s),r={name:'Rent template',type:'Expense',category:'Home',subcategory:'Rent',account:'cash',to:'',note:'Rent',amount:999,date:end};const saved=T.axis95ChangeTemplates(s,[],{kind:'save',name:r.name,template:r});assert.equal(saved.length,1);assert(!Object.hasOwn(saved[0],'amount'));assert(!Object.hasOwn(saved[0],'date'));assert(T.axis95TemplateValid(s,{},saved[0]));assert(!T.axis95TemplateValid(s,{householdOwner:'Claudia'},saved[0]));assert(!T.axis95TemplateValid(s,{}, {...saved[0],account:'closed'}));assert.deepEqual(T.axis95ChangeTemplates(s,saved,{kind:'remove',name:r.name}),[]);const transfer={name:'Savings route',type:'Other Movement',category:'Internal Transfer',subcategory:'Between Accounts',account:'cash',to:'sav',note:''};assert(T.axis95TemplateValid(s,{},transfer));assert(!T.axis95TemplateValid(s,{}, {...transfer,to:'cash'}));assert.equal(JSON.stringify(s),snapshot);console.log('PASS V9.5 named templates strip amounts and dates, scope and active accounts validated');}
 {const f=structuredClone(s);const sample=f.transactions.find(t=>t.id==='9');for(let i=0;i<3;i++){const id='suggest-'+i;f.transactions.push({...sample,id,note:'Local Shop',date:'2026-12-01'});f.classificationMetadata.records.push({transaction_id:id,activity_type:'Expense',activity_category:'Home',activity_subcategory:'Rent',category:'Home',subcategory:'Rent'});}const q=T.axis95DescriptionSuggestion(f,{},'Expense','cash',' local  shop ',end);assert.equal(q?.count,3);assert.equal(q.category,'Home');assert.equal(T.axis95DescriptionSuggestion(f,{},'Expense','sav','local shop',end),null);f.classificationMetadata.records.at(-1).activity_category='Travel';f.classificationMetadata.records.at(-1).activity_subcategory='Trip';assert.equal(T.axis95DescriptionSuggestion(f,{},'Expense','cash','Local Shop',end),null);console.log('PASS V9.5 description suggestions require three agreeing classified records');}
 {const f=structuredClone(s);f.classificationMetadata.activity_hierarchy['Other Movement']['Internal Transfer'].push('External Money');for(const [id,type,account,date] of [['out','expense','cash','2026-12-05'],['in','income','sav','2026-12-06']]){f.transactions.push({id,type,account,date,amount:500,note:'Transfer',category:'External deposits of own money'});f.classificationMetadata.records.push({transaction_id:id,activity_type:'Other Movement',activity_category:'Internal Transfer',activity_subcategory:'External Money'});}const before=JSON.stringify(f),q=T.axis95TransferMatches(f,end);assert.equal(q[0]?.status,'Possible match');assert.equal(q[0].list[0].id,'in');assert.equal(JSON.stringify(f),before);f.transactions.push({...f.transactions.at(-1),id:'in2'});f.classificationMetadata.records.push({...f.classificationMetadata.records.at(-1),transaction_id:'in2'});assert.equal(T.axis95TransferMatches(f,end)[0].status,'Ambiguous');console.log('PASS V9.5 read-only transfer pairing and ambiguity');}
+// V18.2 dashboard uses the Budget calculation. A reimbursement reduces the running total.
+{
+ const dashboard=T.budgetSeries182(s,{page:'budget'},end);
+ assert.equal(dashboard.days,31);assert.equal(dashboard.points.length,13);
+ assert.deepEqual(dashboard.points.slice(0,5),[80,70,70,75,75]);
+ assert.equal(dashboard.points.at(-1),dashboard.b.tracked);assert.equal(dashboard.b.unlimitedSpending,40);
+ const noLimits=T.budgetSeries182({...s,budgets:[]},{},end);
+ assert.equal(noLimits.points.at(-1),115);assert.equal(T.budgetSeries182(s,{},'2024-02-09').days,29);
+ assert.equal(JSON.stringify(s),before);
+ assert.equal(T.statusKind182({saveStatus:'Saved'},false),'local');
+ assert.equal(T.statusKind182({saveStatus:'Saved',syncStatus:'Synced · 12:30'},true),'ok');
+ assert.equal(T.statusKind182({saveStatus:'Saved',syncStatus:'Sync pending'},true),'wait');
+ assert.equal(T.statusKind182({saveStatus:'Save failed'},false),'error');
+ assert.equal(T.statusKind182({saveStatus:'Saved',syncStatus:'Sync paused'},true),'error');
+}
+{
+ const book=window.FolioEmpty();
+ book.accounts=[a('h','High yield','HYSA',0),a('b','Broker','Brokerage',0),a('c','Checking','Checking',0),a('d','Digital','Crypto',0),a('o','Other','HYSA',0,'Claudia')];
+ const records=[
+  ['2024-02-29','h',1,'Interest'],['2026-09-04','h',5,'Interest'],['2026-11-04','c',8,'Dividends',{earningsSourceAccount:'b',earningsSourceAsset:'VTI',earningsKind:'dividend'}],
+  ['2026-12-08','d',3,'Staking'],['2026-12-10','d',4,'Lending'],['2026-12-11','c',10,'Promotional Rewards'],
+  ['2026-12-12','o',40,'Interest'],['2026-12-13','h',11,'Interest'],['2026-12-14','h',500,'Interest'],
+  ['2026-12-12','c',100,'Bonus'],['2026-12-12','c',250,'Between Accounts',{type:'transfer',to:'h'}]
+ ];
+ const income={Investments:['Interest','Dividends','Staking','Lending'],Rewards:['Promotional Rewards'],Employment:['Bonus']};
+ book.transactions=records.map(([date,account,amount,kind,x],i)=>t(String(i),date,'income',account,amount,kind,'',x));
+ book.classificationMetadata={activity_hierarchy:{Income:income,Expense:{},'Other Movement':{'Internal Transfer':['Between Accounts']}},category_hierarchy:{income,expense:{}},records:records.map(([,,,kind],i)=>({transaction_id:String(i),activity_type:kind==='Between Accounts'?'Other Movement':'Income',activity_category:kind==='Between Accounts'?'Internal Transfer':Object.keys(income).find(k=>income[k].includes(kind)),activity_subcategory:kind}))};
+ const copy=JSON.stringify(book),events=T.incomeRecords182(book,scope,end);
+ const model=(period,year,quarter)=>T.incomeSeries182(events,T.incomeRange182(events,{passive18:period,incomeYear182:year,quarter182:quarter},end));
+ const ytd=model('ytd');assert.equal(ytd.all.total,41);assert.deepEqual(ytd.all.parts,{hysa:16,dividend:8,staking:3,lending:4,promo:10});
+ assert.equal(ytd.groups[10].records[0].account,'Broker');assert.equal(ytd.groups[10].records[0].symbol,'VTI');
+ assert.equal(model('week').all.total,28);assert.equal(model('week').groups.length,7);
+ assert.equal(model('quarter').all.total,36);assert.equal(model('quarter','2026',3).all.total,5);
+ const prior=model('year','2024');assert.equal(prior.groups.length,12);assert.equal(prior.groups[1].total,1);assert.equal(prior.groups[2].total,0);
+ assert.equal(model('all').all.total,42);assert.equal(model('all').groups.length,3);
+ assert.equal(T.incomeRecords182(book,{},end).reduce((n,x)=>n+x.amount,0),82);
+ assert.equal(JSON.stringify(book),copy);
+ console.log('PASS dashboard pace, status colors, income attribution, HYSA, owner and calendar boundaries, no mutations');
+}
