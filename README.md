@@ -1,8 +1,16 @@
-# AXIS V18.0 — Personal Finance
+# AXIS V18.1 — Personal Finance
 
 **Continuing development in a new chat or coding agent? Read [AGENTS.md](AGENTS.md) first.** It is the canonical project handoff: approved design decisions, financial semantics, security constraints, source map and release verification procedure. Check the current production branch rather than assuming historical README examples are current.
 
 AXIS builds on Folio V10.13 with encrypted recovery, synchronization diagnostics, consolidated tools and financial intelligence. The financial engine, activity classifications, dashboard growth calculations, encrypted vault format, synchronization and JSON exchange format remain compatible. The package contains no private financial data.
+
+## V18.1 · Mobile layouts
+
+- Investments opens Portfolio with the holdings chart, an account picker, Sort assets and swipeable summaries. The saved sort affects cards only. Analysis offers Performance, Income, Risk & strategy and Rebalance. Performance separates net contributions from investment gains. Income spans all accounts for the selected owner. Rebalance previews the full portfolio with valid targets and current prices.
+- Budget opens with remaining funds, spending outside limits and category estimates for the current month. The forecast uses recorded fixed essentials once and projects other net spending at its daily pace. Tap the month to change it. Financial health starts with household emergency coverage.
+- Activity shows a compact calendar with daily dots, day balance and transactions. Open Daily & monthly details for gross expenses and reimbursements. Filters and List remain available. Repeat opens an editable copy of eligible classified income or expenses dated today. A new entry requires Save. Optional receipts stay on this device.
+- Planning → Cash flow → Scenario and Savings goals → Simulator open the same preview. Compare the scheduled plan with a dated change, then examine the low point and cash buffer. Savings goals → Independence keeps the long-term projection and advanced tools. Previews create no transactions or orders.
+- Open the three dots on these compact screens for status, privacy and owner controls. The app keeps existing vault, ledger, backup and sync formats. No data import or migration is needed.
 
 ## V18.0 · Cumulative mobile release
 
