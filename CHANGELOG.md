@@ -1,5 +1,12 @@
 ## V18.3 · Daily sync and activity management
 
+## V19.1 · Dashboard and account earnings
+
+- The household budget prioritizes the three highest percentages of category limits used. Expand the remaining categories and cumulative spending trend in place. Account balances precede the financial summary.
+- The dashboard shows one summary card at a time. Horizontal touch gestures change cards in either direction with wraparound. Vertical gestures scroll the page. Arrow controls, keyboard navigation and expanded forms remain available.
+- Savings, HYSA and CD accounts show cumulative interest by source and posting date. Monthly details open under Earnings breakdown. The lending chart stays in the account with its reconciliation and valuation controls collapsed. The investment income breakdown remains available.
+- View changes only. No data migration, reimport, sync or valuation changes.
+
 ## V19.0 · Coinbase lending
 
 The lending subledger is keyed by original posting ID. It retains exact statement amounts, vault quantities and separate provider observations in classification records. The existing Coinbase position still backs the displayed account, so there is only one position in net worth. No live vault is migrated automatically.

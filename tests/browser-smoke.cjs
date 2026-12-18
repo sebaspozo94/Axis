@@ -17,7 +17,12 @@ async function smoke(engine,name,viewport){
  await nav('Dashboard');
  const summary18=page.getByRole('region',{name:'Financial summary'});
  await summary18.waitFor();
- await page.getByRole('region',{name:'Monthly budget'}).getByRole('img',{name:/Cumulative spending/}).waitFor();
+ const monthly191=page.getByRole('region',{name:'Monthly budget'});
+ assert.equal(await monthly191.locator('.meter191:visible').count(),4);
+ await monthly191.getByText('Spending trend',{exact:true}).click();
+ await monthly191.getByRole('img',{name:/Cumulative spending/}).waitFor();
+ await monthly191.getByText('Spending trend',{exact:true}).click();
+ assert(await summary18.evaluate(e=>!!(Array.from(document.querySelectorAll('h2')).find(x=>x.textContent==='Account balances').compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)));
  assert.equal(await page.locator('.save-strip').count(),0);
  assert.equal(await btn('Save status').locator('.signal182.local').count(),1);
  await btn('YTD',page.locator('.axis102-net-worth')).click();
@@ -41,6 +46,16 @@ async function smoke(engine,name,viewport){
    swipe('touchstart',260);swipe('touchend',50)
  });
  await summary18.getByText(/^1 \/ 6/).waitFor();
+ const swipe191=async(dx,dy=0)=>track182.evaluate((t,[dx,dy])=>{
+  for(const type of ['touchstart','touchend']){
+   const e=new Event(type,{bubbles:true}),begin=type==='touchstart',p={clientX:150+(begin?0:dx),clientY:90+(begin?0:dy)};
+   Object.assign(e,{touches:begin?[p]:[],changedTouches:[p]});t.dispatchEvent(e);
+  }
+ },[dx,dy]);
+ for(const [dx,dy,i] of [[-100,0,1],[16,0,1],[80,140,1],[110,0,0],[100,0,5],[-120,0,0]]){
+  await swipe191(dx,dy);
+  await page.waitForFunction(i=>{const t=document.querySelector('[aria-label="Financial summary"] .axis32-track'),c=t.children[i];return c.offsetWidth>0&&t.scrollWidth===t.clientWidth&&Math.abs(c.getBoundingClientRect().left-t.getBoundingClientRect().left)<1&&[...t.children].filter(x=>x.offsetWidth).length===1},i);
+ }
  await summary18.getByText('See calculation & adjust',{exact:true}).click();
  await btn('Next summary',summary18).click();
  await openMore();await page.getByText('Save and sync colors',{exact:true}).click();await text('Saved and synced');
@@ -168,7 +183,13 @@ async function smoke(engine,name,viewport){
   await earn183.locator('input[name=amount]').fill('2.50');
   await earn183.getByRole('button',{name:/Save earnings/}).click();await earn183.waitFor({state:'hidden',timeout:7000});
   assert.deepEqual(await page.evaluate(()=>{const s=window.FolioVault.data,T=window.FolioLedgerTest,rows=s.transactions.filter(t=>t.linkedEventId),l=T.ledger(s),before=T.ledger({...s,transactions:s.transactions.filter(t=>!t.linkedEventId)});return [rows.length,rows.filter(t=>t.type==='income').length,l.cash.cash-before.cash.cash,l.balances.p-before.balances.p]}),[3,1,0,2.5]);
-  await nav('Dashboard');await page.getByText('Earnings breakdown',{exact:true}).first().click();await page.getByText('Estimated lifetime earnings',{exact:true}).first().waitFor();await nav('Activity');
+  await nav('Dashboard');assert.equal(await page.getByText('Earnings breakdown',{exact:true}).count(),0);
+  await nav('Accounts');await page.getByRole('searchbox',{name:'Find account'}).fill('Coinbase Lending');await page.getByRole('button',{name:/Coinbase Lending/}).first().click();
+  await page.getByRole('img',{name:/Estimated cumulative earnings/}).waitFor();
+  assert.equal(await page.getByText('Estimated lifetime earnings',{exact:true}).isVisible(),false);
+  await page.getByText('Earnings breakdown',{exact:true}).first().click();await page.getByText('Estimated lifetime earnings',{exact:true}).first().waitFor();
+  await page.getByLabel('Select detail account',{exact:true}).selectOption('saving');
+  await text('Interest earned');await nav('Activity');
   await openMore();await page.getByText('Manage activity',{exact:true}).click();
   const manage=page.getByRole('dialog',{name:'Manage activity'});
   await manage.locator('input[type=search]').fill('USDC lending reward');

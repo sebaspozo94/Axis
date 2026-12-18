@@ -56,3 +56,14 @@ prefs.set('folio-v111-period','lifetime');const life=labels(app.accounts());asse
 {const fixture=structuredClone(s);const start=Date.parse('2025-01-01');for(let i=0;i<6000;i++){const date=new Date(start+Math.floor(i/12)*86400000).toISOString().slice(0,10);fixture.transactions.push(tx('perf-'+i,date,i%3?'expense':'income','c',i%7+1.25,'Synthetic'));}const dates=Array.from({length:366},(_,i)=>new Date(start+i*86400000).toISOString().slice(0,10));const a=performance.now(),expected=dates.map(d=>T.ledger(fixture,d)),b=performance.now(),actual=T.axis96LedgerSeries(fixture,dates),c=performance.now();assert.deepEqual(actual,expected);console.log('PASS V9.6 synthetic history benchmark: '+fixture.transactions.length+' records, '+dates.length+' points, repeated '+(b-a).toFixed(1)+' ms, batched '+(c-b).toFixed(1)+' ms');}
 
 {const d=structuredClone(s),date='2026-02-01';for(let i=0;i<6000;i++)d.transactions.push(tx('v14-perf-'+i,'2025-12-01',i%3?'expense':'income','c',i%9+1.25,'Synthetic'));const before=JSON.stringify(d),count=40,a=performance.now();let expected;for(let i=0;i<count;i++)expected=T.ledger(d,date);const b=performance.now();T.axis140MarkRevision(d);let actual;for(let i=0;i<count;i++)actual=T.ledger(d,date);const c=performance.now();assert.deepEqual(actual,expected);actual.cash.c=999;actual.holdings.forEach(h=>h.value=999);assert.deepEqual(T.ledger(d,date),expected);const edit={...d,transactions:[...d.transactions,tx('v14-edit','2026-01-01','income','c',25,'Synthetic')]};assert.equal(T.ledger(edit,date).cash.c,expected.cash.c+25);T.axis140MarkRevision(edit);assert.equal(T.ledger(edit,date).cash.c,expected.cash.c+25);assert.equal(JSON.stringify(d),before);console.log('PASS V14 view revision replay cache: '+d.transactions.length+' records, '+count+' requests, uncached '+(b-a).toFixed(1)+' ms, cached '+(c-b).toFixed(1)+' ms; exact result, copy isolation and edit invalidation');}
+
+// V19.1 • Savings tracks the interest source, excluding funding, future and unrelated income.
+{
+ const s=window.FolioDemo(),source=s.accounts.find(a=>a.id==='b');
+ const payment={id:'paid',date:'2025-01-05',type:'income',amount:1.25,category:'Interest',account:'b',note:''};
+ s.transactions.push(payment,{...payment,id:'elsewhere',date:'2025-02-01',amount:2,account:'a',earningsSourceAccount:'b',earningsKind:'interest',earningsAttribution:'explicit'},
+ {...payment,id:'later',date:'2025-04-30'},{...payment,id:'transfer',type:'transfer',account:'a',to:'b',category:'Transfer',amount:250});
+ const x=T.savings191(s,source,'2025-03-01');
+ assert.equal(x.total,3.25);assert.deepEqual(x.series.map(p=>p.value),[1.25,3.25]);
+ assert.deepEqual(x.months,[['2025-02',2],['2025-01',1.25]]);
+}
