@@ -39,6 +39,10 @@ prefs.set('folio-v111-period','lifetime');const life=labels(app.accounts());asse
  ]}};
  const migrated=T.preview19(seed,doc).next,a=T.displayAccounts(migrated).find(a=>a.virtualLending);
  assert.equal(T.lending19(migrated,a).total,5);
+ assert.equal(T.lending19(migrated,a).apy,null);
+ const withMark={...migrated,transactions:[...migrated.transactions,{...quote,account:a.parent,id:'next-mark',date:'2025-03-04',price:1.012}]};
+ const apy=T.lending19(withMark,a).apy;
+ assert.equal(apy.days,31);assert.equal(apy.earned,6);assert.equal(apy.average,(500+30*505)/31);
  assert.equal(T.lending19(migrated,a).statement.reported,4.99);
  assert.equal(T.preview19(migrated,doc).next,migrated);
  assert.throws(()=>T.preview19({...seed,transactions:[{...x.transactions[0],note:'Changed'}]},doc),/Lending records changed/);

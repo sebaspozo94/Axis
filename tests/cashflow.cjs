@@ -64,3 +64,10 @@ console.log('PASS ledger cash scope, optional encrypted sync collection, concurr
  assert.deepEqual(V.trades(q,100,false,[{symbol:'B',add:100}]).map(x=>x.change),[100,0]);
  console.log('PASS V18 payday, scenarios, budget, contribution and search');
 }
+{
+ const forecast={start:1000,outflow:200,inflow:900,eligible:[{}],invalid:[],horizon:60,accountShortfalls:[]},scenario={adjustment:-100,buffer:300};
+ assert.deepEqual(T.safeCash23(forecast,scenario),{left:300,daily:5,extra:200});
+ assert.equal(T.safeCash23({...forecast,accountShortfalls:[{}]},scenario),null);
+ assert.equal(T.safeCash23({...forecast,invalid:[{}]},scenario),null);
+ assert.equal(T.safeCash23({...forecast,start:10},scenario).daily,0);
+}
