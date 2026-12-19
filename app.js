@@ -306,7 +306,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 const ico={overview:'▦',accounts:'▤',transactions:'⇄',investments:'⌁',budget:'◷',analytics:'▥',plan:'◎',settings:'⚙'};
-const AXIS_RELEASE='V22.0';
+const AXIS_RELEASE='V22.1';
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
 const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
@@ -3568,6 +3568,33 @@ function rebal181(app){
  !rows&&button('Review allocation targets',()=>app.setState({intelAnalysisTab:'risk',intelTab:'analysis',...axis79ScopeUpdate('')}),'secondary')),
  rows&&button(view?'Show suggested amounts':'Preview new allocation',()=>app.setState({preview181:!view}),'primary'),sub('Preview only. Excludes cash, fees, taxes and trading limits. No orders are placed.'))
 }
+class CashComparison extends R.Component{
+ state={day:null}
+ render(){
+  const {plan,scenario,start}=this.props,last=plan.length-1;
+  const i=this.state.day??plan.findIndex(p=>p.date===start),a=plan[i],b=scenario[i];
+  const all=[...plan,...scenario].map(p=>p.value),min=Math.min(...all),max=Math.max(...all);
+  const lo=min===max?min-1:min,hi=min===max?max+1:max;
+  const ticks=[hi,(lo+hi)/2,lo].map(v=>v.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:hi-lo<10?2:0,minimumFractionDigits:0}));
+  const left=Math.max(...ticks.map(t=>t.length))*7+8,right=310,x=j=>left+(right-left)*j/last,y=v=>12+106*(hi-v)/(hi-lo);
+  const choose=day=>this.setState({day:Math.min(last,Math.max(0,day))});
+  const date=fmt181(a.date,{month:'short',day:'numeric',year:'numeric'});
+  return $('div',null,sub('Projected daily cash after scheduled transactions. Tap a date to compare.'),
+   $('svg',{viewBox:'0 0 320 148',style:{display:'block',width:'100%',cursor:'pointer'},role:'slider',tabIndex:0,
+    'aria-label':'Projected cash by date','aria-valuemin':0,'aria-valuemax':last,'aria-valuenow':i,
+    'aria-valuetext':date+', current plan '+usd(a.value)+', scenario '+usd(b.value),
+    onClick:e=>{const el=e.currentTarget,pt=el.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;choose(Math.round((pt.matrixTransform(el.getScreenCTM().inverse()).x-left)*last/(right-left)))},
+    onKeyDown:e=>{const target={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i+1,ArrowDown:i-1,Home:0,End:last}[e.key];if(Number.isFinite(target)){e.preventDefault();choose(target)}}},
+    ...ticks.map((t,j)=>$('g',{key:j},$('text',{x:left-6,y:16+j*53,textAnchor:'end',fontSize:11,fill:'var(--muted)'},t),
+     $('path',{d:'M'+left+' '+(12+j*53)+' H'+right,stroke:'var(--line)',strokeDasharray:'4 3'}))),
+    ...[0,Math.floor(last/2),last].map((j,k)=>$('text',{key:'d'+j,x:x(j),y:140,textAnchor:['start','middle','end'][k],fontSize:11,fill:'var(--muted)'},fmt181(plan[j].date))),
+    $('path',{d:'M'+x(i)+' 8 V122',stroke:'var(--muted)',strokeDasharray:'3 3'}),
+    ...[plan,scenario].map((points,k)=>{const color=k?'#338c9d':'var(--accent)';
+     return $('g',{key:'p'+k},$('path',{d:points.map((p,j)=>(j?'H'+x(j)+' V':'M'+left+' ')+y(p.value)).join(' '),stroke:color,strokeWidth:k?2:2.6,strokeDasharray:k?'5 3':undefined,fill:'none'}),
+      $('circle',{cx:x(i),cy:y(points[i].value),r:k?3:4.5,fill:color,stroke:'var(--surface)'}))})),
+   $('div',{'aria-live':'polite'},$('strong',null,date),pair('Current plan',usd(a.value)),pair('Scenario',usd(b.value)),pair('Difference',v6Sign(money(b.value-a.value)))))
+ }
+}
 function flow181(app,p){
  const z=app.state,mode=z.mode18||'once',date=z.date18||p.from,amount=z.cost18??'300',buffer=z.min18??'0',set=k=>v=>app.setState({[k]:v}),r=A18.scenario(p,date,mode==='pause'?0:amount===''?NaN:+amount,buffer===''?NaN:+buffer,mode);
  const kind=mode==='pause'?'Pause scheduled income':mode==='monthly'?'Monthly outflow':'One-time expense',edit=!!z.edit181;
@@ -3575,7 +3602,7 @@ function flow181(app,p){
  pick18('Account',p.account,[['','All accessible cash accounts'],...p.eligible.map(a=>[a.id,a.name])],set('cashflowAccount')),
  edit&&stack18(pick18('What changes?',mode,[['once','One-time expense or debt payoff'],['monthly','Additional monthly outflow'],['pause','Pause scheduled income']],set('mode18')),input18('Description',z.scenarioName181||'',set('scenarioName181'),{type:'text',maxLength:60}),pick18('Forecast horizon',String(p.horizon),[30,60,90].map(v=>[String(v),v+' days']),v=>app.setState({cashflowHorizon:+v,date18:''})),input18('Start date',date,set('date18'),{type:'date',min:p.from,max:p.to}),mode!=='pause'&&input18('Expense ($)',amount,set('cost18')),input18('Minimum cash ($)',buffer,set('min18')),button('Show preview',()=>app.setState({edit181:false}),'primary',{disabled:!r}))),
  r?box('Cash balance',$('div',{className:'line181'},dot181('var(--accent)','Current plan'),dot181('#338c9d',z.scenarioName181?'With '+z.scenarioName181:'Scenario')),
- chart181([{label:'Current plan',values:p.points.map(x=>x.value)},{label:'Scenario',color:'#338c9d',values:r.points.map(x=>x.value)}],'Current and simulated cash'),$('div',{className:'line181'},sub(fmt181(p.points[0].date)),sub(fmt181(p.to))),pair('Lowest balance · '+fmt181(r.low.date),usd(r.low.value),r.low.value<0?'negative':''),pair('Minimum buffer',usd(+buffer)),pair(r.margin<0?'Below buffer':'Above buffer',usd(Math.abs(r.margin)),color181(r.margin))):note('Choose a date within this forecast and valid amounts.'),
+ $(CashComparison,{key:[p.account,p.to,date,mode,amount].join('|'),plan:p.points,scenario:r.points,start:date}),pair('Scenario low · '+fmt181(r.low.date),usd(r.low.value),r.low.value<0?'negative':''),pair('Minimum buffer',usd(+buffer)),pair(r.margin<0?'Below buffer':'Above buffer',usd(Math.abs(r.margin)),color181(r.margin))):note('Choose a date within this forecast and valid amounts.'),
  note('Preview only. No transaction will be recorded.'),!edit&&button('Change amount or date',()=>app.setState({edit181:true}),'primary'),r&&box('Forecast details',r.breach&&pair('First day below buffer',fmt181(r.breach)),pair('Ending cash',usd(r.end))),sub('Starts with recorded cash. Only scheduled events are included. Paying a debt here does not cancel scheduled payments.'),p.invalid.length>0&&note('Some schedules refer to unavailable accounts and were excluded.'))
 }
 function cashTabs181(app){
