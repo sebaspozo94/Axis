@@ -89,10 +89,10 @@ console.log('PASS monthly, 365-day and YTD budgets, leap-year date ranges, limit
  book.transactions=records.map(([date,account,amount,kind,x],i)=>t(String(i),date,'income',account,amount,kind,'',x));
  book.classificationMetadata={activity_hierarchy:{Income:income,Expense:{},'Other Movement':{'Internal Transfer':['Between Accounts']}},category_hierarchy:{income,expense:{}},records:records.map(([,,,kind],i)=>({transaction_id:String(i),activity_type:kind==='Between Accounts'?'Other Movement':'Income',activity_category:kind==='Between Accounts'?'Internal Transfer':Object.keys(income).find(k=>income[k].includes(kind)),activity_subcategory:kind}))};
  const copy=JSON.stringify(book),events=T.incomeRecords182(book,scope,end);
- const model=(period,year,quarter)=>T.incomeSeries182(events,T.incomeRange182(events,{passive18:period,incomeYear182:year,quarter182:quarter},end));
- const ytd=model('ytd');assert.equal(ytd.all.total,41);assert.deepEqual(ytd.all.parts,{hysa:16,dividend:8,staking:3,lending:4,promo:10});
+ const model=(period,year,quarter)=>T.incomeSeries182(events,T.incomeRange182(events,{intelPeriod:period,incomeYear182:year,quarter182:quarter},end));
+ const ytd=model('year');assert.equal(ytd.all.total,41);assert.deepEqual(ytd.all.parts,{hysa:16,dividend:8,staking:3,lending:4,promo:10});
  assert.equal(ytd.groups[10].records[0].account,'Broker');assert.equal(ytd.groups[10].records[0].symbol,'VTI');
- assert.equal(model('week').all.total,28);assert.equal(model('week').groups.length,7);
+ assert.equal(model('month').all.total,28);assert.equal(model('month').groups.length,31);
  assert.equal(model('quarter').all.total,36);assert.equal(model('quarter','2026',3).all.total,5);
  const prior=model('year','2024');assert.equal(prior.groups.length,12);assert.equal(prior.groups[1].total,1);assert.equal(prior.groups[2].total,0);
  assert.equal(model('all').all.total,42);assert.equal(model('all').groups.length,3);

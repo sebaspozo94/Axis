@@ -107,3 +107,18 @@ console.log('PASS ledger cash scope, optional encrypted sync collection, concurr
  assert.equal(check({...lost,start:'2026-02-01'},'2026-02-01'),1);
  console.log('PASS expired, skipped and later schedules only affect applicable forecast windows');
 }
+{
+ const base={...old,targets:[{symbol:'ETF',weight:50}]};
+ const left={...base,targets:[...base.targets,{account:'a',symbol:'ETF',weight:70}]};
+ const right={...base,targets:[...base.targets,{account:'b',symbol:'ETF',weight:30}]};
+ const out=window.FolioSync.merge(base,left,right);
+ assert.equal(out.targets.length,3);assert.equal(T.targetsFor26(out,'a')[0].weight,70);
+ assert.equal(T.targetsFor26(out,'b')[0].weight,30);assert.equal(T.targetsFor26(out,'').length,0);
+ T.validate(out);
+ assert.throws(()=>T.validate({...out,targets:[...out.targets,{account:'a',symbol:'ETF',weight:10}]}));
+ assert.throws(()=>window.FolioSync.merge(base,left,{...left,targets:[...base.targets,{account:'a',symbol:'ETF',weight:20}]}));
+ const list=T.scheduleList26([{...rent,skip:['2026-01-31']},...rows],'2026-01-01','checking');
+ assert.equal(list[0].r.id,'Rent');assert.equal(list.find(x=>x.r===rows[3]).next,'2026-01-20');
+ assert.equal(list.find(x=>x.r.skip)?.next,'2026-02-28');assert(!list.some(x=>x.r.account==='gone'));
+ console.log('PASS per-account target sync isolation, conflicting edits, schedule order and skipped dates');
+}
