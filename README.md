@@ -1,4 +1,4 @@
-# AXIS V20.1
+# AXIS V21.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -29,10 +29,17 @@ For a new household, create a vault, keep the password somewhere safe, and add a
 
 1. Choose **+ Activity → Import screenshot**. Select one account and the capture date used to interpret Today and Yesterday.
 2. Choose up to ten English-language USD screenshots from that account. The first scan needs a connection to download the [reader and language files](OCR-LICENSES.txt). Recognition runs on the device.
-3. Compare dates, descriptions, amounts, signs and missing rows with the originals. Classify individually or in batches. For transfers, choose the other account. Enter trades and conversions through the investment tools.
-4. Review possible duplicates and confirm up to 100 selected rows. **Import & export** can undo the most recent unchanged import.
+3. Check dates, signs and missing rows against the originals. **Needs review** appears when only some rows need attention. Rows hidden by that filter stay selected. Check pending and possible duplicate entries before including them. AXIS flags matching descriptions or compatible transfers within three days of posting.
+4. Review suggestions from the same account’s history. Under **Edit & classify**, you can copy a category to selected rows with the same description and type that still need a category. For transfers, choose the other account. Enter trades and conversions through the investment tools.
+5. Review possible duplicates and confirm up to 100 selected rows. **Import & export** can undo the most recent unchanged import.
 
 Images and raw recognition text stay in memory. Only confirmed transaction fields enter the ledger.
+
+## Reconciling a statement
+
+Under **Planning → Financial checklist & reconciliation → Reconcile**, choose the account and compare its signed closing balance. Select a CSV to start matching, or paste rows and choose **Find matches**. Use date, description and amount columns, with YYYY-MM-DD dates and signed USD amounts.
+
+Review missing entries and conflicting matches first. AXIS compares signed amounts within three days and groups unique matches with identical dates and descriptions separately. A single unmatched amount that fits the balance difference is a clue. Check the statement before importing or changing any entry. Only a matching balance can be recorded as verified.
 
 ## Protecting your records
 

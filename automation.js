@@ -12,10 +12,44 @@ function duplicates(rows){const groups=new Map();for(const r of rows){if(!norm(r
 function csv(text){if(typeof text!=='string'||text.length>2000000)throw Error('Statement file exceeds 2 MB.');let rows=[],row=[],v='',q=false,closed=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){v+='"';i++;}else{q=false;closed=true;}}else v+=c;continue;}if(c==='"'&&!v&&!closed){q=true;continue;}if(c===','||c==='\n'||c==='\r'){row.push(v);v='';closed=false;if(c!==','){if(c==='\r'&&text[i+1]==='\n')i++;rows.push(row);row=[];}continue;}if(closed||c==='"')throw Error('Invalid CSV quoting.');v+=c;}if(q)throw Error('Unclosed CSV quote.');if(v||row.length||closed){row.push(v);rows.push(row);}return rows.filter(r=>r.some(x=>x.trim()));}
 function parseStatement(text,asOf){const rows=csv(text.replace(/^\uFEFF/,'')),header=rows.shift()?.map(norm)||[],date=header.indexOf('date'),desc=header.indexOf('description'),amt=header.indexOf('amount');if([date,desc,amt].some(i=>i<0)||new Set(header).size!==header.length)throw Error('CSV requires date, description, amount columns.');if(!rows.length||rows.length>5000)throw Error('Use 1–5,000 statement rows.');
  return rows.map((r,i)=>{const d=r[date]?.trim(),n=r[amt]?.trim();if(r.length!==header.length||!valid(d)||d>asOf||!/^[-+]?\d+(?:\.\d{1,2})?$/.test(n||'')||!Number.isFinite(+n)||+n===0||Math.abs(+n)>1e10)throw Error('Invalid statement row '+(i+2)+': use ISO date and signed USD amount.');return {id:String(i+1),date:d,name:r[desc].trim().slice(0,500),amount:+n};});}
-function match(statement,ledger,tolerance=3){const map=new Map(),reverse=new Map();for(const t of ledger){const k=cents(t.amount);if(!map.has(k))map.set(k,[]);map.get(k).push(t);}
- const candidates=statement.map(r=>{const list=(map.get(cents(r.amount))||[]).filter(t=>Math.abs(days(r.date,t.date))<=tolerance);for(const t of list)reverse.set(t.id,(reverse.get(t.id)||0)+1);return {row:r,list};});
- const used=new Set(),rows=candidates.map(({row,list})=>{const unique=list.length===1&&reverse.get(list[0].id)===1;if(unique)used.add(list[0].id);return {row,status:unique?'candidate':list.length?'ambiguous':'unmatched',matches:list};});
- const dates=statement.map(r=>r.date).sort();return {rows,unmatchedLedger:ledger.filter(t=>t.date>=dates[0]&&t.date<=dates.at(-1)&&!used.has(t.id)&&!reverse.has(t.id))};}
+// Compare signed cents and posting days. A repeated amount can never claim a
+// ledger entry twice, even when one of the descriptions is a closer match.
+const merchant=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function match(statement,ledger,tolerance=3){
+ const buckets=new Map(),reverse=new Map();
+ for(const t of ledger){
+  const k=cents(t.amount);
+  if(!buckets.has(k))buckets.set(k,[]);
+  buckets.get(k).push(t);
+ }
+ const dates=new Map();
+ const day=d=>{if(!dates.has(d))dates.set(d,Date.parse(d)/DAY);return dates.get(d)};
+ const rows=statement.map(row=>{
+  const d=day(row.date),matches=[];
+  for(const t of buckets.get(cents(row.amount))||[]){
+   if(!(Math.abs(d-day(t.date))<=tolerance))continue;
+   matches.push(t);
+   reverse.set(t.id,(reverse.get(t.id)||0)+1);
+  }
+  return {row,matches};
+ });
+ let first='',last='';
+ for(const x of rows){
+  const {row,matches}=x;
+  if(!first||row.date<first)first=row.date;
+  if(!last||row.date>last)last=row.date;
+  const unique=matches.length===1&&reverse.get(matches[0].id)===1;
+  x.status=unique?'candidate':matches.length?'ambiguous':'unmatched';
+  const name=merchant(row.name);
+  const same=t=>name.length>=3&&merchant(t.name)===name;
+  x.exact=unique&&row.date===matches[0].date&&same(matches[0]);
+  if(matches.length>1){
+   const score=t=>(same(t)?10:0)-Math.abs(day(row.date)-day(t.date));
+   matches.sort((a,b)=>score(b)-score(a));
+  }
+ }
+ return {rows,first,last,unmatchedLedger:ledger.filter(t=>t.date>=first&&t.date<=last&&!reverse.has(t.id))};
+}
 function priceChanges(rows,asOf){const groups=new Map();for(const r of rows){if(r.kind!=='expense'||!norm(r.name)||r.date<shift(asOf,-183)||r.date>asOf)continue;const k=JSON.stringify([r.account,norm(r.name)]);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
  return [...groups.values()].flatMap(g=>{g.sort((a,b)=>a.date.localeCompare(b.date));const recent=g.slice(-3);if(recent.length<3||new Set(recent.map(r=>r.date.slice(0,7))).size!==3)return [];const gaps=recent.slice(1).map((r,i)=>days(recent[i].date,r.date)),[a,b,c]=recent;if(gaps.some(n=>n<24||n>38)||days(c.date,asOf)>50||Math.abs(a.amount-b.amount)>Math.max(1,a.amount*.05))return [];const prior=(a.amount+b.amount)/2;return c.amount-prior>=Math.max(1,prior*.05)?[{name:c.name,account:c.account,date:c.date,prior,amount:c.amount}]:[];});}
 const api={calendar,classify,duplicates,parseStatement,match,priceChanges,norm};if(typeof module==='object'&&module.exports)module.exports=api;else root.AxisAutomation=api;
