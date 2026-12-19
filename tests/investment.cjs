@@ -93,3 +93,15 @@ app.state.intelTab='risk';assert(txt(app.investments()).includes('Portfolio risk
  assert.equal(JSON.stringify(bank),before);
  console.log('PASS funded return period, weighted overlap, home order and balance-adjusted APY');
 }
+{
+ const tree=x=>x&&typeof x==='object'?[x,...(x.children||[]).flat(Infinity).flatMap(tree)]:[];
+ app.state={data:s,intelTab:'allocation',intelPeriod:'quarter'};
+ for(const [label,min,max] of [['365D',13,14],['Month',2,2]]){
+  const range=tree(app.investments()).find(x=>x.props['aria-label']==='Allocation history range');
+  tree(range).find(x=>x.tag==='button'&&txt(x)===label).props.onClick();
+  const dates=tree(app.investments()).find(x=>x.props['aria-label']==='Valuation date');
+  assert(dates.children.length>=min&&dates.children.length<=max,dates.children.length+' dates');
+  assert.equal(app.state.intelPeriod,'quarter');
+ }
+ console.log('PASS independent allocation dates and performance range');
+}
