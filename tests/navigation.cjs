@@ -44,3 +44,18 @@ assert.match(window.FolioLedgerTest.AXIS_RELEASE,/^V\d+\.\d+(?:\.\d+)?$/);assert
 {const T=window.FolioLedgerTest,s=window.FolioEmpty();s.accounts=[{id:'a',name:'S-Old',type:'Checking',opening:500,owner:'Sebastian'}];s.categories=[{name:'Home',kind:'expense',color:'#123456'}];s.transactions=[{id:'t',date:'2026-12-01',type:'expense',account:'a',amount:10,category:'Home',note:'Test'}];s.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:{Income:{},Expense:{Home:['Rent']},'Other Movement':{}},category_hierarchy:{income:{},expense:{Home:['Rent']}},records:[{transaction_id:'t',activity_type:'Expense',activity_category:'Home',activity_subcategory:'Rent',category:'Home',subcategory:'Rent'}]};const next=T.axis64Rename(s,'a',{name:'Checking',statementName:'Bank everyday checking',accountLast4:'0123'});assert.equal(next.accounts[0].name,'Checking');assert.equal(next.accounts[0].accountLast4,'0123');assert(next.accounts[0].aliases.includes('S-Old'));assert.deepEqual(next.transactions,s.transactions);assert.deepEqual(T.ledger(next,'2026-12-14').balances,T.ledger(s,'2026-12-14').balances);assert.throws(()=>T.axis64Rename(s,'a',{name:'Checking',accountLast4:'123456789'}));const p=Object.create(window.FolioApp.prototype);p.state={data:s};const editor=p.categoryAdmin();assert.equal(editor.tag.name,'Axis63CategoryAdmin');const instance=new editor.tag(editor.props);instance.props=editor.props;assert(nodes(instance.render()).some(n=>n.props['aria-label']==='Delete category Home'));const plain=Object.create(window.FolioApp.prototype);plain.state={data:window.FolioEmpty()};assert(txt(plain.categoryAdmin()).includes('Manage categories'));console.log('PASS account identity preserves ledger and old aliases; actual category editor active and deletion visible');}
 
 {const p=Object.create(window.FolioApp.prototype);p.state={data:window.FolioEmpty(),axis65BackupTab:'restore'};const old=window.FolioVault.linked;window.FolioVault.linked=()=>true;try{const r=p.backupTools();assert(txt(r).includes('Restore unavailable while synchronization is connected.'));assert(!nodes(r).some(n=>n.props.name==='backupPassword'));assert(nodes(r).some(n=>n.tag?.name==='Axis31BackupVerifier'));p.state.axis65BackupTab='advanced';assert(nodes(p.backupTools()).filter(n=>n.tag==='button'&&['Erase all records','Load sample data'].includes(txt(n))).every(n=>n.props.disabled===true));}finally{window.FolioVault.linked=old;}console.log('PASS linked-vault recovery and reset controls are safely disabled, verification remains available');}
+
+{
+ const T=window.FolioLedgerTest,s=window.FolioEmpty();
+ s.accounts=['A','B','C'].map(id=>({id,name:id,opening:10,type:'Checking',owner:'Sebastian'}));
+ const next=T.orderedAccounts22(s,['C','A','B']);
+ assert.deepEqual(next.accounts.map(a=>a.id),['C','A','B']);
+ assert.equal(next.transactions,s.transactions);assert.equal(next.accounts[0],s.accounts[2]);
+ assert.equal(s.accounts[0].id,'A');assert.throws(()=>T.orderedAccounts22(s,['A','A','C']));
+ assert.throws(()=>T.orderedAccounts22(s,['C','A']));
+ const h={months:[{from:'2025-01-01',income:500,expense:200,savings:300},{from:'2025-02-01',income:0,expense:-20,savings:20}]};
+ const controls=nodes(T.monthlyCash22(app,h)).filter(x=>x.tag==='button');
+ assert.equal(controls.length,2);assert(controls[1].props['aria-pressed']);
+ controls[0].props.onClick();assert(txt(T.monthlyCash22(app,h)).includes('$300.00'));
+ console.log('PASS account order validates membership and preserves ledger, cash chart selection and refund month');
+}
