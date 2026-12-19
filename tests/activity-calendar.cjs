@@ -121,6 +121,23 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
 {const d=structuredClone(s),before50=JSON.stringify(d);for(const mode of ['year','quarter','month']){const rows=T.axis12Periods(d,{},mode,'2025-01-01','2025-01-31'),e=T.axis50CategorySeries(d,d.transactions,rows,'expense'),i=T.axis50CategorySeries(d,d.transactions,rows,'income');assert.equal(e.reduce((n,r)=>n+r.value,0),150);assert.equal(i.reduce((n,r)=>n+r.value,0),500);const home=T.axis50CategorySeries(d,d.transactions,rows,'expense','Home'),travel=T.axis50CategorySeries(d,d.transactions,rows,'expense','Travel');assert.equal(home[0].value+travel[0].value,e[0].value);assert.notEqual(T.axis50Color(d,'expense','Home'),T.axis50Color(d,'expense','Travel'));}app.state={data:d,analyticsTab:'trends',v6TrendKind:'income',analyticsFrequency:'quarter'};const p=app.analytics();assert(txt(p).includes('Income by category'));assert(txt(p).includes('QUARTERLY AVERAGE'));assert.equal(JSON.stringify(d),before50);console.log('PASS unified category trends, refund netting, stable palette and immutable ledger');}
 
 // Synthetic cloud scheduler: no credentials, network, or live ledger.
+{
+ const d=structuredClone(s),copy=JSON.stringify(d);
+ const cash=(owner,to)=>T.cashRows25(d,{householdOwner:owner},'2025-01-05',to).reduce((n,r)=>n+r.value,0);
+ assert.equal(cash('Sebastian','2025-01-05'),360);
+ assert.equal(cash('Sebastian','2025-01-06'),390);
+ assert.equal(cash('','2025-01-06'),375);
+ app.state={data:d,page:'analytics',analyticsTab:'spending'};
+ const trip=nodes(app.analytics()).find(n=>n.props['aria-label']==='Unassigned trip 100.0%');
+ assert(trip);trip.props.onClick();assert.equal(app.state.travelTile25,'Unassigned trip');
+ app.state={data:d,page:'analytics',analyticsTab:'compare',v7ComparisonMode:'month',v7CompareA:'2025-01',v7CompareB:'2024-12'};
+ const comparison=app.analytics();assert(txt(comparison).includes('Change in net savings'));
+ nodes(comparison).find(n=>n.tag==='button'&&txt(n)==='Swap periods').props.onClick();
+ assert.equal(app.state.v7CompareA,'2024-12');assert.equal(app.state.v7CompareB,'2025-01');
+ assert.equal(JSON.stringify(d),copy);
+ console.log('PASS signed cash postings, travel selection and comparison swap');
+}
+
 (async()=>{const now=Date.now,oldVault=window.FolioVault;let clock=Date.parse('2026-12-17T23:59:59Z'),calls=0,saves=0,fail=false;const data=window.FolioEmpty(),test=Object.create(window.FolioApp.prototype);test.alive=true;test.autoPrices=false;test.state={data};test.setState=x=>Object.assign(test.state,x);global.document={hidden:false};Object.defineProperty(global,'navigator',{value:{onLine:true},configurable:true});window.AxisActivityAudit={record:(_before,after)=>after};window.FolioVault={linked:()=>true,save:async()=>{saves++},sync:async()=>{calls++;if(fail)throw Error('Synthetic conflict');return test.state.data;}};Date.now=()=>clock;try{
  assert.equal(window.FolioLedgerTest.slot183(Date.parse('2026-07-01T23:00:00Z')),'2026-07-01');
  await test.startupPrices();assert.equal(calls,0);clock+=1000;
