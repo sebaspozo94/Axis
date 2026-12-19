@@ -1,4 +1,4 @@
-# AXIS V22.0
+# AXIS V22.1
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -29,7 +29,7 @@ For a new household, create a vault, keep the password somewhere safe, and add a
 
 Swipe horizontally or use the arrows to move through cards. Activity and the financial calendar in Cash Flow use the same month controls. Tap the month to jump to another date. Scheduled dots reflect planned net movements, including future dates. Gold marks recorded investment income. Swipe the monthly review to compare completed months.
 
-Under **Financial health → Monthly cash flow**, choose a month to inspect income, net expenses and savings. Use **Cash flow → Scenario** for forecasts. Savings goals and the independence projection stay together.
+Under **Financial health → Monthly cash flow**, choose a month to inspect income, net expenses and savings. In **Cash flow → Scenario**, tap the daily cash chart or use the arrow keys to compare the scheduled plan with the simulated balance. The comparison starts on the selected scenario date. Savings goals and the independence projection stay together.
 
 To change account order, open **Settings → Advanced account settings → Manage → Account order**. Select new positions and save once. Account groups stay together and linked lending follows its parent. Allocation maps remain weighted by value.
 
