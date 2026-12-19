@@ -16,7 +16,7 @@ function parseStatement(text,asOf){const rows=csv(text.replace(/^\uFEFF/,'')),he
 // ledger entry twice, even when one of the descriptions is a closer match.
 const merchant=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function match(statement,ledger,tolerance=3){
- const buckets=new Map(),reverse=new Map();
+ const buckets=new Map(),reverse=new Map(),exactClaims=new Map();
  for(const t of ledger){
   const k=cents(t.amount);
   if(!buckets.has(k))buckets.set(k,[]);
@@ -31,7 +31,10 @@ function match(statement,ledger,tolerance=3){
    matches.push(t);
    reverse.set(t.id,(reverse.get(t.id)||0)+1);
   }
-  return {row,matches};
+  const name=merchant(row.name);
+  const exact=matches.filter(t=>name.length>=3&&row.date===t.date&&merchant(t.matchName||t.name)===name);
+  for(const t of exact)exactClaims.set(t.id,(exactClaims.get(t.id)||0)+1);
+  return {row,matches,exactId:exact.length===1?exact[0].id:null};
  });
  let first='',last='';
  for(const x of rows){
@@ -41,8 +44,10 @@ function match(statement,ledger,tolerance=3){
   const unique=matches.length===1&&reverse.get(matches[0].id)===1;
   x.status=unique?'candidate':matches.length?'ambiguous':'unmatched';
   const name=merchant(row.name);
-  const same=t=>name.length>=3&&merchant(t.name)===name;
-  x.exact=unique&&row.date===matches[0].date&&same(matches[0]);
+  const same=t=>name.length>=3&&merchant(t.matchName||t.name)===name;
+  // A mutual exact description can guide review but must never clear a conflict.
+  if(x.exactId!==null&&exactClaims.get(x.exactId)!==1)x.exactId=null;
+  x.exact=unique&&x.exactId!==null;
   if(matches.length>1){
    const score=t=>(same(t)?10:0)-Math.abs(day(row.date)-day(t.date));
    matches.sort((a,b)=>score(b)-score(a));

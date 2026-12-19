@@ -105,3 +105,26 @@ app.state.intelTab='risk';assert(txt(app.investments()).includes('Portfolio risk
  }
  console.log('PASS independent allocation dates and performance range');
 }
+{
+ const start={date:'2024-01-01',value:1000},exit={date:'2025-01-01',amount:-1100};
+ for(const end of ['2025-01-01','2025-03-31','2026-01-01']){
+  const q=I.analyse([start,{date:end,value:0}],[exit]);
+  near(q.periodMWR,.1);near(q.twr,.1);assert.equal(q.profit,100);assert.equal(q.fundedDays,366);
+ }
+ const q=I.analyse([{date:'2023-11-30',value:0},{date:'2024-03-31',value:1050},{date:'2025-01-31',value:0},{date:'2026-01-01',value:0}],[exit,{date:start.date,amount:1000}]);
+ near(q.periodMWR,.1);near(q.twr,.1);assert.equal(q.fundedFrom,start.date);assert.equal(q.fundedTo,exit.date);
+ const same=I.analyse([{date:'2024-12-31',value:0},{date:'2025-01-01',value:1000}],[{date:'2025-01-01',amount:1000}]);
+ assert.equal(same.twr,null);assert.equal(same.periodMWR,null);
+ console.log('PASS late entry and early exit preserve funded returns and suppress zero-day rates');
+}
+{
+ const d=window.FolioEmpty(),bank=a('bank','Savings','HYSA',0);
+ d.accounts=[bank,a('cash','Cash','Checking',1000)];
+ d.transactions=[t('int','2025-01-01','income','bank',5,'Interest',{earningsSourceAccount:'bank',earningsKind:'interest',earningsAttribution:'explicit'}),t('dep','2025-01-08','transfer','cash',500,'Transfer',{to:'bank'})];
+ assert.equal(T.savingsYield23(d,bank,'2025-04-01'),null);
+ const late={...d,transactions:[{...d.transactions[0],date:'2025-03-31'},d.transactions[1]]};
+ assert.equal(T.savingsYield23(late,bank,'2025-04-01').days,82);
+ const overdraft={...late,transactions:[...late.transactions,t('withdraw','2025-03-31','transfer','bank',510,'Transfer',{to:'cash'})]};
+ assert.equal(T.savingsYield23(overdraft,bank,'2025-04-01'),null);
+ console.log('PASS unsupported interest and final-day overdraft suppress APY estimates');
+}

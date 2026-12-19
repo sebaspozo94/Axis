@@ -344,7 +344,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 const ico={overview:'▦',accounts:'▤',transactions:'⇄',investments:'⌁',budget:'◷',analytics:'▥',plan:'◎',settings:'⚙'};
-const AXIS_RELEASE='V26.0';
+const AXIS_RELEASE='V26.1';
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
 const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
@@ -1069,7 +1069,8 @@ function lending19(s,a,until=iso()){
    return {date,value:money(earned+shares*rate)};
   });
   if(series.length)series.at(-1).value=money(total);
-  const estimate=unverified?null:atMark;
+  const earlyReward=series.some(point=>point.date<firstFunding&&days.get(point.date).paid>0);
+  const estimate=unverified||earlyReward?null:atMark;
   return {apy:estimate&&{...estimate,from:firstFunding,end:observed},parts,series,statement,unverified,value,shares:h?.shares||0,observed,net:money(net),deposited:money(deposits),withdrawn:money(withdrawals),baseEarnings:money(base),rewards:money(rewards),total:money(total)};
  });
 }
@@ -1741,7 +1742,8 @@ function axis13Performance(app,r){
  card('Investment returns',r.invalid?'Missing required transfer or valuation data':limited?'Indicative estimates · incomplete price history':'Based on recorded account history',
  $('div',{className:'insight23'},pair('Time-weighted estimate',axis13Pct(r.twr)),pair('Money-weighted return',axis13Pct(r.periodMWR)),
   hint18(r.from+' → '+r.to+' · '+(limited?'Includes older prices.':'Selected period.')),
-  fold('Return methods',hint18('Time-weighted return links monthly Modified Dietz estimates, weighting external flows by time invested. Money-weighted return reflects when cash entered or left, using dated XIRR over the funded period.'),
+  r.fundedDays>0&&r.fundedDays<r.duration&&hint18('Return window · '+r.fundedFrom+' → '+r.fundedTo+' · '+r.fundedDays+' days'),
+  fold('Return methods',hint18('Time-weighted return links monthly Modified Dietz estimates, weighting external flows by time invested. The first deposit and final full withdrawal bound the return window when opening or closing balances are zero. Money-weighted return uses dated XIRR over that window.'),
    r.fundedDays>=365&&v7Line('Annualized time-weighted',axis13Pct(r.annualTWR)),
    r.fundedDays>=365&&v7Line('Annualized money-weighted',axis13Pct(r.irr)),
    hint18('A dash means missing prices, insufficient invested capital or no unambiguous rate. Trading fees and investment earnings are already reflected in portfolio value.'))),
@@ -1950,12 +1952,13 @@ function axis15Duplicates(s,z){
  const rows=v6Rows(s,z).filter(t=>t.date<=iso()&&['income','expense','transfer'].includes(t.type)&&!t.linkedEventId&&!t.earningsSourceAccount).map(t=>({id:t.id,account:t.account,to:t.to,kind:t.type,date:t.date,received:t.type==='transfer'?receiptDate(t):'',name:v89Description(t),amount:t.amount}));
  return window.AxisAutomation.duplicates(rows);
 }
-function axis15StatementLedger(s,account){
- const today=iso(),entries=s.transactions.flatMap(t=>{if(t.date>today)return [];let amount,date=t.date;
+function axis15StatementLedger(s,account,today=iso()){
+ // Apply the cutoff to the selected account's posting date, including early receipts.
+ const entries=s.transactions.flatMap(t=>{let amount,date=t.date;
  if(t.type==='transfer'){if(t.account===account)amount=-t.amount;else if(t.to===account){amount=t.amount;date=receiptDate(t);}else return [];}
  else if(t.account===account&&['income','expense'].includes(t.type))amount=(t.type==='income'?1:-1)*t.amount;else return [];
  return date<=today?[{id:t.id,date,amount,name:v89Description(t)||t.category}]:[];});
- const meta=v82MetaIndex(s),by=new Map(entries.map(t=>[t.id,t])),groups=new Map();for(const t of entries){const parent=meta.get(t.id)?.split_from_transaction_id;if(parent&&by.has(parent)){if(!groups.has(parent))groups.set(parent,[]);groups.get(parent).push(t);}}const consumed=new Set(),merged=new Map();for(const [parent,children] of groups){const root=by.get(parent);if(root.amount<0&&children.every(x=>x.amount<0&&x.date===root.date&&x.name===root.name&&!groups.has(x.id))){children.forEach(x=>consumed.add(x.id));merged.set(parent,{...root,amount:money(root.amount+children.reduce((n,x)=>n+x.amount,0)),name:root.name+' · split purchase'});}}return entries.filter(t=>!consumed.has(t.id)).map(t=>merged.get(t.id)||t);
+ const meta=v82MetaIndex(s),by=new Map(entries.map(t=>[t.id,t])),groups=new Map();for(const t of entries){const parent=meta.get(t.id)?.split_from_transaction_id;if(parent&&by.has(parent)){if(!groups.has(parent))groups.set(parent,[]);groups.get(parent).push(t);}}const consumed=new Set(),merged=new Map();for(const [parent,children] of groups){const root=by.get(parent);if(root.amount<0&&children.every(x=>x.amount<0&&x.date===root.date&&x.name===root.name&&!groups.has(x.id))){children.forEach(x=>consumed.add(x.id));merged.set(parent,{...root,amount:money(root.amount+children.reduce((n,x)=>n+x.amount,0)),matchName:root.name,name:root.name+' · split purchase'});}}return entries.filter(t=>!consumed.has(t.id)).map(t=>merged.get(t.id)||t);
 }
 const days21=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000);
 function statementReview21(result,group,balance){
@@ -1978,7 +1981,7 @@ function axis15StatementPanel(app,sharedAccount=null){
  if(sharedAccount!==null&&!account)return card('Match statement transactions','CSV matching is available for cash and credit accounts. Use statement balance verification for other accounts.');
  const run=(input=z.autoStatementText)=>{try{if(!account)throw Error('Select a statement account.');const rows=A.parseStatement(input||'',iso()),r=A.match(rows,axis15StatementLedger(s,account),3);app.setState({autoStatementResult:{base:s,account,result:r}});}catch(e){app.notify(e.message);}};
  const read=async e=>{try{const f=e.target.files?.[0];if(!f)return;e.target.value='';if(f.size>2000000)throw Error('Statement file exceeds 2 MB.');const input=await f.text();if(app.state.data!==s||app.state.reconcileAccount!==z.reconcileAccount||app.state.autoStatementAccount!==z.autoStatementAccount||app.state.autoStatementText!==z.autoStatementText)return;app.setState({autoStatementText:input,autoStatementResult:null});run(input);}catch(err){app.notify(err.message);}};
- const group=(label,items)=>items.length>0&&fold(label+' · '+items.length,...items.slice(0,100).map(x=>$('div',{className:'v7-note',key:x.row.id},v7Line(x.row.date+' · '+x.row.name,v6Sign(x.row.amount)),...x.matches.slice(0,5).map(t=>v6Row(t.date+' · '+t.name,t.date===x.row.date?'Same posting date':Math.abs(days21(t.date,x.row.date))+(Math.abs(days21(t.date,x.row.date))===1?' day apart':' days apart'),v6Sign(t.amount),()=>app.open('transactions',axis140FindTransaction(s,t.id)))),x.matches.length>5&&$('small',null,(x.matches.length-5)+' more candidates'))),items.length>100&&$('p',{className:'fine'},'First 100 shown; download the complete review.'));
+ const group=(label,items)=>items.length>0&&fold(label+' · '+items.length,...items.slice(0,100).map(x=>$('div',{className:'v7-note',key:x.row.id},v7Line(x.row.date+' · '+x.row.name,v6Sign(x.row.amount)),...x.matches.slice(0,5).map(t=>v6Row(t.date+' · '+t.name,x.status==='ambiguous'&&t.id===x.exactId?'Same date and description · check competing entries':t.date===x.row.date?'Same posting date':Math.abs(days21(t.date,x.row.date))+(Math.abs(days21(t.date,x.row.date))===1?' day apart':' days apart'),v6Sign(t.amount),()=>app.open('transactions',axis140FindTransaction(s,t.id)))),x.matches.length>5&&$('small',null,(x.matches.length-5)+' more candidates'))),items.length>100&&$('p',{className:'fine'},'First 100 shown; download the complete review.'));
  return $('div',{className:'stack'},card('Match statement transactions','Local CSV matching and explicitly approved import.',
  sharedAccount===null&&$('label',{className:'field'},$('span',null,'Account'),$('select',{value:account,onChange:e=>app.setState({autoStatementAccount:e.target.value,autoStatementResult:null,autoStatementText:''})},...accounts.map(a=>$('option',{key:a.id,value:a.id},a.name)))),sharedAccount===null&&account&&v7Line('Statement identity',axis64StatementLabel(accounts.find(a=>a.id===account))),
  $('p',{className:'fine'},'Use date,description,amount columns. Dates YYYY-MM-DD; signed USD: money in / card payments positive, purchases / withdrawals negative. Only cash income, expenses and transfer legs are matched; securities trades are excluded.'),
@@ -3434,7 +3437,7 @@ function overlapView23(app,r,account){
   hint18('Adds the smaller portfolio weight of each shared ticker. Cash is excluded. Different ETFs may own the same stocks. Use the manual comparison for fund holdings.'),axis60OverlapPanel(app));
 }
 function yield23(earned,exposure,days){
- if(days<30||!(exposure>0)||!Number.isFinite(exposure)||!Number.isFinite(earned)||earned<=-exposure)return null;
+ if(!Number.isInteger(days)||days<30||!(exposure>0)||!Number.isFinite(exposure)||!Number.isFinite(earned)||earned<=-exposure)return null;
  const rate=Math.expm1(365*Math.log1p(earned/exposure));
  return Number.isFinite(rate)?{earned,average:exposure/days,days,rate}:null;
 }
@@ -3449,13 +3452,16 @@ function savingsYield23(s,a,today=iso()){
   const earned=money(earnings.at(-1).value-(earnings.filter(x=>x.date<from).at(-1)?.value||0));
   // Use prior close so interest credits start compounding on the following day.
   const balances=axis96LedgerSeries(s,dates.map(d=>dayShift(d,-1))).map(x=>x.cash[a.id]);
-  if(balances.some(x=>x<0))return null;
+  // Interest received before any measured principal cannot be attributed to this window.
+  const firstFunded=balances.findIndex(x=>x>0);
+  if(firstFunded<0||balances.some(x=>!Number.isFinite(x)||x<0)||ledger(s,end).cash[a.id]<0||
+    earnings.some(x=>x.date>=from&&x.date<dates[firstFunded]))return null;
   const q=yield23(earned,balances.reduce((sum,x)=>sum+x,0),balances.filter(v=>v>0).length);
   return q&&{...q,from,end}
  })
 }
 function yieldView23(q,lending=false){
- if(!q)return hint18(lending?'APY needs verified funding and at least 30 funded days between valuations.':'APY needs recorded interest and 30 funded days in the last three complete months, without overdrafts.');
+ if(!q)return hint18(lending?'APY needs verified funding before rewards and at least 30 funded days between valuations.':'APY needs 30 funded days and interest backed by a recorded balance during the last three complete months, without overdrafts.');
  return $('div',{className:'insight23'},pair('Estimated effective APY',axis13Pct(q.rate)),
   fold('How APY is calculated',hint18(q.from+' → '+q.end+' · '+q.days+' funded days'),
    pair('Average funded balance',usd(q.average)),pair(lending?'Earnings including rewards':'Interest credited',usd(q.earned)),

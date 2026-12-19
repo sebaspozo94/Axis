@@ -18,7 +18,7 @@ function expand(r,from,to){if(r.paused||from>to||to<r.start)return [];let i=0;
  const out=[],skip=new Set(r.skip||[]);for(let n=0;n<1000;n++,i++){const d=occurrence(r,i);if(!d||d>to||r.end&&d>r.end)break;if(d>=from&&!skip.has(d))out.push({...r,date:d});}return out;
 }
 function forecast(rows,balances,from,to,scope,availableIds){
- const ids=new Set(scope),known=new Set(availableIds),invalid=rows.filter(r=>!r.paused&&(!known.has(r.account)||r.kind==='transfer'&&!known.has(r.to))),events=[];
+ const ids=new Set(scope),known=new Set(availableIds),invalid=rows.filter(r=>!r.paused&&(!known.has(r.account)||r.kind==='transfer'&&!known.has(r.to))&&expand(r,from,to).length>0),events=[];
  const invalidSet=new Set(invalid);for(const r of rows){if(invalidSet.has(r))continue;const a=ids.has(r.account),b=r.kind==='transfer'&&ids.has(r.to);if(!a&&!b)continue;
   for(const e of expand(r,from,to)){const amount=money(r.amount*(r.kind==='income'?(a?1:0):r.kind==='expense'?(a?-1:0):(b?1:0)-(a?1:0)));events.push({...e,delta:amount});}}
  events.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
