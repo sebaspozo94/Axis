@@ -64,3 +64,19 @@ console.log('PASS ledger cash scope, optional encrypted sync collection, concurr
  assert.deepEqual(V.trades(q,100,false,[{symbol:'B',add:100}]).map(x=>x.change),[100,0]);
  console.log('PASS V18 payday, scenarios, budget, contribution and search');
 }
+{
+ const forecast={start:1000,outflow:200,inflow:900,eligible:[{}],invalid:[],horizon:60,accountShortfalls:[]},scenario={adjustment:-100,buffer:300};
+ assert.deepEqual(T.safeCash23(forecast,scenario),{left:300,daily:5,extra:200});
+ assert.equal(T.safeCash23({...forecast,accountShortfalls:[{}]},scenario),null);
+ assert.equal(T.safeCash23({...forecast,invalid:[{}]},scenario),null);
+ assert.equal(T.safeCash23({...forecast,start:10},scenario).daily,0);
+}
+{
+ const bank=window.FolioEmpty();
+ bank.accounts=[{id:'visa',name:'Card',type:'Credit card',opening:-400,owner:'Sebastian'},{id:'other',name:'Second',type:'Credit card',opening:-100,owner:'Claudia'}];
+ const view={points:[{date:'2026-01-01'}],events:[{kind:'transfer',to:'visa',delta:-250}]};
+ assert.equal(T.unpaidCards23(bank,{},view),250);
+ assert.equal(T.unpaidCards23(bank,{householdOwner:'Sebastian'},view),150);
+ assert.equal(T.unpaidCards23(bank,{},{...view,account:'x'}),0);
+ assert.equal(T.safeCash23({...view,eligible:[{}],horizon:30,invalid:[],accountShortfalls:[],start:1000,outflow:250},{adjustment:0,buffer:100},250).left,400);
+}

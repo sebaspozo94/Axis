@@ -31,6 +31,12 @@ async function smoke(engine,name,viewport){
  await nav('Dashboard');
  const summary18=page.getByRole('region',{name:'Financial summary'});
  await summary18.waitFor();
+ const editLayout=page.getByText('Customize Dashboard',{exact:true});
+ await editLayout.click();
+ const layout=page.getByLabel('Monthly budget position',{exact:true});
+ await layout.selectOption('0');assert.equal(await page.getByRole('region',{name:'Monthly budget'}).count(),0);
+ await layout.selectOption('2');assert.equal(await page.getByLabel('Account balances position',{exact:true}).inputValue(),'1');
+ await shot('home-layout');await btn('Restore default layout').click();await editLayout.click();
  const monthly191=page.getByRole('region',{name:'Monthly budget'});
  assert.equal(await monthly191.locator('.meter191:visible').count(),4);
  await monthly191.getByText('Spending trend',{exact:true}).click();
@@ -76,6 +82,7 @@ async function smoke(engine,name,viewport){
  await openMore();await page.getByText('Save and sync colors',{exact:true}).click();await text('Saved and synced');
  await openPlanning();await page.getByRole('button',{name:/^Cash flow /}).click();
  const scheduled22=page.getByRole('group',{name:'Monthly financial calendar'});
+ await text('Safe to spend now');await page.getByText('Safe to spend now',{exact:true}).scrollIntoViewIfNeeded();await shot('safe-spending');
  await testGrid22(scheduled22);await scheduled22.scrollIntoViewIfNeeded();await shot('scheduled-calendar');
  await btn('Scenario').click();await text('Cash balance');
  const comparison=page.getByRole('slider',{name:'Projected cash by date'});
@@ -89,7 +96,7 @@ async function smoke(engine,name,viewport){
  await page.getByLabel('Expense ($)',{exact:true}).fill('500');await btn('Show preview').click();await page.getByText(/^(Above|Below) buffer$/).waitFor();await comparison.scrollIntoViewIfNeeded();await shot('cash-scenario');
  await nav('Investments');await btn('Analysis',page.getByRole('group',{name:'Investment section'})).click();
  await btn('Performance',page.getByRole('group',{name:'Investment analysis'})).click();
- await text('What changed?');await btn('Month',page.getByRole('group',{name:'Growth period'})).click();await btn('YTD',page.getByRole('group',{name:'Growth period'})).click();await shot('portfolio-growth');await btn('Income',page.getByRole('group',{name:'Investment analysis'})).click();
+ await text('What changed?');await text('Time-weighted estimate');await text('Money-weighted return');await btn('Month',page.getByRole('group',{name:'Growth period'})).click();await btn('YTD',page.getByRole('group',{name:'Growth period'})).click();await shot('portfolio-growth');await btn('Income',page.getByRole('group',{name:'Investment analysis'})).click();
  await btn('Quarter',page.getByRole('group',{name:'Income period'})).click();await text('Income sources');await text('HYSA interest');
  const incomePeriod182=page.getByRole('group',{name:'Income period'});
  assert.equal(await btn('Month',incomePeriod182).count(),0);
@@ -171,7 +178,7 @@ async function smoke(engine,name,viewport){
  await carousel.getByText('2 / 5 · SPHY',{exact:true}).waitFor();
  await carousel.locator('.axis32-slide').nth(1).getByRole('button',{name:'View asset details ›'}).click();
  await text('Price freshness');
- await nav('Investments');await btn('Analysis',page.getByRole('group',{name:'Investment section'})).click();await btn('Risk & strategy',page.getByRole('group',{name:'Investment analysis'})).click();await text('Portfolio risk');await page.getByRole('img',{name:'Portfolio ticker weights'}).waitFor();
+ await nav('Investments');await btn('Analysis',page.getByRole('group',{name:'Investment section'})).click();await btn('Risk & strategy',page.getByRole('group',{name:'Investment analysis'})).click();await text('Portfolio risk');await text('Portfolio overlap');await page.getByRole('img',{name:'Portfolio ticker weights'}).waitFor();
  await openPlanning();await page.getByRole('button',{name:/^Financial health /}).click();await text('Cash available');await text('Available to spend');
  const cash22=page.getByRole('group',{name:'Monthly cash flow chart'});await cash22.waitFor();
  const firstCash=cash22.getByRole('button').first();await firstCash.click();assert.equal(await firstCash.getAttribute('aria-pressed'),'true');

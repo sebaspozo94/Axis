@@ -1,4 +1,4 @@
-# AXIS V22.1
+# AXIS V23.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -32,6 +32,14 @@ Swipe horizontally or use the arrows to move through cards. Activity and the fin
 Under **Financial health → Monthly cash flow**, choose a month to inspect income, net expenses and savings. In **Cash flow → Scenario**, tap the daily cash chart or use the arrow keys to compare the scheduled plan with the simulated balance. The comparison starts on the selected scenario date. Savings goals and the independence projection stay together.
 
 To change account order, open **Settings → Advanced account settings → Manage → Account order**. Select new positions and save once. Account groups stay together and linked lending follows its parent. Allocation maps remain weighted by value.
+
+## Planning and returns
+
+- **Customize Dashboard** at the bottom of Home reorders or hides sections on this device. Net worth stays visible. Restore the default layout at any time.
+- **Available to spend** on Home covers one checking account through payday, including bills due that day and excluding future income. **Cash flow → Forecast** uses the selected accounts and 30, 60 or 90 days. Safe to spend sets aside scheduled outflows, the extra spending assumption and the minimum buffer. The combined forecast also reserves card debt remaining after scheduled card transfers. A single account excludes unscheduled card debt. Review assumptions, missing bills and savings commitments before using either estimate.
+- **Investments → Analysis → Performance** compares estimated time-weighted performance with the return on your dated cash flows. An unavailable rate appears as a dash. Older quotes can distort results.
+- **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
+- **Risk & strategy → Portfolio overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
 
 ## Importing screenshots
 

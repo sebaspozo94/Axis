@@ -74,3 +74,22 @@ app.state.intelTab='risk';assert(txt(app.investments()).includes('Portfolio risk
  assert.equal(rows[0].symbol,'A');
  console.log('PASS V18 additional portfolio sort orders');
 }
+// A contribution well after the report begins earns a return only while invested.
+{
+ const report=I.analyse([{date:'2024-01-01',value:0},{date:'2026-01-01',value:1100}],[{date:'2025-01-01',amount:1000}]);
+ near(report.periodMWR,.10);assert.equal(report.fundedDays,365);
+ const holdings=[['a','X',30],['a','X',10],['a','Y',60],['b','X',150],['b','Z',50],['c','Y',900]].map(([account,symbol,value])=>({account,symbol,value}));
+ const pairs=T.accountOverlap23(holdings,[{id:'a'},{id:'b'}]);
+ assert.equal(pairs.length,1);near(pairs[0].weight,.4);assert.equal(pairs[0].shared[0].symbol,'X');
+ assert.equal(T.accountOverlap23(holdings,[{id:'a'}]).length,0);
+ assert.deepEqual(T.homeLayout23(['budget','budget','bad','balances']),['budget','balances']);
+ assert.equal(T.homeLayout23([]).length,4);
+ assert.equal(T.yield23(5,0,90),null);assert.equal(T.yield23(5,200,15),null);
+ const bank=window.FolioEmpty();
+ bank.accounts=[a('bank','Bank','HYSA',1000),a('cash','Cash','Checking',3000)];
+ bank.transactions=[t('dep','2025-01-31','transfer','cash',1000,'Transfer',{to:'bank'}),t('int','2025-03-31','income','bank',15,'Interest',{earningsSourceAccount:'bank',earningsKind:'interest',earningsAttribution:'explicit'})];
+ const before=JSON.stringify(bank),q=T.savingsYield23(bank,bank.accounts[0],'2025-04-12');
+ assert.equal(q.days,90);near(q.average,149000/90);near(q.rate,Math.pow(1+15/149000,365)-1);
+ assert.equal(JSON.stringify(bank),before);
+ console.log('PASS funded return period, weighted overlap, home order and balance-adjusted APY');
+}
