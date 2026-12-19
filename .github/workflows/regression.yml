@@ -2,7 +2,7 @@ name: AXIS regression checks
 on:
   pull_request:
   push:
-    branches: [main, axis-v1.1-reliability, axis-v1.2.1-budget-health, axis-v1.3-investment-intelligence, axis-v1.4-cash-flow, axis-v1.5-automation, axis-v1.5.1-activity-calendar, axis-v2.0-audit, axis-v2.0.1-compression]
+    branches: [main]
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,24 +20,6 @@ jobs:
       - name: Syntax and financial regression checks
         run: |
           for f in *.js tests/*.cjs; do node --check "$f"; done
-          node tests/reliability.cjs
-          node tests/ledger.cjs
-
-          node tests/navigation.cjs
-          node tests/intelligence.cjs
-
-          node tests/budget-health.cjs
-
-          node tests/investment.cjs
-          node tests/historical.cjs
-
-          node tests/cashflow.cjs
-
-          node tests/automation.cjs
-
-          node tests/activity-calendar.cjs
-
-          node tests/audit.cjs
-
-          node tests/activity-audit.cjs
-          node tests/compression.cjs
+          for f in tests/*.cjs; do
+            if [ "$f" != tests/browser-smoke.cjs ]; then node "$f"; fi
+          done
