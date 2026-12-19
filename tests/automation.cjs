@@ -54,3 +54,21 @@ app.state={data:s,autoTab:'center',householdOwner:'Sebastian'};assert(txt(app.re
  assert.throws(()=>T.batch183(d,['missing'],{action:'delete'}));assert.equal(JSON.stringify(classified),original);
  console.log('PASS multi-select date, description, deletion and stale guard');
 }
+
+{
+ const entry=(id,name,date='2025-01-10',amount=-20)=>({id,name,date,amount});
+ const row=entry('bank','Market #4'),exact=entry('ledger','MARKET 4');
+ const check=(input,book)=>A.match(input,book).rows;
+ assert(check([row],[exact])[0].exact);
+ assert(!check([row],[{...exact,date:'2025-01-09'}])[0].exact);
+ assert.equal(check([row],[{...exact,amount:20}])[0].status,'unmatched');
+ const conflict=check([row],[entry('other','Other'),exact])[0];
+ assert.equal(conflict.status,'ambiguous');assert.equal(conflict.matches[0].id,'ledger');
+ assert(check([row,{...row,id:'second'}],[exact]).every(x=>x.status==='ambiguous'&&!x.exact));
+ const missing=A.match([row],[]);
+ const hint=(m,diff)=>JSON.stringify(window.FolioLedgerTest.statementReview21(m,()=>null,{diff,date:'2025-01-12'}));
+ assert.match(hint(missing,-20),/could explain/);
+ assert.doesNotMatch(hint(missing,20),/could explain/);
+ assert.doesNotMatch(hint(A.match([row,{...row,id:'second'}],[]),-20),/could explain/);
+ console.log('PASS exact matches, competing claims, signed balance explanations and ambiguous differences');
+}

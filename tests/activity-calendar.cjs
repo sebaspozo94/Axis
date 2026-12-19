@@ -165,3 +165,40 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
  assert.deepEqual(read('Tea -$3.10','Today','Dinner -$10.50','Dec 31').map(r=>r.date),['2025-01-12','2024-12-31']);
  assert.equal(read('Sold MORPHO -$0.10')[0].special,true);
 }
+
+// A screenshot can contain two independent columns, headers and pending charges.
+{
+ const line=(text,x,y)=>({text,confidence:95,bbox:{x0:x,x1:x+100,y0:y,y1:y+20}});
+ const lines=T.lines21([line('Jan 12, 2025',0,0),line('Coffee',0,30),line('Payroll',0,60),
+  line('$4. 75 DR',150,31),line('$900.00 CR',150,61),line('Pending transactions',0,90),
+  line('Bookstore -$8.00',0,120),line('Posted',0,150),line('Available credit $75.00',0,180),line('Lunch -$12.00',0,210)]);
+ const parsed=T.parse20(lines,'2025-01-12','a',1);
+ assert.deepEqual(parsed.map(r=>[r.note,r.kind,r.amount,r.onHold]),[
+  ['Coffee','expense','4.75',false],['Payroll','income','900.00',false],
+  ['Bookstore','expense','8.00',true],['Lunch','expense','12.00',false]]);
+ const first={...parsed[0],category:'Home',sub:'Rent',checked:true};
+ const same={...first,id:'peer',category:'',sub:'',note:'COFFEE!'};
+ const skipped=[{...same,source:'b'},{...same,kind:'income'},{...same,checked:false},{...same,category:'Travel'}];
+ assert.deepEqual(T.similar21([first,same,...skipped],first),[same]);
+ const db=structuredClone(s);
+ db.transactions.push(t('late','2025-01-31','transfer','a',57,'Internal transfers',{to:'b',destinationDate:'2025-02-02'}));
+ const snapshot=JSON.stringify(db);
+ const queries=['a','b',''].flatMap(activityAccount=>['01','02'].map(activityMonth=>({activityMonth,activityYear:'2025',activityAccount})));
+ const expected=queries.map(q=>T.v83ActivityRows(db,q));
+ T.axis140MarkRevision(db);
+ assert.deepEqual(queries.map(q=>T.v83ActivityRows(db,q)),expected);
+ const shot=(note,date,amount,source='a',kind='expense',other='')=>({id:'x',source,date,amount,note,kind,other});
+ const flag=r=>T.duplicates20(db,[r]).get('x');
+ assert.match(flag(shot('bank','2025-02-04',57,'b','in','a')),/Recorded transfer.*Checking.*2025-02-02/);
+ assert.equal(flag(shot('bank','2025-02-06',57,'b','in','a')),undefined);
+ assert(flag(shot('prior','2025-01-02',90)));
+ assert.equal(flag(shot('prior','2025-01-04',90)),undefined);
+ assert.equal(flag(shot('prior','2025-01-02',90,'b')),undefined);
+ assert.equal(flag(shot('prior','2025-01-02',90,'a','income')),undefined);
+ assert.equal(flag(shot('unrelated','2025-01-02',90)),undefined);
+ assert.equal(JSON.stringify(db),snapshot);
+ db.transactions=db.transactions.filter(x=>x.id!=='prior');
+ T.axis140MarkRevision(db);
+ assert.equal(flag(shot('prior','2025-01-02',90)),undefined);
+ console.log('PASS OCR columns and pending rows, safe category reuse, delayed transfer and revision invalidation');
+}
