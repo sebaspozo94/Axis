@@ -4,6 +4,8 @@
 
 ## Guardrails
 
+- V28 activity import uses Screenshot20, csv28, pdfRows28 and duplicates20 independently of statement reconciliation. Preserve local parsing and explicit override. pdf28.js and pdf28.worker.js are the unmodified legacy minified ES modules of pdfjs-dist 5.6.205, distributed with PDF-LICENSE.txt. Test only generated fixtures.
+
 - Keep tests/v27.cjs covering the spending reserve, account eligibility on rename, realized trading results, sparse quotes, income attribution and mixed screenshot rows. Exercise fresh-device recovery with a disposable vault in browser smoke tests.
 
 - Use only synthetic vaults, fixtures and screenshots. Never access or modify real ledgers, credentials or private sync repositories during development. Never commit financial exports, personal screenshots, API keys or credentials.
