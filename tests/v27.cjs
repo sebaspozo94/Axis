@@ -1,0 +1,54 @@
+// Synthetic ledger only.
+const assert=require('node:assert/strict');
+global.window={React:{createElement:(tag,props,...children)=>({tag,props:props||{},children}),Component:class{}},FolioFinance:require('../finance'),FolioV7:require('../v7'),AxisCashFlow:require('../cashflow'),AxisAutomation:require('../automation'),AxisInvestment:require('../investment'),Axis18:require('../axis18'),FolioVault:{linked:()=>false}};
+require('../app');const T=window.FolioLedgerTest, empty=window.FolioEmpty;
+const a=(id,name,type,opening,owner="Sebastian")=>({id,name,type,opening,owner});
+const t=(id,date,type,account,amount,category,extra={})=>({id,date,type,account,amount,category,note:'',...extra});
+const now='2026-12-19', prior='2026-12-18', tomorrow='2026-12-20';
+const opts={axis110Reserve:'300',axis110Commitments:'0',cashflowHorizon:30};
+const bank=a('bank','Everyday checking','Checking',2000);
+const book=(accounts,transactions=[],extra={})=>{let s={...empty(),accounts,transactions,...extra};T.validate(s);return s}
+function spend(s,d=now){
+ const r=T.spending24(s,opts,d);return {date:d,cash:r.b.cash,scheduled:r.b.obligations,status:T.axis25ScheduleReview(s,{},d).map(x=>x.status),available:r.m.available,ready:r.m.ready};
+}
+const due={id:'rent',name:'Rent',kind:'expense',account:'bank',amount:1200,start:now,frequency:'once',paused:false};
+const unposted=book([bank],[],{cashFlowSchedules:[due]}),posted=book([bank],[t('rn',now,'expense','bank',1200,'Housing',{note:'Rent'})],{cashFlowSchedules:[due]});
+const restricted=book([bank,a('rs','Restricted savings','Savings',5000)]);
+const renamed=T.axis64Rename(restricted,'rs',{name:'Reserve fund'});
+const trade=(id,date,type,symbol,price,account='b')=>t(id,date,type,account,type==='price'?0:10*price,type==='price'?'Price':type==='buy'?'Investment purchases':'Investment sales',{symbol,price,units:type==='price'?0:10,fee:0});
+const broker=a('b','Broker','Brokerage',3000),broker2=a('c','Other brokerage','Brokerage',1000);
+let data=book([broker,bank],[trade('1',prior,'buy','AAA',100),trade('2',prior,'buy','BBB',100),trade('3',now,'sell','AAA',110),trade('4',now,'price','BBB',98)]);
+let acct=T.axis13Scope(data,{}),cards=T.axis79AssetCards(data,acct,T.axis79Items(data,acct,now),now),details=T.v8PeriodComparison(data,now);
+const alt=book([broker,bank],[trade('1','2026-11-19','buy','AAA',100),trade('2',now,'price','AAA',110)]);
+const dividends=[['b',8],['c',20]].map(([id,amount],i)=>t(String(i+3),now,'income',id,amount,'Dividends',{earningsSourceAccount:id,earningsKind:'dividend',earningsAttribution:'explicit',earningsSourceAsset:'AAA'}));
+let divdata=book([broker,broker2,bank],[trade('1',prior,'buy','AAA',100),trade('2',prior,'buy','AAA',100,'c'),...dividends]);
+const txt=x=>Array.isArray(x)?x.map(txt).join(' '):typeof x==='object'&&x!==null?(x.children||[]).flat(Infinity).map(txt).join(' '):typeof x==='string'?x:'';
+const app=Object.create(window.FolioApp.prototype);
+function render(data,account,sub){app.state={page:'investments',data,perfAccount:account,intelAccount:account,intelTab:'analysis',intelAnalysisTab:sub,intelPeriod:'all'};app.go=()=>{};app.setState=x=>Object.assign(app.state,x);return txt(app.investments()).replace(/\s+/g,' ').slice(0,545)}
+const nodes=x=>x&&typeof x==='object'?[x,...(x.children||[]).flat(Infinity).flatMap(nodes)]:[];
+const imageText = ['Posted','Dec 18, 2026','Corner Market -$42.75','Payroll +$825.00','Pending','Market Hold -$18.00'].map(text=>({text,confidence:98}));
+const imageRows=T.parse20(imageText,now,"bank",1);
+const H={Income:{Employment:['Main Employment']},Expense:{Food:['Groceries']},'Other Movement':{Reimbursements:['Food'],'Internal Transfer':['Between Accounts']}};
+const imgbook=book([bank],[],{classificationMetadata:{schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{income:H.Income,expense:H.Expense},records:[]}});
+app.state={page:'transactions',modal:{kind:'scan20'},data:imgbook};
+const descriptor=app.modal(),scan=new descriptor.tag(descriptor.props);scan.props=descriptor.props;scan.setState=p=>{scan.state={...scan.state,...p}};
+scan.setState({source:'bank',date:now,rows:imageRows.map(r=>({...r,checked:!r.onHold})),review:true,batch:{kind:'expense',category:'Food',sub:'Groceries'}});
+const tap=label=>{const b=nodes(scan.render()).find(node=>node.tag==='button'&&txt(node)===label);if(!b)throw new Error(label);b.props.onClick()};
+const archived=book([bank,T.v111AccountStatus(renamed,renamed.accounts[1],'archived')]);
+assert.deepEqual([prior,now,tomorrow].map(d=>spend(unposted,d).available),[500,500,500]);
+assert.equal(spend(posted).available,500);
+for(const ledger of [restricted,renamed,archived])assert.equal(spend(ledger).available,1700);
+assert.equal(T.net(renamed,now),T.net(restricted,now));
+assert.equal(T.trading27(data,{},now).day,80);
+assert.equal(T.trading27(alt,{},now).day,null);
+assert.equal(T.trading27(alt,{},now).week,null);
+assert.equal(T.axis79AssetCards(alt,[broker],T.axis79Items(alt,[broker],now),now)[0].day,null);
+assert.ok(render(divdata,'b','income').includes('Dividends $8.00'));
+assert.ok(render(divdata,'c','income').includes('Dividends $20.00'));
+tap('Select ready rows');
+tap('Apply to 1 matching rows');
+assert.deepEqual(scan.state.rows.map(r=>[r.kind,r.category,r.checked]),[
+ ['expense','Food',true],['income','',true],['expense','',false]
+]);
+assert.equal(imgbook.transactions.length,0);
+console.log('PASS V27 spending, rename, closed positions, sparse prices, income scope and mixed screenshot review');
