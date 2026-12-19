@@ -96,3 +96,14 @@ console.log('PASS ledger cash scope, optional encrypted sync collection, concurr
  assert.equal(JSON.stringify(d),before);
  console.log('PASS shared spending horizons, card transfers counted once, 30-day spread and unchanged ledger');
 }
+{
+ const lost=sched('Closed','expense','gone',500,'2025-12-01','once');
+ const check=(x,end='2026-01-31')=>C.forecast([x],{a:100},'2026-01-01',end,['a'],['a']).invalid.length;
+ assert.equal(check(lost),0);
+ assert.equal(check({...lost,frequency:'monthly',end:'2025-12-31'}),0);
+ assert.equal(check({...lost,frequency:'monthly',skip:['2026-01-01']}),0);
+ assert.equal(check({...lost,frequency:'monthly'}),1);
+ assert.equal(check({...lost,start:'2026-02-01'}),0);
+ assert.equal(check({...lost,start:'2026-02-01'},'2026-02-01'),1);
+ console.log('PASS expired, skipped and later schedules only affect applicable forecast windows');
+}

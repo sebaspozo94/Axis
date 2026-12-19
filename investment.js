@@ -15,14 +15,32 @@ function analyse(snapshots,flows,{invalid=false}={}){
  const start=snapshots[0],end=snapshots.at(-1),all=flows.filter(f=>f.date>start.date&&f.date<=end.date),net=money(all.reduce((n,f)=>n+f.amount,0)),contributions=money(all.filter(f=>f.amount>0).reduce((n,f)=>n+f.amount,0)),withdrawals=money(-all.filter(f=>f.amount<0).reduce((n,f)=>n+f.amount,0)),profit=money(end.value-start.value-net);
  const daily=aggregate(all),periods=[],series=[{date:start.date,return:0}],duration=days(start.date,end.date);
  let factor=1,valid=!invalid,used=0;
- for(let i=1;i<snapshots.length;i++){const a=snapshots[i-1],b=snapshots[i],length=days(a.date,b.date),inside=daily.filter(f=>f.date>a.date&&f.date<=b.date),flow=inside.reduce((n,f)=>n+f.amount,0),weighted=inside.reduce((n,f)=>n+f.amount*(days(f.date,b.date)+.5)/length,0),denom=a.value+weighted,gain=money(b.value-a.value-flow);
-  let r=null;if(Math.abs(a.value)<.005&&Math.abs(b.value)<.005&&!inside.length){/* inactive segment */}else if(a.value<-.005||b.value<-.005||denom<=.005){valid=false;}else{r=gain/denom;if(!Number.isFinite(r)||r<=-1){valid=false;r=null;}else{factor*=1+r;used++;}}
+ // Exclude empty days before initial funding and after a full exit.
+ // Treat boundary deposits and withdrawals as opening and closing flows.
+ const firstFlow=daily[0],lastFlow=daily.at(-1);
+ const fundedFrom=start.value===0&&firstFlow?.amount>0?firstFlow.date:start.date;
+ const fundedTo=end.value===0&&lastFlow?.amount<0?lastFlow.date:end.date;
+ const fundedDays=Math.max(0,days(fundedFrom,fundedTo));
+ let cursor=0;
+ for(let i=1;i<snapshots.length;i++){
+  const a=snapshots[i-1],b=snapshots[i],inside=[];
+  while(cursor<daily.length&&daily[cursor].date<=b.date)inside.push(daily[cursor++]);
+  const from=a.date<fundedFrom?fundedFrom:a.date,to=b.date>fundedTo?fundedTo:b.date;
+  const length=days(from,to),flow=inside.reduce((n,f)=>n+f.amount,0);
+  const weighted=length>0?inside.reduce((n,f)=>{
+   const weight=f.date===fundedFrom?1:f.date===fundedTo&&end.value===0?0:(days(f.date,to)+.5)/length;
+   return n+f.amount*weight;
+  },0):0;
+  const denom=a.value+weighted,gain=money(b.value-a.value-flow);
+  let r=null;
+  if(Math.abs(a.value)<.005&&Math.abs(b.value)<.005&&!inside.length){/* inactive segment */}
+  else if(length<=0&&gain===0){/* funding only, no elapsed exposure */}
+  else if(length<=0||a.value<-.005||b.value<-.005||denom<=.005){valid=false;}
+  else{r=gain/denom;if(!Number.isFinite(r)||r<=-1){valid=false;r=null;}else{factor*=1+r;used++;}}
   periods.push({from:shift(a.date,1),to:b.date,opening:a.value,closing:b.value,flow:money(flow),gain,return:r});series.push({date:b.date,return:valid&&used?factor-1:valid?0:null});
  }
- // A zero opening balance has no capital at work until the first dated contribution.
- const fundedDays=start.value===0&&daily.length?days(daily[0].date,end.date):duration;
  const twr=valid&&used&&Number.isFinite(factor)?factor-1:null,irr=invalid||start.value<0||end.value<0?null:xirr([{date:start.date,amount:-start.value},...daily.map(f=>({date:f.date,amount:-f.amount})),{date:end.date,amount:end.value}]),periodMWR=irr===null?null:Math.expm1(Math.log1p(irr)*fundedDays/365),annualTWR=twr===null||fundedDays<365?null:Math.expm1(Math.log1p(twr)*365/fundedDays);
- return {start:start.value,end:end.value,net,contributions,withdrawals,profit,duration,fundedDays,twr,irr,periodMWR:Number.isFinite(periodMWR)?periodMWR:null,annualTWR:Number.isFinite(annualTWR)?annualTWR:null,periods,series};
+ return {start:start.value,end:end.value,net,contributions,withdrawals,profit,duration,fundedDays,fundedFrom,fundedTo,twr,irr,periodMWR:Number.isFinite(periodMWR)?periodMWR:null,annualTWR:Number.isFinite(annualTWR)?annualTWR:null,periods,series};
 }
 function benchmark(quotes,symbol,dates,maxAge=7){const list=quotes.filter(q=>q.symbol===symbol&&q.price>0).slice().sort((a,b)=>a.date.localeCompare(b.date));let i=0,last=null,base=null;const points=dates.map((date,j)=>{while(i<list.length&&list[i].date<=date)last=list[i++];const age=last?days(last.observed||last.date,date):null,valid=last&&age>=0&&age<=maxAge;if(j===0&&valid)base=last.price;return {date,observed:last?.observed||last?.date||null,return:valid&&base!==null?last.price/base-1:null};});return {points,return:points.at(-1)?.return??null};}
 function allocation(holdings,cash){const map=new Map();for(const h of holdings)if(h.value>0)map.set(h.symbol,(map.get(h.symbol)||0)+h.value);if(cash>0)map.set('Cash',cash);const total=money([...map.values()].reduce((n,v)=>n+v,0));return {total,rows:[...map].map(([symbol,v])=>({symbol,value:money(v),weight:total?100*v/total:0})).sort((a,b)=>b.value-a.value)};}

@@ -1,4 +1,4 @@
-# AXIS V26.0
+# AXIS V26.1
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -36,7 +36,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 ## Planning and returns
 
 - **Customize Dashboard** at the bottom of Home reorders or hides sections on this device. Expand **Financial summary cards** to choose individual cards. Net worth stays visible. Restore the default layout at any time.
-- **Available to spend** uses one household calculation across Dashboard, Financial health and the all-account Forecast. Choose 30, 60 or 90 days. AXIS subtracts overdrafts, card debt, confirmed outgoing payments, the emergency reserve and additional savings commitments from accessible cash. Scheduled card transfers count toward existing debt only once. Future income is excluded. Review missing assumptions and projected account shortfalls before relying on the estimate. Adjustments last for this session.
+- **Available to spend** uses one household calculation across Dashboard, Financial health and the all-account Forecast. Choose 30, 60 or 90 days. AXIS subtracts overdrafts, card debt, confirmed outgoing payments, the emergency reserve and additional savings commitments from accessible cash. Scheduled card transfers count toward existing debt only once. Future income is excluded. Unavailable accounts block the forecast estimate only when a payment is scheduled within the selected window. Review missing assumptions and projected account shortfalls before relying on the estimate. Adjustments last for this session.
 - **Checking through payday** is a separate account estimate under the Dashboard calculation. It includes bills through payday and excludes future income and unscheduled card debt.
 - **Forecast** shows confirmed schedules. **Scenario** lets you preview a one-time expense, additional monthly outflow, evenly spread expenses or paused income. The scenario buffer affects only the preview.
 - Dashboard shows the selected range, net worth change and percentage. YTD starts at the previous December 31 close and All starts before the first recorded day. Percentage is unavailable for a zero or negative opening balance.
@@ -46,8 +46,8 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Planning → Reports → Trends** shares date controls with net cash movements. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
 - **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
 - Tap the AXIS status dot for the color key. Find portfolio clearing under **Settings → Vault & backups → Security → Reset workspace**.
-- **Investments → Analysis → Performance** compares estimated time-weighted performance with the return on your dated cash flows. An unavailable rate appears as a dash. Older quotes can distort results.
-- **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
+- **Investments → Analysis → Performance** compares estimated time-weighted performance with the return on your dated cash flows. Returns exclude empty days before initial funding and after a full withdrawal. An unavailable rate appears as a dash. Older quotes can distort results.
+- **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. Interest before the first recorded opening balance or an overdraft makes the savings estimate unavailable. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
 - **Risk & strategy → Portfolio overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
 
 ## Importing screenshots
@@ -64,7 +64,7 @@ Images and raw recognition text stay in memory. Only confirmed transaction field
 
 Under **Planning → Financial checklist & reconciliation → Reconcile**, choose the account and compare its signed closing balance. Select a CSV to start matching, or paste rows and choose **Find matches**. Use date, description and amount columns, with YYYY-MM-DD dates and signed USD amounts.
 
-Review missing entries and conflicting matches first. AXIS compares signed amounts within three days and groups unique matches with identical dates and descriptions separately. A single unmatched amount that fits the balance difference is a clue. Check the statement before importing or changing any entry. Only a matching balance can be recorded as verified.
+Matching uses the posting date for the selected account and the original description for split purchases. Review missing entries and conflicting matches first. AXIS compares signed amounts within three days and groups unique matches with identical dates and descriptions separately. A single unmatched amount that fits the balance difference is a clue. Check the statement before importing or changing any entry. Only a matching balance can be recorded as verified.
 
 ## Protecting your records
 

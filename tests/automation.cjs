@@ -72,3 +72,18 @@ app.state={data:s,autoTab:'center',householdOwner:'Sebastian'};assert(txt(app.re
  assert.doesNotMatch(hint(A.match([row,{...row,id:'second'}],[]),-20),/could explain/);
  console.log('PASS exact matches, competing claims, signed balance explanations and ambiguous differences');
 }
+{
+ const early={...s,transactions:[{...s.transactions[0],date:'2025-02-02',destinationDate:'2025-01-31'}]};
+ assert.deepEqual(T.axis15StatementLedger(early,'a','2025-01-31'),[]);
+ const received=T.axis15StatementLedger(early,'b','2025-01-31');
+ assert.equal(received[0].amount,10);assert.equal(received[0].date,'2025-01-31');
+ const d=structuredClone(classified);
+ d.classificationMetadata.activity_hierarchy.Expense.Home.push('Utilities');
+ const split=T.axis120Split(d,d.transactions[0],[{amount:60,category:'Home',subcategory:'Rent'},{amount:40,category:'Home',subcategory:'Utilities'}],()=> 'extra');
+ const entries=T.axis15StatementLedger(split,'a'),line={id:'x',name:'Example rent',date:'2025-01-01',amount:-100};
+ assert.equal(A.match([line],entries).rows[0].exact,true);
+ const conflict=A.match([line],[...entries,{...line,id:'other',name:'Groceries'}]).rows[0];
+ assert.equal(conflict.status,'ambiguous');assert.equal(conflict.exactId,'1');assert(!conflict.exact);
+ assert(A.match([line,{...line,id:'y'}],entries).rows.every(x=>!x.exact&&x.exactId===null));
+ console.log('PASS early transfer receipt, split receipt description and unique conflict hints');
+}
