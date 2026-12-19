@@ -1795,7 +1795,7 @@ class Order22 extends R.Component{
    ...ids.map((id,i)=>{
     const a=byId.get(id);
     return $('label',{key:id,className:'order22'},$('span',null,$('b',null,a.name),$('small',null,a.type+(a.archived?' · Archived':a.closed?' · Closed':''))),
-     $('select',{'aria-label':'Position of '+a.name,value:i,onChange:e=>move(i,+e.target.value)},...ids.map((_,j)=>$('option',{key:j,value:j},String(j+1)))));
+     $('select',{'aria-label':'Position of '+a.name,value:i+1,onChange:e=>move(i,Number(e.target.value)-1)},...ids.map((_,j)=>$('option',{key:j,value:j+1},String(j+1)))));
    }),
    $('div',{className:'page-actions'},button('Save order',save,'primary',{disabled:!changed||app.state.busy}),button('Cancel',()=>this.setState({ids:null}),'text',{disabled:!changed})));
  }
@@ -2583,7 +2583,7 @@ class Axis111MonthChecklist extends R.Component{
  async load(){try{const rows=await window.FolioVault.monthlyChecklist();if(this.live)this.setState({rows,ready:true,error:''});}catch(e){if(this.live)this.setState({error:'Checklist unavailable: '+e.message});}}
  async change(task,checked){if(this.pending||!this.state.ready)return;this.pending=true;this.setState({busy:true,pendingTask:{id:task,checked},error:''});try{const rows=await window.FolioVault.changeMonthlyChecklist({month:this.props.month,task,checked});if(this.live)this.setState({rows,busy:false,pendingTask:null});}catch(e){if(this.live)this.setState({busy:false,pendingTask:null,error:e.message});}finally{this.pending=false;}}
  render(){const {app,month}=this.props,{rows,ready,busy,pendingTask,error}=this.state,done=rows[month]||[],next=axis111MonthShift(month,1);
- return card('Month-end checklist',month+' · manual review progress',
+ return card('Month-end checklist','Manual review progress',
  $('div',{className:'cash-row'},$('b',null,ready?done.length+' / '+axis111Tasks.length+' completed':'Loading checklist…'),ready&&done.length===axis111Tasks.length&&$('span',{className:'positive'},'Review complete')),
  $('div',{className:'bar-track',role:'progressbar','aria-label':'Month-end checklist completion','aria-valuemin':0,'aria-valuemax':5,'aria-valuenow':done.length},$('div',{className:'bar-fill',style:{width:done.length/5*100+'%',background:'var(--positive)'}})),
  ...axis111Tasks.map(([id,label,page,extra])=>$('div',{className:'axis111-check-row',key:id},$('label',null,$('input',{type:'checkbox',checked:pendingTask?.id===id?pendingTask.checked:done.includes(id),disabled:!ready||busy,onChange:e=>this.change(id,e.target.checked)}),$('span',null,label)),button('Open ›',()=>app.go(page,{householdOwner:'',...extra,...(id==='budget'?{budgetPeriod:'month',selectedMonth:month}:id==='plan'?{cashflowCalendarMonth:next,cashflowCalendarDay:next+'-01'}:{})}),'text',{'aria-label':'Open '+label}))),

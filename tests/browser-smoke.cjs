@@ -195,7 +195,7 @@ async function smoke(engine,name,viewport){
   await openMore();await page.getByRole('button',{name:/^Advanced account settings /}).click();
   await page.getByText('Account order',{exact:true}).click();
   const order22=page.locator('.order22 select'),first22=await order22.first().getAttribute('aria-label');
-  await order22.first().selectOption('1');assert.equal(await order22.nth(1).getAttribute('aria-label'),first22);
+  await order22.first().selectOption({label:'2'});assert.equal(await order22.nth(1).getAttribute('aria-label'),first22);
   await order22.first().evaluate(e=>e.scrollIntoView({block:'center'}));await shot('account-order');
   await btn('Save order').click();await text('Account order updated.');
   assert.equal(await order22.nth(1).getAttribute('aria-label'),first22);
