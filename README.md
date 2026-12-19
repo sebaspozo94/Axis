@@ -1,4 +1,4 @@
-# AXIS V26.1
+# AXIS V26.2
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -27,7 +27,7 @@ For a new household, create a vault, keep the password somewhere safe, and add a
 
 ## Navigating AXIS
 
-Swipe horizontally or use the arrows to move through cards. Activity and the financial calendar in Cash Flow use the same month controls. Tap the month to jump to another date. Scheduled dots reflect planned net movements, including future dates. Gold marks recorded investment income. Swipe the monthly review to compare completed months.
+Swipe horizontally or use the arrows to move through cards. Activity and the financial calendar in Cash Flow use the same month controls. Tap the month to jump to another date. Scheduled dots reflect planned net movements, including future dates. Manage schedules lists the next occurrences first for the chosen account. Skip next affects just the displayed date. Gold marks recorded investment income. Swipe the monthly review to compare completed months.
 
 Under **Financial health → Monthly cash flow**, choose a month to inspect income, net expenses and savings. In **Cash flow → Scenario**, tap the daily cash chart or use the arrow keys to compare the scheduled plan with the simulated balance. The comparison starts on the selected scenario date. Savings goals and the independence projection stay together.
 
@@ -46,6 +46,8 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Planning → Reports → Trends** shares date controls with net cash movements. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
 - **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
 - Tap the AXIS status dot for the color key. Find portfolio clearing under **Settings → Vault & backups → Security → Reset workspace**.
+- **Investments → Analysis** shares Month, Quarter, Year and All between Performance and Income. Current periods run through today. Select previous periods for history.
+- **Risk & strategy → Allocation targets** uses one investment account at a time. Choose an account and open Edit allocation targets. Each account has independent ticker weights. Rebalance requires current prices and targets totaling 100%, including explicit zeros. Existing portfolio weights remain available as a reference and can be copied into an empty account plan.
 - **Investments → Analysis → Performance** compares estimated time-weighted performance with the return on your dated cash flows. Returns exclude empty days before initial funding and after a full withdrawal. An unavailable rate appears as a dash. Older quotes can distort results.
 - **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. Interest before the first recorded opening balance or an overdraft makes the savings estimate unavailable. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
 - **Risk & strategy → Portfolio overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
@@ -54,7 +56,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 
 1. Choose **+ Activity → Import screenshot**. Select one account and the capture date used to interpret Today and Yesterday.
 2. Choose up to ten English-language USD screenshots from that account. The first scan needs a connection to download the [reader and language files](OCR-LICENSES.txt). Recognition runs on the device.
-3. Check dates, signs and missing rows against the originals. **Needs review** appears when only some rows need attention. Rows hidden by that filter stay selected. Check pending and possible duplicate entries before including them. AXIS flags matching descriptions or compatible transfers within three days of posting.
+3. Check corrected digits and possible repeats across screenshots. Check dates, signs and missing rows against the originals. **Needs review** appears when only some rows need attention. Rows hidden by that filter stay selected. Check pending and possible duplicate entries before including them. AXIS flags matching descriptions or compatible transfers within three days of posting.
 4. Review suggestions from the same account’s history. Under **Edit & classify**, you can copy a category to selected rows with the same description and type that still need a category. For transfers, choose the other account. Enter trades and conversions through the investment tools.
 5. Review possible duplicates and confirm up to 100 selected rows. **Import & export** can undo the most recent unchanged import.
 

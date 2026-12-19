@@ -128,3 +128,12 @@ app.state.intelTab='risk';assert(txt(app.investments()).includes('Portfolio risk
  assert.equal(T.savingsYield23(overdraft,bank,'2025-04-01'),null);
  console.log('PASS unsupported interest and final-day overdraft suppress APY estimates');
 }
+{
+ for(const [intelPeriod,from,to] of [['month','2024-02-01','2024-02-29'],['quarter','2025-04-01','2025-06-30'],['year','2025-01-01','2025-12-31']]){
+  const data={...s,transactions:[{...s.transactions[0],date:'2024-01-01'},...s.transactions]};
+  const r=T.analysisDates26({data,intelPeriod,incomeYear182:'2025',quarter182:2,analysisMonth26:'2024-02'},'2026-01-31');
+  assert.equal(r.from,from);assert.equal(r.to,to);
+  assert.deepEqual(T.axis13Range(data,data.accounts,intelPeriod,r.to),{from,to});
+ }
+ console.log('PASS synchronized historical analysis periods and leap month');
+}

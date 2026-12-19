@@ -218,4 +218,12 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
  T.axis140MarkRevision(db);
  assert.equal(flag(shot('prior','2025-01-02',90)),undefined);
  console.log('PASS OCR columns and pending rows, safe category reuse, delayed transfer and revision invalidation');
+}{
+ const lines=['Jan 10, 2025','Lunch -$1O.25','Store $32.00 DR $500.00','Coffee -$2.50','Jan 12, 2025','Coffee -$2.50'];
+ const parsed=T.parse20(lines.map(text=>({text,confidence:99})),'2025-01-12','a',1);
+ assert.equal(parsed[0].amount,'10.25');assert(parsed[0].repaired&&parsed[0].ambiguous);
+ assert.equal(parsed[1].kind,'expense');assert(parsed[1].ambiguous);
+ assert.match(T.duplicates20(s,parsed).get(parsed[3].id),/Similar screenshot/);
+ assert.equal(T.merchant26('Lunch Ref #238920'),'lunch');assert.equal(T.merchant26('Store 12345'),'store 12345');
+ console.log('PASS OCR corrections require review and nearby repeats stay flagged');
 }

@@ -18,7 +18,7 @@ function mergePlan(base,local,remote,choices=null){
  const absent=metadata.every(m=>m===undefined),linkedPurchases=new Set(metadata.flatMap(m=>(m?.records||[]).map(r=>r.linked_purchase_id).filter(Boolean)));
  for(const [f,k] of Object.entries(fields)){
   if(f==='transactions'&&paired)continue;
-  let [bm,lm,rm]=all.map(x=>new Map(x[f].map(y=>[y[k],y])));
+  let [bm,lm,rm]=all.map(x=>new Map(x[f].map(y=>[f==='targets'?JSON.stringify([y.account||'',y.symbol.trim().toUpperCase()]):y[k],y])));
   out[f]=[...new Set([...rm.keys(),...lm.keys(),...bm.keys()])].map(id=>choose(bm.get(id),lm.get(id),rm.get(id),f+' / '+id,f==='transactions'&&absent&&[bm.get(id),lm.get(id),rm.get(id)].every(t=>ordinary(t,null)))).filter(x=>x!==undefined);
  }
  if(paired){
