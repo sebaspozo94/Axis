@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path'),{chromium,webkit}=require('playwright');
-const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png'},password='Synthetic AXIS test password 123!';
+const root=path.resolve(__dirname,'..'),types={'.wasm':'application/wasm','.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png'},password='Synthetic AXIS test password 123!';
 const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost'),name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!/^[a-zA-Z0-9_.-]+$/.test(name)||name.startsWith('.')){res.writeHead(404).end();return;}const file=path.join(root,name),content=await fs.readFile(file);res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(content);}catch{res.writeHead(404).end();}});
 async function smoke(engine,name,viewport){
  const browser=await engine.launch({headless:true});const context=await browser.newContext({viewport,acceptDownloads:true,serviceWorkers:'block',isMobile:name==='webkit-mobile',hasTouch:name==='webkit-mobile'});const page=await context.newPage(),errors=[];const shotDir=path.join(root,'visual-verification');await fs.mkdir(shotDir,{recursive:true});const shot=async(label)=>page.screenshot({path:path.join(shotDir,name+'-'+label+'.png'),animations:'disabled'});
@@ -182,6 +182,35 @@ async function smoke(engine,name,viewport){
   // V8.7: exercise the standard transfer form in a disposable classified vault.
   await page.evaluate(async()=>{const s=window.FolioEmpty(),H={Income:{Employment:['Salary'],Investments:['Lending']},Expense:{Home:['Rent']},'Other Movement':{'Internal Transfer':['Between Accounts'],Investments:['Buy','Sell']}};s.accounts=[{id:'p',name:'Coinbase',type:'Crypto',opening:1000,owner:'Sebastian'},{id:'cash',name:'Coinbase Cash',type:'Checking',opening:200,owner:'Sebastian'},{id:'saving',name:'OnePay Savings',type:'HYSA',opening:0,owner:'Sebastian'}];s.transactions=[{id:'seed-vault',date:'2025-02-01',type:'buy',account:'p',amount:500,category:'Investment purchases',note:'Seed vault',symbol:'SIRLOINUSDC',units:500,price:1,fee:0}];s.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{income:H.Income,expense:H.Expense},v7_0_reorganization:{},records:[]};window.FolioLedgerTest.validate(s);await window.FolioVault.save(s);});
   await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();
+  // Synthetic pixels exercise the local worker and the actual review form.
+  const original20=await page.evaluate(()=>window.FolioVault.data.transactions.length);
+  await btn('Add activity').click();await btn('Import screenshot').click();
+  const scan=page.getByRole('dialog',{name:'Import screenshot'});
+  await scan.getByLabel('Screenshot account').selectOption('cash');
+  const image20=await fixture20(page);
+  await scan.getByLabel('Choose screenshots').setInputFiles([{name:'bank.png',mimeType:'image/png',buffer:image20}]);
+  const cards=scan.locator('.row20');
+  await cards.nth(3).waitFor({timeout:45000});
+  assert.equal(await cards.count(),4);
+  assert(await scan.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  await btn('Select all',scan).click();
+  for(let i=0;i<4;i++){
+   const row=cards.nth(i);
+   await row.getByText('Edit & classify',{exact:true}).click();
+   assert.equal(await row.getByLabel('Date',{exact:true}).inputValue(),'2025-01-12');
+   if(i===3)await row.getByLabel('To account').selectOption('saving');
+   else await row.getByLabel('Category',{exact:true}).selectOption(i===2?'Employment':'Home');
+   await row.getByText('Edit & classify',{exact:true}).click();
+  }
+  await btn('Review selected (4)',scan).click();
+  await scan.getByText('Review before saving').waitFor();
+  assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),original20);
+  await btn('Confirm import (4)',scan).click();await scan.waitFor({state:'hidden',timeout:8000});
+  assert.deepEqual(await page.evaluate(()=>window.FolioVault.data.transactions.slice(-4).map(t=>[t.type,t.amount])),[['expense',42.75],['expense',6.25],['income',825],['transfer',100]]);
+  await page.evaluate(async()=>{const app=Object.create(window.FolioApp.prototype);app.state={data:window.FolioVault.data};app.setState=p=>Object.assign(app.state,p);app.notify=()=>{};await app.undoExchange()});
+  assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),original20);
+  await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();
+  console.log('PASS local screenshot OCR, transfer, review, import and undo');
   await btn('Add activity').click();const lt=page.getByRole('dialog',{name:'transaction'});await lt.getByRole('button',{name:'Other',exact:true}).click();assert.equal(await lt.getByRole('button',{name:'Other',exact:true}).getAttribute('aria-pressed'),'true');await lt.locator('select[name=activity_category]').selectOption('Internal Transfer');await lt.locator('select[name=activity_subcategory]').selectOption('Between Accounts');await lt.locator('select[name=account]').selectOption('view:coinbase-lending:p');await lt.locator('select[name=to]').selectOption('cash');await lt.locator('input[name=amount]').fill('100');await lt.locator('input[name=note]').fill('Lending withdrawal test');await btn('Save',lt).click();await lt.waitFor({state:'hidden'});const lb=await page.evaluate(()=>window.FolioLedgerTest.ledger(window.FolioVault.data).cash);assert.equal(lb.p,500);assert.equal(lb.cash,300);assert.equal(await page.evaluate(()=>window.FolioLedgerTest.ledger(window.FolioVault.data).holdings.find(h=>h.symbol==='SIRLOINUSDC').shares),400);console.log('PASS standard lending transfer routes cash to selected account');await openPlanning();await page.getByRole('button',{name:/^Financial health /}).click();await text('Redeemable lending (recorded)');await text('Net potential liquidity');const lendingDetails=page.locator('details').filter({has:page.getByText('Lending account details',{exact:true})});await lendingDetails.locator('summary').click();await lendingDetails.getByText('$400.00',{exact:true}).waitFor();await openPlanning();await page.getByRole('button',{name:/^Cash flow /}).click();await text('Redeemable lending outside cash forecast');console.log('PASS V9.2 lending liquidity visible separately from forecast cash');
 
   await btn('Add earnings').click();
@@ -227,3 +256,16 @@ async function smoke(engine,name,viewport){
  }finally{await context.close();await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));try{await smoke(chromium,'chromium-desktop',{width:1280,height:900});await smoke(webkit,'webkit-mobile',{width:390,height:844});}finally{server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+
+async function fixture20(page){
+ return Buffer.from(await page.evaluate(()=>{
+ const el=document.createElement('canvas');el.width=840;el.height=560;
+ const g=el.getContext('2d');g.fillStyle='white';g.fillRect(0,0,840,560);g.fillStyle='black';g.font='32px Arial';
+ g.fillText('Transactions',32,52);
+ g.fillText('Jan 12, 2025',32,125);
+ for(const [i,[name,value]] of [['Corner Market','-$42.75'],['Coffee Shop','-$6.25'],['Payroll','+$825.00'],['Transfer to Savings','-$100.00']].entries()){
+ g.textAlign='left';g.fillText(name,32,210+i*88);g.textAlign='right';g.fillText(value,800,210+i*88);
+ }
+ return el.toDataURL().split(',')[1];
+ }),'base64')
+}

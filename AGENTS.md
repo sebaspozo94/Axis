@@ -306,3 +306,12 @@ Use the transaction import preview to apply matching V19 evidence. Review net wo
 ## V19.2 · Activity calendar
 
 Daily net balances use green for positive, red for negative and gray for recorded activity that nets to zero. Empty days have no marker. Diameter ranges from 4 to 12 CSS pixels using a square root scale based on the largest absolute daily net in the filtered month. The selected day retains its color. Account management and the name editor explain the two views of a stored Coinbase account. Display only, with no change to balances, transaction classification or storage.
+
+## V20.0 · Screenshot import
+
+Open **+ Activity → Import screenshot**. Pick the account and capture date, then choose up to ten English USD screenshots from that account or take a photo. The capture date resolves Today and Yesterday. Review the extracted rows against the originals. Check dates, amounts, directions and any missing rows, especially with complex layouts. Use Edit & classify or Batch classify. For transfers, choose the other account. AXIS records one movement. Use Investments for trades and token conversions.
+
+Matching previous descriptions can suggest categories. Possible duplicates require an explicit override. Review up to 100 selected rows, then confirm to save together. Import & export can undo the latest unchanged import. Existing vault and sync settings remain in effect.
+
+The first scan downloads the same-origin Tesseract.js 6.0.1 reader, 6.1.2 LSTM core and English 4.0.0_best_int data from @tesseract.js-data/eng 1.0.0. See OCR-LICENSES.txt. The service worker caches these public assets on demand. Images and raw recognition text stay in memory on the device. Only confirmed transaction fields enter the ledger. Test with synthetic screenshots only.
+
