@@ -1,4 +1,4 @@
-# AXIS V24.0
+# AXIS V25.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -39,7 +39,11 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Available to spend** uses one household calculation across Dashboard, Financial health and the all-account Forecast. Choose 30, 60 or 90 days. AXIS subtracts overdrafts, card debt, confirmed outgoing payments, the emergency reserve and additional savings commitments from accessible cash. Scheduled card transfers count toward existing debt only once. Future income is excluded. Review missing assumptions and projected account shortfalls before relying on the estimate. Adjustments last for this session.
 - **Checking through payday** is a separate account estimate under the Dashboard calculation. It includes bills through payday and excludes future income and unscheduled card debt.
 - **Forecast** shows confirmed schedules. **Scenario** lets you preview a one-time expense, additional monthly outflow, evenly spread expenses or paused income. The scenario buffer affects only the preview.
-- **Planning → Reports → Trends** includes net cash movements. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
+- Dashboard shows the selected range, net worth change and percentage. Percentage is unavailable for a zero or negative opening balance.
+- **Portfolio → Allocation history** has its own date range, opening and closing account values and snapshot selector. The range also controls the CSV. Performance has an independent period.
+- **Reports → Insights → Past months** supports swiping the monthly summary and individual observations separately. Budget review applies today's household limits to the chosen month.
+- **Reports → Travel** uses the chart preference for positive net spending by trip. Refunds remain in totals. **Compare** lets you swap periods and inspect changes.
+- **Planning → Reports → Trends** shares date controls with net cash movements. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
 - **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
 - Tap the AXIS status dot for the color key. Find portfolio clearing under **Settings → Vault & backups → Security → Reset workspace**.
 - **Investments → Analysis → Performance** compares estimated time-weighted performance with the return on your dated cash flows. An unavailable rate appears as a dash. Older quotes can distort results.
