@@ -3580,18 +3580,19 @@ class CashComparison extends R.Component{
   const choose=day=>this.setState({day:Math.min(last,Math.max(0,day))});
   const date=fmt181(a.date,{month:'short',day:'numeric',year:'numeric'});
   return $('div',null,sub('Projected daily cash after scheduled transactions. Tap a date to compare.'),
-   $('svg',{viewBox:'0 0 320 148',style:{display:'block',width:'100%',cursor:'pointer'},role:'slider',tabIndex:0,
+   $('div',{style:{cursor:'pointer'},role:'slider',tabIndex:0,
     'aria-label':'Projected cash by date','aria-valuemin':0,'aria-valuemax':last,'aria-valuenow':i,
     'aria-valuetext':date+', current plan '+usd(a.value)+', scenario '+usd(b.value),
-    onClick:e=>{const el=e.currentTarget,pt=el.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;choose(Math.round((pt.matrixTransform(el.getScreenCTM().inverse()).x-left)*last/(right-left)))},
+    onClick:e=>{const el=e.currentTarget.querySelector('svg'),pt=el.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;choose(Math.round((pt.matrixTransform(el.getScreenCTM().inverse()).x-left)*last/(right-left)))},
     onKeyDown:e=>{const target={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i+1,ArrowDown:i-1,Home:0,End:last}[e.key];if(Number.isFinite(target)){e.preventDefault();choose(target)}}},
+    $('svg',{viewBox:'0 0 320 148',style:{display:'block',width:'100%'},'aria-hidden':true},
     ...ticks.map((t,j)=>$('g',{key:j},$('text',{x:left-6,y:16+j*53,textAnchor:'end',fontSize:11,fill:'var(--muted)'},t),
      $('path',{d:'M'+left+' '+(12+j*53)+' H'+right,stroke:'var(--line)',strokeDasharray:'4 3'}))),
     ...[0,Math.floor(last/2),last].map((j,k)=>$('text',{key:'d'+j,x:x(j),y:140,textAnchor:['start','middle','end'][k],fontSize:11,fill:'var(--muted)'},fmt181(plan[j].date))),
     $('path',{d:'M'+x(i)+' 8 V122',stroke:'var(--muted)',strokeDasharray:'3 3'}),
     ...[plan,scenario].map((points,k)=>{const color=k?'#338c9d':'var(--accent)';
      return $('g',{key:'p'+k},$('path',{d:points.map((p,j)=>(j?'H'+x(j)+' V':'M'+left+' ')+y(p.value)).join(' '),stroke:color,strokeWidth:k?2:2.6,strokeDasharray:k?'5 3':undefined,fill:'none'}),
-      $('circle',{cx:x(i),cy:y(points[i].value),r:k?3:4.5,fill:color,stroke:'var(--surface)'}))})),
+      $('circle',{cx:x(i),cy:y(points[i].value),r:k?3:4.5,fill:color,stroke:'var(--surface)'}))}))),
    $('div',{'aria-live':'polite'},$('strong',null,date),pair('Current plan',usd(a.value)),pair('Scenario',usd(b.value)),pair('Difference',v6Sign(money(b.value-a.value)))))
  }
 }

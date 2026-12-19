@@ -80,9 +80,10 @@ async function smoke(engine,name,viewport){
  await btn('Scenario').click();await text('Cash balance');
  const comparison=page.getByRole('slider',{name:'Projected cash by date'});
  assert.equal(await comparison.getAttribute('aria-valuenow'),'1');
- await comparison.press('Home');assert.equal(await comparison.getAttribute('aria-valuenow'),'0');
- await comparison.click();assert.ok(Number(await comparison.getAttribute('aria-valuenow'))>1);
- await comparison.press('End');assert.equal(await comparison.getAttribute('aria-valuenow'),await comparison.getAttribute('aria-valuemax'));
+ const waitDay=async n=>page.locator('[aria-label="Projected cash by date"][aria-valuenow="'+n+'"]').waitFor({timeout:4000});
+ await comparison.press('Home');await waitDay(0);
+ await comparison.click();await page.locator('[aria-label="Projected cash by date"]:not([aria-valuenow="0"])').waitFor({timeout:4000});assert.ok(Number(await comparison.getAttribute('aria-valuenow'))>1);
+ await comparison.press('End');await waitDay(await comparison.getAttribute('aria-valuemax'));
  await btn('Change amount or date').click();
  await page.getByLabel('What changes?',{exact:true}).selectOption('monthly');
  await page.getByLabel('Expense ($)',{exact:true}).fill('500');await btn('Show preview').click();await page.getByText(/^(Above|Below) buffer$/).waitFor();await comparison.scrollIntoViewIfNeeded();await shot('cash-scenario');
