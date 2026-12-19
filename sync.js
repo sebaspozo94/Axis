@@ -1,4 +1,4 @@
-/* Folio sync: all ledger values encrypted before network I/O. */
+/* AXIS sync: all ledger values encrypted before network I/O. */
 (()=>{'use strict';
 const enc=new TextEncoder(),dec=new TextDecoder(), clone=x=>JSON.parse(JSON.stringify(x));
 const b64=b=>{let a=new Uint8Array(b),p=[];for(let i=0;i<a.length;i+=32768)p.push(String.fromCharCode(...a.subarray(i,i+32768)));return btoa(p.join(''));};
@@ -66,7 +66,7 @@ async function stat(m,progress){let x=await request(m,filePath(m)+'?ref='+encode
 async function get(m,x,progress){if(!x)return null;let raw=await request(m,path(m)+'/git/blobs/'+x.sha,{accept:'application/vnd.github.raw+json',raw:true,stage:'Downloading encrypted vault',progress});if(raw.length>MAX)throw Error('GitHub vault exceeds size limit.');let row;try{row=JSON.parse(raw)}catch{throw Error('GitHub vault is not valid encrypted JSON.');}if(!row||!row.envelope||!Number.isSafeInteger(row.revision)||row.revision<1)throw Error('Unrecognized GitHub vault.');return row;}
 async function put(m,data,rev,sha,progress){
  report(progress,'Encrypting ledger…');const envelope=await seal(data,m,rev+1),expected={revision:rev+1,envelope},payload=enc.encode(JSON.stringify(expected));if(payload.byteLength>MAX)throw Error('Encrypted vault exceeds the 25 MiB sync limit. Local data remains saved.');
- const body={message:'Update encrypted Folio vault',content:b64(payload),branch:m.branch};if(sha)body.sha=sha;
+ const body={message:'Update encrypted AXIS vault',content:b64(payload),branch:m.branch};if(sha)body.sha=sha;
  const upload=async()=>{const result=await request(m,filePath(m),{method:'PUT',body,stage:'Uploading encrypted vault ('+(enc.encode(JSON.stringify(body)).byteLength/1048576).toFixed(2)+' MiB request)',progress});if(!/^([0-9a-f]{40}|[0-9a-f]{64})$/.test(result.content?.sha||''))throw syncError('Upload confirmation missing.',true);return {rev:rev+1,sha:result.content.sha};};
  const recover=async()=>{report(progress,'Verifying interrupted upload…');const current=await stat(m,progress);if(current&&current.sha!==sha){const remote=await get(m,current,progress);if(eq(remote,expected))return {rev:rev+1,sha:current.sha};throw Error('Cloud vault changed during upload. Sync paused; both copies retained.');}if(!current&&sha)throw Error('Cloud vault disappeared during upload. Local data kept.');return null;};
  try{return await upload();}catch(e){if(!e.transient)throw e;const confirmed=await recover();if(confirmed)return confirmed;}
