@@ -347,6 +347,19 @@ async function smoke(engine,name,viewport){
    {name:'bank.pdf',mimeType:'application/pdf',buffer:pdfFixture28()}]){
    await btn('Add activity').click();await btn('Import screenshot, PDF or CSV').click();
    await scan.getByLabel('Activity account').selectOption('saving');
+   if(file.name.endsWith('.pdf')){
+    console.log('Synthetic PDF module check',await page.evaluate(async data=>{
+     let task;
+     try{
+      const reader=await import('./pdf28.js');
+      reader.GlobalWorkerOptions.workerSrc=new URL('./pdf28.worker.js',location.href).href;
+      task=reader.getDocument({data:new Uint8Array(data),useWasm:false,isEvalSupported:false,enableXfa:false,stopAtErrors:true});
+      const doc=await task.promise,first=await doc.getPage(1);
+      return (await first.getTextContent()).items.map(i=>i.str);
+     }catch(e){return [e.name,e.message,e.stack?.slice(0,340)]}
+     finally{await task?.destroy().catch(()=>{})}
+    },Array.from(file.buffer)));
+   }
    await scan.getByLabel('Choose PDF or CSV').setInputFiles(file);
    try{await btn('Review matches (1)',scan).waitFor({timeout:15000})}catch(e){console.log('File review',file.name,await scan.innerText());throw e}
    await btn('Review matches (1)',scan).click();
