@@ -52,3 +52,17 @@ assert.deepEqual(scan.state.rows.map(r=>[r.kind,r.category,r.checked]),[
 ]);
 assert.equal(imgbook.transactions.length,0);
 console.log('PASS V27 spending, rename, closed positions, sparse prices, income scope and mixed screenshot review');
+// The shared screenshot, CSV and PDF review must never remove hidden selections.
+const beforeRemove=structuredClone(scan.state.rows);
+scan.setState({focus:[beforeRemove[1].id]});
+tap('Remove visible selected (1)');
+assert.deepEqual(scan.state.rows,[beforeRemove[0],beforeRemove[2]]);
+assert.equal(scan.state.focus,null);
+tap('Remove selected (1)');
+assert.deepEqual(scan.state.rows,[beforeRemove[2]]);
+tap('Remove');
+assert.equal(scan.state.rows.length,0);
+for(let i=0;i<3;i++)tap('Undo (1)');
+assert.deepEqual(scan.state.rows,beforeRemove);
+assert.equal(imgbook.transactions.length,0);
+console.log('PASS filtered selection, empty draft and undo with categories preserved');

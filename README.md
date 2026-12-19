@@ -1,4 +1,4 @@
-# AXIS V28.0
+# AXIS V28.1
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -67,7 +67,8 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
    - CSV supports up to 2 MB with a header row, Date, Description and signed Amount or separate Debit and Credit columns. Reverse the sign before selecting a file if purchases have positive amounts. Explicit transaction types and separate debit and credit columns take precedence. Split documents above 300 recognized rows.
 3. **Review matches** compares each item with all accounts from seven days before through seven days after. Equal amounts can match across different labels or directions. Close amounts within both 2% and $2 require a matching normalized merchant. Transfer dates include both postings. Later same-amount entries in the batch are flagged too. Leave possible repeats unchecked to skip them. To keep a separate transaction, select it and confirm the override. Check all selected rows, including any hidden by a filter.
 4. Review suggestions from the same account’s history. Under **Edit & classify**, you can copy a category to selected rows with the same description and type that still need a category. For transfers, choose the other account. Enter trades and conversions through the investment tools.
-5. Review possible duplicates and confirm up to 100 selected rows. **Import & export** can undo the most recent unchanged import.
+5. Tap **Remove** on a draft or check several and tap **Remove selected**. When filtered, only visible checked rows are removed. **Undo** restores the last removal in its original order, including edits. Repeat to restore earlier removals before leaving this import. Saved activity stays unchanged.
+6. Review possible duplicates and confirm up to 100 selected rows. **Import & export** can undo the most recent unchanged import.
 
 Original files and raw recognition text stay in memory. Only confirmed transaction fields enter the ledger.
 

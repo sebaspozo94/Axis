@@ -344,7 +344,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 const ico={overview:'▦',accounts:'▤',transactions:'⇄',investments:'⌁',budget:'◷',analytics:'▥',plan:'◎',settings:'⚙'};
-const AXIS_RELEASE='V28.0';
+const AXIS_RELEASE='V28.1';
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
 const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
@@ -4667,6 +4667,21 @@ class Screenshot20 extends R.Component{
    [pick20(r.kind==='refund'?'Reimbursed category':'Category',r.category,[['','Select category'],...Object.keys(h).map(k=>[k,k])],category=>change({category,sub:h[category]?.length===1?h[category][0]:'',suggestion:''})),
     subs.length>0&&pick20('Subcategory',r.sub,[['','Select subcategory'],...subs.map(k=>[k,k])],sub=>change({sub,suggestion:''}))]]
  }
+ removeDrafts28(items){
+  const ids=new Set(items.map(r=>r.id)),z=this.state,removed=[];
+  const rows=z.rows.filter((r,i)=>{
+   if(!ids.has(r.id))return true;
+   removed.push({r,i});return false;
+  });
+  if(!removed.length)return;
+  const focus=z.focus&&rows.some(r=>z.focus.includes(r.id))?z.focus:null;
+  this.setState({rows,focus,error:'',undo28:[...(z.undo28||[]),removed]});
+ }
+ undoDrafts28(){
+  const z=this.state,rows=z.rows.slice(),undo28=z.undo28.slice();
+  for(const {r,i} of undo28.pop())rows.splice(i,0,r);
+  this.setState({rows,focus:null,undo28,error:''});
+ }
  row(r,i,flag,matches){
   const change=p=>this.edit(i,p),account=this.accounts.find(([k])=>k===r.source)?.[1],other=this.accounts.find(([k])=>k===r.other)?.[1];
   const peers=!r.sub&&options20(this.base,r.kind)[r.category]?.length?[]:similar21(this.state.rows,r);
@@ -4674,7 +4689,8 @@ class Screenshot20 extends R.Component{
   return $('article',{className:'row20',key:r.id},
    $('div',{className:'head20'},$('input',{type:'checkbox','aria-label':'Include row '+(i+1),checked:r.checked,onChange:e=>change({checked:e.target.checked})}),
    $('b',null,r.note||'Missing description'),$('strong',{className:r.kind==='expense'?'negative':['income','refund'].includes(r.kind)?'positive':''},(r.unsigned?'':(['expense','out'].includes(r.kind)?'−':'+'))+usd(Number(r.amount)||0))),
-   $('small',null,(r.origin?r.origin+' · ':r.file?'Image '+r.file+' · ':'')+r.date+' · '+account),
+   $('div',{className:'draft28'},$('small',null,(r.origin?r.origin+' · ':r.file?'Image '+r.file+' · ':'')+r.date+' · '+account),
+    button('Remove',()=>this.removeDrafts28([r]),'text',{'aria-label':'Remove row '+(i+1),title:'Remove from this import'})),
    $('small',null,[shotKinds20.find(x=>x[0]===r.kind)[1],other||r.category,r.sub,r.suggestion].filter(Boolean).join(' · ')),
    issues.length>0&&$('b',{className:'negative'},issues.join(' · ')),
    flag&&$('div',{className:'match28'},$('b',null,flag.split(' · ')[0]),$('span',null,flag.slice(flag.indexOf(' · ')+3)),
@@ -4687,8 +4703,7 @@ class Screenshot20 extends R.Component{
     pick20('Account',r.source,this.accounts,source=>change({source,other:'',suggestion:''})),
     ...this.fields(r,change),
     peers.length>0&&button('Copy category to '+peers.length+' similar selected '+(peers.length===1?'row':'rows'),()=>this.setState({rows:this.state.rows.map(x=>peers.includes(x)?{...x,category:r.category,sub:r.sub,suggestion:'Copied from row '+(i+1),override:false}:x)}),'secondary'),
-    button('Suggest from history',()=>change({...suggest20(this.base,r),override:false}),'text'),
-    button('Remove row',()=>this.setState({rows:this.state.rows.filter(x=>x!==r),error:''}),'text')))
+    button('Suggest from history',()=>change({...suggest20(this.base,r),override:false}),'text')))
  }
  async commit(){
   const {app}=this.props,{preview}=this.state;
@@ -4704,7 +4719,7 @@ class Screenshot20 extends R.Component{
   const {app}=this.props,s=this.base,z=this.state,chosen=z.rows.filter(r=>r.checked),flags=duplicates20(s,z.rows);
   this.accounts=accounts20(s).map(a=>[a.id,a.name]);
   const close=()=>{if(!z.rows.length||confirm('Discard this activity review?'))app.close()};
-  const start=()=>this.setState({focus:false,rows:[],review:false,files:[],texts:[],notice:'',docName:'',invert:false,error:'',preview:null});
+  const start=()=>this.setState({focus:false,rows:[],undo28:[],review:false,files:[],texts:[],notice:'',docName:'',invert:false,error:'',preview:null});
   const change=e=>{const files=Array.from(e.target.files);e.target.value='';this.scan(files)};
   const sourcePick=pick20('Activity account',z.source,[['','Choose account'],...this.accounts],source=>this.setState({source,error:''}));
   const manual=()=>this.setState({focus:null,rows:[...z.rows,{id:id(),source:z.source,date:z.date,note:'',amount:'',kind:'expense',category:'',sub:'',other:'',checked:true}],review:true});
@@ -4722,6 +4737,7 @@ class Screenshot20 extends R.Component{
   const needs=r=>flags.has(r.id)||!r.checked||!r.note||!Number(r.amount)||r.unsigned||r.fallback||r.special||r.ambiguous||r.onHold||r.confidence<80||(['in','out'].includes(r.kind)?!r.other:!r.category||!r.sub&&options20(s,r.kind)[r.category]?.length>0);
   const attention=z.rows.filter(needs),focus=z.focus;
   const focusRows=focus&&new Set(focus);
+  const selected=chosen.filter(r=>!focusRows||focusRows.has(r.id)),last=z.undo28?.at(-1);
   const review=()=>[
    $('b',null,chosen.length+' of '+z.rows.length+' selected · '+flags.size+' possible duplicate'+(flags.size===1?'':'s')),
    $('small',null,'All accounts checked · 7 days before and after each date. Leave matches unchecked to skip them.'),
@@ -4729,11 +4745,15 @@ class Screenshot20 extends R.Component{
    z.notice&&$('small',{className:'warning'},z.notice),
    z.docName&&fold('Extracted text · '+z.docName,...z.texts.map((t,i)=>$('pre',{key:i},(z.texts.length>1?'Page '+(i+1)+'\n':'')+t))),
    (focus||attention.length>0&&attention.length<z.rows.length)&&button(focus?'Show all rows':'Needs review ('+attention.length+')',()=>this.setState({focus:focus?null:attention.map(r=>r.id)}),'secondary'),
-   focus&&$('small',null,'Hidden rows keep their selection. Show all rows for batch actions.'),
+   focus&&$('small',null,'Remove selected affects visible rows only. Hidden rows keep their selection.'),
    $('small',null,'Check amounts, signs and dates against the originals. Use Investments for trades and token conversions.'),
    z.files.length>0&&fold('Compare with originals',...z.files.map((f,i)=>$('div',{key:i},$('b',null,'Image '+(i+1)),$('details',null,$('summary',null,'View image'),$(Original20,{file:f})),$('pre',null,z.texts[i]||'No text recognized')))),
    !focus&&$('div',{className:'tools20'},button('Select ready rows',()=>this.setState({rows:z.rows.map(r=>({...r,checked:r.checked||(!flags.has(r.id)&&!flagged27(r))}))}),'text'),button('Clear selection',()=>this.setState({rows:z.rows.map(r=>({...r,checked:false,override:false}))}),'text')),
    !focus&&fold('Batch classify',sub('Applies only to selected rows of the same type without recognition warnings. Edit direction individually.'),...this.fields(z.batch,p=>this.setState({batch:{...z.batch,...p}})),button('Apply to '+chosen.filter(r=>r.kind===z.batch.kind&&!flagged27(r)).length+' matching rows',()=>this.setState({rows:classify27(z.rows,z.batch),error:''}),'secondary',{disabled:!chosen.some(r=>r.kind===z.batch.kind&&!flagged27(r))})),
+   $('div',{className:'removeBar28'},
+    button((focus?'Remove visible selected':'Remove selected')+' ('+selected.length+')',()=>this.removeDrafts28(selected),'text',{disabled:!selected.length}),
+    last?button('Undo ('+last.length+')',()=>this.undoDrafts28(),'secondary',{title:'Restore last removed rows'}):$('small',null,'This import only')),
+   !z.rows.length&&last&&$('small',{role:'status'},'All rows removed from this review. Undo to restore them.'),
    ...z.rows.map((r,i)=>!focus||focusRows.has(r.id)?this.row(r,i,flags.get(r.id),flags.details.get(r.id)):null),button('Add missing row',manual,'text'),button('Start over',()=>{if(!z.rows.length||confirm('Discard current rows?'))start()},'text')];
   const final=()=>{
    const rows=z.preview.summary,sum=t=>usd(money(rows.filter(x=>x.type===t).reduce((n,x)=>n+x.amount,0)));

@@ -327,6 +327,19 @@ async function smoke(engine,name,viewport){
   assert.equal(await cards.count(),4);
   assert(await scan.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
   await shot('screenshot-review');
+  const originals=await cards.locator('.head20 b').allTextContents();
+  await btn('Remove row 2',scan).click();
+  assert.equal(await cards.count(),3);
+  await btn('Clear selection',scan).click();
+  await scan.getByLabel('Include row 1').check();
+  await scan.getByLabel('Include row 3').check();
+  await btn('Remove selected (2)',scan).click();
+  assert.deepEqual(await cards.locator('.head20 b').allTextContents(),[originals[2]]);
+  await shot('remove-drafts');
+  await btn('Undo (2)',scan).click();await btn('Undo (1)',scan).click();
+  assert.deepEqual(await cards.locator('.head20 b').allTextContents(),originals);
+  assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),original20);
+  console.log('PASS single and bulk draft removal, repeated undo and unchanged saved activity');
   await btn('Select ready rows',scan).click();
   for(let i=0;i<4;i++){
    const row=cards.nth(i);await row.getByRole('checkbox').first().check();
