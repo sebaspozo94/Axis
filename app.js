@@ -3347,7 +3347,11 @@ function home23(app,hero,...sections){
  };
  const options=[...order,...[...labels.keys()].filter(id=>!order.includes(id))];
  return $('div',{className:'stack v83-dashboard axis102-dashboard'},hero,
-  ...order.map(id=>sections[homeOptions23.findIndex(([k])=>id===k)]),
+  ...options.map(id=>{
+   if(!order.includes(id))return null;
+   const section=sections[homeOptions23.findIndex(([k])=>id===k)];
+   return section&&R.cloneElement?R.cloneElement(section,{key:id}):section
+  }),
   fold('Customize Dashboard',hint18('Net worth stays at the top. Layout changes save on this device.'),
    ...options.map(id=>$('div',{key:id,className:'line181'},$('span',null,labels.get(id)),
     $('select',{'aria-label':labels.get(id)+' position',value:String(order.indexOf(id)+1),onChange:e=>{
