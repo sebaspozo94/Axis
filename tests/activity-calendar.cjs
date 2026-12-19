@@ -145,3 +145,23 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
  assert(views.includes('Coinbase — Crypto')&&views.includes('Coinbase Lending'));
  assert.equal(T.accountViews192(scope,{id:'cash'}),null);
 }
+// Screenshot review uses the same classification metadata and transfer records.
+{
+ const read=(...lines)=>T.parse20(lines.map(text=>({text,confidence:95})),'2025-01-12','a',1);
+ const [rent,xfer]=read('Balance $450.00','Jan 5, 2025','rent -$100.00','Yesterday','Transfer to Savings -$32.00');
+ assert.equal(rent.date,'2025-01-05');assert.equal(xfer.date,'2025-01-11');
+ assert.equal(T.suggest20(s,rent).sub,'Rent');
+ const move={...T.suggest20(s,xfer),checked:true};
+ assert.equal(move.other,'b');
+ const double={...move,id:'second'};
+ assert(T.duplicates20(s,[rent,move,double]).has(double.id));
+ assert.throws(()=>T.prepare20(s,[{...rent,checked:true}]),/duplicate/);
+ const before=JSON.stringify(s),result=T.prepare20(s,[move]);
+ assert.equal(JSON.stringify(s),before);
+ assert.equal(result.next.transactions.at(-1).to,'b');
+ assert.equal(result.next.lastImport.length,1);
+ assert.throws(()=>T.prepare20(s,[{...move,other:'a'}]),/different accounts/);
+ assert.throws(()=>T.prepare20(s,[{...move,amount:'0'}]),/positive/);
+ assert.deepEqual(read('Tea -$3.10','Today','Dinner -$10.50','Dec 31').map(r=>r.date),['2025-01-12','2024-12-31']);
+ assert.equal(read('Sold MORPHO -$0.10')[0].special,true);
+}
