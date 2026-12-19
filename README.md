@@ -1,8 +1,15 @@
-# AXIS V26.2
+# AXIS V27.3
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
+
+## Changes through V27.3
+
+- Dashboard flags cash shortfalls, unresolved payments and stale prices. Check Cash flow for unmatched scheduled expenses due within the last 30 days. Confirm or skip an occurrence only after checking the account.
+- Trading totals include positions closed during the period. Missing comparison prices can leave daily or weekly changes unavailable. Income follows the selected source account.
+- Screenshot batch edits apply to matching transaction types. Review flagged rows individually before import.
+- On a new device choose **Restore encrypted backup** or **Connect existing vault** if you already have data. Set a local password and follow the recovery or connection steps. Device trust is optional.
 
 ## Getting started
 
