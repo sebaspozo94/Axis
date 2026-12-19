@@ -78,3 +78,5 @@ npm install --no-save --no-package-lock playwright@1.51.1
 npx playwright install --with-deps chromium webkit
 node tests/browser-smoke.cjs
 ```
+
+V29.3 groups Coinbase for reporting via groups29, totals29 and scope29. Keep settlement IDs separate. Test gross flows, stale estimated shares and reward attribution with tests/v29.cjs.

@@ -1,8 +1,14 @@
-# AXIS V28.1
+# AXIS V29.3
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
+
+## Coinbase in V29.3
+
+Open Coinbase in Accounts for the combined investment balance, portfolio allocation, Lend, Withdraw, Register rewards and Update balance. Cash, crypto and USDC lending remain separate posting destinations for reconciliation. Lending stays outside emergency cash, spending and daily trading gains. Cash availability follows account preferences. In Portfolio select Coinbase to include positive cash. Compare advertised APY at a balance update with historical APY when verified data supports it. Estimated shares do not refresh valuation age. The latest observed USDC value assumes dollar parity.
+
+Existing classified vaults group a matching Coinbase Cash account by owner automatically. A portable export may identify the matching cash account through classification_metadata.coinbase29. No reimport is needed for a current vault. A transactions export cannot replace an encrypted backup.
 
 ## Changes through V27.3
 
