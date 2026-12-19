@@ -21,7 +21,7 @@
       !date ||
       !p.points.slice(1).some((x) => x.date === date) ||
       ![amount, buffer].every((x) => Number.isFinite(x) && x >= 0 && x <= 1e9) ||
-      !['once', 'monthly', 'pause'].includes(mode)
+      !['once', 'monthly', 'pause', 'spread'].includes(mode)
     )
       return null;
     const months = new Set(),
@@ -35,7 +35,8 @@
       if (x.date >= date) {
         const m = x.date.slice(0, 7),
           last = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate();
-        if (mode === 'pause') change += removed.get(x.date) || 0;
+        if (mode === 'spread') change = amount * (1 + (Date.parse(x.date) - Date.parse(date)) / 86400000) / 30;
+        else if (mode === 'pause') change += removed.get(x.date) || 0;
         else if (
           mode === 'once' ? x.date === date : !months.has(m) && +x.date.slice(8) === Math.min(day, last)
         ) {

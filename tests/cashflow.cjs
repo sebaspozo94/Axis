@@ -80,3 +80,19 @@ console.log('PASS ledger cash scope, optional encrypted sync collection, concurr
  assert.equal(T.unpaidCards23(bank,{},{...view,account:'x'}),0);
  assert.equal(T.safeCash23({...view,eligible:[{}],horizon:30,invalid:[],accountShortfalls:[],start:1000,outflow:250},{adjustment:0,buffer:100},250).left,400);
 }
+{
+ const d=window.FolioEmpty(),date='2026-01-01',opts={axis110Reserve:'100',axis110Commitments:'50'};
+ d.accounts=[{id:'bank',name:'Checking',owner:'Sebastian',type:'Checking',opening:1000},{id:'card',owner:'Sebastian',name:'Visa',type:'Credit card',opening:-300}];
+ d.cashFlowSchedules=[sched('payment','transfer','bank',200,'2026-01-05','once',{to:'card'}),sched('rent','expense','bank',240,'2026-02-15','once'),sched('pay','income','bank',500,'2026-01-05','once')];
+ const before=JSON.stringify(d);
+ for(const page of ['overview','health','cashflow']){
+  assert.equal(T.spending24(d,{...opts,page},date).m.available,550);
+  assert.equal(T.spending24(d,{...opts,page,cashflowHorizon:60},date).m.available,310);
+ }
+ assert.equal(T.spending24(d,{...opts,axis110Reserve:''},date).m.ready,false);
+ const plan=T.axis14Projection(d,{cashflowHorizon:60},date);
+ const spread=require('../axis18.js').scenario(plan,'2026-02-01',300,10,'spread');
+ assert.equal(spread.end,plan.end-300);
+ assert.equal(JSON.stringify(d),before);
+ console.log('PASS shared spending horizons, card transfers counted once, 30-day spread and unchanged ledger');
+}
