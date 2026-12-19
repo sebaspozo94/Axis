@@ -1,4 +1,4 @@
-# AXIS V25.0
+# AXIS V26.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -39,7 +39,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Available to spend** uses one household calculation across Dashboard, Financial health and the all-account Forecast. Choose 30, 60 or 90 days. AXIS subtracts overdrafts, card debt, confirmed outgoing payments, the emergency reserve and additional savings commitments from accessible cash. Scheduled card transfers count toward existing debt only once. Future income is excluded. Review missing assumptions and projected account shortfalls before relying on the estimate. Adjustments last for this session.
 - **Checking through payday** is a separate account estimate under the Dashboard calculation. It includes bills through payday and excludes future income and unscheduled card debt.
 - **Forecast** shows confirmed schedules. **Scenario** lets you preview a one-time expense, additional monthly outflow, evenly spread expenses or paused income. The scenario buffer affects only the preview.
-- Dashboard shows the selected range, net worth change and percentage. Percentage is unavailable for a zero or negative opening balance.
+- Dashboard shows the selected range, net worth change and percentage. YTD starts at the previous December 31 close and All starts before the first recorded day. Percentage is unavailable for a zero or negative opening balance.
 - **Portfolio → Allocation history** has its own date range, opening and closing account values and snapshot selector. The range also controls the CSV. Performance has an independent period.
 - **Reports → Insights → Past months** supports swiping the month header, review cards and observations separately. Budget review applies today's household limits to the chosen month.
 - **Reports → Travel** uses the chart preference for positive net spending by trip. Refunds remain in totals. **Compare** lets you swap periods and inspect changes.

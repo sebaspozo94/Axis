@@ -100,3 +100,19 @@ console.log('PASS monthly, 365-day and YTD budgets, leap-year date ranges, limit
  assert.equal(JSON.stringify(book),copy);
  console.log('PASS dashboard pace, status colors, income attribution, HYSA, owner and calendar boundaries, no mutations');
 }
+{
+ window.AxisAutomation=require('../automation.js');
+ const d=structuredClone(s),date='2026-12-13';
+ for(const z of [{},scope]){
+  const calendar=T.axis151ActivityCalendar(d,z,'2026-12',date).total;
+  const budget=T.budgetSeries182(d,z,date),trend=T.axis12Periods(d,z,'month','2026-12-01',date)[0];
+  assert.equal(budget.points.at(-1),z===scope?70:75);
+  assert.equal(calendar.expense,z===scope?110:115);
+  assert.equal(calendar.expense,budget.b.tracked+budget.b.unlimitedSpending);
+  assert.equal(calendar.reimbursements,10);assert.equal(trend.expense,calendar.expense);
+  assert.equal(trend.savings,calendar.net);
+  const report=T.axis45MonthlySummary(d,z,'2027-01-02','2026-12');
+  assert.equal(report.a.expense,T.axis121BudgetSummary(d,z,'month','2026-12','2027-01-02').spent);
+ }
+ console.log('PASS calendar, Dashboard budget, Trends and monthly review agree across ownership scopes');
+}

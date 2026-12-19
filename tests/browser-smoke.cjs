@@ -144,6 +144,10 @@ async function smoke(engine,name,viewport){
 
  await nav('Dashboard');const netWorth=page.locator('.axis102-net-worth');await netWorth.waitFor();assert(await netWorth.evaluate(e=>e.scrollWidth<=e.clientWidth+2));assert.equal(await netWorth.getByRole('button',{name:'Change growth period'}).count(),0);assert.equal(await netWorth.getByRole('button',{name:'30D',exact:true}).getAttribute('aria-pressed'),'true');assert.equal(await netWorth.getByLabel(/YTD net worth growth/).count(),0);
  await netWorth.getByLabel(/30D net worth growth/).waitFor();
+ if(name==='webkit-mobile'){
+  const ranges=netWorth.getByRole('group',{name:'Net worth chart range'});
+  assert(await ranges.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
+ }
  await btn('YTD',netWorth).click();await netWorth.getByLabel(/YTD net worth growth/).waitFor();await btn('30D',netWorth).click();await page.evaluate(()=>window.scrollTo(0,0));await shot('dashboard');await page.evaluate(()=>localStorage.setItem('folio-chart-format-v1','pie'));await btn('Distribution').click();const assets=page.getByRole('region',{name:'Assets distribution carousel'}),liabilities=page.getByRole('region',{name:'Liabilities distribution carousel'});await assets.waitFor();await liabilities.waitFor();
  const balanceTrack=assets.locator('.axis32-track');
  assert(await balanceTrack.evaluate(t=>new Set([...t.children].map(c=>c.offsetHeight)).size===1));
@@ -169,6 +173,9 @@ async function smoke(engine,name,viewport){
  await swipe22(page.locator('.axis111-review'),-90);assert.equal(await reviewMonth.inputValue(),reviewKey);
  await reviewMonth.evaluate(e=>e.scrollIntoView({block:'center'}));await shot('monthly-review');
  const deck25=page.getByRole('region',{name:'Monthly review details'});
+ if(name==='webkit-mobile'){
+  const rect=await btn('Next review card',deck25).boundingBox();assert(rect.width>=44&&rect.height>=44);
+ }
  await swipe22(deck25.locator('.axis32-track'),-90);await deck25.getByText(/^2 .*Wealth/).waitFor();
  assert.equal(await reviewMonth.inputValue(),reviewKey);await btn('Previous review card',deck25).click();
  const notes25=page.getByRole('region',{name:'Monthly observations'});

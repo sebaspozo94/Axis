@@ -71,3 +71,24 @@ prefs.set('folio-v111-period','lifetime');const life=labels(app.accounts());asse
  assert.equal(x.total,3.25);assert.deepEqual(x.series.map(p=>p.value),[1.25,3.25]);
  assert.deepEqual(x.months,[['2025-02',2],['2025-01',1.25]]);
 }
+{
+ const d=window.FolioEmpty(),year=new Date().getFullYear(),jan=year+'-01-01',prev=(year-1)+'-12-31';
+ d.accounts=[{id:'a',name:'Cash',owner:'Sebastian',type:'Checking',opening:100},{id:'b',name:'Savings',owner:'Claudia',type:'Savings',opening:300}];
+ d.transactions=[tx('start',jan,'income','a',25,'Income'),tx('other',jan,'expense','b',10,'Food'),tx('future',(year+1)+'-01-01','income','a',4000,'Income')];
+ for(const period of ['all','ytd']){
+  const h=T.v6NetHistory(d,{period}),owner=T.v6NetHistory(d,{period,householdOwner:'Sebastian'});
+  assert.equal(h.dates[0],prev);assert.equal(h.vals[0],400);assert.equal(h.vals.at(-1),415);
+  assert.equal(owner.vals.at(-1)-owner.vals[0],25);
+ }
+ assert.deepEqual(T.historyCompute(d,'custom',jan,jan).vals,[400,415]);
+ console.log('PASS opening balances include the first day, isolate owners and exclude future activity');
+}
+{
+ const d=window.FolioEmpty(),day=i=>new Date(Date.UTC(2024,0,i+1)).toISOString().slice(0,10);
+ d.accounts=['a','b','c'].map(id=>({id,name:id,type:'Checking',opening:1000}));
+ d.transactions=Array.from({length:730},(_,i)=>tx('t'+i,day((i*17)%365),'transfer',i%2?'a':'b',i%11+0.23,'Transfer',{to:'c',destinationDate:day((i*17)%365+i%9-4)}));
+ const dates=Array.from({length:375},(_,i)=>day(i-5)),series=T.axis96LedgerSeries(d,dates);
+ assert.deepEqual(series,dates.map(date=>T.ledger(d,date)));
+ assert(series.every(p=>T.ledgerTotal(p)===3000));
+ console.log('PASS all 375 daily balances and clearing entries for overlapping early and delayed transfers');
+}
