@@ -41,7 +41,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Forecast** shows confirmed schedules. **Scenario** lets you preview a one-time expense, additional monthly outflow, evenly spread expenses or paused income. The scenario buffer affects only the preview.
 - Dashboard shows the selected range, net worth change and percentage. Percentage is unavailable for a zero or negative opening balance.
 - **Portfolio → Allocation history** has its own date range, opening and closing account values and snapshot selector. The range also controls the CSV. Performance has an independent period.
-- **Reports → Insights → Past months** supports swiping the monthly summary and individual observations separately. Budget review applies today's household limits to the chosen month.
+- **Reports → Insights → Past months** supports swiping the month header, review cards and observations separately. Budget review applies today's household limits to the chosen month.
 - **Reports → Travel** uses the chart preference for positive net spending by trip. Refunds remain in totals. **Compare** lets you swap periods and inspect changes.
 - **Planning → Reports → Trends** shares date controls with net cash movements. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
 - **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
