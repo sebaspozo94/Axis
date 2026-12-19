@@ -2321,12 +2321,12 @@ class Axis32Carousel extends R.Component{
  }
  choose(i){
   const rows=this.cards(),n=rows.length;if(!n)return;
-  const index=(i%n+n)%n,direction=i>this.state.index?1:-1;
+  const index=(i%n+n)%n;
   if(index===this.state.index){this.align();return}
   this.setState({index},()=>{
    const card=this.track?.children[index];
    if(card?.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    card.animate([{opacity:.82,transform:'translateX('+(8*direction)+'px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'});
+    card.animate([{opacity:.65},{opacity:1}],{duration:150,easing:'ease-out'});
   });
   (this.props.onSelect||this.props.select)?.(this.keyOf(rows[index]));
  }

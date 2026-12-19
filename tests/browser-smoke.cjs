@@ -68,7 +68,8 @@ async function smoke(engine,name,viewport){
  },[dx,dy]);
  for(const [dx,dy,i] of [[-100,0,1],[16,0,1],[80,140,1],[110,0,0],[100,0,5],[-120,0,0]]){
   await swipe191(dx,dy);
-  await page.waitForFunction(i=>{const t=document.querySelector('[aria-label="Financial summary"] .axis32-track'),c=t.children[i];return c.offsetWidth>0&&t.scrollWidth===t.clientWidth&&Math.abs(c.getBoundingClientRect().left-t.getBoundingClientRect().left)<1&&[...t.children].filter(x=>x.offsetWidth).length===1},i);
+  await track182.locator('article').nth(i).waitFor({state:'visible'});
+  assert(await track182.evaluate((t,i)=>{const c=t.children[i];return c.offsetWidth>0&&t.scrollWidth===t.clientWidth&&Math.abs(c.getBoundingClientRect().left-t.getBoundingClientRect().left)<1&&[...t.children].filter(x=>x.offsetWidth).length===1},i),'Exactly one dashboard summary must be aligned after a swipe');
  }
  await summary18.getByText('See calculation & adjust',{exact:true}).click();
  await btn('Next summary',summary18).click();
