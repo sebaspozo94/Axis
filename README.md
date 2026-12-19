@@ -1,4 +1,4 @@
-# AXIS V23.0
+# AXIS V24.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -31,12 +31,17 @@ Swipe horizontally or use the arrows to move through cards. Activity and the fin
 
 Under **Financial health → Monthly cash flow**, choose a month to inspect income, net expenses and savings. In **Cash flow → Scenario**, tap the daily cash chart or use the arrow keys to compare the scheduled plan with the simulated balance. The comparison starts on the selected scenario date. Savings goals and the independence projection stay together.
 
-To change account order, open **Settings → Advanced account settings → Manage → Account order**. Select new positions and save once. Account groups stay together and linked lending follows its parent. Allocation maps remain weighted by value.
+To change account order, open **Settings → Manage accounts → Manage → Account order**. Select new positions and save once. Account groups stay together and linked lending follows its parent. Allocation maps remain weighted by value.
 
 ## Planning and returns
 
-- **Customize Dashboard** at the bottom of Home reorders or hides sections on this device. Net worth stays visible. Restore the default layout at any time.
-- **Available to spend** on Home covers one checking account through payday, including bills due that day and excluding future income. **Cash flow → Forecast** uses the selected accounts and 30, 60 or 90 days. Safe to spend sets aside scheduled outflows, the extra spending assumption and the minimum buffer. The combined forecast also reserves card debt remaining after scheduled card transfers. A single account excludes unscheduled card debt. Review assumptions, missing bills and savings commitments before using either estimate.
+- **Customize Dashboard** at the bottom of Home reorders or hides sections on this device. Expand **Financial summary cards** to choose individual cards. Net worth stays visible. Restore the default layout at any time.
+- **Available to spend** uses one household calculation across Dashboard, Financial health and the all-account Forecast. Choose 30, 60 or 90 days. AXIS subtracts overdrafts, card debt, confirmed outgoing payments, the emergency reserve and additional savings commitments from accessible cash. Scheduled card transfers count toward existing debt only once. Future income is excluded. Review missing assumptions and projected account shortfalls before relying on the estimate. Adjustments last for this session.
+- **Checking through payday** is a separate account estimate under the Dashboard calculation. It includes bills through payday and excludes future income and unscheduled card debt.
+- **Forecast** shows confirmed schedules. **Scenario** lets you preview a one-time expense, additional monthly outflow, evenly spread expenses or paused income. The scenario buffer affects only the preview.
+- **Planning → Reports → Trends** includes net cash movements. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
+- **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
+- Tap the AXIS status dot for the color key. Find portfolio clearing under **Settings → Vault & backups → Security → Reset workspace**.
 - **Investments → Analysis → Performance** compares estimated time-weighted performance with the return on your dated cash flows. An unavailable rate appears as a dash. Older quotes can distort results.
 - **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
 - **Risk & strategy → Portfolio overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
