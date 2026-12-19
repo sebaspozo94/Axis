@@ -400,6 +400,10 @@ async function smoke(engine,name,viewport){
   assert.equal(await lt.locator('select[name=account]').inputValue(),'view:coinbase-lending:p');
   assert.equal(await lt.locator('select[name=to]').inputValue(),'cash');
   await btn('Close dialog',lt).click();
+  await btn('Lend').click();await lt.waitFor();
+  assert.equal(await lt.locator('select[name=account]').inputValue(),'cash');
+  assert.equal(await lt.locator('select[name=to]').inputValue(),'view:coinbase-lending:p');
+  await btn('Close dialog',lt).click();
   await btn('Lending & earnings').click();
   await page.getByRole('img',{name:/Estimated cumulative earnings/}).waitFor();
   assert.equal(await page.getByText('Estimated lifetime earnings',{exact:true}).isVisible(),false);
