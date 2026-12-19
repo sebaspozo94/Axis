@@ -1,4 +1,4 @@
-# AXIS V27.3
+# AXIS V28.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -59,15 +59,17 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. Interest before the first recorded opening balance or an overdraft makes the savings estimate unavailable. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
 - **Risk & strategy → Portfolio overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
 
-## Importing screenshots
+## Importing activity from screenshots, PDF and CSV
 
-1. Choose **+ Activity → Import screenshot**. Select one account and the capture date used to interpret Today and Yesterday.
-2. Choose up to ten English-language USD screenshots from that account. The first scan needs a connection to download the [reader and language files](OCR-LICENSES.txt). Recognition runs on the device.
-3. Check corrected digits and possible repeats across screenshots. Check dates, signs and missing rows against the originals. **Needs review** appears when only some rows need attention. Rows hidden by that filter stay selected. Check pending and possible duplicate entries before including them. AXIS flags matching descriptions or compatible transfers within three days of posting.
+1. Choose **+ Activity → Import screenshot, PDF or CSV**. Select an account and set the screenshot date or statement end date. AXIS uses it for relative dates and omitted years.
+2. Choose up to ten screenshots or one PDF or CSV. The [image reader](OCR-LICENSES.txt) and [PDF.js 5.6.205](PDF-LICENSE.txt) load locally on demand. Connect for first use. Use English and USD with US or ISO dates.
+   - PDF supports up to 30 unlocked pages and 25 MB. Use lines with a date, description and dollar amount. Scanned pages can use OCR. Check signs, totals and missing rows on every page, especially multi-column layouts.
+   - CSV supports up to 2 MB with a header row, Date, Description and signed Amount or separate Debit and Credit columns. Reverse the sign before selecting a file if purchases have positive amounts. Explicit transaction types and separate debit and credit columns take precedence. Split documents above 300 recognized rows.
+3. **Review matches** compares each item with all accounts from seven days before through seven days after. Equal amounts can match across different labels or directions. Close amounts within both 2% and $2 require a matching normalized merchant. Transfer dates include both postings. Later same-amount entries in the batch are flagged too. Leave possible repeats unchecked to skip them. To keep a separate transaction, select it and confirm the override. Check all selected rows, including any hidden by a filter.
 4. Review suggestions from the same account’s history. Under **Edit & classify**, you can copy a category to selected rows with the same description and type that still need a category. For transfers, choose the other account. Enter trades and conversions through the investment tools.
 5. Review possible duplicates and confirm up to 100 selected rows. **Import & export** can undo the most recent unchanged import.
 
-Images and raw recognition text stay in memory. Only confirmed transaction fields enter the ledger.
+Original files and raw recognition text stay in memory. Only confirmed transaction fields enter the ledger.
 
 ## Reconciling a statement
 

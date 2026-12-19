@@ -317,9 +317,9 @@ async function smoke(engine,name,viewport){
   await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();
   // Synthetic pixels exercise the local worker and the actual review form.
   const original20=await page.evaluate(()=>window.FolioVault.data.transactions.length);
-  await btn('Add activity').click();await btn('Import screenshot').click();
-  const scan=page.getByRole('dialog',{name:'Import screenshot'});
-  await scan.getByLabel('Screenshot account').selectOption('cash');
+  await btn('Add activity').click();await btn('Import screenshot, PDF or CSV').click();
+  const scan=page.getByRole('dialog',{name:'Import screenshot, PDF or CSV'});
+  await scan.getByLabel('Activity account').selectOption('cash');
   const image20=await fixture20(page);
   await scan.getByLabel('Choose screenshots').setInputFiles([{name:'bank.png',mimeType:'image/png',buffer:image20}]);
   const cards=scan.locator('.row20');
@@ -341,6 +341,26 @@ async function smoke(engine,name,viewport){
   assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),original20);
   await btn('Confirm import (4)',scan).click();await scan.waitFor({state:'hidden',timeout:8000});
   assert.deepEqual(await page.evaluate(()=>window.FolioVault.data.transactions.slice(-4).map(t=>[t.type,t.amount])),[['expense',42.75],['expense',6.25],['income',825],['transfer',100]]);
+  // Different account, description and posting date from the screenshot above.
+  for(const file of [
+   {name:'bank.csv',mimeType:'text/csv',buffer:Buffer.from('Date,Description,Amount\n01/19/2025,Grocery Shop,-42.75')},
+   {name:'bank.pdf',mimeType:'application/pdf',buffer:pdfFixture28()}]){
+   await btn('Add activity').click();await btn('Import screenshot, PDF or CSV').click();
+   await scan.getByLabel('Activity account').selectOption('saving');
+   await scan.getByLabel('Choose PDF or CSV').setInputFiles(file);
+   try{await btn('Review matches (1)',scan).waitFor({timeout:15000})}catch(e){console.log('File review',file.name,await scan.innerText());throw e}
+   await btn('Review matches (1)',scan).click();
+   assert.equal(await cards.count(),1);
+   assert.match(await cards.first().innerText(),/Coinbase Cash.*2025-01-12.*Corner Market.*different account.*7d apart/);
+   const include=scan.getByLabel('Include row 1');
+   assert.equal(await include.isChecked(),false);
+   await shot('match-'+file.name.slice(-3));
+   await include.check();await btn('Review selected (1)',scan).click();
+   await scan.getByRole('alert').filter({hasText:'Review the possible duplicate'}).waitFor();
+   await btn('Close activity import',scan).click();
+   assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),original20+4);
+  }
+  console.log('PASS local PDF and CSV, cross-account seven-day review, duplicate protection and cancellation');
   await page.evaluate(async()=>{const app=Object.create(window.FolioApp.prototype);app.state={data:window.FolioVault.data};app.setState=p=>Object.assign(app.state,p);app.notify=()=>{};await app.undoExchange()});
   assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),original20);
   await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();
@@ -415,4 +435,12 @@ async function fixture20(page){
  }
  return el.toDataURL().split(',')[1];
  }),'base64')
+}
+
+function pdfFixture28(){
+ const commands='BT /F1 12 Tf 60 700 Td (01/19/2025 Grocery Shop -$42.75) Tj ET';
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+commands.length+' >>\nstream\n'+commands+'\nendstream'];
+ let pdf='%PDF-1.4\n',xref='xref\n0 6\n0000000000 65535 f \n';
+ objects.forEach((o,i)=>{xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+ return Buffer.from(pdf+xref+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n');
 }

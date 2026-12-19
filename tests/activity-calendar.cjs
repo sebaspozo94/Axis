@@ -207,12 +207,12 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
  const shot=(note,date,amount,source='a',kind='expense',other='')=>({id:'x',source,date,amount,note,kind,other});
  const flag=r=>T.duplicates20(db,[r]).get('x');
  assert.match(flag(shot('bank','2025-02-04',57,'b','in','a')),/Recorded transfer.*Checking.*2025-02-02/);
- assert.equal(flag(shot('bank','2025-02-06',57,'b','in','a')),undefined);
+ assert(flag(shot('bank','2025-02-06',57,'b','in','a')));
  assert(flag(shot('prior','2025-01-02',90)));
- assert.equal(flag(shot('prior','2025-01-04',90)),undefined);
- assert.equal(flag(shot('prior','2025-01-02',90,'b')),undefined);
- assert.equal(flag(shot('prior','2025-01-02',90,'a','income')),undefined);
- assert.equal(flag(shot('unrelated','2025-01-02',90)),undefined);
+ assert(flag(shot('prior','2025-01-04',90)));
+ assert(flag(shot('prior','2025-01-02',90,'b')));
+ assert(flag(shot('prior','2025-01-02',90,'a','income')));
+ assert(flag(shot('unrelated','2025-01-02',90)));
  assert.equal(JSON.stringify(db),snapshot);
  db.transactions=db.transactions.filter(x=>x.id!=='prior');
  T.axis140MarkRevision(db);
@@ -223,7 +223,7 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
  const parsed=T.parse20(lines.map(text=>({text,confidence:99})),'2025-01-12','a',1);
  assert.equal(parsed[0].amount,'10.25');assert(parsed[0].repaired&&parsed[0].ambiguous);
  assert.equal(parsed[1].kind,'expense');assert(parsed[1].ambiguous);
- assert.match(T.duplicates20(s,parsed).get(parsed[3].id),/Similar screenshot/);
+ assert.match(T.duplicates20(s,parsed).get(parsed[3].id),/Similar entry/);
  assert.equal(T.merchant26('Lunch Ref #238920'),'lunch');assert.equal(T.merchant26('Store 12345'),'store 12345');
  console.log('PASS OCR corrections require review and nearby repeats stay flagged');
 }
