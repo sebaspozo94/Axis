@@ -4571,7 +4571,17 @@ class Screenshot20 extends R.Component{
     for(let n=1;n<=doc.numPages&&!this.gone;n++){
      this.setState({status:'Reading PDF page '+n+' of '+doc.numPages});
      const page=await doc.getPage(n);
-     let lines=pdfLines28((await page.getTextContent()).items),items=pdfRows28(lines,date,source,n);
+     // WebKit may support stream readers without supporting async iteration.
+     const stream=page.streamTextContent().getReader(),parts=[];
+     try{
+      while(!this.gone){
+       const {done,value}=await stream.read();
+       if(done)break;
+       parts.push(...value.items);
+      }
+     }finally{stream.releaseLock()}
+     if(this.gone)return;
+     let lines=pdfLines28(parts),items=pdfRows28(lines,date,source,n);
      if(!items.length&&!lines.some(l=>/\d[.,]\d{2}\b/.test(l.text))){
       const canvas=document.createElement('canvas'),view=page.getViewport({scale:1}),viewport=page.getViewport({scale:Math.min(2.5,1800/view.width,2600/view.height)});
       try{
@@ -4660,14 +4670,15 @@ class Screenshot20 extends R.Component{
  row(r,i,flag,matches){
   const change=p=>this.edit(i,p),account=this.accounts.find(([k])=>k===r.source)?.[1],other=this.accounts.find(([k])=>k===r.other)?.[1];
   const peers=!r.sub&&options20(this.base,r.kind)[r.category]?.length?[]:similar21(this.state.rows,r);
-  const issues=[flag,r.repaired&&'Check corrected digits',r.onHold&&'Pending · check posting',r.special&&'Check asset activity in Investments',r.fallback&&'Check date',r.unsigned&&'Check direction',r.ambiguous&&'Check currency or amount',r.confidence<80&&'Low text confidence'].filter(Boolean);
+  const issues=[r.repaired&&'Check corrected digits',r.onHold&&'Pending · check posting',r.special&&'Check asset activity in Investments',r.fallback&&'Check date',r.unsigned&&'Check direction',r.ambiguous&&'Check currency or amount',r.confidence<80&&'Low text confidence'].filter(Boolean);
   return $('article',{className:'row20',key:r.id},
    $('div',{className:'head20'},$('input',{type:'checkbox','aria-label':'Include row '+(i+1),checked:r.checked,onChange:e=>change({checked:e.target.checked})}),
    $('b',null,r.note||'Missing description'),$('strong',{className:r.kind==='expense'?'negative':['income','refund'].includes(r.kind)?'positive':''},(r.unsigned?'':(['expense','out'].includes(r.kind)?'−':'+'))+usd(Number(r.amount)||0))),
    $('small',null,(r.origin?r.origin+' · ':r.file?'Image '+r.file+' · ':'')+r.date+' · '+account),
    $('small',null,[shotKinds20.find(x=>x[0]===r.kind)[1],other||r.category,r.sub,r.suggestion].filter(Boolean).join(' · ')),
    issues.length>0&&$('b',{className:'negative'},issues.join(' · ')),
-   matches?.length>1&&fold('Show '+(matches.length-1)+' more matches',...matches.slice(1).map((m,k)=>$('small',{key:k},m))),
+   flag&&$('div',{className:'match28'},$('b',null,flag.split(' · ')[0]),$('span',null,flag.slice(flag.indexOf(' · ')+3)),
+    matches?.length>1&&fold('Show '+(matches.length-1)+' more '+(matches.length===2?'match':'matches'),...matches.slice(1).map((m,k)=>$('small',{key:k},m)))),
    flagged27(r)&&r.checked&&$('label',null,$('input',{type:'checkbox',checked:!!r.reviewed27,onChange:e=>change({reviewed27:e.target.checked})}),' I checked the warning and want to include this row'),
    flag&&r.checked&&$('label',null,$('input',{type:'checkbox',checked:!!r.override,onChange:e=>change({override:e.target.checked})}),' Include as a separate transaction'),
    fold('Edit & classify',input20('Description','text',r.note,note=>change({note}),{maxLength:500}),
@@ -4698,7 +4709,7 @@ class Screenshot20 extends R.Component{
   const sourcePick=pick20('Activity account',z.source,[['','Choose account'],...this.accounts],source=>this.setState({source,error:''}));
   const manual=()=>this.setState({focus:null,rows:[...z.rows,{id:id(),source:z.source,date:z.date,note:'',amount:'',kind:'expense',category:'',sub:'',other:'',checked:true}],review:true});
   const setup=[sourcePick,input20('Capture or statement end date','date',z.date,date=>this.setState({date}),{max:iso()}),
-   $('small',null,'Used for Today, Yesterday and missing dates. Choose images from the same account and day.'),
+   $('small',null,'Used for relative dates and missing years. Choose one account at a time.'),
    ...['Choose screenshots','Take a photo'].map((label,i)=>$('label',{className:'file20 btn '+(i?'secondary':'primary'),key:i},label,$('input',{type:'file',accept:'image/*',multiple:!i,capture:i?'environment':undefined,disabled:!z.source,onChange:change}))),
    $('small',null,'Up to 10 images · English · USD. Photos stay on this device. The first scan downloads the reader.'),
    $('label',{className:'file20 btn secondary'},'Choose PDF or CSV',$('input',{type:'file',accept:'.pdf,.csv,application/pdf,text/csv',disabled:!z.source,onChange:e=>{const file=e.target.files[0];e.target.value='';this.document28(file)}})),
@@ -4712,13 +4723,13 @@ class Screenshot20 extends R.Component{
   const attention=z.rows.filter(needs),focus=z.focus;
   const focusRows=focus&&new Set(focus);
   const review=()=>[
-   $('b',null,chosen.length+' of '+z.rows.length+' selected · '+flags.size+' possible duplicates'),
+   $('b',null,chosen.length+' of '+z.rows.length+' selected · '+flags.size+' possible duplicate'+(flags.size===1?'':'s')),
    $('small',null,'All accounts checked · 7 days before and after each date. Leave matches unchecked to skip them.'),
    flags.size>0&&!focus&&button('Review matches ('+flags.size+')',()=>this.setState({focus:[...flags.keys()]}),'secondary'),
    z.notice&&$('small',{className:'warning'},z.notice),
    z.docName&&fold('Extracted text · '+z.docName,...z.texts.map((t,i)=>$('pre',{key:i},(z.texts.length>1?'Page '+(i+1)+'\n':'')+t))),
    (focus||attention.length>0&&attention.length<z.rows.length)&&button(focus?'Show all rows':'Needs review ('+attention.length+')',()=>this.setState({focus:focus?null:attention.map(r=>r.id)}),'secondary'),
-   focus&&$('small',null,'Ready rows stay selected. Show all rows to use batch actions.'),
+   focus&&$('small',null,'Hidden rows keep their selection. Show all rows for batch actions.'),
    $('small',null,'Check amounts, signs and dates against the originals. Use Investments for trades and token conversions.'),
    z.files.length>0&&fold('Compare with originals',...z.files.map((f,i)=>$('div',{key:i},$('b',null,'Image '+(i+1)),$('details',null,$('summary',null,'View image'),$(Original20,{file:f})),$('pre',null,z.texts[i]||'No text recognized')))),
    !focus&&$('div',{className:'tools20'},button('Select ready rows',()=>this.setState({rows:z.rows.map(r=>({...r,checked:r.checked||(!flags.has(r.id)&&!flagged27(r))}))}),'text'),button('Clear selection',()=>this.setState({rows:z.rows.map(r=>({...r,checked:false,override:false}))}),'text')),
