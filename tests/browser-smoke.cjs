@@ -394,7 +394,17 @@ async function smoke(engine,name,viewport){
   await earn183.getByRole('button',{name:/Save earnings/}).click();await earn183.waitFor({state:'hidden',timeout:7000});
   assert.deepEqual(await page.evaluate(()=>{const s=window.FolioVault.data,T=window.FolioLedgerTest,rows=s.transactions.filter(t=>t.linkedEventId),l=T.ledger(s),before=T.ledger({...s,transactions:s.transactions.filter(t=>!t.linkedEventId)});return [rows.length,rows.filter(t=>t.type==='income').length,l.cash.cash-before.cash.cash,l.balances.p-before.balances.p]}),[3,1,0,2.5]);
   await nav('Dashboard');assert.equal(await page.getByText('Earnings breakdown',{exact:true}).count(),0);
-  await nav('Accounts');await page.getByRole('searchbox',{name:'Find account'}).fill('Coinbase Lending');await page.getByRole('button',{name:/Coinbase Lending/}).first().click();
+  await nav('Accounts');await page.getByRole('searchbox',{name:'Find account'}).fill('Coinbase Lending');await page.getByRole('button',{name:/Coinbase/}).first().click();
+  await text('Combined investment balance');await shot('coinbase');
+  await btn('Withdraw').click();await lt.waitFor();
+  assert.equal(await lt.locator('select[name=account]').inputValue(),'view:coinbase-lending:p');
+  assert.equal(await lt.locator('select[name=to]').inputValue(),'cash');
+  await btn('Close dialog',lt).click();
+  await btn('Lend').click();await lt.waitFor();
+  assert.equal(await lt.locator('select[name=account]').inputValue(),'cash');
+  assert.equal(await lt.locator('select[name=to]').inputValue(),'view:coinbase-lending:p');
+  await btn('Close dialog',lt).click();
+  await btn('Lending & earnings').click();
   await page.getByRole('img',{name:/Estimated cumulative earnings/}).waitFor();
   assert.equal(await page.getByText('Estimated lifetime earnings',{exact:true}).isVisible(),false);
   await page.getByText('Earnings breakdown',{exact:true}).first().click();await page.getByText('Estimated lifetime earnings',{exact:true}).first().waitFor();

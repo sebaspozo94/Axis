@@ -1,0 +1,26 @@
+// Synthetic ledger only.
+const assert=require('node:assert/strict');
+global.window={React:{createElement:(tag,props,...children)=>({tag,props:props||{},children}),Component:class{}},FolioFinance:require('../finance'),FolioV7:require('../v7'),AxisCashFlow:require('../cashflow'),AxisAutomation:require('../automation'),AxisInvestment:require('../investment'),Axis18:require('../axis18'),FolioVault:{linked:()=>false}};
+require('../app');const T=window.FolioLedgerTest, empty=window.FolioEmpty;
+const a=(id,name,type,opening,owner="Sebastian")=>({id,name,type,opening,owner});
+const t=(id,date,type,account,amount,category,extra={})=>({id,date,type,account,amount,category,note:'',...extra});
+const H={Income:{Employment:['Salary'],Investments:['Lending','Staking','Interest','Dividends']},Expense:{Home:['Rent']},'Other Movement':{'Internal Transfer':['Between Accounts'],Investments:['Buy','Sell']}};
+const symbol='SIRLOINUSDC',s=empty(),date='2026-12-01';
+s.accounts=[a('p','Coinbase','Crypto',4000),a('cash','Coinbase Cash','Checking',1000)];
+s.transactions=[t('lend','2026-10-01','buy','p',3000,'Investment purchases',{symbol,units:3000,price:1,fee:0}),t('btc','2026-10-01','buy','p',1000,'Investment purchases',{symbol:'BTC',units:.02,price:50000,fee:0}),t('mark','2026-11-01','price','p',0,'Market price observation',{symbol,units:0,price:1.005,fee:0})];
+s.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{income:H.Income,expense:H.Expense},v7_0_reorganization:{},records:[]};
+T.validate(s);
+const v=T.lendingAccounts(s)[0],before=JSON.stringify(s);
+const reinvest=T.lend183(s,{source:v.id,date,destination:'cash',rewardSource:'payout',amount:'2.50'},'earnings:abc').next;
+const deposit=T.axis87SaveLending(s,{account:'cash',to:v.id,amount:'100',date,note:'Deposit'},null,'another');
+for(const [x,gain] of [[deposit,0],[reinvest,2.5]]){
+ const q=T.axis13Report(x,{},'p','month',date),r=T.lending19(x,v,date);
+ assert.deepEqual([q.contributions,q.withdrawals,q.profit,q.end],[0,0,gain,5015+gain]);
+ assert.equal(T.v86Distribution(x,{}).positive.items.length,1);
+ assert.equal(T.v86Distribution(x,{}).positive.total,T.net(x,date));
+ assert.equal(r.apy,null);assert.equal(r.observed,'2026-11-01');assert.equal(r.total,15+gain);
+ assert(T.v111QuoteInfo(x,symbol,date).stale);
+ assert.equal(T.axis79Items(x,T.axis13Scope(x,{},'p'),date).reduce((n,r)=>n+r.value,0),5015+gain);
+}
+assert.equal(JSON.stringify(s),before);
+console.log('PASS consolidated Coinbase allocation, internal flows, verified quote age and reward conservation');
