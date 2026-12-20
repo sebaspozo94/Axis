@@ -1,12 +1,14 @@
-# AXIS V29.4
+# AXIS V29.5
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
-## Coinbase in V29.4
+## Coinbase in V29.5
 
-Choose Accounts → Coinbase → Merge Coinbase cash. Confirm the balance and record count. Cash then belongs to one managed account. Its posting ID and previous nickname remain available for matching activity. The same action is available through Manage accounts → Merge. Other investment merges remain restricted.
+Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through USDC Lending, Crypto and Cash. Portfolio uses the standard asset layout for lending, with a cumulative earnings trend.
+
+Choose Accounts → Coinbase → Cash → Merge Coinbase cash. Confirm the balance and record count. Cash then belongs to one managed account. Its posting ID and previous nickname remain available for matching activity. The same action is available through Manage accounts → Merge. Other investment merges remain restricted.
 
 Open Coinbase in Accounts for the combined investment balance, portfolio allocation, Lend, Withdraw, Register rewards and Update balance. Cash, crypto and USDC lending remain separate posting destinations for reconciliation. Lending stays outside emergency cash, spending and daily trading gains. Cash availability follows account preferences. In Portfolio select Coinbase to include positive cash. Compare advertised APY at a balance update with historical APY when verified data supports it. Estimated shares do not refresh valuation age. The latest observed USDC value assumes dollar parity.
 

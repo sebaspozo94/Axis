@@ -40,3 +40,18 @@ for(const state of [deposit,reinvest]){
  assert.throws(()=>T.mergeAccounts({...state,accounts:state.accounts.map(x=>x.id==='cash'?{...x,owner:'Claudia'}:x)},['cash'],'p'));
 }
 console.log('PASS Coinbase cash component merge preserves postings, balances, alias and linked earnings');
+for(const state of [deposit,reinvest]){
+ const group=T.groups29(state)[0],hist=T.history295(state,group,30,date);
+ assert(!group.v.name.includes('(not insured)'));
+ assert.equal(hist.rows.at(-1).value,T.net(state,date));
+ assert.equal(hist.gain.at(-1),state===deposit?0:2.5);
+ const app={state:{data:state,detailAccount:'p'},editActions:()=>null};
+ const asset=T.slide181({symbol,value:3000,weight:60},app,'p',false,2,4);
+ assert(asset.props.className.includes('asset181'));
+ assert(JSON.stringify(asset).includes('3 of 4'));
+ assert(!JSON.stringify(asset).includes('Daily trading P/L'));
+ const rows=T.v83ActivityRows(state,{activityAccount:'view:coinbase-all:p',activityYear:'all',activityMonth:'all'});
+ assert(rows.some(x=>x.id==='btc'));assert(rows.some(x=>x.id==='lend'));
+ if(state===reinvest)assert.equal(rows.filter(t=>t.type==='income').length,1);
+}
+console.log('PASS combined history, activity, lending asset styling and counter');
