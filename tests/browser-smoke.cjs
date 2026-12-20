@@ -396,6 +396,7 @@ async function smoke(engine,name,viewport){
   await nav('Dashboard');assert.equal(await page.getByText('Earnings breakdown',{exact:true}).count(),0);
   await nav('Accounts');await page.getByRole('searchbox',{name:'Find account'}).fill('Coinbase Lending');await page.getByRole('button',{name:/Coinbase/}).first().click();
   await text('Combined investment balance');await shot('coinbase');
+  await btn('Merge Coinbase cash').click();await text('Merged into Coinbase');
   await btn('Withdraw').click();await lt.waitFor();
   assert.equal(await lt.locator('select[name=account]').inputValue(),'view:coinbase-lending:p');
   assert.equal(await lt.locator('select[name=to]').inputValue(),'cash');

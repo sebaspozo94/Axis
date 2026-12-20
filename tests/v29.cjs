@@ -24,3 +24,19 @@ for(const [x,gain] of [[deposit,0],[reinvest,2.5]]){
 }
 assert.equal(JSON.stringify(s),before);
 console.log('PASS consolidated Coinbase allocation, internal flows, verified quote age and reward conservation');
+for(const state of [deposit,reinvest]){
+ const original=structuredClone(state);
+ const merged=T.mergeAccounts(state,['cash'],'p');
+ assert.deepEqual(state,original);
+ assert.deepEqual(merged.transactions,state.transactions);
+ assert.equal(T.managed294(merged).length,1);
+ const child=T.groups29(merged)[0].cash;
+ assert.equal(child.id,'cash');assert.equal(child.coinbaseParent,'p');
+ assert(child.aliases.includes('Coinbase Cash'));
+ assert.equal(T.net(merged,date),T.net(state,date));
+ assert.deepEqual(T.ledger(merged,date).balances,T.ledger(state,date).balances);
+ assert.throws(()=>T.mergeAccounts(merged,['cash'],'p'));
+ assert.throws(()=>T.mergeAccounts(state,['p'],'cash'));
+ assert.throws(()=>T.mergeAccounts({...state,accounts:state.accounts.map(x=>x.id==='cash'?{...x,owner:'Claudia'}:x)},['cash'],'p'));
+}
+console.log('PASS Coinbase cash component merge preserves postings, balances, alias and linked earnings');
