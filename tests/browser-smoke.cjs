@@ -395,8 +395,16 @@ async function smoke(engine,name,viewport){
   assert.deepEqual(await page.evaluate(()=>{const s=window.FolioVault.data,T=window.FolioLedgerTest,rows=s.transactions.filter(t=>t.linkedEventId),l=T.ledger(s),before=T.ledger({...s,transactions:s.transactions.filter(t=>!t.linkedEventId)});return [rows.length,rows.filter(t=>t.type==='income').length,l.cash.cash-before.cash.cash,l.balances.p-before.balances.p]}),[3,1,0,2.5]);
   await nav('Dashboard');assert.equal(await page.getByText('Earnings breakdown',{exact:true}).count(),0);
   await nav('Accounts');await page.getByRole('searchbox',{name:'Find account'}).fill('Coinbase Lending');await page.getByRole('button',{name:/Coinbase/}).first().click();
-  await text('Combined investment balance');await shot('coinbase');
-  await btn('Merge Coinbase cash').click();await text('Merged into Coinbase');
+  const top295=page.locator('[aria-label="Combined investment balance"]');
+  await top295.waitFor();await shot('coinbase');
+  assert.equal(await top295.locator('.account-value').count(),1);
+  assert.equal(await top295.getByText('USDC Lending',{exact:true}).count(),0);
+  const deck295=page.getByRole('region',{name:'Coinbase breakdown'});
+  await deck295.scrollIntoViewIfNeeded();await shot('coinbase-lending');
+  const arrow295=deck295.getByRole('button',{name:'Next component'});
+  await arrow295.click();await text('2 / 3 · Crypto');
+  await arrow295.click();await text('3 / 3 · Cash');
+  await btn('Merge Coinbase cash').click();await text('Merged into Coinbase');await arrow295.click();await text('1 / 3 · USDC Lending');
   await btn('Withdraw').click();await lt.waitFor();
   assert.equal(await lt.locator('select[name=account]').inputValue(),'view:coinbase-lending:p');
   assert.equal(await lt.locator('select[name=to]').inputValue(),'cash');
