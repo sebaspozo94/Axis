@@ -302,29 +302,30 @@ function performanceData(s,days=7,end=iso()){
  for(const t of ordered)if(trade(t.type)){investIds.add(t.account);if(t.to)investIds.add(t.to)}
  // A stock's latest saved price marks the opening position across market closures.
  // A trade alone can stand in for a quote only back to the previous weekday.
- const stockMarks=new Set();
+ const savedMarks=new Set();
  let priorWeekday=start;
- if(days===1)while([0,6].includes(new Date(priorWeekday).getUTCDay()))priorWeekday=dayShift(priorWeekday,-1);
+ if(days===1||days===7)while([0,6].includes(new Date(priorWeekday).getUTCDay()))priorWeekday=dayShift(priorWeekday,-1);
  const pairBuys=new Map(ordered.filter(t=>t.type==='buy'&&t.id.endsWith('-trade')).map(t=>[t.id.slice(0,-6),t]));
- const add=(map,k,v)=>map.set(k,(map.get(k)||0)+v),get=(a,sym)=>{let k=posKey(a,sym);if(!rows.has(k))rows.set(k,{key:k,account:a,symbol:sym,values:Array(days+1).fill(0),marketValues:Array(days+1).fill(0),basisValues:Array(days+1).fill(0),income:0,opening:0,closing:0,stale:false,observedDays:0,missingDays:0});return rows.get(k)};
+ const add=(map,k,v)=>map.set(k,(map.get(k)||0)+v),get=(a,sym,position=true)=>{let k=posKey(a,sym);if(!rows.has(k))rows.set(k,{key:k,account:a,symbol:sym,values:Array(days+1).fill(0),marketValues:Array(days+1).fill(0),basisValues:Array(days+1).fill(0),income:0,opening:0,closing:0,stale:false,observedDays:0,missingDays:0});const row=rows.get(k);if(position)row.position=true;return row};
  let cursor=0;const consume=(t,inside)=>{
   if(trade(t.type)){
    if(t.type==='asset_transfer'){if(inside){let v=t.units*(quotes.get(t.symbol)||0);add(flows,posKey(t.account,t.symbol),v);add(flows,posKey(t.to,t.symbol),-v);get(t.account,t.symbol);get(t.to,t.symbol)}return}
    if(t.type==='buy'||t.type==='sell'){if(inside){get(t.account,t.symbol);add(flows,posKey(t.account,t.symbol),t.type==='buy'?-t.amount-t.fee:t.amount-t.fee)}}
-   if(t.price>0){if(days===1&&!inside){
-     if(t.type==='price')stockMarks.add(t.symbol);else stockMarks.delete(t.symbol);
+   if(t.price>0){if((days===1||days===7)&&!inside){
+     if(t.type==='price')savedMarks.add(t.symbol);else savedMarks.delete(t.symbol);
     }
     quotes.set(t.symbol,t.price);let m=/Quote time UTC: (\d{4}-\d{2}-\d{2})/.exec(t.note||'');lastDates.set(t.symbol,isDailyQuote(t)?t.date:m?m[1]:t.date)}return;
   }
-  if(inside&&investIds.has(t.account)&&t.type==='income'&&['Dividends','Rewards','Investment Rewards','Interest'].includes(catName(s,t))){let sym=null,n=t.note||'',m=/^IBKR paid cash dividend \| ([A-Z0-9.\-]+)$/.exec(n)||/\bDIV:([A-Z0-9.\-]+)\(/.exec(n);if(m)sym=m[1];else if(t.id.endsWith('-receipt')){let b=pairBuys.get(t.id.slice(0,-8));if(b&&b.account===t.account&&b.date===t.date&&Math.abs(b.amount+b.fee-t.amount)<.011)sym=b.symbol}let r=get(t.account,sym||'(Unallocated income)');add(distributions,r.key,t.amount);}
+  if(inside&&investIds.has(t.account)&&t.type==='income'&&['Dividends','Rewards','Investment Rewards','Interest'].includes(catName(s,t))){let sym=null,n=t.note||'',m=/^IBKR paid cash dividend \| ([A-Z0-9.\-]+)$/.exec(n)||/\bDIV:([A-Z0-9.\-]+)\(/.exec(n);if(m)sym=m[1];else if(t.id.endsWith('-receipt')){let b=pairBuys.get(t.id.slice(0,-8));if(b&&b.account===t.account&&b.date===t.date&&Math.abs(b.amount+b.fee-t.amount)<.011)sym=b.symbol}let r=get(t.account,sym||'(Unallocated income)',false);add(distributions,r.key,t.amount);}
  };
  for(let i=0;i<dates.length;i++){
   let d=dates[i];while(cursor<ordered.length&&ordered[cursor].date<=d){let t=ordered[cursor++];consume(t,t.date>start)}
   let l=ledger(s,d,investmentEvents),hold=new Map(l.holdings.map(h=>[posKey(h.account,h.symbol),h]));
   for(const h of l.holdings){let r=get(h.account,h.symbol);if(lastDates.get(h.symbol)===d)r.observedDays++;else r.missingDays++;if(i===0){r.opening=h.value;r.openingQuote=lastDates.get(h.symbol)||'';
-   const priorStock=days===1&&quoteStockTypes.has(accounts.get(h.account)?.type)&&
-    (stockMarks.has(h.symbol)||r.openingQuote>=priorWeekday);
-   r.openingStale=!r.openingQuote||(r.openingQuote<d&&!priorStock);
+   const stock=quoteStockTypes.has(accounts.get(h.account)?.type);
+   const priorMark=(days===7||days===1&&stock)&&
+    (savedMarks.has(h.symbol)||stock&&r.openingQuote>=priorWeekday);
+   r.openingStale=!r.openingQuote||(r.openingQuote<d&&!priorMark);
   }if(i===days)r.closing=h.value;}
   for(const r of rows.values()){let h=hold.get(r.key);r.marketValues[i]=h?.value||0;r.basisValues[i]=h?.basis||0;r.values[i]=money((h?.value||0)-r.opening+(flows.get(r.key)||0)+(distributions.get(r.key)||0));if(i===days){r.income=money(distributions.get(r.key)||0);r.stale=!!h&&(!lastDates.get(r.symbol)||lastDates.get(r.symbol)<d);r.lastPrice=lastDates.get(r.symbol)||'';}}
  }
@@ -462,7 +463,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V31.2';
+const AXIS_RELEASE='V31.3';
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
 const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
@@ -871,21 +872,42 @@ const v7Row=v6Row;
 const v8Gain=(v)=>$('b',{className:v>=0?'positive':'negative'},v6Sign(v));
 function v8PeriodComparison(s,end=iso()){
  const accounts=portfolioAccounts(s),one=performanceData(s,1,end),week=performanceData(s,7,end),drows=lendingPerformanceRows(s,one.rows),wrows=lendingPerformanceRows(s,week.rows),l=totals29(s,lendingView(s,ledger(s,end)));
- const summarize=(rows,id)=>{
-  const rs=rows.filter(r=>r.account===id),carried=rs.some(r=>r.stale||r.openingStale);
-  return {gain:carried?null:money(rs.reduce((n,r)=>n+r.values.at(-1)-r.income,0)),carried,has:!carried&&rs.length>0};
+ const summarize=(rows,id,cutoff)=>{
+  const positions=rows.filter(r=>r.account===id&&r.position);
+  const priced=positions.filter(r=>!r.stale&&!r.openingStale);
+  return {
+   gain:priced.length?money(priced.reduce((n,r)=>n+r.values.at(-1)-r.income,0)):null,
+   has:priced.length>0,carried:priced.length<positions.length,
+   included:priced.length,count:positions.length,
+   missingCurrent:positions.filter(r=>r.stale).map(r=>r.symbol),
+   missingOpening:positions.filter(r=>r.openingStale).map(r=>r.symbol),
+   earlier:[...new Set(priced.map(r=>r.openingQuote).filter(d=>d&&d<cutoff))].sort()
+  };
  };
- return accounts.map(a=>({a,value:l.balances[a.id]||0,daily:summarize(drows,a.id),weekly:summarize(wrows,a.id)}));
+ return accounts.map(a=>({a,value:l.balances[a.id]||0,daily:summarize(drows,a.id,one.dates[0]),weekly:summarize(wrows,a.id,week.dates[0])}));
+}
+function coverage313(p){
+ if(!p.carried)return '';
+ return [p.included+' of '+p.count+' included',
+  p.missingCurrent.length&&'Missing current price for '+p.missingCurrent.join(', '),
+  p.missingOpening.length&&'Missing comparison price for '+p.missingOpening.join(', ')
+ ].filter(Boolean).join(' · ')
+}
+function priceNotes313(daily,weekly){
+ const d=coverage313(daily),w=coverage313(weekly);
+ const notes=d&&d===w?['1D & 7D · '+d]:[d&&'1D · '+d,w&&'7D · '+w];
+ if(weekly.earlier.length)notes.push('7D · Earlier prices used from '+weekly.earlier.join(', '));
+ return notes.filter(Boolean).map(note=>$('small',{key:note,className:'coverage313'},note))
 }
 function trading27(s,z,end=iso()){
  return v7Cached(s,JSON.stringify(['trading27',v6Owner(z),end]),()=>{
   const rows=v7Cached(s,'comparison27-'+end,()=>v8PeriodComparison(s,end)).filter(r=>v6OwnerMatch(r.a,z)&&(!r.a.archived||Math.abs(r.value)>.005||r.daily.has||r.weekly.has||r.daily.carried||r.weekly.carried));
-  const sum=k=>rows.some(r=>r[k].carried)||!rows.some(r=>r[k].has)?null:money(rows.reduce((n,r)=>n+r[k].gain,0));
+  const sum=k=>rows.some(r=>r[k].has)?money(rows.reduce((n,r)=>n+(r[k].gain??0),0)):null;
   return {rows,day:sum('daily'),week:sum('weekly')};
  });
 }
 
-App.prototype.investmentWorkspace=function(){const s=this.state.data,z=this.state,{rows,day,week}=trading27(s,z),total=rows.reduce((v,r)=>v+r.value,0),period=v111Pref('period'),periodLabel=period==='year'?'YTD':'Lifetime',growth=v7Cached(s,JSON.stringify(['axis46-invest-growth',v6Owner(z),period]),()=>v113DashboardReturns(s,rows.map(r=>r.a),lendingView(s,ledger(s,iso())),new Set(portfolioAccounts(s).map(a=>a.id)),period)),totalGrowth=money(rows.reduce((n,r)=>n+(growth.get(r.a.id)||0),0));return $('div',{className:'stack'},$('section',{className:'hero v8-hero'},$('div',{className:'eyebrow'},'Investment account balances'),$('div',{className:'big'},usd(total)),v111GrowthLabel(totalGrowth,periodLabel,'net earnings and investment growth'),$('div',{className:'v6-pair'},$('div',null,$('small',null,'Daily trading P/L'),day!==null?$('span',null,v8Gain(day),rows.some(r=>r.daily.carried)&&$('small',null,' *')):$('b',null,'—')),$('div',null,$('small',null,'Weekly trading P/L'),week!==null?$('span',null,v8Gain(week),rows.some(r=>r.weekly.carried)&&$('small',null,' *')):$('b',null,'—')))),card('Compare accounts','Daily vs previous calendar day · Weekly vs 7 days ago',$('div',{className:'v8-compare-head'},$('span',null,'Account / balance'),$('span',null,'1D'),$('span',null,'7D')),...rows.map(({a,value,daily,weekly})=>$('button',{type:'button',key:a.id,className:'v8-compare-row',onClick:()=>this.openAccount(a),'aria-label':'Open '+a.name},$('span',{className:'v8-compare-name'},$('b',null,a.name),$('small',null,usd(value)),v111GrowthLabel(growth.get(a.id)||0,periodLabel,'net earnings and investment growth')),$('span',null,daily.has?v8Gain(daily.gain):$('b',null,'—'),daily.carried&&$('small',null,'*')),$('span',null,weekly.has?v8Gain(weekly.gain):$('b',null,'—'),weekly.carried&&$('small',null,'*')))),!rows.length&&$('p',{className:'empty'},'No investment accounts.'),$('small',{className:'muted'},periodLabel+' growth uses the Dashboard earnings calculation. 1D / 7D are trading P/L only, excluding separately recorded income and rewards. * A comparison price is missing. The affected period and combined total are unavailable. As of '+iso()+'.')));};
+App.prototype.investmentWorkspace=function(){const s=this.state.data,z=this.state,{rows,day,week}=trading27(s,z),total=rows.reduce((v,r)=>v+r.value,0),period=v111Pref('period'),periodLabel=period==='year'?'YTD':'Lifetime',growth=v7Cached(s,JSON.stringify(['axis46-invest-growth',v6Owner(z),period]),()=>v113DashboardReturns(s,rows.map(r=>r.a),lendingView(s,ledger(s,iso())),new Set(portfolioAccounts(s).map(a=>a.id)),period)),totalGrowth=money(rows.reduce((n,r)=>n+(growth.get(r.a.id)||0),0));return $('div',{className:'stack'},$('section',{className:'hero v8-hero'},$('div',{className:'eyebrow'},'Investment account balances'),$('div',{className:'big'},usd(total)),v111GrowthLabel(totalGrowth,periodLabel,'net earnings and investment growth'),$('div',{className:'v6-pair'},$('div',null,$('small',null,'Daily trading P/L'),day!==null?$('span',null,v8Gain(day),rows.some(r=>r.daily.carried)&&$('small',null,' *')):$('b',null,'—')),$('div',null,$('small',null,'Weekly trading P/L'),week!==null?$('span',null,v8Gain(week),rows.some(r=>r.weekly.carried)&&$('small',null,' *')):$('b',null,'—')))),card('Compare accounts','1D vs prior price · 7D vs price on or before 7 days ago',$('div',{className:'v8-compare-head'},$('span',null,'Account / balance'),$('span',null,'1D'),$('span',null,'7D')),...rows.map(({a,value,daily,weekly})=>$('button',{type:'button',key:a.id,className:'v8-compare-row',onClick:()=>this.openAccount(a),'aria-label':'Open '+a.name,'aria-description':['1D '+amt181(daily.gain,true),coverage313(daily),'7D '+amt181(weekly.gain,true),coverage313(weekly)].filter(Boolean).join('. ')},$('span',{className:'v8-compare-name'},$('b',null,a.name),$('small',null,usd(value)),v111GrowthLabel(growth.get(a.id)||0,periodLabel,'net earnings and investment growth')),$('span',null,daily.has?v8Gain(daily.gain):$('b',null,'—'),daily.carried&&$('small',null,'*')),$('span',null,weekly.has?v8Gain(weekly.gain):$('b',null,'—'),weekly.carried&&$('small',null,'*')),...priceNotes313(daily,weekly))),!rows.length&&$('p',{className:'empty'},'No investment accounts.'),$('small',{className:'muted'},periodLabel+' growth uses the Dashboard earnings calculation. 1D / 7D are trading P/L only, excluding separately recorded income and rewards. * Partial results include only priced positions, including in combined totals. A dash means no usable comparison. As of '+iso()+'.')));};
 // Retain original account editor/activity content, but put it behind optional folds.
 // one chart viewport per detail page, with a shared time range.
 function v81Children(e){return R.Children?R.Children.toArray(e.props.children).filter(Boolean):(e.children||[]).flat(Infinity).filter(Boolean)}
@@ -3841,7 +3863,8 @@ function dashboard18(app){
 }
 function Daily18({s,z}){
  const {rows,day}=trading27(s,z);
- return stack18($('strong',{className:'a18-big'},amt181(day,true)),hint18('Daily trading P/L · '+(rows.some(r=>r.daily.carried)?'Missing comparison prices':'Includes positions sold today')))
+ const incomplete=rows.some(r=>r.daily.carried);
+ return stack18($('strong',{className:'a18-big'},amt181(day,true)+(incomplete&&day!=null?' *':'')),hint18('Daily trading P/L · '+(incomplete?(day==null?'Missing prices':'Partial · see Compare accounts'):'Includes positions sold today')))
 }
 // Cash and reinvested income, counted once by source. Principal and trading proceeds stay out.
 const sources182=[

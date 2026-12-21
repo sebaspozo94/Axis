@@ -226,7 +226,12 @@ async function smoke(engine,name,viewport){
  await btn('Swap periods').click();assert.equal(await prior25.inputValue(),key25);await shot('compare');
  await btn('Insights',reports25).click();assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),reviewBefore);await btn('Last 30 days').click();await text('Financial pulse');assert.equal(await page.getByRole('group',{name:'Insight sensitivity'}).count(),0);await page.getByRole('img',{name:'Recent versus usual financial activity'}).waitFor();await text('Typical 30 days');assert.equal(await page.getByText(/Accent =/).count(),0);const unusual=page.getByRole('region',{name:'Unusual expense carousel'});await unusual.waitFor();const count=await unusual.locator('.axis47-expense').count();assert(count>=2);await btn('Next expense',unusual).click();await unusual.getByText('2 / '+count,{exact:true}).waitFor();await btn('Previous expense',unusual).click();await unusual.getByText('1 / '+count,{exact:true}).waitFor();assert(await page.locator('.axis47-spending-row').count()>0);const ring=page.locator('.axis50-ring').first(),category=ring.locator('.axis47-spending-row').first(),firstName=await category.locator('b').innerText();await category.click();assert.equal(await category.getAttribute('aria-pressed'),'true');await ring.getByRole('button',{name:'View '+firstName+' transactions',exact:true}).waitFor();await text('Financial pulse');await category.click();assert.equal(await category.getAttribute('aria-pressed'),'false');assert.equal(await page.getByText('View recent movements',{exact:true}).count(),0);
  await nav('Investments');
- await btn('Accounts',tabs).click();await page.getByRole('button',{name:'Open ETF portfolio',exact:true}).first().click();
+ await btn('Accounts',tabs).click();
+ const accountComparison313=page.locator('.v8-compare-row').filter({hasText:'ETF portfolio'});
+ await accountComparison313.waitFor();
+ assert(await accountComparison313.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await accountComparison313.scrollIntoViewIfNeeded();await shot('account-comparison');
+ await page.getByRole('button',{name:'Open ETF portfolio',exact:true}).first().click();
  await page.getByRole('group',{name:'Compact holdings legend'}).waitFor();
  assert.equal(await page.locator('.axis32-legend-row').count(),5);
  const legendText=await page.locator('.axis32-legend').innerText();
