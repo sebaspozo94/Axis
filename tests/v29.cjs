@@ -55,3 +55,22 @@ for(const state of [deposit,reinvest]){
  if(state===reinvest)assert.equal(rows.filter(t=>t.type==='income').length,1);
 }
 console.log('PASS combined history, activity, lending asset styling and counter');
+// Market returns treat lending principal as a boundary flow, even for linked rewards.
+for(const [data,reward] of [[deposit,0],[reinvest,2.5]]){
+ const accounts=T.axis13Scope(data,{},'p'),all=T.axis79Items(data,accounts,date,true);
+ assert.deepEqual(T.holdings33(all,'market').map(x=>[x.symbol,x.weight]),[['BTC',100]]);
+ assert.equal(T.holdings33(all,'yield')[0].weight,100);
+ const market=T.axis13Report(data,{},'p','month',date,true);
+ assert.equal(market.profit,0);
+ assert.deepEqual(market.snapshots.at(-1).holdings.map(x=>x.symbol),['BTC']);
+ const r=T.growth33(data,accounts,T.groups29(data),date);
+ assert.equal(r.gain,0);assert.equal(r.total,15+reward);assert.equal(r.lending,r.total);
+ assert.equal(T.defaults183(data,v.id).destination,'cash');
+}
+const internal={...s,accounts:[s.accounts[0]]};
+assert.equal(T.defaults183(internal,v.id).destination,'p');
+const linked=T.lend183(internal,{source:v.id,date,destination:'p',rewardSource:'payout',amount:'2.50'},'earnings:internal');
+assert.equal(linked.records.length,2);
+assert.equal(T.axis13Report(linked.next,{},'p','month',date,true).profit,0);
+assert.equal(T.net(linked.next,date)-T.net(internal,date),2.5);
+console.log('PASS V33 market isolation, internal cash, lending and reinvestment');
