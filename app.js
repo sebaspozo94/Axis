@@ -3148,7 +3148,14 @@ class Axis79Carousel extends Axis32Carousel{
  render(){const {region='Asset carousel',unit='asset',renderCard}=this.props;return this.deck(region,unit,renderCard)}
 }
 function axis79AssetSlide(x,app,account,historical=false,i=0,count=1){return slide181(x,app,account,historical,i,count)}
-function Axis58Carousel(p){return $(Axis79Carousel,{...p,region:p.region||'Portfolio asset summary carousel',unit:'asset',renderCard:(x,i)=>axis79AssetSlide(x,p.app,p.account,p.historical,i,p.rows.length)});}
+function Axis58Carousel(p){
+ const mixed=p.rows.some(x=>x.isCash||x.symbol===lendingSymbol);
+ return $(Axis79Carousel,{...p,region:p.region||'Portfolio asset summary carousel',unit:'asset',renderCard:(x,i,current)=>{
+  const slide=axis79AssetSlide(x,p.app,p.account,p.historical,i,p.rows.length);
+  // Keep snap positions while the visible card alone determines height.
+  return mixed&&i!==current?R.cloneElement(slide,{style:{contain:'size',overflow:'hidden',visibility:'hidden'}}):slide
+ }})
+}
 
 // sort the existing read-only asset metrics, never the allocation geometry or ledger.
 const axis163DailyPct=x=>!x.isCash&&Number.isFinite(x.day)&&Number.isFinite(x.value)&&x.value>0?100*x.day/x.value:null;
@@ -4253,7 +4260,7 @@ function portfolio181(app,accounts,account){
  const t=view==='all'&&groups.length?growth33(s,scoped,groups,iso()):null;
  const pick=x=>app.setState({axis57Holding:chosen?.symbol===x.symbol?'':x.symbol});
  return deck(tabs,items.length?axis57Holdings(app,items,chosen,pick,account):box('Holdings',sub('No open positions.'),scope181(app,account)),
- t&&fold('Combined growth · YTD',pair('Market gain after fees',t.invalid?'—':v6Sign(t.gain)),pair('Dividends',usd(t.div)),pair('Staking',usd(t.staking)),t.other!==0&&pair('Other income',usd(t.other)),pair('Lending · estimated',v6Sign(t.lending)),pair('Total growth · estimated',t.invalid?'—':v6Sign(t.total)),(t.invalid||t.stale)&&sub('Check missing or older recorded prices.')),
+ t&&fold('Combined growth · YTD',pair('Market gain after fees',t.invalid?'—':v6Sign(t.gain)),pair('Dividends',usd(t.div)),pair('Staking',usd(t.staking)),t.other!==0&&pair('Other income',usd(t.other)),pair('Lending · estimated',v6Sign(t.lending)),pair('Total growth · estimated',t.invalid?'—':v6Sign(t.total)),!!(t.invalid||t.stale)&&sub('Check missing or older recorded prices.')),
  fold('Gains and account details',pair('Unrealized gain / loss',v6Sign(value-(items.find(x=>x.symbol===lendingSymbol)?.value||0)+(items.find(x=>x.symbol===lendingSymbol)?.basis||0)-items.reduce((n,x)=>n+x.basis,0))),pair('Realized trading gain / loss',v6Sign(scoped.reduce((n,a)=>n+(l.realizedByAccount[a.id]||0),0))),account&&pair('Cash',usd(l.cash[account])),account&&pair('Total',usd(l.balances[account])),axis40InvestmentCoverage(app),button('Price coverage',()=>app.go('valuations',{valuationSymbol:'',valuationCoverage:'scoped',valuationCoverageAccount:account}),'text')),
  button('+ Buy / sell',()=>app.open('transactions',null,{type:'buy',account:account||undefined}),'secondary'))
 }
@@ -4307,6 +4314,7 @@ function slide181(x,app,account,historical,index,count){
  return $('article',{key:x.symbol,className:'axis32-slide box181 hero181 asset181','aria-label':x.symbol+' summary'},
  $('div',{className:'line181'},$('h2',null,x.symbol+' · '+pct(x.weight)),$('span',{className:'chip181'},(index+1)+' of '+count)),
  $('div',{className:'axis32-current big181'},$('span',null,historical?'Value at '+x.end:'Current value'),$('strong',null,usd(x.value))),
+ x.isCash&&sub('Positive brokerage cash · included in the account balance and excluded from trading returns.'),
  !x.isCash&&[x.spark.length>1?chart181([{label:'Unit price',dates:x.spark.map(p=>p.observed),values:x.spark.map(p=>p.price)}],x.symbol+' recorded unit price trend'):sub('More recorded prices are needed for a trend.'),
  pair('Daily trading P/L',amt181(x.day,true),color181(x.day)),
  x.day!=null&&x.previousQuote&&x.previousQuote<dayShift(x.end,-1)&&sub('Compared with '+x.previousQuote),

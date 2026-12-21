@@ -451,7 +451,11 @@ async function smoke(engine,name,viewport){
   const view33=page.getByRole('group',{name:'Portfolio view'});
   await btn('Market',view33).click();assert.equal(await page.getByLabel('USDC Lending summary',{exact:true}).count(),0);
   await btn('Yield',view33).click();await text('Earnings YTD · est.');await view33.scrollIntoViewIfNeeded();await shot('yield33');
-  await btn('All',view33).click();await page.getByText('Combined growth · YTD',{exact:true}).click();await text('Market gain after fees');await shot('all33');
+  await btn('All',view33).click();await page.getByText('Combined growth · YTD',{exact:true}).click();await text('Market gain after fees');
+  const cards33=page.getByRole('region',{name:'Portfolio asset summary carousel'});
+  await cards33.scrollIntoViewIfNeeded();await shot('all33');
+  await btn('Next asset',cards33).click();await cards33.getByLabel('USDC Lending summary',{exact:true}).waitFor();
+  await btn('Previous asset',cards33).click();await cards33.getByLabel('Cash summary',{exact:true}).waitFor();
   await btn('Market',view33).click();
   await nav('Dashboard');assert.equal(await page.getByText('Earnings breakdown',{exact:true}).count(),0);
   await nav('Accounts');await page.getByRole('searchbox',{name:'Find account'}).fill('Coinbase Lending');await page.getByRole('button',{name:/Coinbase/}).first().click();
