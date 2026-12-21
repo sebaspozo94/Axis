@@ -1,12 +1,20 @@
-# AXIS V29.5
+# AXIS V31.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
-## Coinbase in V29.5
+## V31.0
 
-Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through USDC Lending, Crypto and Cash. Portfolio uses the standard asset layout for lending, with a cumulative earnings trend.
+- Coinbase includes matching settlement cash even without lending history. Account history starts before the first transaction for All. Financial fees posted to settlement cash reduce brokerage growth. Reconcile the stored investment balance and settlement cash separately.
+- Budget shows remaining dollars per day including today across limited categories and highlights the largest projected overrun. Future bills and cash availability are separate. Review the category before adjusting spending.
+- Monthly review shows the effects of income and net spending on savings for comparable months. Figures reflect recorded household activity.
+- Hidden dashboard sections build on demand. Checking through payday and crypto analysis load when expanded. The budget trend is reused within one ledger snapshot. Carousel tracks support Home, End and arrow keys.
+- Existing vaults need no reimport. The release preserves posting IDs and the manual and 6 PM Chicago sync schedule.
+
+## Coinbase
+
+Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through Crypto and Cash, plus USDC Lending when present. Portfolio uses the standard asset layout for lending, with a cumulative earnings trend.
 
 Choose Accounts → Coinbase → Cash → Merge Coinbase cash. Confirm the balance and record count. Cash then belongs to one managed account. Its posting ID and previous nickname remain available for matching activity. The same action is available through Manage accounts → Merge. Other investment merges remain restricted.
 
