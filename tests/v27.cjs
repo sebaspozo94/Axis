@@ -66,3 +66,27 @@ for(let i=0;i<3;i++)tap('Undo (1)');
 assert.deepEqual(scan.state.rows,beforeRemove);
 assert.equal(imgbook.transactions.length,0);
 console.log('PASS filtered selection, empty draft and undo with categories preserved');
+
+// Friday's price is the opening mark for Monday, including a partial sale.
+const monday='2026-12-21';
+function marketGap(type='Brokerage',start=prior,end=monday,extra=[]){
+ const account={...broker,type},s=book([account],[
+  trade('open','2026-11-02','buy','AAA',80),
+  trade('close',start,'price','AAA',100),...extra,
+  trade('mark',end,'price','AAA',101.29)]);
+ const card=T.axis79AssetCards(s,[account],T.axis79Items(s,[account],end),end)[0];
+ const total=T.trading27(s,{},end);
+ assert.equal(total.day,card.day);
+ assert.equal(total.week,null);
+ return card;
+}
+const mondayCard=marketGap();
+assert.equal(mondayCard.day,12.90);
+assert.equal(mondayCard.previousQuote,prior);
+assert.equal(mondayCard.carried,false);
+assert.equal(T.axis163DailyPct(mondayCard),100*12.90/1012.90);
+assert.equal(marketGap('Brokerage',prior,'2026-12-22').day,12.90);
+assert.equal(marketGap('Crypto').day,null);
+assert.equal(marketGap('Brokerage',prior,monday,[{...trade('partial',monday,'sell','AAA',99),units:2,amount:198,fee:1}]).day,7.32);
+assert.equal(marketGap('Brokerage',prior,monday,[trade('newer','2026-12-20','price','AAA',102)]).day,-7.10);
+console.log('PASS prior stock quotes, trading flows, fees and crypto isolation');

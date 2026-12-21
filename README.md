@@ -1,4 +1,4 @@
-# AXIS V31.1
+# AXIS V31.2
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -9,6 +9,8 @@ AXIS is a personal finance app for tracking a household’s accounts, spending, 
 The header keeps the owner filter next to the page title on Dashboard and Accounts. For Activity and Investments, use Privacy and owner. Selected treemap tiles have an outline while neighboring values stay legible. Budget, chart history and the dashboard use the same selection colors. Account and transaction records, backups and sync settings carry over.
 
 ## Budget and reporting
+
+Dashboard categories keep spending and limit visible. Amber marks 90% through 100% used. Red marks overspending and shows the excess below the amounts.
 
 - Coinbase includes matching settlement cash even without lending history. Account history starts before the first transaction for All. Financial fees posted to settlement cash reduce brokerage growth. Reconcile the stored investment balance and settlement cash separately.
 - Budget shows remaining dollars per day including today across limited categories and highlights the largest projected overrun. Future bills and cash availability are separate. Review the category before adjusting spending.
@@ -29,7 +31,7 @@ Existing classified vaults group a matching Coinbase Cash account by owner autom
 ## Changes through V27.3
 
 - Dashboard flags cash shortfalls, unresolved payments and stale prices. Check Cash flow for unmatched scheduled expenses due within the last 30 days. Confirm or skip an occurrence only after checking the account.
-- Trading totals include positions closed during the period. Missing comparison prices can leave daily or weekly changes unavailable. Income follows the selected source account.
+- Trading totals include positions closed during the period. With a current stock or ETF price, daily trading P/L uses the previous saved price across weekends and other gaps. The asset card shows the comparison date for longer gaps. Missing quotes can still leave daily or weekly changes unavailable. Income follows the selected source account.
 - Screenshot batch edits apply to matching transaction types. Review flagged rows individually before import.
 - On a new device choose **Restore encrypted backup** or **Connect existing vault** if you already have data. Set a local password and follow the recovery or connection steps. Device trust is optional.
 
