@@ -891,7 +891,7 @@ function v8PeriodComparison(s,end=iso()){
    included:priced.length,count:positions.length,
    missingCurrent:positions.filter(r=>r.stale).map(r=>r.symbol),
    missingOpening:positions.filter(r=>r.openingStale).map(r=>r.symbol),
-   quotes:positions.filter(r=>r.stale||r.openingStale).map(r=>({symbol:r.symbol,last:r.lastPrice,opening:r.openingQuote})),
+   quotes:positions.filter(r=>r.stale||r.openingStale).map(r=>({symbol:r.symbol,last:r.lastPrice,opening:r.openingQuote,missing:!!r.openingStale,stale:r.stale})),
    earlier:[...new Set(priced.map(r=>r.openingQuote).filter(d=>d&&d<cutoff))].sort()
   };
  };
@@ -905,13 +905,17 @@ function coverage313(p){
  ].filter(Boolean).join(' · ')
 }
 function priceCoverage32(app,rows){
- const tally=k=>rows.reduce((a,r)=>[a[0]+r[k].included,a[1]+r[k].count],[0,0]).join('/');
- const details=rows.flatMap(({a,daily,weekly})=>{
+ const tally=k=>{
+  let included=0,count=0;
+  for(const r of rows){included+=r[k].included;count+=r[k].count}
+  return included+'/'+count
+ };
+ const details=()=>rows.flatMap(({a,daily,weekly})=>{
   const issues=new Map();
   for(const [label,p] of [['1D',daily],['7D',weekly]])for(const q of p.quotes){
    const item=issues.get(q.symbol)||{last:q.last,missing:[]};
-   if(p.missingOpening.includes(q.symbol))item.missing.push(label+' baseline '+(q.opening||'missing'));
-   if(p.missingCurrent.includes(q.symbol))item.stale=true;
+   if(q.missing)item.missing.push(label+(q.opening?' too old · '+q.opening:' price missing'));
+   if(q.stale)item.stale=true;
    issues.set(q.symbol,item)
   }
   if(!issues.size&&!weekly.earlier.length&&!daily.earlier.length)return [];
@@ -922,10 +926,10 @@ function priceCoverage32(app,rows){
    weekly.earlier.length>0&&sub('7D compared with '+weekly.earlier.join(', ')))]
  });
  if(!rows.some(r=>r.daily.count||r.weekly.count))return null;
- return fold('Price coverage · 1D '+tally('daily')+' · 7D '+tally('weekly'),
-  ...details,sub('Counts include closed positions. Daily prices can go back five days. Weekly prices can precede the seven-day cutoff by up to five days. Older prices are excluded.'),
+ return lazy18('Price coverage · 1D '+tally('daily')+' · 7D '+tally('weekly'),()=>stack18(
+  ...details(),sub('Counts include closed positions. Daily prices can go back five days. Weekly prices can precede the seven-day cutoff by up to five days. Older prices are excluded.'),
   button('Update prices now',()=>app.refreshPrices(false),'secondary',{disabled:!!app.state.quoteLoading||!!app.state.busy}),
-  button('Review saved prices',()=>app.go('valuations',{valuationCoverage:'scoped',valuationCoverageAccount:''}),'text'))
+  button('Review saved prices',()=>app.go('valuations',{valuationCoverage:'scoped',valuationCoverageAccount:''}),'text')))
 }
 function trading27(s,z,end=iso()){
  return v7Cached(s,JSON.stringify(['trading27',v6Owner(z),end]),()=>{
@@ -4085,7 +4089,7 @@ function trends32(s,h,amount){
  const metric=(name,key,format=pct)=>$('tr',{key},$('th',{scope:'row'},name),...rows.map(r=>$('td',{key:r.date},r[key]==null?'—':format(r[key]))));
  return box('Monthly indicators',
   sub('Completed months · '+h.from.slice(0,4)+(h.from.slice(0,4)!==h.to.slice(0,4)?'–'+h.to.slice(0,4):'')),
-  $('div',{className:'trend32'},$('table',{'aria-label':'Financial health trends'},
+  $('div',{className:'trend32',style:{'--months':rows.length}},$('table',{'aria-label':'Financial health trends'},
    $('thead',null,$('tr',null,$('th',{scope:'col'},'Household'),...rows.map(r=>$('th',{scope:'col',key:r.date},fmt181(r.date,{month:'short'}))))),
    $('tbody',null,metric('Cash after cards','available',v=>usd(v)),metric('Emergency fund','coverage',v=>v.toFixed(1)+' mo'),
     metric('Savings rate','savings'),metric('Fixed costs / income','fixed'),metric('Investment income / expenses','investment')))),
@@ -4095,12 +4099,12 @@ function trends32(s,h,amount){
 }
 function health18(app){
  const s=app.state.data,z=app.state;
- const {h,e,top,goal,target}=axis80Memo(s,['health18',iso()],()=>{
- const {h,e}=householdHealth32(s,iso()),top=axis79Items(s,axis13Scope(s,{}))[0],goal=axis43GoalRows(s).find(x=>!x.complete&&x.saved!==null),target=null;
- return {h,e,top,goal,target}
+ const {h,e,top,goal}=axis80Memo(s,['health18',iso()],()=>{
+ const {h,e}=householdHealth32(s,iso()),top=axis79Items(s,axis13Scope(s,{}))[0],goal=axis43GoalRows(s).find(x=>!x.complete&&x.saved!==null);
+ return {h,e,top,goal}
  });
  const amount=e?.coverage>=.999999&&e.avg>0?e.avg:h.avgExpense,months=z.runway18??'6',run=amount>0?Math.max(0,h.available)/amount:null;
- return health181(app,h,e,top,goal,target,amount,months,run);
+ return health181(app,h,e,top,goal,amount,months,run);
 }
 
 class Receipt18 extends R.Component{
@@ -4266,8 +4270,7 @@ function slide181(x,app,account,historical,index,count){
  !x.isCash&&[x.spark.length>1?chart181([{label:'Unit price',dates:x.spark.map(p=>p.observed),values:x.spark.map(p=>p.price)}],x.symbol+' recorded unit price trend'):sub('More recorded prices are needed for a trend.'),
  pair('Daily trading P/L',amt181(x.day,true),color181(x.day)),
  x.day!=null&&x.previousQuote&&x.previousQuote<dayShift(x.end,-1)&&sub('Compared with '+x.previousQuote),
- x.carried&&sub('No daily comparison · Latest price '+(x.quote||'unknown')+(x.previousQuote?' · Previous price '+x.previousQuote:'')),
- x.carried&&x.prior&&pair('Unit price · '+x.prior.observed+' → '+x.quote,v6Sign(x.price-x.prior.price)),
+ x.carried&&(x.prior?pair(['Unit price change',sub(x.prior.observed+' → '+x.quote)],v6Sign(x.price-x.prior.price)):sub('Latest price '+(x.quote||'unknown')+' · No daily comparison')),
  pair($('span',{'aria-label':'Daily P/L as percentage of asset value'},'Daily gain / current value'),pctDay==null?'—':(pctDay>=0?'+':'')+pctDay.toFixed(2)+'%'+star,color181(pctDay)),
  pair('Lifetime growth',amt181(x.total,true),color181(x.total)),pair('Income YTD',usd(income)),
  fold('Price, cost basis & earnings',pair(historical?'Recorded price at '+x.end:'Recorded unit price',x.price?displayPrice(x.price):'—'),sub((x.quote||'No recorded quote')+' · 30-day price trend'),pair('Cost basis',usd(x.basis)),pair('Realized P/L',amt181(x.realized,true)),pair('Unrealized P/L',amt181(x.unrealized,true)),pair('Lifetime attributed earnings',usd(x.earnings)),pair('Open position return',x.basis>0?pct(100*x.unrealized/x.basis):'—'),pair('Total return on purchases',Number.isFinite(x.lifetimeRate)?pct(x.lifetimeRate):'—'),x.drift!=null&&pair('Distance from target',x.drift.toFixed(2)+' points'),...Object.entries(x.income||{}).map(([k,v])=>pair(k+' YTD',usd(v)))),
@@ -4319,12 +4322,12 @@ function budgetView181(app,b){
  current&&fold('Forecast details',pair('Outside budget estimate',usd(A18.estimate(b.unlimitedSpending,extra,days,total))),pair('Surplus at income received',usd(breakdown(s,b.rows).income-sum-A18.estimate(b.unlimitedSpending,extra,days,total))),sub('Recorded fixed essentials count once. Other net spending follows the daily pace. Future income and bills are excluded.'))),
  v6Owner(z)&&sub(v6Owner(z)+' spending against shared household limits.'),sub(b.label+' · '+b.from+' → '+b.to+(b.multiplier>1?' · '+b.multiplier+' full monthly limits, not prorated':'')))
 }
-function health181(app,h,e,top,goal,target,amount,months,run){
+function health181(app,h,e,top,goal,amount,months,run){
  const valid=+months>=1&&+months<=120,need=valid&&run!==null?Math.max(0,amount*+months-h.available):null;
  const goalLine=(label,caption,value,cls='')=>pair([label,sub(caption)],value,cls);
  return deck(hero(big181('Emergency fund',run==null?'—':run.toFixed(1)+' months','Household · '+usd(h.available)+' available · '+amt181(amount)+' monthly '+(e?.coverage>=.999999&&e.avg>0?'essentials':'expenses')),run!==null&&valid&&meter181(run,+months,run,'var(--positive)'),
  $('div',{className:'line181'},'Goal',input18('Months',months,v=>app.setState({runway18:v}),{min:1,max:120,step:1})),pair('Still needed',amt181(need),'accent181'),button('Review savings plan',()=>app.go('plan',{planTab:'goals'}),'primary')),
- trends32(app.state.data,h,amount),fold('Other indicators',goalLine('Savings rate',h.months.length+' complete months',h.savingsRate==null?'—':pct(h.savingsRate),color181(h.savingsRate)),goalLine('Outstanding debt','Credit cards and other debt',usd(h.cardDebt+h.otherDebt)),goalLine('Largest holding',top?top.symbol+(target?' · Target '+pct(target.weight):''):'No holdings',top?pct(top.weight):'—'),goalLine(goal?.g.name||'Savings goal',goal?'Goal '+usd(goal.g.target):'No active goal',goal&&goal.g.target?pct(100*goal.saved/goal.g.target):'—')))
+ trends32(app.state.data,h,amount),fold('Other indicators',goalLine('Savings rate',h.months.length+' complete months',h.savingsRate==null?'—':pct(h.savingsRate),color181(h.savingsRate)),goalLine('Outstanding debt','Credit cards and other debt',usd(h.cardDebt+h.otherDebt)),goalLine('Largest holding',top?top.symbol:'No holdings',top?pct(top.weight):'—'),goalLine(goal?.g.name||'Savings goal',goal?'Goal '+usd(goal.g.target):'No active goal',goal&&goal.g.target?pct(100*goal.saved/goal.g.target):'—')))
 }
 function rebal181(app,account){
  if(!account)return box('Rebalance',hint18('Select one investment account to preview a contribution.'));

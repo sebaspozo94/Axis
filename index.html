@@ -65,7 +65,15 @@
 .trend32 th:first-child{text-align:left;white-space:normal;padding-left:0;min-width:88px}
 .trend32 th{font-weight:600;color:var(--muted)}
 .trend32 td:last-child{font-weight:700;color:var(--ink)}
-@media(max-width:480px){.trend32 table{font-size:12px}.trend32 td,.trend32 th{padding-inline:2px}}
+@media(max-width:480px){
+ .trend32 table,.trend32 tbody,.trend32 thead{display:block}
+ .trend32 tr{display:grid;grid-template-columns:repeat(var(--months),minmax(0,1fr));gap:3px;border-bottom:1px solid var(--line);padding:8px 0}
+ .trend32 tr>th:first-child{grid-column:1/-1;font-size:12px;text-transform:none;letter-spacing:normal;padding:0;border:none}
+ .trend32 thead tr>th:first-child{display:none}
+ .trend32 tr>td,.trend32 tr>th{font-size:12px;border:none;padding:0;text-align:right}
+ .trend32 tr>td:nth-child(2),.trend32 tr>th:nth-child(2){text-align:left}
+ .trend32 tr>td{white-space:normal;overflow-wrap:anywhere}
+}
 
 .v8-compare-row b{font-size:13px;overflow-wrap:anywhere}.v8-compare-name b,.v8-compare-name small{display:block}.v8-compare-name small{color:var(--muted);margin-top:4px}.v8-compare-row>span>small{color:var(--muted);padding-left:2px}.v8-asset-link{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;text-align:left;color:var(--ink);cursor:pointer}.v8-price-tag b,.v8-price-tag small{display:block}.v8-price-tag b{font-size:1.5rem}.v8-price-tag small{color:var(--muted);margin:4px 0 12px}.v8-account-top .collapse{margin-top:8px}.v8-detail .account-gain-history-value{font-size:1.15rem}.v8-detail .v6-allocation-wheel{margin:8px 0}.v8-detail .account-investment-performance{padding-bottom:0}.v8-detail .account-gain-total{padding-bottom:8px}.v8-detail .account-investment-row{padding:9px 0}.v8-detail .account-investment-row b{font-size:14px}.v8-detail .account-investment-row small{font-size:11px}.v8-asset-detail .chart-frame{margin-top:7px}
 @media(max-width:900px),(max-width:1100px) and (max-height:500px){.sidebar .nav-item{font-size:11px}.v8-hero .big{font-size:2.15rem}.v8-balances .card,.v8-detail .card,.v8-asset-detail .card{padding:14px}.v8-compare-row b{font-size:12px}.v8-compare-head{font-size:10px}.v8-compare-row{gap:5px}.v8-compare-name small{font-size:11px}.v8-detail .account-value,.v8-asset-detail .account-value{font-size:1.8rem}.v8-detail .donut{width:140px;height:140px}}
