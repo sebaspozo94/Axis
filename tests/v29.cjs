@@ -10,6 +10,18 @@ s.accounts=[a('p','Coinbase','Crypto',4000),a('cash','Coinbase Cash','Checking',
 s.transactions=[t('lend','2026-10-01','buy','p',3000,'Investment purchases',{symbol,units:3000,price:1,fee:0}),t('btc','2026-10-01','buy','p',1000,'Investment purchases',{symbol:'BTC',units:.02,price:50000,fee:0}),t('mark','2026-11-01','price','p',0,'Market price observation',{symbol,units:0,price:1.005,fee:0})];
 s.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{income:H.Income,expense:H.Expense},v7_0_reorganization:{},records:[]};
 T.validate(s);
+for(const data of [s,{...s,accounts:[s.accounts[0],{...s.accounts[1],coinbaseParent:'p'}]},{...s,accounts:s.accounts.slice(0,1)}]){
+ const cash=data.accounts[1]?.id||'p';
+ for(const mode of ['all','investment','asset','lendingTransfer','funding']){
+  const expected=['investment','asset'].includes(mode)?'p':cash;
+  const options=T.v105AccountGroups(data,[],mode).flatMap(g=>g[1]).filter(o=>['p','cash'].includes(o.value));
+  assert.deepEqual(options,[{value:expected,label:'Coinbase'}]);
+  assert.equal(T.posting331(data,'p',mode),expected);
+  assert.equal(T.posting331(data,cash,mode),expected);
+ }
+ assert.equal(T.posting331(data,'p','all','p'),'p');
+ assert(!T.v105AccountGroups(data,[],'lendingTransfer',cash).flatMap(g=>g[1]).some(o=>['p','cash'].includes(o.value)));
+}
 const v=T.lendingAccounts(s)[0],before=JSON.stringify(s);
 const reinvest=T.lend183(s,{source:v.id,date,destination:'cash',rewardSource:'payout',amount:'2.50'},'earnings:abc').next;
 const deposit=T.axis87SaveLending(s,{account:'cash',to:v.id,amount:'100',date,note:'Deposit'},null,'another');
@@ -78,7 +90,7 @@ const withdrawal=T.axis87SaveLending(internal,{account:v.id,to:'p',amount:'50',d
 assert.equal(T.ledger(withdrawal,date).cash.p,50);
 assert.equal(T.axis13Report(withdrawal,{},'p','month',date,true).profit,0);
 const funding=T.v105AccountGroups(s,[],'funding','p');
-assert(funding.some(([name,options])=>name==='Investments'&&options.some(o=>o.label==='Coinbase · Cash'&&o.value==='cash')));
+assert(funding.some(([name,options])=>name==='Investments'&&options.some(o=>o.label==='Coinbase'&&o.value==='cash')));
 const purchase=t('trade',date,'buy','p',100,'Investment purchases',{symbol:'ETH',units:1,price:100,fee:1});
 const funded=T.v105FundPurchase({...s,transactions:[...s.transactions,purchase]},purchase,'cash','funding');
 T.validate(funded);
