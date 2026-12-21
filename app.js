@@ -398,7 +398,7 @@ function coinbase29(app,g){
    fold('Account actions & details',button('Portfolio allocation',()=>app.go('investments',{intelTab:'portfolio',...axis79ScopeUpdate(a.id)}),'secondary'),
     !a.archived&&button('+ Add transaction',()=>app.open('transactions',null,{account:a.id,type:'expense'}),'primary'),
     button('Undo last change',()=>app.undoStructure(),'secondary',{disabled:!app.structuralUndo}),
-    sub('Lending is excluded from spendable cash. USDC valued at $1. Lending carries protocol, credit and liquidity risk.'))),
+    v&&sub('Lending is excluded from spendable cash. USDC valued at $1. Lending carries protocol, credit and liquidity risk.'))),
   v81HistoryPanel(app,'account',gain?'gain':'balance',period,null,null,null,{description:gain?'Change since '+dates[0]+' excluding net contributions':'End-of-day balance · last recorded prices',content:gain&&h.invalid?sub('More recorded prices are needed to calculate returns.'):plot(gain?h.gain:rows.map(r=>r.value))}),
   $(Axis79Carousel,{rows:detail,region:'Coinbase breakdown',unit:'component',renderCard:(x,i)=>
    $('article',{key:x.name,className:'axis32-slide box181 hero181 asset181','aria-label':x.name+' breakdown'},
@@ -1545,7 +1545,10 @@ function v111Reconcile(s,a,date,observed,until=iso()){if(!validPostingDate(date)
 function axis77StatementTimeline(s,a){const rows=F6.statementHistory(a);if(!rows.length)return null;return fold('Statement verification history · '+rows.length,...rows.slice(0,12).map((r,i)=>{const value=v7Cached(s,'statement-ledger-'+r.date,()=>ledger(s,r.date)).balances[a.id]||0,diff=money(value-r.balance);return $('div',{key:r.date+'-'+i,className:'v7-note'},v7Line(r.date,usd(r.balance)),v7Line('Recorded balance now',usd(value)),Math.abs(diff)>.005?$('p',{className:'negative'},'Difference '+usd(diff)+' · review historical transactions'):$('small',{className:'fine'},'Still matches'),r.verifiedAt&&$('small',{className:'fine'},'Verified '+r.verifiedAt.slice(0,10)));}),rows.length>12&&fold('Earlier verifications',...rows.slice(12).map(r=>v7Line(r.date,usd(r.balance)))),$('p',{className:'fine'},'Includes recorded verifications only. Older statements not previously saved cannot be reconstructed.'));}
 function accountViews192(s,a){
  const group=groups29(s).find(g=>g.a.id===a.id);
- if(group)return sub(group.cash?'The overview includes settlement cash. Reconcile '+a.name+' including any lending, then reconcile '+group.cash.name+' separately.':'Reconcile crypto and lending together using the stored account balance.');
+ if(group){
+  const parts=group.v?a.name+' — Crypto and '+group.v.name+' together':a.name;
+  return sub('Reconcile '+parts+' using the stored account balance.'+(group.cash?' The overview also includes '+group.cash.name+'. Reconcile that cash balance separately.':''))
+ }
  const lending=lendingAccounts(s).find(x=>x.parent===a.id);
  if(!lending)return null;
  const crypto=displayAccounts(s).find(x=>x.id===a.id);
@@ -4272,7 +4275,7 @@ function computeBudgetSeries31(s,z,today){
 function budgetDashboard182(app){
  const s=app.state.data,today=iso(),m=today.slice(0,7);
  // Budget is always household-wide.
- const {b,days,points}=axis80Memo(s,['dashboard-budget',today],()=>budgetSeries182(s,{page:'budget'},today));
+ const {b,days,points}=budgetSeries182(s,{page:'budget'},today);
  const amount=points.at(-1),limited=b.limits.length>0,over=limited&&b.remaining<0;
  const top=Math.max(1,b.limit,...points),bottom=Math.min(0,...points);
  const x=i=>6+308*i/days,y=n=>95-86*(n-bottom)/(top-bottom),c=over?'var(--danger)':'var(--accent)';

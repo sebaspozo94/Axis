@@ -54,3 +54,9 @@ const elapsed=performance.now()-built;
 const changed={...large,transactions:[...large.transactions,t('more','2026-11-06','expense','a',1,'Groceries')]};
 assert.equal(T.budgetSeries182(changed,{},'2026-11-30').b.spent,series.b.spent+1);
 console.log('PASS monthly savings bridge and 10k budget invalidation. Build / reuse ms', (built-start).toFixed(2),elapsed.toFixed(2));
+for(const transactions of [s.transactions,s.transactions.filter(x=>x.symbol==='BTC')]){
+ const data={...s,transactions};T.validate(data);
+ const node=T.coinbase29({state:{data,detailPeriod:'all'},editActions:()=>null},T.groups29(data)[0]);
+ const deck=node.children.find(x=>x?.props?.region==='Coinbase breakdown');
+ assert.deepEqual(deck.props.rows.map(x=>x.name),transactions.length===1?['Crypto','Cash']:['USDC Lending','Crypto','Cash']);
+}
