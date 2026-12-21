@@ -160,7 +160,15 @@ async function smoke(engine,name,viewport){
   const ranges=netWorth.getByRole('group',{name:'Net worth chart range'});
   assert(await ranges.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
  }
- await btn('YTD',netWorth).click();await netWorth.getByLabel(/YTD net worth growth/).waitFor();await btn('30D',netWorth).click();await page.evaluate(()=>window.scrollTo(0,0));await shot('dashboard');
+ await btn('YTD',netWorth).click();await netWorth.getByLabel(/YTD net worth growth/).waitFor();await btn('30D',netWorth).click();await page.evaluate(()=>window.scrollTo(0,0));
+ const chartSlider=netWorth.getByRole('slider',{name:'Inspect chart date'});
+ await chartSlider.press('Home');
+ const firstPoint=await chartSlider.getAttribute('aria-valuetext');
+ assert(firstPoint.includes('$'));
+ await chartSlider.press('End');
+ assert.notEqual(await chartSlider.getAttribute('aria-valuetext'),firstPoint);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await shot('dashboard');
  const owner=page.getByLabel('Household owner',{exact:true});
  await owner.waitFor();
  assert(await owner.evaluate(el=>el.closest('header').scrollWidth<=el.closest('header').clientWidth+2));
