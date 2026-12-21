@@ -1,4 +1,4 @@
-# AXIS V33.0
+# AXIS V33.1
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -22,7 +22,7 @@ The monthly budget compares usage with elapsed calendar days. The vertical marke
 
 ## Coinbase
 
-Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through Crypto and Cash, plus USDC Lending when present. In Investments → Portfolio, Market shows traded positions with weights based on their market value. Yield shows USDC lending with net deposits, estimated monthly, YTD and lifetime earnings, recorded rewards, historical APY when available and a cumulative earnings chart. All includes positive brokerage cash and lending. Expand Combined growth for a YTD breakdown. Performance includes brokerage cash and treats lending deposits and withdrawals as transfers. Market risk and allocation targets exclude lending. Income retains recorded lending rewards.
+New Activity lists Coinbase once. Income, expenses and bank transfers use settlement cash. Buys, sells and asset transfers use the trading account. Choose USDC Lending for lending transfers. Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through Crypto and Cash, plus USDC Lending when present. In Investments → Portfolio, Market shows traded positions with weights based on their market value. Yield shows USDC lending with net deposits, estimated monthly, YTD and lifetime earnings, recorded rewards, historical APY when available and a cumulative earnings chart. All includes positive brokerage cash and lending. Expand Combined growth for a YTD breakdown. Performance includes brokerage cash and treats lending deposits and withdrawals as transfers. Market risk and allocation targets exclude lending. Income retains recorded lending rewards.
 
 Cash is available inside the brokerage. New lending rewards can use the brokerage directly when no legacy cash account exists. To consolidate management of an older cash record, choose Accounts → Coinbase → Cash → Cash reconciliation → Merge Coinbase cash. Confirm the balance and record count. Cash then belongs to one managed account. Its posting ID and previous nickname remain available for matching activity. The same action is available through Manage accounts → Merge. Other investment merges remain restricted.
 
