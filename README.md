@@ -1,4 +1,4 @@
-# AXIS V31.2
+# AXIS V31.3
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -31,7 +31,7 @@ Existing classified vaults group a matching Coinbase Cash account by owner autom
 ## Changes through V27.3
 
 - Dashboard flags cash shortfalls, unresolved payments and stale prices. Check Cash flow for unmatched scheduled expenses due within the last 30 days. Confirm or skip an occurrence only after checking the account.
-- Trading totals include positions closed during the period. With a current stock or ETF price, daily trading P/L uses the previous saved price across weekends and other gaps. The asset card shows the comparison date for longer gaps. Missing quotes can still leave daily or weekly changes unavailable. Income follows the selected source account.
+- Trading totals include positions closed during the period. With a current stock or ETF price, daily trading P/L uses the previous saved price across weekends and other gaps. The asset card shows the comparison date for longer gaps. Weekly comparisons use the latest saved quote on or before the date seven days ago. Compare accounts identifies missing prices and marks partial account and combined results with an asterisk. A dash means there are no comparable positions. Income follows the selected source account.
 - Screenshot batch edits apply to matching transaction types. Review flagged rows individually before import.
 - On a new device choose **Restore encrypted backup** or **Connect existing vault** if you already have data. Set a local password and follow the recovery or connection steps. Device trust is optional.
 

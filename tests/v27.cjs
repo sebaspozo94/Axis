@@ -90,3 +90,28 @@ assert.equal(marketGap('Crypto').day,null);
 assert.equal(marketGap('Brokerage',prior,monday,[{...trade('partial',monday,'sell','AAA',99),units:2,amount:198,fee:1}]).day,7.32);
 assert.equal(marketGap('Brokerage',prior,monday,[trade('newer','2026-12-20','price','AAA',102)]).day,-7.10);
 console.log('PASS prior stock quotes, trading flows, fees and crypto isolation');
+
+// A stale symbol must not erase another holding's P/L. The saved quote on
+// Dec 11 precedes the weekly cutoff. Dec 18 cannot be used for that cutoff.
+const mixed=book([broker,broker2],[
+ trade('a0','2026-11-02','buy','AAA',80),trade('b0','2026-11-02','buy','BBB',80),
+ trade('c0','2026-11-02','buy','CCC',80,'c'),
+ trade('a1','2026-12-11','price','AAA',95),trade('a2',prior,'price','AAA',100),
+ trade('a3',monday,'price','AAA',101),trade('b1',prior,'price','BBB',85),
+ trade('c1',monday,'price','CCC',85,'c'),
+ t('income',monday,'income','b',10,'Dividends')
+]);
+const partial=T.trading27(mixed,{},monday);
+assert.equal(partial.day,10);
+assert.equal(partial.week,60);
+const br=partial.rows.find(r=>r.a.id==='b'),other=partial.rows.find(r=>r.a.id==='c');
+assert.equal(br.daily.included,1);
+assert.equal(br.daily.count,2);
+assert.deepEqual(br.daily.missingCurrent,['BBB']);
+assert.equal(br.weekly.gain,60);
+assert.deepEqual(br.weekly.earlier,['2026-12-11']);
+assert.equal(other.daily.gain,null);
+assert.deepEqual(other.daily.missingOpening,['CCC']);
+const even=book([broker],[trade('x1',prior,'buy','AAA',90),trade('x2',monday,'price','AAA',90),trade('y1',prior,'buy','BBB',20)]);
+assert.equal(T.trading27(even,{},monday).day,0);
+console.log('PASS partial coverage, previous weekly mark, no future prices, income exclusion and zero gain');
