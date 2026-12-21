@@ -300,20 +300,32 @@ function performanceData(s,days=7,end=iso()){
  const start=dayShift(end,-days),key=days+'|'+end;let cache=perfCache.get(s);if(!cache){cache={short:new Map(),long:null};perfCache.set(s,cache);}if(days<=90&&cache.short.has(key)){const result=cache.short.get(key);cache.short.delete(key);cache.short.set(key,result);return result;}if(days>90&&cache.long?.key===key)return cache.long.result;
  const ordered=axis20Ordered(s),investmentEvents=ordered.filter(t=>trade(t.type)),dates=Array.from({length:days+1},(_,i)=>dayShift(start,i)),rows=new Map(),quotes=new Map(),lastDates=new Map(),flows=new Map(),distributions=new Map(),accounts=new Map(s.accounts.map(a=>[a.id,a])),investIds=new Set(s.accounts.filter(a=>quoteStockTypes.has(a.type)||a.type==='Crypto').map(a=>a.id));
  for(const t of ordered)if(trade(t.type)){investIds.add(t.account);if(t.to)investIds.add(t.to)}
+ // A stock's latest saved price marks the opening position across market closures.
+ // A trade alone can stand in for a quote only back to the previous weekday.
+ const stockMarks=new Set();
+ let priorWeekday=start;
+ if(days===1)while([0,6].includes(new Date(priorWeekday).getUTCDay()))priorWeekday=dayShift(priorWeekday,-1);
  const pairBuys=new Map(ordered.filter(t=>t.type==='buy'&&t.id.endsWith('-trade')).map(t=>[t.id.slice(0,-6),t]));
  const add=(map,k,v)=>map.set(k,(map.get(k)||0)+v),get=(a,sym)=>{let k=posKey(a,sym);if(!rows.has(k))rows.set(k,{key:k,account:a,symbol:sym,values:Array(days+1).fill(0),marketValues:Array(days+1).fill(0),basisValues:Array(days+1).fill(0),income:0,opening:0,closing:0,stale:false,observedDays:0,missingDays:0});return rows.get(k)};
  let cursor=0;const consume=(t,inside)=>{
   if(trade(t.type)){
    if(t.type==='asset_transfer'){if(inside){let v=t.units*(quotes.get(t.symbol)||0);add(flows,posKey(t.account,t.symbol),v);add(flows,posKey(t.to,t.symbol),-v);get(t.account,t.symbol);get(t.to,t.symbol)}return}
    if(t.type==='buy'||t.type==='sell'){if(inside){get(t.account,t.symbol);add(flows,posKey(t.account,t.symbol),t.type==='buy'?-t.amount-t.fee:t.amount-t.fee)}}
-   if(t.price>0){quotes.set(t.symbol,t.price);let m=/Quote time UTC: (\d{4}-\d{2}-\d{2})/.exec(t.note||'');lastDates.set(t.symbol,isDailyQuote(t)?t.date:m?m[1]:t.date)}return;
+   if(t.price>0){if(days===1&&!inside){
+     if(t.type==='price')stockMarks.add(t.symbol);else stockMarks.delete(t.symbol);
+    }
+    quotes.set(t.symbol,t.price);let m=/Quote time UTC: (\d{4}-\d{2}-\d{2})/.exec(t.note||'');lastDates.set(t.symbol,isDailyQuote(t)?t.date:m?m[1]:t.date)}return;
   }
   if(inside&&investIds.has(t.account)&&t.type==='income'&&['Dividends','Rewards','Investment Rewards','Interest'].includes(catName(s,t))){let sym=null,n=t.note||'',m=/^IBKR paid cash dividend \| ([A-Z0-9.\-]+)$/.exec(n)||/\bDIV:([A-Z0-9.\-]+)\(/.exec(n);if(m)sym=m[1];else if(t.id.endsWith('-receipt')){let b=pairBuys.get(t.id.slice(0,-8));if(b&&b.account===t.account&&b.date===t.date&&Math.abs(b.amount+b.fee-t.amount)<.011)sym=b.symbol}let r=get(t.account,sym||'(Unallocated income)');add(distributions,r.key,t.amount);}
  };
  for(let i=0;i<dates.length;i++){
   let d=dates[i];while(cursor<ordered.length&&ordered[cursor].date<=d){let t=ordered[cursor++];consume(t,t.date>start)}
   let l=ledger(s,d,investmentEvents),hold=new Map(l.holdings.map(h=>[posKey(h.account,h.symbol),h]));
-  for(const h of l.holdings){let r=get(h.account,h.symbol);if(lastDates.get(h.symbol)===d)r.observedDays++;else r.missingDays++;if(i===0){r.opening=h.value;r.openingQuote=lastDates.get(h.symbol)||'';r.openingStale=!lastDates.get(h.symbol)||lastDates.get(h.symbol)<d;}if(i===days)r.closing=h.value;}
+  for(const h of l.holdings){let r=get(h.account,h.symbol);if(lastDates.get(h.symbol)===d)r.observedDays++;else r.missingDays++;if(i===0){r.opening=h.value;r.openingQuote=lastDates.get(h.symbol)||'';
+   const priorStock=days===1&&quoteStockTypes.has(accounts.get(h.account)?.type)&&
+    (stockMarks.has(h.symbol)||r.openingQuote>=priorWeekday);
+   r.openingStale=!r.openingQuote||(r.openingQuote<d&&!priorStock);
+  }if(i===days)r.closing=h.value;}
   for(const r of rows.values()){let h=hold.get(r.key);r.marketValues[i]=h?.value||0;r.basisValues[i]=h?.basis||0;r.values[i]=money((h?.value||0)-r.opening+(flows.get(r.key)||0)+(distributions.get(r.key)||0));if(i===days){r.income=money(distributions.get(r.key)||0);r.stale=!!h&&(!lastDates.get(r.symbol)||lastDates.get(r.symbol)<d);r.lastPrice=lastDates.get(r.symbol)||'';}}
  }
  const result={dates,rows:[...rows.values()].filter(r=>r.opening||r.closing||r.marketValues.some(v=>v!==0)||r.values.some(v=>v!==0)||r.income),start,end};if(days<=90){cache.short.set(key,result);while(cache.short.size>4)cache.short.delete(cache.short.keys().next().value);}else cache.long={key,result};return result;
@@ -450,7 +462,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V31.1';
+const AXIS_RELEASE='V31.2';
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
 const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
@@ -3070,7 +3082,7 @@ function axis80AssetCardsCompute(s,accounts,items,end){const ids=new Set(scope29
  for(const a of accounts){const q=accountInvestmentSummary(s,a,l);for(const h of [...q.holdings,...q.closed])if(symbols.has(h.symbol))add(realized,h.symbol,h.realized||0);}
  for(const y of p)if(ids.has(y.account)&&symbols.has(y.symbol)){const rs=daily.get(y.symbol)||[];rs.push(y);daily.set(y.symbol,rs);}
  for(const t of axis20Ordered(s)){if(t.date>end)break;if(symbols.has(t.symbol)&&['buy','sell','price'].includes(t.type)&&t.price>0){if(!prices.has(t.symbol))prices.set(t.symbol,new Map());prices.get(t.symbol).set(t.date,{date:t.date,observed:axis13Observation(t),price:t.price});}if(symbols.has(t.symbol)){if(t.type==='buy'&&ids.has(t.account))add(purchases18,t.symbol,t.amount+(t.fee||0));if(t.type==='asset_transfer'&&ids.has(t.account)!==ids.has(t.to))transferred18.add(t.symbol)}if(t.type!=='income')continue;const e=v102Effective(s,t,ctx);if(!e||!ids.has(e.earningsSourceAccount))continue;const explicit=String(t.earningsSourceAsset||'').toUpperCase(),m=/^IBKR paid cash dividend \| ([A-Z0-9.\-]+)$/.exec(t.note||'')||/\bDIV:([A-Z0-9.\-]+)\(/.exec(t.note||''),sym=explicit||String(m?.[1]||'').toUpperCase();if(symbols.has(explicit))add(earnings,explicit,t.amount);if(t.date>=end.slice(0,4)+'-01-01'&&symbols.has(sym)&&['dividend','staking','lending','interest'].includes(e.earningsKind)){const x=income.get(sym)||{};x[e.earningsKind]=money((x[e.earningsKind]||0)+t.amount);income.set(sym,x);}}
- return items.map(x=>{if(x.symbol==='Cash')return {...x,isCash:true,end};const list=[...(prices.get(x.symbol)?.values()||[])],last=list.at(-1),rs=daily.get(x.symbol)||[],age=last?Math.round((Date.parse(end)-Date.parse(last.observed))/86400000):null,cost=basis.get(x.symbol)??x.basis??0,real=money(realized.get(x.symbol)||0),unreal=money(x.value-cost),earned=money(earnings.get(x.symbol)||0);return {...x,end,basis:cost,lifetimeRate:!transferred18.has(x.symbol)&&purchases18.get(x.symbol)>0?100*money(real+unreal+earned)/purchases18.get(x.symbol):null,realized:real,unrealized:unreal,earnings:earned,total:money(real+unreal+earned),price:last?.price,age,quote:last?.observed,previousQuote:rs.find(y=>y.openingStale)?.openingQuote,day:rs.length&&last&&age===0&&!rs.some(y=>y.stale||y.openingStale)?money(rs.reduce((n,y)=>n+(y.values.at(-1)||0)-y.income,0)):null,carried:age>0||rs.some(y=>y.stale||y.openingStale),spark:list.filter(q=>q.observed>=dayShift(end,-30)).filter((q,i,v)=>i===v.length-1||q.observed!==v[i+1].observed),income:income.get(x.symbol)||{}};});}
+ return items.map(x=>{if(x.symbol==='Cash')return {...x,isCash:true,end};const list=[...(prices.get(x.symbol)?.values()||[])],last=list.at(-1),rs=daily.get(x.symbol)||[],age=last?Math.round((Date.parse(end)-Date.parse(last.observed))/86400000):null,cost=basis.get(x.symbol)??x.basis??0,real=money(realized.get(x.symbol)||0),unreal=money(x.value-cost),earned=money(earnings.get(x.symbol)||0);return {...x,end,basis:cost,lifetimeRate:!transferred18.has(x.symbol)&&purchases18.get(x.symbol)>0?100*money(real+unreal+earned)/purchases18.get(x.symbol):null,realized:real,unrealized:unreal,earnings:earned,total:money(real+unreal+earned),price:last?.price,age,quote:last?.observed,previousQuote:rs.find(y=>y.openingQuote)?.openingQuote,day:rs.length&&last&&age===0&&!rs.some(y=>y.stale||y.openingStale)?money(rs.reduce((n,y)=>n+(y.values.at(-1)||0)-y.income,0)):null,carried:age>0||rs.some(y=>y.stale||y.openingStale),spark:list.filter(q=>q.observed>=dayShift(end,-30)).filter((q,i,v)=>i===v.length-1||q.observed!==v[i+1].observed),income:income.get(x.symbol)||{}};});}
 class Axis79Carousel extends Axis32Carousel{
  render(){const {region='Asset carousel',unit='asset',renderCard}=this.props;return this.deck(region,unit,renderCard)}
 }
@@ -4116,6 +4128,7 @@ function slide181(x,app,account,historical,index,count){
  $('div',{className:'axis32-current big181'},$('span',null,historical?'Value at '+x.end:'Current value'),$('strong',null,usd(x.value))),
  !x.isCash&&[x.spark.length>1?chart181([{label:'Unit price',dates:x.spark.map(p=>p.observed),values:x.spark.map(p=>p.price)}],x.symbol+' recorded unit price trend'):sub('More recorded prices are needed for a trend.'),
  pair('Daily trading P/L',amt181(x.day,true),color181(x.day)),
+ x.day!=null&&x.previousQuote&&x.previousQuote<dayShift(x.end,-1)&&sub('Compared with '+x.previousQuote),
  x.carried&&sub('Daily comparison unavailable · Latest price '+(x.quote||'unknown')+(x.previousQuote?' · Previous price '+x.previousQuote:'')),
  x.carried&&x.spark.length>1&&pair('Unit price change since '+x.spark.at(-2).observed,v6Sign(x.spark.at(-1).price-x.spark.at(-2).price)),
  pair($('span',{'aria-label':'Daily P/L as percentage of asset value'},'Daily gain / current value'),pctDay==null?'—':(pctDay>=0?'+':'')+pctDay.toFixed(2)+'%'+star,color181(pctDay)),
@@ -4309,7 +4322,8 @@ function budgetDashboard182(app){
  const bar=(r,main=false)=>{
   const used=ratio(r),high=r.spent>r.limit,color=high?'var(--danger)':used>=.9?'var(--warning)':'var(--accent)';
   return $('div',{key:r.category,className:main?'meter191 overall191':'meter191'},
-   !main&&$('div',{className:'labels191'},$('span',null,r.category),$('b',{className:high?'negative':''},high?usd(money(r.spent-r.limit))+' over':usd(r.spent)+' / '+usd(r.limit))),
+   !main&&$('div',{className:'labels191'},$('span',null,r.category),$('b',{style:{color:used>=.9?color:undefined}},usd(r.spent)+' / '+usd(r.limit),
+    high&&$('small',{className:'over312'},usd(money(r.spent-r.limit))+' over'))),
    $('div',{className:'rail191',role:'img','aria-label':r.category+' · '+usd(r.spent)+' spent of '+usd(r.limit)},$('i',{style:{width:Math.min(100,Math.max(0,used*100))+'%',background:color}})));
  };
  const name=fmt181(today,{month:'long'}),caption=limited?usd(amount)+' of '+usd(b.limit):usd(amount)+' net spending';

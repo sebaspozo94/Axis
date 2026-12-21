@@ -41,6 +41,11 @@ async function smoke(engine,name,viewport){
  assert.equal(await summary18.locator('article').count(),4);await shot('home-layout');await btn('Restore default layout').click();await editLayout.click();
  const monthly191=page.getByRole('region',{name:'Monthly budget'});
  assert.equal(await monthly191.locator('.meter191:visible').count(),4);
+ for(const label of await monthly191.locator('.labels191:visible').all()){
+  const amount=label.locator('b');
+  assert.match(await amount.innerText(),/\$[\d,.]+ \/ \$[\d,.]+/);
+  assert(await label.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ }
  await monthly191.getByText('Spending trend',{exact:true}).click();
  await monthly191.getByRole('img',{name:/Cumulative spending/}).waitFor();
  await monthly191.getByText('Spending trend',{exact:true}).click();
