@@ -447,6 +447,16 @@ async function smoke(engine,name,viewport){
   await earn183.locator('input[name=amount]').fill('2.50');
   await earn183.getByRole('button',{name:/Save earnings/}).click();await earn183.waitFor({state:'hidden',timeout:7000});
   assert.deepEqual(await page.evaluate(()=>{const s=window.FolioVault.data,T=window.FolioLedgerTest,rows=s.transactions.filter(t=>t.linkedEventId),l=T.ledger(s),before=T.ledger({...s,transactions:s.transactions.filter(t=>!t.linkedEventId)});return [rows.length,rows.filter(t=>t.type==='income').length,l.cash.cash-before.cash.cash,l.balances.p-before.balances.p]}),[3,1,0,2.5]);
+  await nav('Investments');await btn('Portfolio',page.getByRole('group',{name:'Investment section'})).click();
+  const view33=page.getByRole('group',{name:'Portfolio view'});
+  await btn('Market',view33).click();assert.equal(await page.getByLabel('USDC Lending summary',{exact:true}).count(),0);
+  await btn('Yield',view33).click();await text('Earnings YTD · est.');await view33.scrollIntoViewIfNeeded();await shot('yield33');
+  await btn('All',view33).click();await page.getByText('Combined growth · YTD',{exact:true}).click();await text('Market gain after fees');
+  const cards33=page.getByRole('region',{name:'Portfolio asset summary carousel'});
+  await cards33.scrollIntoViewIfNeeded();await shot('all33');
+  await btn('Next asset',cards33).click();await cards33.getByLabel('USDC Lending summary',{exact:true}).waitFor();
+  await btn('Previous asset',cards33).click();await cards33.getByLabel('Cash summary',{exact:true}).waitFor();
+  await btn('Market',view33).click();
   await nav('Dashboard');assert.equal(await page.getByText('Earnings breakdown',{exact:true}).count(),0);
   await nav('Accounts');await page.getByRole('searchbox',{name:'Find account'}).fill('Coinbase Lending');await page.getByRole('button',{name:/Coinbase/}).first().click();
   const top295=page.locator('[aria-label="Combined investment balance"]');
@@ -458,7 +468,7 @@ async function smoke(engine,name,viewport){
   const arrow295=deck295.getByRole('button',{name:'Next component'});
   await arrow295.click();await text('2 / 3 · Crypto');
   await arrow295.click();await text('3 / 3 · Cash');
-  await btn('Merge Coinbase cash').click();await text('Merged into Coinbase');await arrow295.click();await text('1 / 3 · USDC Lending');
+  await deck295.getByText('Cash reconciliation',{exact:true}).click();await btn('Merge Coinbase cash').click();await text('Merged into Coinbase');await arrow295.click();await text('1 / 3 · USDC Lending');
   await btn('Withdraw').click();await lt.waitFor();
   assert.equal(await lt.locator('select[name=account]').inputValue(),'view:coinbase-lending:p');
   assert.equal(await lt.locator('select[name=to]').inputValue(),'cash');
