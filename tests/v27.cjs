@@ -115,3 +115,27 @@ assert.deepEqual(other.daily.missingOpening,['CCC']);
 const even=book([broker],[trade('x1',prior,'buy','AAA',90),trade('x2',monday,'price','AAA',90),trade('y1',prior,'buy','BBB',20)]);
 assert.equal(T.trading27(even,{},monday).day,0);
 console.log('PASS partial coverage, previous weekly mark, no future prices, income exclusion and zero gain');
+
+// Inclusive five-day limits for the previous session and the weekly cutoff.
+function gap32(date){
+ const s=book([broker],[trade('b','2026-10-01','buy','AAA',90),trade('q',date,'price','AAA',100),trade('p',monday,'price','AAA',110)]);
+ return T.trading27(s,{},monday)
+}
+assert.equal(gap32('2026-12-16').day,100);
+assert.equal(gap32('2026-12-15').day,null);
+assert.equal(gap32('2026-12-09').week,100);
+assert.equal(gap32('2026-12-08').week,null);
+const old32=gap32('2026-11-02');
+assert.equal(old32.day,null);
+assert.equal(old32.week,null);
+assert.equal(old32.rows[0].daily.quotes[0].opening,'2026-11-02');
+const health32=book([broker,bank],[t('one','2026-09-01','income','bank',500,'Salary'),t('two','2026-11-01','income','bank',900,'Salary'),t('three','2026-11-14','expense','bank',400,'Housing'),t('earn','2026-11-15','income','b',100,'Dividends')]);
+const trend32=T.indicators32(health32,T.axis121HealthSummary(health32,{},monday),400);
+assert.equal(trend32.length,3);
+assert.equal(trend32.at(-1).available,3000);
+assert.equal(trend32.at(-1).coverage,7.5);
+assert.equal(trend32.at(-1).investment,25);
+assert.equal(trend32.at(-1).fixed,null);
+assert.equal(trend32[1].savings,null);
+assert.equal(T.spendingIssue32({eligible:1,obligations:0},{reserve:null}),'Set emergency reserve');
+console.log('PASS comparison cutoffs, stale quotes, household trends and spending prompts');
