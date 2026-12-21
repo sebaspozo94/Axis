@@ -99,3 +99,19 @@ assert.equal(T.ledger(funded,date).cash.p,0);
 assert.equal(T.axis13Report(funded,{},'p','month',date,true).profit,-1);
 assert.equal(T.growth33(funded,[s.accounts[0]],T.groups29(funded),date).total,14);
 console.log('PASS brokerage cash withdrawals, purchase funding and fees');
+
+for(const data of [s,{...s,accounts:s.accounts.slice(0,1)}]){
+ const cash=data.accounts.length===1?'p':'cash', start=T.ledger(data);
+ const fields={source:v.id,date,amount:'2.54',purchaseDate:date};
+ for(const [method,targetAsset,delta] of [['cash','',2.54],['direct','MORPHO',0],['reinvest','MORPHO',.54],['reinvest',symbol,0],['reinvest',':other',.54]]){
+  const result=T.reward332(data,{...fields,method,targetAsset,ticker:'eth',units:2,unitPrice:1.27,buyUnits:2,buyPrice:1,rewardSource:method==='direct'?'morpho':'claim'},'earnings:test332');
+  const l=T.ledger(result.next),income=result.records.filter(t=>t.type==='income');
+  assert.equal(income.length,1);assert.equal(income[0].amount,2.54);
+  assert.equal(income[0].earningsSourceAccount,v.id);
+  assert.equal(Math.round((l.cash[cash]-start.cash[cash])*100),Math.round(delta*100));
+  if(targetAsset)assert.equal(result.records.find(t=>t.type==='buy').symbol,targetAsset===':other'?'ETH':targetAsset);
+  if(targetAsset!==symbol)assert.equal(l.holdings.find(h=>h.symbol===symbol).shares,start.holdings.find(h=>h.symbol===symbol).shares);
+ }
+ assert.throws(()=>T.reward332(data,{...fields,method:'reinvest',targetAsset:'BTC',buyUnits:1,buyPrice:3},'over'),/exceeds/);
+}
+console.log('PASS lending receipt, MORPHO, retained cash, new tokens and vault reinvestment');

@@ -443,7 +443,24 @@ async function smoke(engine,name,viewport){
 
   await btn('Add earnings').click();
   const earn183=page.getByRole('dialog',{name:'Register earnings'});
-  await btn('Lending',earn183).click();await btn('Reinvest in lending',earn183).click();
+  await btn('Lending',earn183).click();
+  assert.equal(await earn183.locator('select[name=destination]').count(),0);
+  assert.equal(await earn183.locator('select[name=source] option:checked').innerText(),'Coinbase');
+  await earn183.locator('select[name=rewardSource]').selectOption('morpho');
+  await btn('In kind',earn183).click();
+  const dest332=earn183.locator('select[name=targetAsset]');
+  assert.equal(await dest332.inputValue(),'MORPHO');
+  await earn183.locator('input[name=units]').fill('2');
+  await earn183.locator('input[name=unitPrice]').fill('1.27');
+  await earn183.getByText('$2.54',{exact:true}).waitFor();
+  await earn183.locator('select[name=rewardSource]').selectOption('claim');
+  await btn('Reinvest',earn183).click();
+  assert.equal(await btn('Reinvest',earn183).getAttribute('aria-pressed'),'true');
+  await dest332.selectOption('MORPHO');
+  await earn183.locator('input[name=buyUnits]').fill('2');
+  await dest332.selectOption({label:'USDC Lending'});
+  assert.equal(await earn183.locator('input[name=buyUnits]').count(),0);
+  assert(await earn183.evaluate(el=>el.querySelector('.axis101-save').getBoundingClientRect().top>=el.querySelector('input[name=date]').getBoundingClientRect().bottom));
   await earn183.locator('input[name=amount]').fill('2.50');
   await earn183.getByRole('button',{name:/Save earnings/}).click();await earn183.waitFor({state:'hidden',timeout:7000});
   assert.deepEqual(await page.evaluate(()=>{const s=window.FolioVault.data,T=window.FolioLedgerTest,rows=s.transactions.filter(t=>t.linkedEventId),l=T.ledger(s),before=T.ledger({...s,transactions:s.transactions.filter(t=>!t.linkedEventId)});return [rows.length,rows.filter(t=>t.type==='income').length,l.cash.cash-before.cash.cash,l.balances.p-before.balances.p]}),[3,1,0,2.5]);

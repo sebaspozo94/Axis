@@ -1,4 +1,4 @@
-# AXIS V33.1
+# AXIS V33.2
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -21,6 +21,8 @@ The monthly budget compares usage with elapsed calendar days. The vertical marke
 - Existing vaults need no reimport. The release preserves posting IDs and the manual and 6 PM Chicago sync schedule.
 
 ## Coinbase
+
+In Register earnings → Lending, choose the reward source separately from the receiving method. Cash settles automatically at the selected brokerage. In kind records tokens at their receipt value. Reinvest buys an asset with the reward or returns the full amount to USDC Lending. Select Other to enter a new ticker. Purchases leave any unused cash in the brokerage. The reward counts once as lending income and later price changes belong to the acquired asset.
 
 New Activity lists Coinbase once. Income, expenses and bank transfers use settlement cash. Buys, sells and asset transfers use the trading account. Choose USDC Lending for lending transfers. Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through Crypto and Cash, plus USDC Lending when present. In Investments → Portfolio, Market shows traded positions with weights based on their market value. Yield shows USDC lending with net deposits, estimated monthly, YTD and lifetime earnings, recorded rewards, historical APY when available and a cumulative earnings chart. All includes positive brokerage cash and lending. Expand Combined growth for a YTD breakdown. Performance includes brokerage cash and treats lending deposits and withdrawals as transfers. Market risk and allocation targets exclude lending. Income retains recorded lending rewards.
 
