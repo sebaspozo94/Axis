@@ -160,7 +160,28 @@ async function smoke(engine,name,viewport){
   const ranges=netWorth.getByRole('group',{name:'Net worth chart range'});
   assert(await ranges.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
  }
- await btn('YTD',netWorth).click();await netWorth.getByLabel(/YTD net worth growth/).waitFor();await btn('30D',netWorth).click();await page.evaluate(()=>window.scrollTo(0,0));await shot('dashboard');await page.evaluate(()=>localStorage.setItem('folio-chart-format-v1','pie'));await btn('Distribution').click();const assets=page.getByRole('region',{name:'Assets distribution carousel'}),liabilities=page.getByRole('region',{name:'Liabilities distribution carousel'});await assets.waitFor();await liabilities.waitFor();
+ await btn('YTD',netWorth).click();await netWorth.getByLabel(/YTD net worth growth/).waitFor();await btn('30D',netWorth).click();await page.evaluate(()=>window.scrollTo(0,0));
+ const chartSlider=netWorth.getByRole('slider',{name:'Inspect chart date'});
+ await chartSlider.press('Home');
+ const firstPoint=await chartSlider.getAttribute('aria-valuetext');
+ assert(firstPoint.includes('$'));
+ await chartSlider.press('End');
+ assert.notEqual(await chartSlider.getAttribute('aria-valuetext'),firstPoint);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await shot('dashboard');
+ const owner=page.getByLabel('Household owner',{exact:true});
+ await owner.waitFor();
+ assert(await owner.evaluate(el=>el.closest('header').scrollWidth<=el.closest('header').clientWidth+2));
+ const currentTheme=await page.evaluate(()=>document.documentElement.dataset.theme);
+ await page.evaluate(()=>document.documentElement.dataset.theme='dark');
+ await shot('dashboard-dark');
+ await page.evaluate(t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme},currentTheme);
+ if(name==='webkit-mobile'){
+  await verifyNav(320,640,true);
+  await shot('dashboard-small');
+  await verifyNav(390,844,true);
+ }
+ await page.evaluate(()=>localStorage.setItem('folio-chart-format-v1','pie'));await btn('Distribution').click();const assets=page.getByRole('region',{name:'Assets distribution carousel'}),liabilities=page.getByRole('region',{name:'Liabilities distribution carousel'});await assets.waitFor();await liabilities.waitFor();
  const balanceTrack=assets.locator('.axis32-track');
  assert(await balanceTrack.evaluate(t=>new Set([...t.children].map(c=>c.offsetHeight)).size===1));
  await swipe22(balanceTrack,-100);await assets.getByText(/^2 \/ /).waitFor();
@@ -205,7 +226,18 @@ async function smoke(engine,name,viewport){
  assert.equal(await page.locator('.axis32-legend-row').count(),5);
  const legendText=await page.locator('.axis32-legend').innerText();
  assert.equal(legendText.includes('$'),false);
- const treemap=page.getByRole('group',{name:'Holdings treemap'}),legend=page.getByRole('group',{name:'Compact holdings legend'}),vti=treemap.getByRole('button',{name:/^Select VTI /}),vtiLegend=legend.getByRole('button',{name:/^Select asset VTI /});await vti.click();assert.equal(await vtiLegend.getAttribute('aria-pressed'),'true');await vtiLegend.click();assert.equal(await vti.getAttribute('aria-pressed'),'false');await legend.getByRole('button',{name:/^Select asset SPMO /}).click();assert.equal(await treemap.getByRole('button',{name:/^Select SPMO /}).getAttribute('aria-pressed'),'true');await page.getByRole('button',{name:'View investment assets ›',exact:true}).click();await page.getByRole('button',{name:'Go back',exact:true}).click();await treemap.waitFor();assert.equal(await legend.getByRole('button',{name:/^Select asset SPMO /}).getAttribute('aria-pressed'),'true');
+ const treemap=page.getByRole('group',{name:'Holdings treemap'}),legend=page.getByRole('group',{name:'Compact holdings legend'}),vti=treemap.getByRole('button',{name:/^Select VTI /}),vtiLegend=legend.getByRole('button',{name:/^Select asset VTI /});await vti.click();
+ assert(await treemap.evaluate(el=>[...el.querySelectorAll('button')].every(b=>getComputedStyle(b).opacity==='1')),'Retain readable neighboring tile labels');
+ assert(await treemap.evaluate(el=>[...el.querySelectorAll('button')].every(b=>{
+  const label=b.querySelector('.v91-tile-label b');if(!label)return true;
+  const lum=color=>color.match(/[0-9]+/g).slice(0,3).reduce((sum,x,i)=>{
+   const c=Number(x)/255;
+   return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+  },0);
+  const a=lum(getComputedStyle(b).backgroundColor),z=lum(getComputedStyle(label).color);
+  return (Math.max(a,z)+.05)/(Math.min(a,z)+.05)>=4.5;
+ })),'Holdings labels need sufficient contrast');
+ assert.equal(await vtiLegend.getAttribute('aria-pressed'),'true');await vtiLegend.click();assert.equal(await vti.getAttribute('aria-pressed'),'false');await legend.getByRole('button',{name:/^Select asset SPMO /}).click();assert.equal(await treemap.getByRole('button',{name:/^Select SPMO /}).getAttribute('aria-pressed'),'true');await page.getByRole('button',{name:'View investment assets ›',exact:true}).click();await page.getByRole('button',{name:'Go back',exact:true}).click();await treemap.waitFor();assert.equal(await legend.getByRole('button',{name:/^Select asset SPMO /}).getAttribute('aria-pressed'),'true');
  await btn('Performance',page.getByRole('group',{name:'Account investment section'})).click();
  const carousel=page.getByRole('region',{name:'Asset performance carousel'});
  await carousel.waitFor();
