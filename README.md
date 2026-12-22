@@ -1,4 +1,4 @@
-# AXIS V40.0
+# AXIS V41.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -12,7 +12,7 @@ Use Account features when adding an account or editing its identity. Apply a pre
 
 ## Independent lending products
 
-From account details, add a lending product, then open Investments → Portfolio → Yield. On-demand products contribute to potential liquidity. Locked or unknown products stay outside that estimate. Lend and Withdraw use the account’s cash. Balance products are marked by total USD value. Share and token products use quantities and a USD unit price. Rates and advertised APYs are independent. Use Product details → Edit product to update withdrawal access, provider, advertised rate and default reward method. The underlying asset and valuation method stay fixed to preserve historical units. Updates record observations and never initiate transactions outside AXIS.
+From account details, add a lending product, then open Investments → Holdings → Lending. On-demand products contribute to potential liquidity. Locked or unknown products stay outside that estimate. Lend and Withdraw use the account’s cash. Balance products are marked by total USD value. Share and token products use quantities and a USD unit price. Rates and advertised APYs are independent. Use Product details → Edit product to update withdrawal access, provider, advertised rate and default reward method. The underlying asset and valuation method stay fixed to preserve historical units. Updates record observations and never initiate transactions outside AXIS.
 
 Record separately paid rewards as cash, reinvestment into the same product or, for accounts with market holdings, receipt or reinvestment in another asset. Do not enter changes already reflected in a valuation as separate rewards. Product growth includes value changes and recorded rewards. Cash left over from partial reinvestment remains with the account. Use encrypted backups for complete recovery and full-history JSON for portable product records. The legacy Coinbase workflow remains available.
 
@@ -21,7 +21,9 @@ Use **Import…** in the New activity header for screenshots, PDFs and CSVs. Por
 
 ## Finding your way
 
-In Investments, open Portfolio to see holdings and compare accounts. Performance has Growth and Income with shared filters. Select a month or day to see its income total and receipts together. Strategy has Risk & targets and Rebalance. Existing saved views continue to work.
+Investments opens on Overview. Select Net growth or Trading only in Account performance. Switch between dollars and percentages and use Compare periods for two simultaneous windows. Net growth includes earnings, market gains and lending after fees. Trading only excludes lending, separately recorded income and account fees. The Overview chart always tracks net growth. Accounts and Overview remember a shared window of 1, 7, 30, 90 or 365 days, YTD or all history. The Dashboard stays independent. A dash indicates insufficient data. Short-window trading comparisons show how many positions are priced when incomplete.
+
+Holdings separates market positions, lending and cash. Select All holdings for the combined view. Income groups receipts by source, account, destination and asset. Expand Market performance & history on Overview for calendar periods and market-only analysis. Strategy includes allocation targets, rebalancing, exposure, overlap, asset groups and hypothetical declines. Changes to report controls leave the ledger untouched.
 
 Planning starts with the Financial briefing. Spending & budget contains Budget and Cash flow. Financial security contains Financial health and the checklist. Goals & projections contains savings goals and reports. The dashboard budget always covers the household. Dashboard runway uses average net expenses. Financial health also shows coverage based on essentials when classifications are complete. The forecast history combines cash postings from both parts of Coinbase. Potential liquidity excludes archived and closed lending.
 
@@ -35,7 +37,7 @@ Budget percentages show extra precision around 90% and 100%. Unit price changes 
 
 ## Consistency across screens
 
-Planning and Investment Risk use positive market positions by ticker. The 40% alert names the largest ticker. Valuation coverage uses the observation date, with lending rates reviewed in Yield. Editing a reinvested reward retains the linked event and the original estimated share status when unchanged.
+Planning and Investment Risk use positive market positions by ticker. The 40% alert names the largest ticker. Valuation coverage uses the observation date, with lending rates reviewed under Lending. Editing a reinvested reward retains the linked event and the original estimated share status when unchanged.
 
 Financial Health and forecasts include active, eligible Coinbase cash once. A restriction on the brokerage or its settlement record excludes that cash. Check Cash availability for planning under Edit account identity. Lending and market holdings are excluded from spending capacity.
 
