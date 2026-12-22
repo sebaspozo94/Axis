@@ -83,7 +83,7 @@ V29.3 groups Coinbase for reporting via groups29, totals29 and scope29. Keep set
 
 ## Investment navigation and eligibility
 
-Keep persisted investment route keys compatible. V41 uses section41 for Overview, Holdings, Income and Strategy. Preserve V35 deep links and selection across sections. Use result41 for net growth, trading comparisons and account detail periods. Keep Dashboard preferences independent. Calendar analysis and Income share calendar filters. Verify estimated and partial observations and weighted returns with synthetic cash flows. The four lending choices map to the existing linked records, including estimated vault shares. Exclude inactive lending from potential liquidity and preserve historical balances. Test parent and settlement expenses together in forecastHistory35, including scoped forecasts.
+Keep persisted investment route keys compatible. V41 uses section41 for Overview, Holdings, Income and Strategy. Preserve V35 deep links and selection across sections. Use result41 for net growth and trading comparisons. Keep Accounts and its details on YTD and retain separate Investments and Dashboard periods. Check starred carry-forward values, cutoff dates and Price coverage with sparse quotes in both dollar and percentage views. Calendar analysis and Income share calendar filters. Verify estimated and partial observations and weighted returns with synthetic cash flows. The four lending choices map to the existing linked records, including estimated vault shares. Exclude inactive lending from potential liquidity and preserve historical balances. Test parent and settlement expenses together in forecastHistory35, including scoped forecasts.
 
 ## V40 household and product invariants
 

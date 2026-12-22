@@ -1,4 +1,4 @@
-# AXIS V41.0
+# AXIS V41.1
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -21,7 +21,7 @@ Use **Import…** in the New activity header for screenshots, PDFs and CSVs. Por
 
 ## Finding your way
 
-Investments opens on Overview. Select Net growth or Trading only in Account performance. Switch between dollars and percentages and use Compare periods for two simultaneous windows. Net growth includes earnings, market gains and lending after fees. Trading only excludes lending, separately recorded income and account fees. The Overview chart always tracks net growth. Accounts and Overview remember a shared window of 1, 7, 30, 90 or 365 days, YTD or all history. The Dashboard stays independent. A dash indicates insufficient data. Short-window trading comparisons show how many positions are priced when incomplete.
+Investments opens on Overview. Select Net growth or Trading only in Account performance. Switch between dollars and percentages and use Compare periods for two simultaneous windows. Net growth includes earnings, market gains and lending after fees. Trading only excludes lending, separately recorded income and account fees. The Overview chart always tracks net growth. Accounts and account details always show YTD. Investments remembers its own window of 1, 7, 30, 90 or 365 days, YTD or all history. The Dashboard stays independent. An asterisk marks returns that use older recorded prices. Expand Price coverage to see affected assets and dates. Each valuation uses the latest record available by that date. A price change across a gap can span more than the selected period.
 
 Holdings separates market positions, lending and cash. Select All holdings for the combined view. Income groups receipts by source, account, destination and asset. Expand Market performance & history on Overview for calendar periods and market-only analysis. Strategy includes allocation targets, rebalancing, exposure, overlap, asset groups and hypothetical declines. Changes to report controls leave the ledger untouched.
 
@@ -76,7 +76,7 @@ Existing classified vaults group a matching Coinbase Cash account by owner autom
 ## Changes through V27.3
 
 - Dashboard flags cash shortfalls, unresolved payments and stale prices. Check Cash flow for unmatched scheduled expenses due within the last 30 days. Confirm or skip an occurrence only after checking the account.
-- Trading totals include positions closed during the period. With a current stock or ETF price, daily trading P/L uses the previous saved price across weekends and other gaps. The asset card shows the comparison date for longer gaps. Daily comparisons accept a prior stock quote up to five calendar days old. Weekly comparisons accept a saved price on the cutoff seven days ago or up to five days earlier. Price coverage lists exceptions, earlier dates and price tools. Compare accounts identifies missing prices and marks partial account and combined results with an asterisk. A dash means there are no comparable positions. Income follows the selected source account.
+- Trading totals include positions closed during the period. With a current stock or ETF price, daily trading P/L uses the previous saved price across weekends and other gaps. The asset card shows the comparison date for longer gaps. Daily comparisons accept a prior stock quote up to five calendar days old. Weekly comparisons accept a saved price on the cutoff seven days ago or up to five days earlier. Price coverage lists exceptions, earlier dates and price tools. Compare accounts identifies missing prices and marks partial account and combined results with an asterisk. A dash indicates insufficient capital, no comparable observations or a missing valuation needed to calculate the return. Income follows the selected source account.
 - Screenshot batch edits apply to matching transaction types. Review flagged rows individually before import.
 - On a new device choose **Restore encrypted backup** or **Connect existing vault** if you already have data. Set a local password and follow the recovery or connection steps. Device trust is optional.
 
