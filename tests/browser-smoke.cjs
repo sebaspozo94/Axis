@@ -13,6 +13,9 @@ async function smoke(engine,name,viewport){
  await btn('Set up household').click();
  const dialog40=page.getByRole('dialog');
  await dialog40.locator('[name=person]').fill('Alex');
+ assert(await dialog40.locator('[name=partner]').isHidden());
+ await dialog40.locator('[name=mode]').selectOption('shared');assert(await dialog40.locator('[name=partner]').isVisible());
+ await dialog40.locator('[name=mode]').selectOption('individual');
  await shot('household40');await btn('Continue to first account').click();
  await dialog40.locator('[name=name]').fill('Harbor');
  await dialog40.getByText('Account features',{exact:true}).click();
@@ -26,10 +29,15 @@ async function smoke(engine,name,viewport){
  await shot('product40');await btn('Add product').click();await dialog40.waitFor({state:'hidden'});
  await nav('Investments');await btn('Yield').click();await btn('Lend').click();
  await dialog40.locator('[name=amount]').fill('100');
- await btn('Record lend').click();await dialog40.waitFor({state:'hidden'});
+ await btn('Record deposit').click();await dialog40.waitFor({state:'hidden'});
  await btn('Register reward').click();await dialog40.locator('[name=receive]').selectOption('product');
- await dialog40.locator('[name=amount]').fill('3.25');await btn('Record register reward').click();await dialog40.waitFor({state:'hidden'});
+ await dialog40.locator('[name=amount]').fill('3.25');await btn('Save reward').click();await dialog40.waitFor({state:'hidden'});
  await text('$103.25');await shot('yield40');
+ await page.locator('.product40 summary').first().click();await btn('Edit product').click();
+ await dialog40.locator('[name=access]').selectOption('locked');await dialog40.locator('[name=receive]').selectOption('product');
+ await btn('Save product').click();await dialog40.waitFor({state:'hidden'});
+ await btn('Register reward').click();assert.equal(await dialog40.locator('[name=receive]').inputValue(),'product');await btn('Cancel',dialog40).click();
+ assert.equal(await page.evaluate(()=>window.FolioLedgerTest.axis92LendingLiquidity(window.FolioVault.data,{}).value),0);
  assert.equal(await page.evaluate(()=>{const s=window.FolioVault.data;return window.FolioLedgerTest.ledger(s).balances[s.accounts[0].id]}),2503.25);
  await nav('Dashboard');console.log('PASS V40 initial setup, member, preset, deposit and reinvestment');
  await page.evaluate(async()=>{const s=window.FolioDemo();s.demo=false;s.accounts=s.accounts.map(a=>({...a,owner:'Sebastian'}));const date=n=>{let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};s.transactions.push({id:'interest35',date:date(0),type:'income',account:'b',amount:7.25,category:'Interest',note:'Monthly interest'});for(let i=0;i<6;i++)s.transactions.push({id:'history'+i,date:date([120,105,80,60,50,40][i]),type:'expense',account:'a',amount:50,category:'Groceries',note:'Historical sample'});for(let i=0;i<2;i++)s.transactions.push({id:'unusual'+i,date:date(4+i),type:'expense',account:'a',amount:250+i*25,category:'Groceries',note:'Unusual sample '+i});window.FolioLedgerTest.validate(s);await window.FolioVault.save(s);});

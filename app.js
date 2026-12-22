@@ -153,7 +153,7 @@ function activePriceRows(s,until=iso()){const active=new Set(ledger(s,until).hol
 const trade=t=>['buy','sell','price','asset_transfer'].includes(t);
 function deleteTransactionRecords(s,ids){const removed=new Set(ids);if(!removed.size||[...removed].some(id=>!s.transactions.some(t=>t.id===id)))throw Error('Selection changed. Select the records again.');const next={...s,transactions:s.transactions.filter(t=>!removed.has(t.id))};if(s.classificationMetadata){const m=s.classificationMetadata;next.classificationMetadata={...m,records:(m.records||[]).filter(r=>!removed.has(r.transaction_id)).map(r=>removed.has(r.linked_purchase_id)?{...r,linked_purchase_id:'',review_note:((r.review_note||'')+' | Linked transaction deleted.').trim()}:r),...(Array.isArray(m.pending_financial_record_ids)?{pending_financial_record_ids:m.pending_financial_record_ids.filter(id=>!removed.has(id))}:{}),...(Array.isArray(m.accepted_financial_exceptions)?{accepted_financial_exceptions:m.accepted_financial_exceptions.filter(r=>!removed.has(r.transaction_id))}:{})};}delete next.lastImport;validate(next);return next;}
 function balanceCorrectionPreview(s,p){if(!Array.isArray(p.originals)||!p.originals.length||!p.addition||!p.metadata||!Number.isFinite(p.expected_balance)||typeof p.as_of!=='string')throw Error('Invalid balance correction.');const a=s.accounts.find(a=>a.name===p.account),names=new Map(s.accounts.map(a=>[a.id,a.name]));if(!a)throw Error('Correction account not found.');const named=t=>({...t,account:names.get(t.account),...(t.to?{to:names.get(t.to)}:{})}),orig=new Map(p.originals.map(t=>[t.id,t])),current=new Map(s.transactions.map(t=>[t.id,t]));if(orig.size!==p.originals.length||orig.has(p.addition.id)||p.addition.account!==p.account||p.addition.category!=='Reconciliation adjustment'||!['expense','income'].includes(p.addition.type)||p.metadata.transaction_id!==p.addition.id||p.addition.date!==p.as_of||p.originals.some(t=>t.account!==p.account||t.type!=='expense'))throw Error('Invalid correction records.');let remove=[];for(const [id,t] of orig){const existing=current.get(id);if(existing){if(fingerprint(named(existing))!==fingerprint(t))throw Error('Original differs: '+id+'. No changes made.');remove.push(id);}}const existing=current.get(p.addition.id);if(existing&&fingerprint(named(existing))!==fingerprint(p.addition))throw Error('Existing adjustment differs. No changes made.');if(!remove.length&&existing)return {next:s,already:true,count:0,newAccounts:0};let next=remove.length?deleteTransactionRecords(s,remove):s;if(!existing){const result=importPreview({...next,autoRules:false},JSON.stringify([p.addition]),true);if(result.added.length!==1)throw Error('Adjustment was not added. No changes made.');next={...result.next};if(s.autoRules===undefined)delete next.autoRules;else next.autoRules=s.autoRules;if(next.classificationMetadata)next.classificationMetadata={...next.classificationMetadata,records:[...(next.classificationMetadata.records||[]),p.metadata]};}const b=ledger(next,p.as_of).balances[a.id];if(money(b)!==money(p.expected_balance))throw Error('Corrected balance would be '+usd(b)+' instead of '+usd(p.expected_balance)+'. Review newer records before applying. No changes made.');const before=ledger(s),after=ledger(next);for(const k of Object.keys(before.balances))if(k!==a.id&&before.balances[k]!==after.balances[k])throw Error('Other account would change.');if(JSON.stringify(before.holdings)!==JSON.stringify(after.holdings)||before.realized!==after.realized)throw Error('Investment records would change.');validate(next);return {next,already:false,count:remove.length+Number(!existing),newAccounts:0,balanceCorrection:true,message:'Remove '+remove.length+' duplicate records and '+(existing?'retain':'add')+' the documented '+usd(p.addition.amount)+' balance-only adjustment? '+p.account+' balance as of '+p.as_of+': '+usd(ledger(s,p.as_of).balances[a.id])+' → '+usd(b)+'. Other accounts and investments are unchanged. This change may synchronize to your other devices.'};}
-function clearPortfolioData(s){const removed=new Set(s.transactions.filter(t=>trade(t.type)&&(!productSymbol40(t.symbol)&&(!v92Enabled(s)||t.symbol!==lendingSymbol))).map(t=>t.id));let next={...s,transactions:s.transactions.filter(t=>!removed.has(t.id)),holdings:[]};if(s.classificationMetadata){const m=s.classificationMetadata;next.classificationMetadata={...m,records:(m.records||[]).filter(r=>!removed.has(r.transaction_id)),...(Array.isArray(m.pending_financial_record_ids)?{pending_financial_record_ids:m.pending_financial_record_ids.filter(id=>!removed.has(id))}:{})};}delete next.lastImport;validate(next);return next;}
+function clearPortfolioData(s){if(s.transactions.some(t=>t.product40&&t.type==='buy'&&t.symbol!==t.product40))throw Error('Review linked lending rewards before clearing market investments.');const removed=new Set(s.transactions.filter(t=>trade(t.type)&&(!productSymbol40(t.symbol)&&(!v92Enabled(s)||t.symbol!==lendingSymbol))).map(t=>t.id));let next={...s,transactions:s.transactions.filter(t=>!removed.has(t.id)),holdings:[]};if(s.classificationMetadata){const m=s.classificationMetadata;next.classificationMetadata={...m,records:(m.records||[]).filter(r=>!removed.has(r.transaction_id)),...(Array.isArray(m.pending_financial_record_ids)?{pending_financial_record_ids:m.pending_financial_record_ids.filter(id=>!removed.has(id))}:{})};}delete next.lastImport;validate(next);return next;}
 const receiptDate=t=>t.type==='transfer'?(t.destinationDate||t.date):t.date;
 const validPostingDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d&&d<=iso();
 const accountPostingDate=(t,account)=>t.type==='transfer'&&account===t.to?receiptDate(t):t.date;
@@ -456,12 +456,12 @@ const accountGainCache=new WeakMap();
 function accountGainHistory(s,a,period=30,end=iso()){
  let cache=accountGainCache.get(s);if(!cache){cache=new Map();accountGainCache.set(s,cache)}
  const key=JSON.stringify([a.id,period,end]);if(cache.has(key))return cache.get(key);
- const source=a.virtualLending?a.parent:a.id,split=!a.virtualLending&&lendingAccounts(s).some(x=>x.parent===a.id),symbolMatches=sym=>a.virtualLending?sym===lendingSymbol:!split||sym!==lendingSymbol;
+ const source=a.virtualLending?a.parent:a.id,split=!a.virtualLending&&lendingAccounts(s).some(x=>x.parent===a.id),symbolMatches=sym=>a.virtualLending?sym===lendingSymbol:!productSymbol40(sym)&&(!split||sym!==lendingSymbol);
  const events=s.transactions.filter(t=>trade(t.type)&&t.date<=end).slice().sort(chronological),first=events.find(t=>t.type!=='price'&&(t.account===source||t.to===source)&&symbolMatches(t.symbol))?.date;
  const start=period==='all'?(first?dayShift(first,-1):end):dayShift(end,-Number(period)),dates=[],total=[],realized=[],unrealized=[];
  for(let d=start;d<=end;d=dayShift(d,1)){
   const l=ledger(s,d,events),hs=l.holdings.filter(h=>h.account===source&&symbolMatches(h.symbol)),value=money(hs.reduce((v,h)=>v+h.value,0)),basis=hs.reduce((v,h)=>v+h.basis,0);
-  let gain=l.realizedByAccount[source]||0;const lendingGain=l.realizedByPosition[posKey(source,lendingSymbol)]||0;if(a.virtualLending)gain=lendingGain;else if(split)gain-=lendingGain;
+  let gain=l.realizedByAccount[source]||0;const lendingGain=l.realizedByPosition[posKey(source,lendingSymbol)]||0;if(a.virtualLending)gain=lendingGain;else{if(split)gain-=lendingGain;for(const p of a.products40||[])gain-=l.realizedByPosition[posKey(source,p.id)]||0;}
   dates.push(d);realized.push(money(gain));unrealized.push(money(value-basis));total.push(money(value-basis+gain+(a.virtualLending?v102Rewards(s,a.id,d):0)));
  }
  const result={dates,total,realized,unrealized,first:first||null};cache.set(key,result);return result;
@@ -968,7 +968,7 @@ function v81HistoryPanel(app,kind,selected,period,balance,gain,price,custom){
  const description=active==='gain'?'Cumulative trading gains · '+(account?'this account only':'this position only'):active==='price'?'Recorded unit prices only':account?'End-of-day balance · last recorded prices':'Market value in this account';
  return $('section',{className:'card v81-history-panel'},$('h2',null,'History'),$('div',{className:'v81-chart-tabs segmented-control',role:'group','aria-label':'Chart type'},...tabs.map(([k,label])=>button(label,()=>app.setState({[tabKey]:k}),active===k?'selected':'text',{'aria-pressed':active===k}))),$('div',{className:'v81-chart-period segmented-control',role:'group','aria-label':'Chart time range'},...[7,30,90,365,'all'].map(v=>button(v==='all'?'All':v===365?'1Y':v+'D',()=>app.setState(account?{detailPeriod:v,detailGainPeriod:v}:{assetRange:v}),period===v?'selected':'text',{'aria-pressed':period===v}))),$('p',{className:'muted v81-chart-description'},custom?.description||description),$('div',{className:'v81-chart-body',key:active},custom?custom.content:content));
 }
-App.prototype.accountWithHistory=function(){const tree=this.accountOverview(),s=this.state.data,a=displayAccounts(s).find(x=>x.id===this.state.detailAccount);if(!a||(tree.type||tree.tag)!=='div')return tree;const childrenOf=e=>R.Children?R.Children.toArray(e.props.children).filter(Boolean):(e.children||[]).flat(Infinity).filter(Boolean),cs=childrenOf(tree),first=cs[0],inv=new Set(portfolioAccounts(s).map(x=>x.id)),isInv=inv.has(a.id),kids=childrenOf(first),head=kids[0],val=kids[1],rest=kids.slice(2),l=lendingView(s,ledger(s,iso())),growth=v113DashboardReturns(s,[a],l,inv).get(a.id),top=$('section',{className:'card v8-account-top'},head,val,growth!==undefined&&$('div',{className:'v6-pair'},$('div',null,$('small',null,'Net earnings and investment growth'),v111GrowthLabel(growth,v111Pref('period')==='year'?'YTD':'Lifetime','net earnings and investment growth')),isInv&&$('div',null,$('small',null,'Cash'),$('b',null,usd(l.cash[a.id]||0)))),button('View transactions',()=>this.openActivity(a),'secondary'),fold('Account actions & details',...rest)),bal=cs[1],gain=isInv?cs[2]:null,hold=isInv?cs[3]:null,manage=cs[isInv?4:2];return $('div',{className:'stack v8-detail'},top,isInv?v81HistoryPanel(this,'account',this.state.detailChartTab||'balance',this.state.detailPeriod||30,bal,gain):bal,v103AccountAnalysis(this,s,a),hold,manage&&fold('Manage account',manage));};
+App.prototype.accountWithHistory=function(){const tree=this.accountOverview(),s=this.state.data,a=displayAccounts(s).find(x=>x.id===this.state.detailAccount);if(!a||(tree.type||tree.tag)!=='div')return tree;const childrenOf=e=>R.Children?R.Children.toArray(e.props.children).filter(Boolean):(e.children||[]).flat(Infinity).filter(Boolean),cs=childrenOf(tree),first=cs[0],inv=new Set(portfolioAccounts(s).map(x=>x.id)),isInv=inv.has(a.id),kids=childrenOf(first),head=kids[0],val=kids[1],rest=kids.slice(2),l=lendingView(s,ledger(s,iso())),growth=v113DashboardReturns(s,[a],l,inv).get(a.id),top=$('section',{className:'card v8-account-top'},head,val,growth!==undefined&&$('div',{className:'v6-pair'},$('div',null,$('small',null,'Net earnings and investment growth'),v111GrowthLabel(growth,v111Pref('period')==='year'?'YTD':'Lifetime','net earnings and investment growth')),isInv&&$('div',null,$('small',null,'Cash'),$('b',null,usd(l.cash[a.id]||0)))),breakdown40(s,a,l),button('View transactions',()=>this.openActivity(a),'secondary'),fold('Account actions & details',...rest)),bal=cs[1],gain=isInv?cs[2]:null,hold=isInv?cs[3]:null,manage=cs[isInv?4:2];return $('div',{className:'stack v8-detail'},top,isInv?v81HistoryPanel(this,'account',this.state.detailChartTab||'balance',this.state.detailPeriod||30,bal,gain):bal,v103AccountAnalysis(this,s,a),hold,manage&&fold('Manage account',manage));};
 const v8AssetCache=new WeakMap();
 function v8AssetHistory(s,a,sym,period=30,end=iso()){
  let cache=v8AssetCache.get(s);if(!cache){cache=new Map();v8AssetCache.set(s,cache)}const key=JSON.stringify([a.id,sym,period,end]);if(cache.has(key))return cache.get(key);const source=a.virtualLending?a.parent:a.id,events=s.transactions.filter(t=>trade(t.type)&&t.date<=end).slice().sort(chronological),first=events.find(t=>t.symbol===sym&&t.type!=='price'&&(t.account===source||t.to===source))?.date,start=period==='all'?(first?dayShift(first,-1):end):dayShift(end,-Number(period)),dates=[],values=[],total=[],realized=[],unrealized=[];for(let d=start;d<=end;d=dayShift(d,1)){const l=ledger(s,d,events),h=l.holdings.find(h=>h.account===source&&h.symbol===sym),r=money(l.realizedByPosition[posKey(source,sym)]||0),u=money((h?.value||0)-(h?.basis||0));dates.push(d);values.push(h?.value||0);realized.push(r);unrealized.push(u);total.push(money(r+u));}const out={dates,values,total,realized,unrealized,first:first||null};cache.set(key,out);return out;
@@ -1164,7 +1164,7 @@ function v105AccountGroups(s,include=[],mode='all',exclude=''){
  for(const a of displayAccounts(s)){
   if((a.virtualLending&&mode!=='lendingTransfer')||a.id===exclude||((a.archived||loanAccount(a))&&!keep.has(a.id)))continue;
   const g=groups29(s).find(x=>x.cash?.id===a.id||x.a.id===a.id);
-  if(mode==='funding'&&g?.cash?.id!==a.id&&(a.archived||loanAccount(a)||debt(a.type)||!['Checking','Savings','HYSA','CD','Cash','Brokerage','Crypto','401(k)','IRA','Roth IRA','HSA'].includes(a.type)))continue;
+  if(mode==='funding'&&g?.cash?.id!==a.id&&!keep.has(a.id)&&(a.archived||loanAccount(a)||debt(a.type)||!(a.features40?.cash??['Checking','Savings','HYSA','CD','Cash','Brokerage','Crypto','401(k)','IRA','Roth IRA','HSA'].includes(a.type))))continue;
   if(mode==='investment'&&a.features40&&!a.features40.market&&!keep.has(a.id))continue;
   if(mode==='investment'&&(!inv.has(a.id)||a.type==='Credit card')&&!keep.has(a.id))continue;
   if(g&&posting331(s,a.id,mode,include[0])!==a.id)continue;
@@ -1550,6 +1550,7 @@ function v106AssetPerformance(s,symbol,accounts,until=iso(),l=lendingView(s,ledg
 function v106SourceGroups(s,kind,include=[]){
  const groups=v105AccountGroups(s,include,kind==='interest'?'funding':'investment');
  if(kind==='lending'){return [['Lending',displayAccounts(s).filter(a=>a.virtualLending).map(a=>({value:a.id,label:a.name}))]].filter(g=>g[1].length);}
+ if(kind==='interest')return groups.map(([g,opts])=>[g,opts.filter(o=>include.includes(o.value)||s.accounts.find(a=>a.id===o.value)?.features40?.interest!==false)]).filter(g=>g[1].length);
  if(kind==='staking')return groups.map(([g,opts])=>[g,opts.filter(o=>features40(s.accounts.find(a=>a.id===o.value)||{}).staking)]).filter(g=>g[1].length);
  return groups;
 }
@@ -2113,7 +2114,7 @@ function history25(app,account){
 
 }
 
-function axis77InvestmentBridge(s,r){if(r.invalid)return null;const ids=new Set(scope29(s,r.accounts).map(a=>a.id)),summary=date=>{const l=lendingView(s,ledger(s,date));return {realized:money([...ids].reduce((n,id)=>n+(l.realizedByAccount[id]||0),0)),unrealized:money(l.holdings.filter(h=>ids.has(h.account)).reduce((n,h)=>n+h.value-h.basis,0))};};return window.AxisInvestment.returnBridge(r.profit,summary(r.snapshots[0].date),summary(r.to),r.earnings.income,r.earnings.fees);}
+function axis77InvestmentBridge(s,r){if(r.invalid)return null;const ids=new Set(scope29(s,r.accounts).map(a=>a.id)),summary=date=>{const l=lendingView(s,ledger(s,date));return {realized:money([...ids].reduce((n,id)=>n+(l.realizedByAccount[id]||0),0)),unrealized:money(l.holdings.filter(h=>ids.has(h.account)&&(!r.accounts.some(a=>a.marketOnly)||!isYield40(h.symbol))).reduce((n,h)=>n+h.value-h.basis,0))};};return window.AxisInvestment.returnBridge(r.profit,summary(r.snapshots[0].date),summary(r.to),r.earnings.income,r.earnings.fees);}
 function axis93ReturnParts(r,q,income){
  if(r.invalid||!q)return null;
  const labels={dividend:'Dividends',staking:'Staking',lending:'Lending',interest:'Interest',unclassified:'Other income'},parts=[['Realized trading P/L',q.realized],['Unrealized P/L change',q.unrealized],...Object.entries(income.byKind).map(([k,v])=>[labels[k]||k,v]),['Separately posted fees',-q.fees]];
@@ -2207,7 +2208,7 @@ function planningAccounts34(s){
    const g=byChild.get(a.id);
    if(g)return !g.a.closed&&!g.a.archived&&cashChoice27(g.a)?[{...a,type:'Cash',name:g.a.name,brokerage34:g.a.id}]:[];
    if(byParent.get(a.id)?.cash)return [];
-   if(a.features40?.cash&&(a.cashEligible===true||a.features40.lending)||v92Enabled(s)&&['Crypto','Brokerage','Investment'].includes(a.type)&&coinbaseName31(a))
+   if(a.features40?.cash&&!['IRA','Roth IRA','401(k)','HSA','CD'].includes(a.type)&&(a.cashEligible===true||a.features40.lending)||v92Enabled(s)&&['Crypto','Brokerage','Investment'].includes(a.type)&&coinbaseName31(a))
     return [{...a,type:'Cash',brokerage34:a.id}];
    return axis14Eligible(a)?[a]:[];
   });
@@ -2943,7 +2944,7 @@ class Axis32Carousel extends R.Component{
  }
  deck(region,unit,renderCard,after){
   const rows=this.cards(),n=rows.length,i=this.current();if(!n)return null;
-  const label=unit==='expense'?'':rows[i].label||rows[i].symbol||rows[i].name;
+  const label=unit==='expense'?'':rows[i].label||(productSymbol40(rows[i].symbol)?rows[i].name:rows[i].symbol)||rows[i].name;
   return $('div',{className:'axis32-carousel carousel181',role:'region','aria-roledescription':'carousel','aria-label':region},
    $('div',{className:'axis32-track',role:'group',ref:this.setTrack,...this.gesture,onScroll:()=>this.scroll(),tabIndex:0,'aria-label':'Swipe through '+unit+' cards','aria-keyshortcuts':'ArrowLeft ArrowRight Home End',
     onKeyDown:e=>{if(e.target===e.currentTarget&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();this.choose(e.key==='Home'?0:e.key==='End'?n-1:i+(e.key==='ArrowRight'?1:-1))}}},
@@ -4494,9 +4495,9 @@ function growth33(s,scoped,groups,end){
  })
 }
 function portfolio181(app,accounts,account,comparison){
- const s=app.state.data,z=app.state,scoped=axis13Scope(s,z,account),custom=products40(s).filter(p=>scoped.some(a=>a.id===p.parent)),view=z.view33||'market',items=holdings33(axis79Items(s,scoped,iso(),view==='all'),view),chosen=items.find(x=>x.symbol===z.axis57Holding),value=items.reduce((n,x)=>n+x.value,0);
+ const s=app.state.data,z=app.state,scoped=axis13Scope(s,z,account),custom=products40(s).filter(p=>scoped.some(a=>a.id===p.parent)),view=z.view33||(!scoped.some(a=>features40(a).market)&&custom.length?'yield':'market'),items=holdings33(axis79Items(s,scoped,iso(),view==='all'),view),chosen=items.find(x=>x.symbol===z.axis57Holding),value=items.reduce((n,x)=>n+x.value,0);
  const l=totals29(s,axis80Snapshot(s).l),groups=groups29(s).filter(g=>g.v&&scoped.some(a=>a.id===g.a.id));
- const tabs=tabs181('Portfolio view',[['market','Market'],...(lendingAccounts(s).length||products40(s).length||view==='yield'?[['yield','Yield']]:[]),['all','All']],view,v=>app.setState({view33:v,axis57Holding:'',intelAllocationSelected:'',intelAllocationDate:''}));
+ const tabs=tabs181('Portfolio view',[['market','Market'],...(lendingAccounts(s).length||products40(s).length||scoped.some(a=>a.features40?.lending)||view==='yield'?[['yield','Yield']]:[]),['all','All']],view,v=>app.setState({view33:v,axis57Holding:'',intelAllocationSelected:'',intelAllocationDate:''}));
  if(view==='yield')return deck(tabs,box('Yield',scope181(app,account),comparison,!groups.length&&!custom.length&&sub('No lending history for this selection.'),button('Manage lending products',()=>app.open('catalog40'),'text')),
   ...custom.map(p=>productPanel40(app,p)),...groups.map((g,i)=>$('section',{key:g.a.id},groups.length>1&&$('h3',null,g.a.name),slide181({symbol:lendingSymbol,value:lending19(s,g.v).value,weight:value?100*lending19(s,g.v).value/value:0,standalone:true},app,g.a.id,false,i,groups.length))));
  const t=view==='all'&&(groups.length||custom.length)?growth33(s,scoped,groups,iso()):null;
@@ -4504,7 +4505,7 @@ function portfolio181(app,accounts,account,comparison){
  return deck(tabs,items.length?axis57Holdings(app,items,chosen,pick,account):box('Holdings',sub('No open positions.'),scope181(app,account)),comparison,
  t&&fold('Combined growth · YTD',pair('Market gain after fees',t.invalid?'—':v6Sign(t.gain)),pair('Dividends',usd(t.div)),pair('Staking',usd(t.staking)),t.other!==0&&pair('Other income',usd(t.other)),pair('Lending · estimated',v6Sign(t.lending)),pair('Total growth · estimated',t.invalid?'—':v6Sign(t.total)),!!(t.invalid||t.stale)&&sub('Check missing or older recorded prices.')),
  fold('Gains and account details',pair('Unrealized gain / loss',v6Sign(items.reduce((n,x)=>n+(isYield40(x.symbol)?0:x.value-x.basis),0))),pair('Realized trading gain / loss',v6Sign(scoped.reduce((n,a)=>n+(l.realizedByAccount[a.id]||0),0))),account&&pair('Cash',usd(l.cash[account])),account&&pair('Total',usd(l.balances[account])),axis40InvestmentCoverage(app,account),button('Price coverage',()=>app.go('valuations',{valuationSymbol:'',valuationCoverage:'scoped',valuationCoverageAccount:account}),'text')),
- button('+ Buy / sell',()=>app.open('transactions',null,{type:'buy',account:account||undefined}),'secondary'))
+ scoped.some(a=>features40(a).market)&&button('+ Buy / sell',()=>app.open('transactions',null,{type:'buy',account:account||undefined}),'secondary'))
 }
 const metrics181={value:'Current value',weight:'Portfolio allocation',day:'Daily gain/loss ($)',percent:'Daily change (%)',total:'Lifetime gain/loss ($)',lifetime:'Total return on purchases (%)',return:'Open position return (%)',income:'Passive income YTD',drift:'Distance from target'};
 class Sort181 extends R.Component{
@@ -5513,15 +5514,15 @@ function configure40(s,a,f){
 }
 function simple40(s){return !!s.household40?.simple&&!portfolioAccounts(s).length}
 function setup40(app){
- const s=app.state.data,people=members40(s),first=!s.accounts.length&&!s.household40;
+ const s=app.state.data,people=members40(s),first=!s.accounts.length&&!s.household40,mode=s.household40?.mode||(people.length>1?'shared':'individual');
  return $('form',{className:'stack',onSubmit:async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));try{
  const next=household40(s,f);await app.save(next);app.setState({householdOwner:'',modal:null});if(!s.accounts.length)app.open('accounts');else app.notify('Household saved.');
  }catch(err){app.notify(err.message)}}},
  sub(first?'Set up your private USD ledger. You can add another member later.':'Renaming a member keeps their account links. Joint accounts count once.'),
- field('Workspace','mode',{value:s.household40?.mode||(people.length>1?'shared':'individual'),options:[{value:'individual',label:'Individual'},{value:'shared',label:'Household • include Joint'}]}),
+ field('Workspace','mode',{value:mode,onChange:e=>{const slot=e.target.form.querySelector('[data-partner]');if(slot)slot.hidden=e.target.value!=='shared'},options:[{value:'individual',label:'Individual'},{value:'shared',label:'Household • include Joint'}]}),
  ...people.map((m,i)=>field('Member '+(i+1),'person'+i,{value:m.name,maxLength:60})),
  field(people.length?'Add member (optional)':'Your name','person',{required:!people.length,maxLength:60}),
- !people.length&&field('Second member (household only)','partner',{required:false,maxLength:60}),
+ !people.length&&$('div',{'data-partner':true,hidden:mode!=='shared'},field('Second member (optional)','partner',{required:false,maxLength:60})),
  first&&field('Starter categories','categories',{options:[{value:'standard',label:'Everyday categories'},{value:'simple',label:'Essentials only'}]}),
  field('Navigation','interface',{value:s.household40?.simple===false?'full':'simple',options:[{value:'simple',label:'Show relevant tools'},{value:'full',label:'Show all tools'}]}),
  $('button',{className:'btn primary',type:'submit'},first?'Continue to first account':'Save household'));
@@ -5542,11 +5543,17 @@ function products40(s){
  return derived341(s,['products40'],()=>s.accounts.flatMap(a=>(a.products40||[]).map(p=>({...p,parent:a.id,account:a}))));
 }
 function validate40(s){
+ const h=s.household40;
+ if(h!==undefined){
+  const ms=h?.members;
+  if(!Array.isArray(ms)||!ms.length||!['individual','shared'].includes(h.mode)||typeof h.simple!=='boolean'||h.currency!=='USD'||ms.some(m=>!owned40(m?.name)||!owned40(m.id)||m.name!==m.name.trim()||m.name.length>60)||new Set(ms.map(m=>m.id)).size!==ms.length||new Set(ms.map(m=>m.name.toLowerCase())).size!==ms.length)throw Error('Check household names, member IDs and settings.');
+ }
  const refs=new Map();
  for(const a of s.accounts){
+  if(a.features40!==undefined&&['cash','market','lending','staking','interest'].some(k=>typeof a.features40?.[k]!=='boolean'))throw Error('Invalid account features.');
   if(a.products40!==undefined&&!Array.isArray(a.products40))throw Error('Invalid lending products.');
   for(const p of a.products40||[]){
-   if(!p||!productSymbol40(p.id)||refs.has(p.id)||!p.name?.trim()||!p.provider?.trim()||!p.asset?.trim()||!['balance','shares','token'].includes(p.method)||!['available','locked','unknown'].includes(p.access)||debt(a.type))throw Error('Invalid or duplicate lending product.');
+   if(!p||p.apy!=null&&(!Number.isFinite(p.apy)||p.apy<0)||p.receive!=null&&!['cash','asset','reinvest','product'].includes(p.receive)||!productSymbol40(p.id)||refs.has(p.id)||!p.name?.trim()||!p.provider?.trim()||!p.asset?.trim()||!['balance','shares','token'].includes(p.method)||!['available','locked','unknown'].includes(p.access)||debt(a.type))throw Error('Invalid or duplicate lending product.');
    refs.set(p.id,a.id);
   }
  }
@@ -5566,13 +5573,17 @@ function validate40(s){
   if(!i||rows.length!==(i.earningsEventMode==='cash'?1:2)||rows.length===2&&(!b||b.date!==i.date||b.product40!==i.product40||b.amount>i.amount))throw Error('Keep linked lending rewards and acquisitions together.');
  }
 }
-function addProduct40(s,account,f){
+function addProduct40(s,account,f,pid){
  const a=s.accounts.find(x=>x.id===account);
  if(!a||a.closed||a.archived||debt(a.type)||loanAccount(a)||!owned40(accountOwner(a)))throw Error('Choose an active asset account with an owner.');
- const p={id:'AXL'+id().replaceAll('-','').slice(0,16).toUpperCase(),name:f.product.trim(),provider:f.provider.trim(),asset:f.asset.trim().toUpperCase(),method:f.method,access:f.access,apy:f.apy===''?null:Number(f.apy)};
+ const old=pid&&a.products40?.find(p=>p.id===pid);
+ if(pid&&!old)throw Error('Reopen this product.');
+ const receive=f.receive||'cash';
+ if(!features40(a).market&&['asset','reinvest'].includes(receive))throw Error('Enable market investments to receive an asset.');
+ const p={id:old?.id||'AXL'+id().replaceAll('-','').slice(0,16).toUpperCase(),name:f.product.trim(),provider:f.provider.trim(),asset:old?.asset||f.asset.trim().toUpperCase(),method:old?.method||f.method,receive,access:f.access,apy:f.apy===''?null:Number(f.apy)};
  if(p.apy!==null&&(!Number.isFinite(p.apy)||p.apy<0))throw Error('Check the advertised APY.');
- if(a.products40?.some(x=>x.name.toLowerCase()===p.name.toLowerCase()))throw Error('Use a different name on this account.');
- const accounts=s.accounts.map(x=>x!==a?x:{...x,features40:{...features40(x),cash:true,lending:true},products40:[...(x.products40||[]),p]});
+ if(a.products40?.some(x=>x.id!==pid&&x.name.toLowerCase()===p.name.toLowerCase()))throw Error('Use a different name on this account.');
+ const accounts=s.accounts.map(x=>x!==a?x:{...x,features40:{...features40(x),cash:true,lending:true},products40:old?x.products40.map(v=>v.id===pid?p:v):[...(x.products40||[]),p]});
  return validate({...s,accounts});
 }
 function balance40(s,p,date=iso()){
@@ -5635,26 +5646,30 @@ function form40(app,s,action,label,content){
   }catch(err){app.notify(err.message)}
  }},content,$('div',{className:'form-actions'},button('Cancel',()=>app.close()),$('button',{className:'btn primary',type:'submit'},label)));
 }
+function rewardModes40(a){
+ return [{value:'cash',label:'Cash'},{value:'product',label:'Reinvest in this product'},...(features40(a).market?[{value:'asset',label:'Receive as asset'},{value:'reinvest',label:'Reinvest in another asset'}]:[])];
+}
 function productEditor40(app,m){
- const s=app.state.data,a=s.accounts.find(x=>x.id===m.account);
- return dialog40(app,'Add lending product',form40(app,s,f=>addProduct40(s,a.id,f),'Add product',[
+ const s=app.state.data,a=s.accounts.find(x=>x.id===m.account),p=a.products40?.find(v=>v.id===m.pid);
+ return dialog40(app,p?'Edit lending product':'Add lending product',form40(app,s,f=>addProduct40(s,a.id,f,m.pid),p?'Save product':'Add product',[
  sub(a.name+' · Settlement in this account’s cash · USD'),
- field('Product name','product',{placeholder:'USDC lending',maxLength:60}),
- field('Provider','provider',{value:a.institution||a.name,maxLength:60}),
- field('Underlying asset','asset',{value:'USD',maxLength:20}),
- field('Valuation','method',{options:[{value:'balance',label:'Balance • statement total in USD'},{value:'shares',label:'Vault shares • USD per share'},{value:'token',label:'Tokens • USD per token'}]}),
- field('Withdrawals','access',{options:[{value:'unknown',label:'Unknown'},{value:'available',label:'On demand'},{value:'locked',label:'Locked or delayed'}]}),
- field('Advertised APY (%)','apy',{type:'number',min:0,step:'any',required:false}),
+ field('Product name','product',{value:p?.name,placeholder:'USDC lending',maxLength:60}),
+ field('Provider','provider',{value:p?.provider||a.institution||a.name,maxLength:60}),
+ p?pair('Underlying asset',p.asset):field('Underlying asset','asset',{value:'USD',maxLength:20}),
+ p?pair('Valuation',p.method):field('Valuation','method',{options:[{value:'balance',label:'Balance • statement total in USD'},{value:'shares',label:'Vault shares • USD per share'},{value:'token',label:'Tokens • USD per token'}]}),
+ field('Default reward method','receive',{value:p?.receive,options:rewardModes40(a)}),
+ field('Withdrawals','access',{value:p?.access,options:[{value:'unknown',label:'Unknown'},{value:'available',label:'On demand'},{value:'locked',label:'Locked or delayed'}]}),
+ field('Advertised APY (%)','apy',{value:p?.apy,type:'number',min:0,step:'any',required:false}),
  sub('Only on-demand products enter potential liquidity. No lending counts as spendable cash.')]));
 }
 function entry40(app,m){
- const s=app.state.data,p=products40(s).find(x=>x.id===m.pid),op=m.op,method=m.receive||'cash',other=['asset','reinvest'].includes(method),reward=op==='reward',mark=op==='mark';
+ const s=app.state.data,p=products40(s).find(x=>x.id===m.pid),op=m.op,method=op==='reward'?(m.receive||rewardModes40(p?.account||{}).find(o=>o.value===p?.receive)?.value||'cash'):'cash',other=['asset','reinvest'].includes(method),reward=op==='reward',mark=op==='mark';
  if(!p)return null;
  const title={lend:'Lend',withdraw:'Withdraw',mark:'Update value',reward:'Register reward'}[op];
- return dialog40(app,title,form40(app,s,f=>post40(s,p.id,f),'Record '+title.toLowerCase(),[
+ return dialog40(app,title,form40(app,s,f=>post40(s,p.id,f),({lend:'Record deposit',withdraw:'Record withdrawal',mark:'Save valuation',reward:'Save reward'})[op],[
  sub(p.account.name+' · '+p.name+' · '+p.asset),$('input',{type:'hidden',name:'op',value:op}),
  field('Posting date','date',{type:'date',value:iso(),max:iso()}),
- reward&&field('Receive as','receive',{value:method,onChange:e=>app.setState({modal:{...m,receive:e.target.value}}),options:[{value:'cash',label:'Cash'},{value:'product',label:'Reinvest in this product'},...(features40(p.account).market?[{value:'asset',label:'Receive as asset'},{value:'reinvest',label:'Reinvest in another asset'}]:[])]}),
+ reward&&field('Receive as','receive',{value:method,onChange:e=>app.setState({modal:{...m,receive:e.target.value}}),options:rewardModes40(p.account)}),
  field(mark?(p.method==='balance'?'Total balance ($)':p.method==='shares'?'USD per share':'USD per token'):'Amount ($)','amount',{type:'number',min:mark&&p.method!=='balance'?'0.000000000001':.01,step:mark&&p.method!=='balance'?'any':.01}),
  other&&field('Asset ticker','ticker',{maxLength:30,placeholder:'MORPHO'}),
  other&&method==='reinvest'&&field('Purchase cost ($) • blank uses full reward','cost',{type:'number',required:false,min:.01,step:.01}),
@@ -5664,13 +5679,20 @@ function entry40(app,m){
 }
 function productPanel40(app,p){
  const s=app.state.data,q=balance40(s,p),act=(op,title)=>button(title,()=>app.setState({modal:{kind:'post40',pid:p.id,op}}),'secondary');
- return $('section',{className:'card product40',key:p.id},$('h3',null,p.name),sub(p.account.name+' · '+p.provider+' · '+p.asset),big181('Recorded value',usd(q.value),q.last?'Last valuation '+date341(q.last):'Awaiting first deposit'),
+ return $('section',{className:'card product40',key:p.id},$('h3',null,p.name),sub([...new Set([p.account.name,p.provider,p.asset])].join(' · ')),big181('Recorded value',usd(q.value),q.last?'Last valuation '+date341(q.last):'Awaiting first deposit'),
  pair('Net deposits',usd(q.net)),pair('Value change',v6Sign(q.change)),pair('Rewards received',usd(q.rewards)),pair('Total growth',v6Sign(q.total)),
- fold('Product details',pair('Access',({available:'On demand',locked:'Locked or delayed',unknown:'Unknown'})[p.access]),pair('Valuation method',p.method),p.method!=='balance'&&pair('Units',String(q.units)),p.apy!=null&&pair('Advertised APY',pct(p.apy)),sub('Growth includes valuation changes and separate rewards. Advertised APY is informational.')),
+ fold('Product details',pair('Access',({available:'On demand',locked:'Locked or delayed',unknown:'Unknown'})[p.access]),pair('Valuation method',p.method),p.method!=='balance'&&pair('Units',String(q.units)),p.apy!=null&&pair('Advertised APY',pct(p.apy)),sub('Growth includes valuation changes and separate rewards. Advertised APY is informational.'),!p.account.closed&&!p.account.archived&&button('Edit product',()=>app.setState({modal:{kind:'product40',account:p.parent,pid:p.id}}),'text')),
  !p.account.closed&&!p.account.archived&&$('div',{className:'controls295'},act('lend','Lend'),q.value>0&&act('withdraw','Withdraw'),act('reward','Register reward'),q.units>0&&act('mark','Update value')));
 }
+function breakdown40(s,a,l){
+ if(!a.products40?.length)return null;
+ const lending=money(products40(s).filter(p=>p.parent===a.id).reduce((sum,p)=>sum+balance40(s,p).value,0));
+ const market=money(l.holdings.filter(h=>h.account===a.id&&!isYield40(h.symbol)).reduce((sum,h)=>sum+h.value,0));
+ return $('div',null,(features40(a).market||market!==0)&&pair('Market investments',usd(market)),pair('Lending',usd(lending)),
+ sub(planningAccounts34(s).some(v=>v.id===a.id)?'Only cash enters the spending forecast.':'This balance is outside the spending forecast.'));
+}
 function accountProducts40(app,a){
- if(!a||loanAccount(a)||debt(a.type)||a.archived)return null;
+ if(!a||loanAccount(a)||debt(a.type)||a.archived||a.closed||a.virtualLending)return null;
  const s=app.state.data;
  return $('div',{className:'stack'},...products40(s).filter(p=>p.parent===a.id).map(p=>productPanel40(app,p)),
  button(features40(a).lending?'Add lending product':'Enable lending and add product',()=>app.setState({modal:{kind:'product40',account:a.id}}),'secondary'));

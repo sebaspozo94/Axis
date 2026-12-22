@@ -44,3 +44,12 @@ old.transactions=[{id:'x',account:'a',amount:3000,symbol,price:1,units:3000,type
 assert.equal(T.ledger(old,date).balances.a,4015);
 assert.equal(T.ledger(old,date).balances.b,2000);
 assert.equal(T.marketSnapshot34({...old,accounts:old.accounts.map(a=>({...a,name:'Harbor'}))},{},date).value,2000);
+const edited=T.addProduct40(s,'a',{product:'Long term',provider:'Example',access:'locked',apy:'4.3',receive:'reinvest'},b.id);
+assert.deepEqual(T.ledger(edited,date),T.ledger(s,date));
+assert.equal(T.axis92LendingLiquidity(edited,{},date).value,0);
+assert.equal(T.products40(edited)[1].method,'shares');
+assert.equal(T.products40(edited)[1].receive,'reinvest');
+assert.throws(()=>T.validate({...s,household40:{...s.household40,members:[s.household40.members[0],s.household40.members[0]]}}));
+assert.throws(()=>T.validate({...s,transactions:s.transactions.filter(t=>t.earningsEventRole!=='acquisition')}));
+const locked={...s,accounts:s.accounts.map(a=>({...a,type:'IRA',cashEligible:true}))};
+assert.equal(T.liquidity341(locked,{},date).cash,0);
