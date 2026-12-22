@@ -56,3 +56,48 @@ assert.equal(T.liquidity341(locked,{},date).cash,0);
 const simple={...edited,household40:{...edited.household40,simple:true},accounts:edited.accounts.map(a=>({...a,features40:{cash:true,market:false,interest:false,staking:false,lending:true}}))};
 assert.deepEqual(T.earningKinds40(simple),[['lending','Lending']]);
 assert.deepEqual(T.earningKinds40({...simple,accounts:[{id:'a',type:'Checking',name:'Bank',owner:'Alex'}],transactions:[]}),[['interest','Interest']]);
+
+// V41 account periods share the same report as Overview.
+{
+ const rows=T.axis13Scope(s,{}),end=date;
+ assert.equal(T.result41(s,rows,'year',end).gain,85);
+ assert.equal(T.result41(s,rows,'year',end,true).gain,0);
+ assert.equal(T.result41(s,rows,'year',end).earnings.income,40);
+ assert.equal(T.timeline41(s,T.result41(s,rows,'all',end)).gains.at(-1),85);
+ assert.equal(T.section41({}),'overview');
+ assert.equal(T.section41({intelTab:'accounts'}),'overview');
+ assert.equal(T.section41({intelTab:'analysis',intelAnalysisTab:'income'}),'income');
+ assert.equal(T.section41({intelTab:'risk'}),'strategy');
+ assert.equal(T.section41({intelTab:'portfolio'}),'portfolio');
+}
+{
+ const s=empty(),friday='2026-12-18',monday='2026-12-21';
+ const broker={id:'b',owner:'Alex',name:'Broker',type:'Brokerage',opening:1000};
+ const bank={id:'a',owner:'Alex',name:'Savings',type:'HYSA',opening:2000};
+ s.accounts=[broker,bank];
+ const row=(id,date,type,amount,category,extra={})=>({id,date,type,account:'b',amount,category,note:'',...extra});
+ s.transactions=[
+  row('trade',friday,'buy',1000,'Investment purchases',{symbol:'AAA',units:10,price:100,fee:0}),
+  row('mark',monday,'price',0,'Market price observation',{symbol:'AAA',units:0,price:103,fee:0}),
+  row('funds',monday,'transfer',800,'Transfer',{account:'a',to:'b'}),
+  row('div',monday,'income',5,'Dividends',{earningsSourceAccount:'b',earningsKind:'dividend',earningsAttribution:'explicit',earningsSourceAsset:'AAA'}),
+  row('fee',monday,'expense',2,'Investment fees'),
+  row('interest',monday,'income',8,'Interest',{account:'a',earningsSourceAccount:'a',earningsKind:'interest',earningsAttribution:'explicit'})
+ ];
+ T.validate(s);
+ const before=JSON.stringify(s);
+ const day=T.result41(s,[broker],'1',monday);
+ assert.equal(day.gain,33);assert.equal(day.earlier,true);
+ assert.equal(T.result41(s,[broker],'1',monday,true).gain,30);
+ assert.equal(day.end,1833);
+ assert.equal(T.result41(s,[bank],'1',monday).gain,8);
+ for(const key of ['1','7','30','90','year','365','all']){
+  const r=T.result41(s,s.accounts,key,monday);
+  assert.equal(r.gain,41);assert.equal(r.net,0);assert.equal(T.timeline41(s,r).gains.at(-1),41);assert(Math.abs(r.rate-41/3000)<1e-8);
+ }
+ const stale={...s,transactions:s.transactions.filter(t=>t.id!=='mark')};
+ assert.equal(T.result41(stale,[broker],'1',monday).gain,null);
+ assert.equal(T.result41(stale,[broker],'1',monday,true).rate,null);
+ assert.equal(JSON.stringify(s),before);
+ console.log('PASS V41 period net growth, market-only P/L, transferred principal, interest, fees, Monday quotes, unavailable rates and chart reconciliation');
+}

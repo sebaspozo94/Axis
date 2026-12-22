@@ -145,7 +145,8 @@ async function smoke(engine,name,viewport){
  const tabs41=page.getByRole('group',{name:'Investment section'}),p41=page.getByRole('group',{name:'Performance period'});
  assert.deepEqual(await tabs41.getByRole('button').allTextContents(),['Overview','Holdings','Income','Strategy']);
  assert.equal(await btn('Overview',tabs41).getAttribute('aria-pressed'),'true');await text('Account performance');
- await btn('7D',p41).click();await shot('overview41');await btn('Compare periods').click();
+ await btn('30D',p41).click();await page.locator('.invest41 .hero181 .chart-frame svg').first().waitFor();
+ await shot('overview41');await btn('7D',p41).click();await btn('Compare periods').click();
  await page.getByLabel('First period',{exact:true}).selectOption('30');await btn('%',page.locator('.toolbar41')).click();
  assert.equal(await page.getByLabel('First period',{exact:true}).inputValue(),'30');await shot('compare41');
  await btn('$',page.locator('.toolbar41')).click();await btn('Compare periods').click();
@@ -560,6 +561,7 @@ async function smoke(engine,name,viewport){
   assert.deepEqual(await page.evaluate(()=>{const s=window.FolioVault.data,T=window.FolioLedgerTest,rows=s.transactions.filter(t=>t.linkedEventId),l=T.ledger(s),before=T.ledger({...s,transactions:s.transactions.filter(t=>!t.linkedEventId)});return [rows.length,rows.filter(t=>t.type==='income').length,l.cash.cash-before.cash.cash,l.balances.p-before.balances.p]}),[3,1,0,2.5]);
   await nav('Investments');await btn('Holdings',page.getByRole('group',{name:'Investment section'})).click();
   const view33=page.locator('.parts41');
+  await btn('Cash',view33).click();await text('Brokerage cash');await shot('cash41');
   await btn('Market investments',view33).click();assert.equal(await page.getByLabel('USDC Lending summary',{exact:true}).count(),0);
   await btn('Lending',view33).click();await text('Earnings YTD · est.');await view33.scrollIntoViewIfNeeded();await shot('yield33');
   await btn('All holdings',view33).click();await page.getByText('Combined growth · YTD',{exact:true}).click();await text('Market gain after fees');
