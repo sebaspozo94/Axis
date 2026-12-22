@@ -96,8 +96,48 @@ assert.deepEqual(T.earningKinds40({...simple,accounts:[{id:'a',type:'Checking',n
   assert.equal(r.gain,41);assert.equal(r.net,0);assert.equal(T.timeline41(s,r).gains.at(-1),41);assert(Math.abs(r.rate-41/3000)<1e-8);
  }
  const stale={...s,transactions:s.transactions.filter(t=>t.id!=='mark')};
- assert.equal(T.result41(stale,[broker],'1',monday).gain,null);
+ const carried=T.result41(stale,[broker],'1',monday);
+ assert.equal(carried.gain,3);assert.equal(carried.estimated,true);
+ assert(Math.abs(carried.rate-3/1400)<1e-8);
+ assert.equal(T.timeline41(stale,carried).gains.at(-1),3);
  assert.equal(T.result41(stale,[broker],'1',monday,true).rate,null);
  assert.equal(JSON.stringify(s),before);
  console.log('PASS V41 period net growth, market-only P/L, transferred principal, interest, fees, Monday quotes, unavailable rates and chart reconciliation');
+}
+
+{
+ const s=empty(),end='2026-12-22',start='2026-12-21';
+ const a={id:'b',name:'Broker',type:'Brokerage',opening:1000,owner:'Alex'};
+ s.accounts=[a];s.transactions=[];
+ const add=(date,type,symbol,price)=>s.transactions.push({id:'x'+s.transactions.length,date,type,symbol,account:'b',
+  category:type==='buy'?'Investment purchases':'Market price observation',units:type==='buy'?1:0,price,fee:0,amount:type==='buy'?price:0,note:''});
+ for(let i=0;i<10;i++){
+  const symbol='AS'+i;
+  add('2026-11-01','buy',symbol,100);
+  add('2026-12-15','price',symbol,100);
+  add(start,'price',symbol,100);
+  if(i<8)add(end,'price',symbol,101);
+  else add('2026-12-23','price',symbol,900);
+ }
+ T.validate(s);
+ const before=JSON.stringify(s);
+ for(const k of ['1','7'])for(const trading of [false,true]){
+  const r=T.result41(s,[a],k,end,trading);
+  assert.equal(r.covered,8);assert.equal(r.positions,10);
+  assert.equal(r.gain,8);assert(Math.abs(r.rate-.008)<1e-10);assert(r.estimated);
+  assert.deepEqual(r.issues.map(x=>x.symbol).sort(),['AS8','AS9']);
+  assert.equal(T.timeline41(s,r).gains.at(-1),8);
+ }
+ const allOld={...s,transactions:s.transactions.filter(t=>t.date!==end)};
+ assert.equal(T.result41(allOld,[a],'1',end).gain,null);
+ const flat={...s,transactions:s.transactions.map(t=>t.date===end?{...t,price:100}:t)};
+ assert.equal(T.result41(flat,[a],'1',end).rate,0);
+ const openingGap={...s,transactions:s.transactions.filter(t=>t.date<='2026-11-01'||t.date>=end)};
+ const gap=T.result41(openingGap,[a],'1',end);
+ assert.equal(gap.gain,8);assert.equal(gap.covered,0);assert(gap.estimated);
+ assert(gap.issues.some(x=>x.symbol==='AS0'&&x.reason.includes('Nov')));
+ const fresh={...s,transactions:s.transactions.map(t=>t.date>end?{...t,date:end,price:100}:t)};
+ assert.equal(T.result41(fresh,[a],'1',end).estimated,false);
+ assert.equal(JSON.stringify(s),before);
+ console.log('PASS V41.1 mixed 8/10 price coverage, carried marks, old opening marks, no look-ahead and actual flat returns');
 }

@@ -150,8 +150,15 @@ async function smoke(engine,name,viewport){
  await page.getByLabel('First period',{exact:true}).selectOption('30');await btn('%',page.locator('.toolbar41')).click();
  assert.equal(await page.getByLabel('First period',{exact:true}).inputValue(),'30');await shot('compare41');
  await btn('$',page.locator('.toolbar41')).click();await btn('Compare periods').click();
- await nav('Accounts');assert.equal(await btn('7D',p41).getAttribute('aria-pressed'),'true');
- await btn('30D',p41).click();await shot('accounts41');await nav('Investments');assert.equal(await btn('30D',p41).getAttribute('aria-pressed'),'true');
+ const etf411=page.locator('.row41').filter({hasText:'ETF portfolio'});
+ await btn('1D',p41).click();
+ assert.match(await etf411.innerText(),/1,928\.00\*/);
+ await btn('%',page.locator('.toolbar41')).click();
+ assert.match(await etf411.innerText(),/8\.74%\*/);
+ await btn('$',page.locator('.toolbar41')).click();await btn('7D',p41).click();
+ await nav('Accounts');assert.equal(await p41.count(),0);
+ assert.match(await page.locator('.v111-growth').first().innerText(),/YTD/);
+ await shot('accounts41');await nav('Investments');assert.equal(await btn('7D',p41).getAttribute('aria-pressed'),'true');
  await btn('YTD',p41).click();
  const advanced41=page.locator('summary').filter({hasText:'Market performance & history'});await advanced41.click();
  await text('What changed?');await page.locator('details[open]').getByText('Time-weighted estimate',{exact:true}).first().waitFor();await page.locator('details[open]').getByText('Money-weighted return',{exact:true}).first().waitFor();
@@ -318,8 +325,9 @@ async function smoke(engine,name,viewport){
  assert(await accountComparison313.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  await accountComparison313.scrollIntoViewIfNeeded();await shot('account-comparison');
  const priceFold32=page.locator('summary').filter({hasText:'Price coverage · 1D'});
- await priceFold32.click();await priceFold32.locator('..').getByRole('button',{name:'Review saved prices'}).waitFor();await shot('coverage');await priceFold32.click();
+ await priceFold32.click();await priceFold32.locator('..').getByRole('button',{name:'Review saved prices'}).waitFor();assert.match(await priceFold32.locator('..').textContent(),/VTI.*opening price from/);await shot('coverage');await priceFold32.click();
  await page.getByRole('button',{name:'Open ETF portfolio',exact:true}).first().click();
+ await text('Net growth · YTD');assert.equal(await p41.count(),0);
  await page.getByRole('group',{name:'Compact holdings legend'}).waitFor();
  assert.equal(await page.locator('.axis32-legend-row').count(),5);
  const legendText=await page.locator('.axis32-legend').innerText();
