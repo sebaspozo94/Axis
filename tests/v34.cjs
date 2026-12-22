@@ -73,3 +73,67 @@ for(const [spent,expected] of [[87,'ok'],[89.99,'ok'],[90,'near'],[100,'near'],[
  assert.equal(T.axis90Brief(budget,day,z).items.find(t=>t.id==='budget')?.priority,expected==='ok'?undefined:expected==='near'?1:0);
 }
 console.log('PASS consistent market exposure, quote age, account selectors, cash, reward edits and budget thresholds');
+
+// V34.1. Use both storage layouts and preserve the underlying posting IDs.
+for(const layout of [merged,inside]){
+ const y=structuredClone(layout);
+ y.accounts[0].name='I-Coinbase';delete y.accounts[0].aliases;
+ y.goals=[{id:'g',name:'Goal',target:5000,saved:0,linkedAccount:'p'}];
+ if(y.accounts.length>1)y.goals.push({...y.goals[0],id:'other',name:'Other',linkedAccount:'cash'});
+ T.validate(y);T.axis140MarkRevision(y);
+ const before=JSON.stringify(y);
+ assert.equal(T.groups29(y).length,1);
+ assert.equal(T.importAccounts34(y).length,1);
+ assert.equal(T.axis121HealthSummary(y,z,day).lending.value,3000);
+ assert.equal(T.axis110CashBase(y,day).linkedGoals,1000);
+ for(const goal of T.axis43GoalRows(y,day)){
+  assert.equal(goal.saved,5700);assert(goal.complete);
+  assert.equal(goal.overlap,y.goals.length>1);
+ }
+ for(const [amount,balance] of [[200,800],[1200,-200]]){
+  const d={...y,transactions:[...y.transactions,t('buy',day,'buy','p',amount,'Investment purchases',{symbol:'ETH',units:amount/100,price:100,fee:0})]};
+  T.validate(d);T.axis140MarkRevision(d);
+  const check=window.FolioV7.health(d,day,T.v7API);
+  assert.deepEqual(check.cashDiff,[]);
+  assert.deepEqual(check.negativeCash.map(a=>[a.account,a.cash]),balance<0?[['p',balance]]:[]);
+  const q=T.axis23Risk(T.marketSnapshot34(d,z,day));
+  assert.equal(q.margin,Math.max(0,-balance));
+  const h=T.axis121HealthSummary(d,z,day);
+  assert.equal(h.available,balance);
+  assert.equal(T.axis14Projection(d,z,day).start,balance);
+  assert.equal(T.axis121HealthSummary(d,{householdOwner:'Claudia'},day).cash,0);
+  assert.equal(T.axis121HealthSummary(d,z,'2026-12-20').cash,1700);
+  assert.equal(T.axis43GoalRows(d,day)[0].saved,5700);
+ }
+ for(const status of ['archived','closed']){
+  const d=structuredClone(y);
+  d.accounts[0]=T.v111AccountStatus(d,d.accounts[0],status,'',day);
+  T.validate(d);T.axis140MarkRevision(d);
+  assert.equal(T.axis110CashBase(d,day).cash,0);
+  assert.deepEqual(T.importAccounts34(d,true),[]);
+  assert(!T.v105AccountGroups(d).flatMap(g=>g[1]).length);
+  assert.equal(T.axis43GoalRows(d,day)[0].saved,5700);
+  const reopened={...d,accounts:d.accounts.map(a=>a.id==='p'?T.v111AccountStatus(d,a,'active'):a)};
+  assert.equal(T.axis110CashBase(reopened,day).cash,1000);
+ }
+ const shared=[
+  ()=>T.axis121HealthSummary(y,z,day),()=>T.axis43GoalRows(y,day),
+  ()=>T.axis121BudgetSummary(y,z,'month','2026-12',day),
+  ()=>T.axis44Income(y,y.accounts,date,day),()=>T.axis23Risk(T.marketSnapshot34(y,z,day))
+ ];
+ for(const read of shared)assert.strictEqual(read(),read());
+ assert.equal(T.axis121HealthSummary(y,z,day).cash,1000);
+ assert.equal(JSON.stringify(y),before);
+}
+assert.equal(T.budgetPct341(99.99,100),'99.99%');
+assert.equal(T.budgetPct341(100.01,100),'100.01%');
+assert.equal(T.budgetPct341(10000.01,10000),'>100%');
+assert.equal(T.budgetPct341(8999.99,10000),'<90%');
+assert.equal(T.budgetPct341(100,100),'100.0%');
+assert.equal(T.rate341(.0001,true),'0.00%');
+assert.equal(T.rate341(-.0001,true),'0.00%');
+assert.equal(T.rate341(7.06),'7.06%');
+assert.equal(T.priceChange341(.0035-.0033),'+$0.0002');
+assert.equal(T.priceChange341(.0033-.0035),'-$0.0002');
+assert.equal(T.date341(day),'Dec 21, 2026');
+console.log('PASS V34.1 shared results, owner and date isolation, linked goals, settlement warnings, storage compatibility and precision');

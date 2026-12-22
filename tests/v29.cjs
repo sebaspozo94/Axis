@@ -61,7 +61,7 @@ for(const state of [deposit,reinvest]){
  const asset=T.slide181({symbol,value:3000,weight:60},app,'p',false,2,4);
  assert(asset.props.className.includes('asset181'));
  assert(JSON.stringify(asset).includes('3 of 4'));
- assert(!JSON.stringify(asset).includes('Daily trading P/L'));
+ assert(!JSON.stringify(asset).includes('Daily gain/loss'));
  const rows=T.v83ActivityRows(state,{activityAccount:'view:coinbase-all:p',activityYear:'all',activityMonth:'all'});
  assert(rows.some(x=>x.id==='btc'));assert(rows.some(x=>x.id==='lend'));
  if(state===reinvest)assert.equal(rows.filter(t=>t.type==='income').length,1);
