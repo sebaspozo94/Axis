@@ -2150,22 +2150,23 @@ function planningCash34(s,ledger){
  }
  return cash;
 }
+function planningMap34(s){
+ return new Map(planningAccounts34(s).filter(a=>a.brokerage34&&a.id!==a.brokerage34).map(a=>[a.brokerage34,a.id]));
+}
 function planningSchedules34(s){
- return v7Cached(s,'planningSchedules34',()=>{
-  const ids=new Map(planningAccounts34(s).filter(a=>a.brokerage34).map(a=>[a.brokerage34,a.id]));
-  return (s.cashFlowSchedules||[]).map(r=>({...r,account:ids.get(r.account)||r.account,...(r.to?{to:ids.get(r.to)||r.to}:{})}));
- });
+ const ids=planningMap34(s),rows=s.cashFlowSchedules||[];
+ return ids.size?rows.map(r=>({...r,account:ids.get(r.account)||r.account,...(r.to?{to:ids.get(r.to)||r.to}:{})})):rows;
 }
 function axis14Candidates(s,z,asOf=iso()){
- const ids=new Set(axis14Scope(s,z).map(a=>a.id)),accounts=new Map(s.accounts.map(a=>[a.id,a])),rows=[],loans=loanIds(s);
- for(const t of s.transactions){if(t.date>asOf||!ids.has(t.account))continue;
+ const settlement=planningMap34(s),ids=new Set(axis14Scope(s,z).map(a=>a.id)),accounts=new Map(s.accounts.map(a=>[a.id,a])),rows=[],loans=loanIds(s);
+ for(const raw of s.transactions){const t=settlement.has(raw.account)?{...raw,account:settlement.get(raw.account)}:raw;if(t.date>asOf||!ids.has(t.account))continue;
   if(t.type==='transfer'&&accounts.get(t.to)?.type==='Credit card'&&!accounts.get(t.to)?.closed){rows.push({date:t.date,name:'Payment · '+accounts.get(t.to).name,kind:'transfer',account:t.account,to:t.to,amount:t.amount});continue;}
   if(!['income','expense'].includes(t.type))continue;const c=v90Hierarchy(s)?v90Activity(s,t,loans):null;
   if(c?(c.excluded||c.type!==(t.type==='income'?'Income':'Expense')||c.category==='Investments'):t.type==='income'&&(isRecovery(catName(s,t))||nonOperating.has(catName(s,t))||reviewed(t)))continue;
   const name=(t.note||'').trim();if(!name||name.length>100)continue;
   rows.push({date:t.date,name,kind:t.type,account:t.account,amount:t.amount});
  }
- const saved=s.cashFlowSchedules||[],key=r=>JSON.stringify([r.kind,r.account,r.to||'',r.name.toLowerCase().replace(/\s+/g,' ').trim()]);
+ const saved=planningSchedules34(s),key=r=>JSON.stringify([r.kind,r.account,r.to||'',r.name.toLowerCase().replace(/\s+/g,' ').trim()]);
  return window.AxisCashFlow.candidates(rows,asOf).filter(r=>!saved.some(a=>key(a)===key(r)));
 }
 function overdue27(s,z,asOf=iso()){
@@ -2634,7 +2635,8 @@ function axis24CashScenario(points,adjustment){
  function axis24Panel(app){return $(Axis130Independence,{key:'financial-independence',app,s:app.state.data,z:app.state});}
 
 function axis25ScheduleReview(s,z,asOf=iso()){
- const C=window.AxisCashFlow,eligible=axis14Scope(s,z),ids=new Set(eligible.map(a=>a.id)),known=new Set(s.accounts.filter(a=>!a.archived&&!a.closed).map(a=>a.id)),from=dayShift(asOf,-29),schedules=planningSchedules34(s).filter(r=>!r.paused&&known.has(r.account)&&(r.kind!=='transfer'||known.has(r.to))&&(ids.has(r.account)||r.kind==='transfer'&&ids.has(r.to))),events=schedules.flatMap(r=>C.expand(r,dayShift(from,-6),dayShift(asOf,3))),rows=s.transactions.filter(t=>t.date>=dayShift(from,-3)&&t.date<=asOf&&['income','expense','transfer'].includes(t.type)),links=new Map(),uses=new Map(),byKey=new Map(),key=(kind,account,to,amount)=>JSON.stringify([kind,account,kind==='transfer'?to:'',Math.round(amount*100)]);
+ const settlement=planningMap34(s);
+ const C=window.AxisCashFlow,eligible=axis14Scope(s,z),ids=new Set(eligible.map(a=>a.id)),known=new Set(s.accounts.filter(a=>!a.archived&&!a.closed).map(a=>a.id)),from=dayShift(asOf,-29),schedules=planningSchedules34(s).filter(r=>!r.paused&&known.has(r.account)&&(r.kind!=='transfer'||known.has(r.to))&&(ids.has(r.account)||r.kind==='transfer'&&ids.has(r.to))),events=schedules.flatMap(r=>C.expand(r,dayShift(from,-6),dayShift(asOf,3))),rows=s.transactions.filter(t=>t.date>=dayShift(from,-3)&&t.date<=asOf&&['income','expense','transfer'].includes(t.type)),links=new Map(),uses=new Map(),byKey=new Map(),key=(kind,account,to,amount)=>JSON.stringify([kind,settlement.get(account)||account,kind==='transfer'?(settlement.get(to)||to):'',Math.round(amount*100)]);
  for(const t of rows){const k=key(t.type,t.account,t.to,t.amount);if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(t);}
  for(const e of events){const k=key(e.kind,e.account,e.to,e.amount),candidates=(byKey.get(k)||[]).filter(t=>Math.abs(t.amount-e.amount)<.005&&Math.abs(C.days(e.date,t.date))<=3);links.set(e,candidates);for(const t of candidates)uses.set(t.id,(uses.get(t.id)||0)+1);}
  return events.filter(e=>e.date>=from&&e.date<=asOf).map(e=>{const list=links.get(e),match=list.length===1&&uses.get(list[0].id)===1?list[0]:null;return {id:e.id,date:e.date,name:e.name,amount:e.amount,kind:e.kind,status:match?'candidate':list.length?'ambiguous':'unmatched',transactionId:match?.id||null};}).sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name));
@@ -2663,7 +2665,7 @@ function axis49CashMovements(app,from,to){
 }
 function axis49Checklist(app,r,over,upcoming,unmatched){
  const z=app.state,s=z.data,owner=v6Owner(z),near=r.budget.limits.filter(x=>x.limit>0&&budgetStatus34(x)!=='ok'),signals=axis41Signals(s,z,iso(),r.insights,'balanced'),consistency=signals.find(x=>x.id==='consistency'),change=signals.find(x=>x.id==='change'),coverage=coverage27(s,z,iso());
- const projected=r.budget.limits.filter(x=>x.limit>0&&x.spent<x.limit&&axis60BudgetPace(s,z,{name:x.category,value:x.spent,limit:x.limit},r.budget)?.projected>x.limit);
+ const projected=r.budget.limits.filter(x=>x.limit>0&&x.spent<=x.limit&&axis60BudgetPace(s,z,{name:x.category,value:x.spent,limit:x.limit},r.budget)?.projected>x.limit);
  const checks=[
  ['Projected budget overrun',projected.length,projected.length?'Current pace would exceed '+projected.length+' monthly limits':'No projected overrun below current limits',()=>app.go('budget',{v6BudgetTab:'month',budgetPeriod:'month',selectedMonth:month()})],
  ['Cash shortfall',r.cash.accountShortfalls.length||(r.cash.firstShortfall?1:0),r.cash.firstShortfall|| (r.cash.accountShortfalls.length?r.cash.accountShortfalls.length+' individual account(s) projected below zero':'No projected shortfall in confirmed schedules'),()=>app.go('plan',{planTab:'cashflow'})],
@@ -2948,9 +2950,9 @@ function axis51BudgetItems(s,groups,b){
 function axis51BudgetRing(app,s,groups,b,range){
  const items=axis51BudgetItems(s,groups,b),detail=x=>{
   const limit=b.budgets.find(l=>l.category===x.name),remaining=x.limit===null?null:money(x.limit-x.value);
-  return $('div',{className:'axis51-budget-detail'},$('div',{className:'axis32-asset-head'},$('div',{style:{display:'flex',alignItems:'center',gap:'8px',minWidth:0}},$('i',{'aria-hidden':true,style:{background:x.color,width:12,height:12,borderRadius:4,flexShrink:0}}),$('h3',null,x.name)),x.limit>0&&$('span',{className:'axis32-asset-weight'+(x.value>x.limit?' negative':'')},pct(x.value/x.limit*100))),$('div',{className:'axis32-current'},$('small',null,'Net spending / '+(b.multiplier===1?'monthly':'period')+' limit'),$('strong',null,usd(x.value)+(x.limit===null?' · No limit set':' / '+usd(x.limit)))),
+  return $('div',{className:'axis51-budget-detail'},$('div',{className:'axis32-asset-head'},$('div',{style:{display:'flex',alignItems:'center',gap:'8px',minWidth:0}},$('i',{'aria-hidden':true,style:{background:x.color,width:12,height:12,borderRadius:4,flexShrink:0}}),$('h3',null,x.name)),x.limit>0&&$('span',{className:'axis32-asset-weight'+(x.value>x.limit?' negative':budgetStatus34({spent:x.value,limit:x.limit})==='near'?' warning':'')},pct(x.value/x.limit*100))),$('div',{className:'axis32-current'},$('small',null,'Net spending / '+(b.multiplier===1?'monthly':'period')+' limit'),$('strong',null,usd(x.value)+(x.limit===null?' · No limit set':' / '+usd(x.limit)))),
    remaining!==null&&v7Line(remaining<0?'Over limit':'Remaining',usd(Math.abs(remaining))),
-   x.limit>0&&progress(Math.max(0,x.value),x.limit,x.value>x.limit?'var(--danger)':x.color),
+   x.limit>0&&progress(Math.max(0,x.value),x.limit,x.value>x.limit?'var(--danger)':budgetStatus34({spent:x.value,limit:x.limit})==='near'?'var(--warning)':x.color),
    x.recovered>0&&v7Line('Reimbursements',usd(x.recovered)),axis60BudgetDetail(s,app.state,x,b),
    $('div',{className:'page-actions'},button('View transactions',()=>v82Drill(app,'expense',range,x.name),'text',{'aria-label':'View '+x.name+' transactions'}),button(limit?'Edit monthly limit':'Set monthly limit',()=>app.open('budgets',limit||{category:x.name}),'text')),
    x.rows.length>0&&fold('Subcategories',...x.rows.map(r=>$('div',{key:r.key,className:'cash-row'},$('span',null,r.name),$('b',null,usd(r.value))))));
@@ -3134,11 +3136,11 @@ class Axis111MonthChecklist extends R.Component{
 }
 function reviewBudget25(q,drill){
  const b=q.budget,remaining=money(b.limit-b.tracked),rows=b.limits.slice().sort((a,c)=>c.spent/c.limit-a.spent/a.limit);
- const color=x=>x>0?'var(--danger)':'var(--accent)';
+ const color=(spent,limit)=>spent>limit?'var(--danger)':budgetStatus34({spent,limit})==='near'?'var(--warning)':'var(--accent)';
  const category=x=>$('div',{key:x.category},$('div',{className:'cash-row'},button(x.category,()=>drill(x.category),'text'),$('strong',null,usd(x.spent)+' / '+usd(x.limit))),
-  meter25(x.spent,x.limit,color(x.spent-x.limit)),x.spent>x.limit&&$('small',{className:'negative'},usd(money(x.spent-x.limit))+' over'));
+  meter25(x.spent,x.limit,color(x.spent,x.limit)),x.spent>x.limit&&$('small',{className:'negative'},usd(money(x.spent-x.limit))+' over'));
  return stack18($('div',{className:'summary22'},$('small',null,remaining<0?'Over budget':'Remaining in tracked categories'),
-  $('strong',{className:remaining<0?'negative':'positive'},usd(Math.abs(remaining))),meter25(b.tracked,b.limit,color(-remaining)),
+  $('strong',{className:remaining<0?'negative':'positive'},usd(Math.abs(remaining))),meter25(b.tracked,b.limit,color(b.tracked,b.limit)),
   $('small',null,usd(b.tracked)+' of '+usd(b.limit)+' · '+pct(100*b.tracked/b.limit))),
   v7Line('Categories over limit',b.over.length+' / '+rows.length),
   ...rows.slice(0,3).map(category),rows.length>3&&fold('Other limits · '+(rows.length-3),...rows.slice(3).map(category)))
@@ -3279,7 +3281,7 @@ function axis60BudgetPace(s,z,x,b,today=iso()){
  const projected=pace18(s,b,x.name,x.value,days,total),remaining=money(x.limit-x.value);
  return {days,total,projected,remaining,perDay:total>days?money(Math.max(0,remaining)/(total-days)):null,history:Number.isFinite(history)?money(history):earliest<=priorFirst?0:null};
 }
-function axis60BudgetDetail(s,z,x,b){const q=axis60BudgetPace(s,z,x,b);if(!q)return null;return $('div',{className:'v7-note'},$('small',null,'Spending pace · current month'),v7Line('Month elapsed',pct(100*q.days/q.total)),q.perDay!==null&&v7Line('Available per remaining day',usd(q.perDay)),v7Line('Projected month-end spending',usd(q.projected)),q.projected>x.limit&&$('b',{className:'negative'},'Projected over limit '+usd(q.projected-x.limit)),q.history!==null&&v7Line('Previous 3 complete months · average',usd(q.history)),$('small',{className:'fine'},'Fixed essentials count once. Remaining net spending follows daily pace. Irregular bills and refunds can change the result.'));}
+function axis60BudgetDetail(s,z,x,b){const q=axis60BudgetPace(s,z,x,b);if(!q)return null;return $('div',{className:'v7-note'},$('small',null,'Spending pace · current month'),v7Line('Month elapsed',pct(100*q.days/q.total)),q.perDay!==null&&v7Line('Per day after today',usd(q.perDay)),v7Line('Projected month-end spending',usd(q.projected)),q.projected>x.limit&&$('b',{className:'negative'},'Projected over limit '+usd(q.projected-x.limit)),q.history!==null&&v7Line('Previous 3 complete months · average',usd(q.history)),$('small',{className:'fine'},'Fixed essentials count once. Remaining net spending follows daily pace. Irregular bills and refunds can change the result.'));}
 function axis60Attribution(app,r){const s=app.state.data,ids=new Set(scope29(s,r.accounts).map(a=>a.id)),days=Math.round((Date.parse(r.to)-Date.parse(r.from))/86400000)+1,p=v7Cached(s,JSON.stringify(['axis60-attribution',r.from,r.to,[...ids]]),()=>{const raw=performanceData(s,days,r.to),m=new Map();for(const x of lendingPerformanceRows(s,raw.rows)){if(!ids.has(x.account))continue;const a=m.get(x.symbol)||{name:x.symbol===lendingSymbol?'USDC Lending':x.symbol,value:0,income:0};a.value+=x.values.at(-1)-x.income;a.income+=x.income;m.set(x.symbol,a);}return [...m.values()].map(a=>({...a,value:money(a.value),income:money(a.income)})).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));}),total=money(p.reduce((n,x)=>n+x.value,0)),sel=app.state.axis60AttributionSymbol,selected=p.find(x=>x.name===sel),visible=p.filter(x=>Math.abs(x.value)>.005);
  return card('Asset return contribution',r.from+' → '+r.to+' · trading P/L, excluding distributions',v7Line('Attributed trading gain / loss',v6Sign(total)),!r.invalid&&v7Line('Other account return components',v6Sign(money(r.profit-total))),$('small',{className:'fine'},'Cash earnings, distributions, fees, timing and valuation differences are included in other account return components; not an additional gain. Includes sold positions.'),selected&&v7Line(selected.name,v6Sign(selected.value)),visible.length?$('div',{className:'stack'},...visible.slice(0,8).map(x=>$('button',{type:'button',key:x.name,className:'v6-row','aria-pressed':sel===x.name,onClick:()=>app.setState({axis60AttributionSymbol:sel===x.name?'':x.name})},$('span',{className:'v6-row-main'},$('b',null,x.name),$('div',{className:'bar-track'},$('div',{className:'bar-fill',style:{background:x.value>=0?'var(--positive)':'var(--danger)',width:100*Math.abs(x.value)/(Math.abs(visible[0].value)||1)+'%'}}))),$('b',{className:x.value>=0?'positive':'negative'},v6Sign(x.value)))),visible.length>8&&fold('Other assets',...visible.slice(8).map(x=>v7Line(x.name,v6Sign(x.value))))):$('p',{className:'fine'},'No recorded trading gain or loss in this period.'),$('small',{className:'fine'},'Uses saved prices, which may be incomplete or carried forward.'));}
 function axis60Rebalance(q,amount){if(!q.validTargets||!Number.isFinite(amount)||amount<0||amount>1e9)return null;const deficit=q.drift.map(x=>({...x,need:Math.max(0,(q.invested+amount)*x.target/100-x.value)})),sum=deficit.reduce((n,x)=>n+x.need,0);let left=money(amount);const positive=deficit.filter(x=>x.need>0).sort((a,b)=>b.need-a.need);return positive.map((x,i)=>{const add=i===positive.length-1?left:Math.min(left,money(amount*x.need/sum));left=money(left-add);return {...x,add,after:100*(x.value+add)/(q.invested+amount)};});}
@@ -4469,7 +4471,7 @@ function budgetView181(app,b){
  return $('div',{key:x.category,className:'budget181'},pair($('b',null,x.category),usd(x.spent)+' / '+usd(x.limit)),meter181(x.spent,x.limit,x.forecast,c),$('div',{className:'line181'},sub(current?'Forecast '+usd(x.forecast):'Spent '+usd(x.spent)),$('b',{style:{color:c}},(current?'Projected ':'')+usd(Math.abs(over))+(over>0?' over':' left'))))
  };
  return deck(hero(big181(!rows.length?'Net spending':b.remaining<0?'Over budget':'Remaining budget',usd(rows.length?Math.abs(b.remaining):b.spent),rows.length?'Spent '+usd(b.tracked)+' of '+usd(b.limit)+' across '+rows.length+(rows.length===1?' category':' categories'):'No category limits yet'),
- rows.length>0&&meter181(b.tracked,b.limit,b.tracked,b.remaining<0?'var(--danger)':'var(--accent)'),pair('Outside the budget',usd(b.unlimitedSpending)),pair('Total net spending',usd(b.spent)),
+ rows.length>0&&meter181(b.tracked,b.limit,b.tracked,b.remaining<0?'var(--danger)':budgetStatus34({spent:b.tracked,limit:b.limit})==='near'?'var(--warning)':'var(--accent)'),pair('Outside the budget',usd(b.unlimitedSpending)),pair('Total net spending',usd(b.spent)),
  guide&&$('section',{className:'guide31','aria-label':'Monthly budget guide'},
   b.limit>0&&$('div',{className:'pace32'},pair('Budget used',pct(100*b.tracked/b.limit)),pair('Month elapsed',pct(100*days/total)),
    $('div',{className:'track32','aria-hidden':true},$('i',{style:{width:Math.max(0,Math.min(100,100*b.tracked/b.limit))+'%',background:b.tracked>b.limit?'var(--danger)':b.tracked/b.limit>days/total?'var(--warning)':'var(--accent)'}}),$('b',{style:{left:100*days/total+'%'}}))),
