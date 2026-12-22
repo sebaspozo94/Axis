@@ -84,3 +84,7 @@ V29.3 groups Coinbase for reporting via groups29, totals29 and scope29. Keep set
 ## V35 navigation and eligibility
 
 Keep persisted investment route keys compatible. investmentView35 maps those keys to Portfolio, Performance and Strategy. Portfolio includes the account comparison toggle. Performance shares date and account filters across Growth and Income. Strategy shares scope across Risk & targets and Rebalance. The four lending choices map to the existing linked records, including estimated vault shares. Exclude inactive lending from potential liquidity and preserve historical balances. Test parent and settlement expenses together in forecastHistory35, including scoped forecasts.
+
+## V40 household and product invariants
+
+Preserve optional household40 members and their IDs, features40, products40 and transaction product40 links when saving or restoring. Keep empty vaults unchanged until setup is submitted so a fresh vault can still join sync. Existing USDC lending uses its historical reader and account-scoped conversion prices. New lending uses independent AXL position IDs and cash on the same parent. Never send those IDs to quote services. Include total balances once, exclude lending from the market scope and spending, and restrict potential liquidity to on-demand products. Keep full-history portable and legacy regression fixtures in tests/v40.cjs. Use the Account features panel for new product capabilities.

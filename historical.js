@@ -12,7 +12,7 @@ function targets(s,today){
  const until=shift(today,-1),accounts=new Map(s.accounts.map(a=>[a.id,a])),groups=new Map(),prices=new Map();
  for(const t of s.transactions){
   if(t.type==='price'&&dateOK(t.date)&&t.price>0){let q=prices.get(t.symbol);if(!q)prices.set(t.symbol,q=new Set());q.add(t.date);}
-  if(!['buy','sell','asset_transfer'].includes(t.type)||!symbolOK(t.symbol)||!dateOK(t.date)||t.date>today||t.symbol==='SIRLOINUSDC')continue;
+  if(!['buy','sell','asset_transfer'].includes(t.type)||!symbolOK(t.symbol)||!dateOK(t.date)||t.date>today||t.symbol==='SIRLOINUSDC'||t.symbol===t.product40)continue;
   const a=accounts.get(t.account),b=accounts.get(t.to);if(!a)continue;
   let g=groups.get(t.symbol);if(!g)groups.set(t.symbol,g={symbol:t.symbol,kinds:new Set(),trades:[],accounts:new Set()});
   for(const x of [a,b].filter(Boolean)){g.accounts.add(x.id);g.kinds.add(x.type==='Crypto'?'crypto':stockTypes.has(x.type)?'stock':'manual');}
