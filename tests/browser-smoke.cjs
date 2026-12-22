@@ -17,6 +17,7 @@ async function smoke(engine,name,viewport){
  await dialog40.locator('[name=mode]').selectOption('shared');assert(await dialog40.locator('[name=partner]').isVisible());
  await dialog40.locator('[name=mode]').selectOption('individual');
  await shot('household40');await btn('Continue to first account').click();
+ await dialog40.locator('[name=name]').waitFor({state:'visible'});
  const compactNav=page.getByRole('navigation',{name:'Navigation'});
  assert.equal(await compactNav.locator('button').count(),4);
  if(name==='webkit-mobile')assert.equal(await compactNav.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),4);
