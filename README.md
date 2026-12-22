@@ -1,8 +1,14 @@
-# AXIS V34.1
+# AXIS V35.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
+
+## Finding your way
+
+In Investments, open Portfolio to see holdings and compare accounts. Performance has Growth and Income with shared filters. Select a month or day to see its income total and receipts together. Strategy has Risk & targets and Rebalance. Existing saved views continue to work.
+
+Planning starts with the Financial briefing. Spending & budget contains Budget and Cash flow. Financial security contains Financial health and the checklist. Goals & projections contains savings goals and reports. The dashboard budget always covers the household. Dashboard runway uses average net expenses. Financial health also shows coverage based on essentials when classifications are complete. The forecast history combines cash postings from both parts of Coinbase. Potential liquidity excludes archived and closed lending.
 
 ## Shared calculations and display
 
@@ -40,7 +46,7 @@ The monthly budget compares usage with elapsed calendar days. The vertical marke
 
 ## Coinbase
 
-In Register earnings → Lending, choose the reward source separately from the receiving method. Cash settles automatically at the selected brokerage. In kind records tokens at their receipt value. Reinvest buys an asset with the reward or returns the full amount to USDC Lending. Select Other to enter a new ticker. Purchases leave any unused cash in the brokerage. The reward counts once as lending income and later price changes belong to the acquired asset.
+In Register earnings → Lending, choose the reward source separately from the receiving method. Receive as cash settles at the selected brokerage. Receive as crypto records tokens at their receipt value. Reinvest in USDC Lending returns the full reward to the vault. Reinvest in another asset records a purchase such as MORPHO. Select Other to enter a new ticker. Purchases leave any unused cash in the brokerage. The reward counts once as lending income and later price changes belong to the acquired asset.
 
 New Activity lists Coinbase once. Income, expenses and bank transfers use settlement cash. Buys, sells and asset transfers use the trading account. Choose USDC Lending for lending transfers. Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through Crypto and Cash, plus USDC Lending when present. In Investments → Portfolio, Market shows traded positions with weights based on their market value. Yield shows USDC lending with net deposits, estimated monthly, YTD and lifetime earnings, recorded rewards, historical APY when available and a cumulative earnings chart. All includes positive brokerage cash and lending. Expand Combined growth for a YTD breakdown. Performance includes brokerage cash and treats lending deposits and withdrawals as transfers. Market risk and allocation targets exclude lending. Income retains recorded lending rewards.
 
@@ -99,11 +105,11 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Planning → Reports → Trends** shares date controls with net cash movements. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
 - **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
 - Tap the AXIS status dot for the color key. Find portfolio clearing under **Settings → Vault & backups → Security → Reset workspace**.
-- **Investments → Analysis** shares Month, Quarter, Year and All between Performance and Income. Current periods run through today. Select previous periods for history.
-- **Risk & strategy → Allocation targets** uses one investment account at a time. Choose an account and open Edit allocation targets. Each account has independent ticker weights. Rebalance requires current prices and targets totaling 100%, including explicit zeros. Existing portfolio weights remain available as a reference and can be copied into an empty account plan.
-- **Investments → Analysis → Performance** compares estimated time-weighted performance with the return on your dated cash flows. Returns exclude empty days before initial funding and after a full withdrawal. An unavailable rate appears as a dash. Older quotes can distort results.
+- **Investments → Performance** shares Month, Quarter, Year and All between Growth and Income under Filters. Current periods run through today. Select previous periods for history.
+- **Strategy → Risk & targets → Allocation targets** uses one investment account at a time. Choose an account and open Edit allocation targets. Each account has independent ticker weights. Rebalance requires current prices and targets totaling 100%, including explicit zeros. Existing portfolio weights remain available as a reference and can be copied into an empty account plan.
+- **Investments → Performance → Growth** compares estimated time-weighted performance with the return on your dated cash flows. Returns exclude empty days before initial funding and after a full withdrawal. An unavailable rate appears as a dash. Older quotes can distort results.
 - **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. Interest before the first recorded opening balance or an overdraft makes the savings estimate unavailable. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
-- **Risk & strategy → Portfolio overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
+- **Strategy → Risk & targets → Portfolio overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
 
 ## Importing activity from screenshots, PDF and CSV
 

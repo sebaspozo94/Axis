@@ -137,3 +137,32 @@ assert.equal(T.priceChange341(.0035-.0033),'+$0.0002');
 assert.equal(T.priceChange341(.0033-.0035),'-$0.0002');
 assert.equal(T.date341(day),'Dec 21, 2026');
 console.log('PASS V34.1 shared results, owner and date isolation, linked goals, settlement warnings, storage compatibility and precision');
+
+// V35 uses the same spending history for a brokerage and its settlement component.
+for(const layout of [merged,inside]){
+ const d=structuredClone(layout);
+ d.transactions.push(t('rent35','2026-09-01','expense','p',300,'Home'),
+  t('second35','2026-10-20','expense',layout===merged?'cash':'p',60,'Home'));
+ d.accounts.push(a('other','Other bank','Checking',500,'Claudia'));
+ d.transactions.push(t('other35','2026-10-01','expense','other',90,'Home'));
+ T.validate(d);T.axis140MarkRevision(d);
+ const p=T.axis14Projection(d,z,day),owner=T.axis14Projection(d,{householdOwner:'Sebastian'},day);
+ assert.equal(T.forecastHistory35(d,p),150);
+ assert.equal(T.forecastHistory35(d,owner),120);
+ assert.equal(T.forecastHistory35(d,T.axis14Projection(d,{cashflowAccount:owner.eligible[0].id},day)),120);
+ assert.equal(owner.start,640);
+ assert.equal(T.axis121HealthSummary(d,z,day).lending.value,3000);
+ for(const status of ['archived','closed']){
+  const archived={...d,accounts:d.accounts.map(a=>a.id==='p'?T.v111AccountStatus(d,a,status,'',day):a)};
+  const h=T.axis121HealthSummary(archived,z,day);
+  assert.equal(h.lending.value,0);
+  assert.equal(h.netLiquidity,410);
+  assert.equal(T.net(archived,day),T.net(d,day));
+ }
+}
+assert.equal(T.duration35(231),'19.3 years');
+assert.equal(T.duration35(6),'6.0 months');
+assert.equal(T.duration35(null),'—');
+for(const [intelTab,intelAnalysisTab,section] of [['accounts','','portfolio'],['risk','income','strategy'],['performance','risk','performance'],['analysis','rebalance','strategy'],['analysis','income','performance']])
+ assert.equal(T.investmentView35({intelTab,intelAnalysisTab}).section,section);
+console.log('PASS V35 scoped forecasts, inactive lending, duration and saved investment views');
