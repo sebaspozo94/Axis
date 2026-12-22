@@ -1,8 +1,10 @@
-# AXIS V35.0
+# AXIS V36.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
+
+In V36, use **Import…** in the New activity header for screenshots, PDFs and CSVs. Portfolio cards show current value, daily gain and lifetime gain. Expand **Price, cost basis & earnings** for income YTD and price comparisons. The chart date slider supports touch and keyboard navigation.
 
 ## Finding your way
 
