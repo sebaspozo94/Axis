@@ -1,10 +1,22 @@
-# AXIS V36.0
+# AXIS V40.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
+## Household and accounts
 
-In V36, use **Import…** in the New activity header for screenshots, PDFs and CSVs. Portfolio cards show current value, daily gain and lifetime gain. Expand **Price, cost basis & earnings** for income YTD and price comparisons. The chart date slider supports touch and keyboard navigation.
+Set up household creates a private USD workspace. Choose individual or household, provide member names, then choose starter categories and a navigation preference. Household mode adds Joint. Returning users can manage members in Settings → Manage household. Member IDs remain stable through renames. Adding a member does not grant another device access.
+
+Use Account features when adding an account or editing its identity. Apply a preset or customize cash, investments, staking, lending and interest. Review cash availability separately. Restricted cash stays in net worth. For legacy accounts, historical classifications and posting IDs remain in place.
+
+## Independent lending products
+
+From account details, add a lending product, then open Investments → Portfolio → Yield. On-demand products contribute to potential liquidity. Locked or unknown products stay outside that estimate. Lend and Withdraw use the account’s cash. Balance products are marked by total USD value. Share and token products use quantities and a USD unit price. Rates and advertised APYs are independent. Updates record observations and never initiate transactions outside AXIS.
+
+Record separately paid rewards as cash, reinvestment into the same product or, for accounts with market holdings, receipt or reinvestment in another asset. Do not enter changes already reflected in a valuation as separate rewards. Product growth includes value changes and recorded rewards. Cash left over from partial reinvestment remains with the account. Use encrypted backups for complete recovery and full-history JSON for portable product records. The legacy Coinbase workflow remains available.
+
+
+Use **Import…** in the New activity header for screenshots, PDFs and CSVs. Portfolio cards show current value, daily gain and lifetime gain. Expand **Price, cost basis & earnings** for income YTD and price comparisons. The chart date slider supports touch and keyboard navigation.
 
 ## Finding your way
 
