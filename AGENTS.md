@@ -80,3 +80,7 @@ node tests/browser-smoke.cjs
 ```
 
 V29.3 groups Coinbase for reporting via groups29, totals29 and scope29. Keep settlement IDs separate. Test gross flows, stale estimated shares and reward attribution with tests/v29.cjs.
+
+## V35 navigation and eligibility
+
+Keep persisted investment route keys compatible. investmentView35 maps those keys to Portfolio, Performance and Strategy. Portfolio includes the account comparison toggle. Performance shares date and account filters across Growth and Income. Strategy shares scope across Risk & targets and Rebalance. The four lending choices map to the existing linked records, including estimated vault shares. Exclude inactive lending from potential liquidity and preserve historical balances. Test parent and settlement expenses together in forecastHistory35, including scoped forecasts.

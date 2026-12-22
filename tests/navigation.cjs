@@ -15,7 +15,12 @@ for(const name of ['Portfolio tools','Asset prices','Reports','Budget & financia
 buttons.forEach(x=>x.props.onClick());
 assert.equal(app.state.modal.kind,'manage183');app.state.modal=null;
 assert.deepEqual(calls.map(c=>c[0]),['accountTools','categoryTools','dataHealth','exchangePage','sync','backupTools','appearance']);
-calls.length=0;const hub=app.planning(),links=nodes(hub).filter(n=>n.tag==='button'&&n.props.className==='v6-row');assert.equal(links.length,6);links.forEach(n=>n.props.onClick());assert.deepEqual(calls.map(c=>c[0]),['health','budget','cashflow','plan','analytics','review']);assert.equal(calls[0][1],undefined);assert.equal(calls[2][1],undefined);assert.equal(calls[3][1].planTab,'goals');assert.equal(calls[4][1].analyticsTab,'insights');assert.equal(calls[5][1].autoTab,'center');assert(!txt(hub).includes('Vault & backups'));
+calls.length=0;const hub=app.planning(),links=nodes(hub).filter(n=>n.tag==='button'&&n.props.className==='v6-row');assert.equal(links.length,6);links.forEach(n=>n.props.onClick());assert.deepEqual(calls.map(c=>c[0]),['budget','cashflow','health','review','plan','analytics']);
+const routes=new Map(calls);
+assert.equal(routes.get('health'),undefined);assert.equal(routes.get('cashflow'),undefined);assert.equal(routes.get('budget').v6BudgetTab,'month');
+assert.equal(routes.get('plan').planTab,'goals');assert.equal(routes.get('analytics').analyticsTab,'insights');assert.equal(routes.get('review').autoTab,'center');
+for(const title of ['Spending & budget','Financial security','Goals & projections'])assert(txt(hub).includes(title));
+assert(!txt(hub).includes('Vault & backups'));
 app.state.page='analytics';
 app.state.analyticsTab='compare';
 let report=app.analytics();assert(txt(report).includes('Compare periods')||txt(report).includes('Compare'));
