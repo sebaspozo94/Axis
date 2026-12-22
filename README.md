@@ -1,8 +1,18 @@
-# AXIS V33.2
+# AXIS V34.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
+
+## Consistency across screens
+
+Planning and Investment Risk use positive market positions by ticker. The 40% alert names the largest ticker. Valuation coverage uses the observation date, with lending rates reviewed in Yield. Editing a reinvested reward retains the linked event and the original estimated share status when unchanged.
+
+Financial Health and forecasts include active, eligible Coinbase cash once. A restriction on the brokerage or its settlement record excludes that cash. Check Cash availability for planning under Edit account identity. Lending and market holdings are excluded from spending capacity.
+
+Activity filters show a combined Coinbase account. Advanced filters expose individual components. Screenshot, PDF and CSV imports default to settlement cash for Coinbase. Enable Show brokerage components for transfers to select individual records.
+
+Household budget warnings start at 90% including exactly 100%. Only spending over the limit is overspending. Month-end projections are labeled separately. YTD compares year-to-date spending with annual limits.
 
 ## Workspace and navigation
 

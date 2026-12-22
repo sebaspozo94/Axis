@@ -372,7 +372,13 @@ async function smoke(engine,name,viewport){
   const original20=await page.evaluate(()=>window.FolioVault.data.transactions.length);
   await btn('Add activity').click();await btn('Import screenshot, PDF or CSV').click();
   const scan=page.getByRole('dialog',{name:'Import screenshot, PDF or CSV'});
-  await scan.getByLabel('Activity account').selectOption('cash');
+  const account34=scan.getByLabel('Activity account',{exact:true});
+  assert.deepEqual(await account34.locator('option').evaluateAll(items=>items.filter(x=>x.textContent.includes('Coinbase')).map(x=>x.value)),['cash']);
+  const components34=scan.getByLabel('Show brokerage components for transfers');
+  await components34.check();
+  assert.equal(await account34.locator('option[value="p"]').count(),1);
+  await components34.uncheck();
+  await account34.selectOption('cash');
   const image20=await fixture20(page);
   await scan.getByLabel('Choose screenshots').setInputFiles([{name:'bank.png',mimeType:'image/png',buffer:image20}]);
   const cards=scan.locator('.row20');
