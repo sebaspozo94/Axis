@@ -9,7 +9,7 @@ async function smoke(engine,name,viewport){
  const url='http://127.0.0.1:'+server.address().port+'/',btn=(name,scope=page)=>scope.getByRole('button',{name,exact:true}),text=async(str)=>page.getByText(str,{exact:true}).first().waitFor({state:'visible',timeout:15000}),nav=name=>btn(name,page.getByRole('navigation',{name:'Navigation'})).click(),openMore=()=>btn('Settings',page.getByRole('navigation',{name:'Page history and quick actions'})).click(),openPlanning=()=>nav('Planning');
  try{
  await page.goto(url);assert.equal(await page.locator('#trust24').isChecked(),false);await page.locator('#trust24').check();await page.locator('#pass').fill(password);await btn('Create vault').click();await page.locator('.release-version').waitFor();const release=/<title>AXIS (V\d+\.\d+(?:\.\d+)?)/.exec(await fs.readFile(path.join(root,'index.html'),'utf8'))?.[1];assert(release,'Missing release in HTML title');assert.equal(await page.locator('.release-version').innerText(),release);
- await page.evaluate(async()=>{const s=window.FolioDemo();s.demo=false;s.accounts=s.accounts.map(a=>({...a,owner:'Sebastian'}));const date=n=>{let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};for(let i=0;i<6;i++)s.transactions.push({id:'history'+i,date:date([120,105,80,60,50,40][i]),type:'expense',account:'a',amount:50,category:'Groceries',note:'Historical sample'});for(let i=0;i<2;i++)s.transactions.push({id:'unusual'+i,date:date(4+i),type:'expense',account:'a',amount:250+i*25,category:'Groceries',note:'Unusual sample '+i});window.FolioLedgerTest.validate(s);await window.FolioVault.save(s);});
+ await page.evaluate(async()=>{const s=window.FolioDemo();s.demo=false;s.accounts=s.accounts.map(a=>({...a,owner:'Sebastian'}));const date=n=>{let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};s.transactions.push({id:'interest35',date:date(0),type:'income',account:'b',amount:7.25,category:'Interest',note:'Monthly interest'});for(let i=0;i<6;i++)s.transactions.push({id:'history'+i,date:date([120,105,80,60,50,40][i]),type:'expense',account:'a',amount:50,category:'Groceries',note:'Historical sample'});for(let i=0;i<2;i++)s.transactions.push({id:'unusual'+i,date:date(4+i),type:'expense',account:'a',amount:250+i*25,category:'Groceries',note:'Unusual sample '+i});window.FolioLedgerTest.validate(s);await window.FolioVault.save(s);});
  const startup140=performance.now();await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();console.log('V14 synthetic '+name+' startup to shell '+(performance.now()-startup140).toFixed(1)+' ms');
  const baseline=await page.evaluate(()=>JSON.stringify(window.FolioVault.data));
 
@@ -120,8 +120,14 @@ async function smoke(engine,name,viewport){
  await page.getByRole('combobox',{name:'Income year'}).waitFor();
  const month182=page.getByRole('group',{name:'Income by month'}).getByRole('button');
  assert.equal(await month182.count(),12);
+ const annual35=page.locator('.big181').filter({hasText:'All accounts'}).first();
+ assert.equal(await annual35.locator('strong').innerText(),'$7.25');
  await month182.first().click();assert.equal(await month182.first().getAttribute('aria-pressed'),'true');
+ assert.equal(await annual35.locator('strong').innerText(),await month182.first().getAttribute('aria-label').then(s=>s.split(' · ').pop()));
  await page.locator('.big181').filter({hasText:'January'}).first().waitFor();await shot('passive-income');await month182.first().click();assert.equal(await month182.first().getAttribute('aria-pressed'),'false');
+ await page.getByRole('combobox',{name:'Account',exact:true}).selectOption('c');
+ await text('No income recorded for this period.');assert.equal(await month182.count(),0);
+ await page.getByRole('combobox',{name:'Account',exact:true}).selectOption('');
  await btn('Month',incomePeriod182).click();
  assert(await page.getByRole('group',{name:'Income by day'}).getByRole('button').count()>=28);
  await btn('Growth',page.getByRole('group',{name:'Investment analysis'})).click();
