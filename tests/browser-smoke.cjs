@@ -323,6 +323,7 @@ async function smoke(engine,name,viewport){
  const accountComparison313=page.locator('.row41').filter({hasText:'ETF portfolio'});
  await accountComparison313.waitFor();
  assert(await accountComparison313.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ assert(await accountComparison313.evaluate(e=>Array.from(e.querySelectorAll('span:not(:first-child) b')).every(b=>b.textContent.endsWith('*')&&b.getClientRects().length===1)),'Keep estimated values and asterisks together');
  await accountComparison313.scrollIntoViewIfNeeded();await shot('account-comparison');
  const priceFold32=page.locator('summary').filter({hasText:'Price coverage · 1D'});
  await priceFold32.click();await priceFold32.locator('..').getByRole('button',{name:'Review saved prices'}).waitFor();assert.match(await priceFold32.locator('..').textContent(),/VTI.*opening price from/);await shot('coverage');await priceFold32.click();
