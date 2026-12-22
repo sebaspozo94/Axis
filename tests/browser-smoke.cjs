@@ -17,6 +17,9 @@ async function smoke(engine,name,viewport){
  await dialog40.locator('[name=mode]').selectOption('shared');assert(await dialog40.locator('[name=partner]').isVisible());
  await dialog40.locator('[name=mode]').selectOption('individual');
  await shot('household40');await btn('Continue to first account').click();
+ const compactNav=page.getByRole('navigation',{name:'Navigation'});
+ assert.equal(await compactNav.locator('button').count(),4);
+ if(name==='webkit-mobile')assert.equal(await compactNav.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),4);
  await dialog40.locator('[name=name]').fill('Harbor');
  await dialog40.getByText('Account features',{exact:true}).click();
  await dialog40.locator('[name=preset40]').selectOption('Lending platform');
@@ -39,6 +42,7 @@ async function smoke(engine,name,viewport){
  await btn('Register reward').click();assert.equal(await dialog40.locator('[name=receive]').inputValue(),'product');await btn('Cancel',dialog40).click();
  assert.equal(await page.evaluate(()=>window.FolioLedgerTest.axis92LendingLiquidity(window.FolioVault.data,{}).value),0);
  assert.equal(await page.evaluate(()=>{const s=window.FolioVault.data;return window.FolioLedgerTest.ledger(s).balances[s.accounts[0].id]}),2503.25);
+ await btn('Add earnings').click();await btn('Harbor · Example yield',dialog40).click();assert.equal(await dialog40.locator('[name=receive]').inputValue(),'product');await btn('Cancel',dialog40).click();
  await nav('Dashboard');console.log('PASS V40 initial setup, member, preset, deposit and reinvestment');
  await page.evaluate(async()=>{const s=window.FolioDemo();s.demo=false;s.accounts=s.accounts.map(a=>({...a,owner:'Sebastian'}));const date=n=>{let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};s.transactions.push({id:'interest35',date:date(0),type:'income',account:'b',amount:7.25,category:'Interest',note:'Monthly interest'});for(let i=0;i<6;i++)s.transactions.push({id:'history'+i,date:date([120,105,80,60,50,40][i]),type:'expense',account:'a',amount:50,category:'Groceries',note:'Historical sample'});for(let i=0;i<2;i++)s.transactions.push({id:'unusual'+i,date:date(4+i),type:'expense',account:'a',amount:250+i*25,category:'Groceries',note:'Unusual sample '+i});window.FolioLedgerTest.validate(s);await window.FolioVault.save(s);});
  const startup140=performance.now();await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();console.log('V14 synthetic '+name+' startup to shell '+(performance.now()-startup140).toFixed(1)+' ms');

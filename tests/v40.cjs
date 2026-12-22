@@ -53,3 +53,6 @@ assert.throws(()=>T.validate({...s,household40:{...s.household40,members:[s.hous
 assert.throws(()=>T.validate({...s,transactions:s.transactions.filter(t=>t.earningsEventRole!=='acquisition')}));
 const locked={...s,accounts:s.accounts.map(a=>({...a,type:'IRA',cashEligible:true}))};
 assert.equal(T.liquidity341(locked,{},date).cash,0);
+const simple={...edited,household40:{...edited.household40,simple:true},accounts:edited.accounts.map(a=>({...a,features40:{cash:true,market:false,interest:false,staking:false,lending:true}}))};
+assert.deepEqual(T.earningKinds40(simple),[['lending','Lending']]);
+assert.deepEqual(T.earningKinds40({...simple,accounts:[{id:'a',type:'Checking',name:'Bank',owner:'Alex'}],transactions:[]}),[['interest','Interest']]);
