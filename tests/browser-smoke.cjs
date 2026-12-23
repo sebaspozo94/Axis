@@ -204,6 +204,12 @@ async function smoke(engine,name,viewport){
  await nav('Dashboard');
  const verifyNav=async(width,height,compact)=>{
    await page.setViewportSize({width,height});
+   const gestures=await page.evaluate(()=>({
+     viewport:document.querySelector('meta[name=viewport]').content,
+     actions:['html','body','.shell>main','.shell nav button'].map(selector=>getComputedStyle(document.querySelector(selector)).touchAction)
+   }));
+   assert.doesNotMatch(gestures.viewport,/user-scalable\s*=\s*(?:no|0)|maximum-scale/i);
+   for(const action of gestures.actions)assert(action==='manipulation'||['pan-x','pan-y','pinch-zoom'].every(token=>action.includes(token)),action);
    const geometry=await page.getByRole('navigation',{name:'Navigation'}).evaluate(el=>{
      const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
      const sidebar=el.closest('aside'),main=document.querySelector('.shell>main'),top=document.querySelector('.v103-top-nav');
