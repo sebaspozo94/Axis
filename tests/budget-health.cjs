@@ -116,3 +116,23 @@ console.log('PASS monthly, 365-day and YTD budgets, leap-year date ranges, limit
  }
  console.log('PASS calendar, Dashboard budget, Trends and monthly review agree across ownership scopes');
 }
+
+// One date follows grouping changes. Prices, transfers and future rows do not alter the totals.
+{
+ const book=structuredClone(s),copy=JSON.stringify(book),model=(analyticsFrequency,extra={})=>T.trendModel47(book,{analyticsFrequency,...extra},end);
+ const dec=model('month'),q4=model('quarter'),year=model('year'),all=model('custom');
+ assert.deepEqual([dec,q4,year,all].map(m=>m.current.expense),[115,315,435,564]);
+ assert.equal(dec.current.rate,null);assert.equal(dec.current.savings,-115);
+ assert.equal(dec.prior.to,'2026-11-13');assert.equal(dec.prior.expense,100);
+ assert.equal(model('quarter',{analyticsAnchor:'2026-09-10'}).current.expense,100);
+ assert.equal(model('month',{householdOwner:'Sebastian'}).current.expense,110);
+ assert.equal(model('custom',{analyticsFrom:'2026-12-01'}).current.expense,115);
+ assert.equal(all.current.rate,336/900*100);assert.equal(all.current.income,900);
+ assert.equal(model('month').rows,dec.rows);
+ assert.throws(()=>model('custom',{analyticsFrom:'2026-12-05',analyticsTo:'2026-12-01'}));
+ const empty=T.trendModel47(window.FolioEmpty(),{},end);assert.equal(empty.current.count,0);assert.equal(empty.current.rate,null);
+ assert.equal(JSON.stringify(book),copy);
+ const changed=structuredClone(book);changed.transactions.find(t=>t.id==='9').amount+=10;
+ assert.equal(T.trendModel47(changed,{},end).current.expense,125);
+ console.log('PASS V47 calendar selection, matched dates, reimbursements, owner scope, rate gaps and cache invalidation');
+}

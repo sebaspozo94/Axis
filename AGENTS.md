@@ -81,6 +81,10 @@ node tests/browser-smoke.cjs
 
 V29.3 groups Coinbase for reporting via groups29, totals29 and scope29. Keep settlement IDs separate. Test gross flows, stale estimated shares and reward attribution with tests/v29.cjs.
 
+## V47 reports
+
+Keep trendModel47 read-only. Use periodRows47 for the calendar series shared with Compare and reportTotals47 for monthly review and Trends. Calendar grouping carries the selected date. Custom aggregates the chosen dates and computes a weighted rate from totals. Preserve missing rate slots, partial flags, owner scope, selected dates on drilldowns, separate history downloads and lazy detail rendering. Test the selected date, amounts, history, transfers, reimbursements and cache invalidation in tests/budget-health.cjs. Exercise the report on both browser engines. No vault migration is needed.
+
 ## Investment navigation and eligibility
 
 Keep persisted investment route keys compatible. V41 uses section41 for Overview, Holdings, Income and Strategy. Preserve V35 deep links and selection across sections. Use result41 for net growth and trading comparisons. Keep Accounts and its details on YTD and retain separate Investments and Dashboard periods. Check starred carry-forward values, cutoff dates and Price coverage with sparse quotes in both dollar and percentage views. Calendar analysis and Income share calendar filters. Verify estimated and partial observations and weighted returns with synthetic cash flows. Earnings412 uses one account and date for all new receipts. Keep three lending routes (cash, same product, recorded asset) and two other routes (cash, reinvest). Preserve original income attribution, automatic settlement, estimated vault shares and legacy event edits. Test product and Coinbase paths with and without a separate settlement ID. Exclude inactive lending from potential liquidity and preserve historical balances. Test parent and settlement expenses together in forecastHistory35, including scoped forecasts.

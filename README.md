@@ -1,4 +1,4 @@
-# AXIS V41.2
+# AXIS V47.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -121,7 +121,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Holdings → Allocation history** has its own date range, opening and closing account values and snapshot selector. The range also controls the CSV. Performance has an independent period.
 - **Reports → Insights → Past months** supports swiping the month header, review cards and observations separately. Budget review applies today's household limits to the chosen month.
 - **Reports → Travel** uses the chart preference for positive net spending by trip. Refunds remain in totals. **Compare** lets you swap periods and inspect changes.
-- **Planning → Reports → Trends** shares date controls with net cash movements. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
+- **Planning → Reports → Trends** opens on the current month. Choose Month, Quarter or Year, use the arrows or jump to a date. The selected dates and owner drive all four totals, category details, cash movements and the selected-period CSV. Tap a total to chart that measure. Tap a bar to change periods. Custom accepts exact dates or All time, with monthly bars. An asterisk marks a partial period and a dash keeps the place of a rate without positive income. Partial comparisons use matching days when possible. Expand Period details for Activity, history and CSV files. Category history follows the income or expense measure and is separate from the selected-period breakdown. **Financial checklist & reconciliation** handles statements and reimbursements. Monthly review tracks manual tasks for a completed month.
 - **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
 - Tap the AXIS status dot for the color key. Find portfolio clearing under **Settings → Vault & backups → Security → Reset workspace**.
 - **Overview → Market performance & history** and **Income** share Month, Quarter, Year and All under Filters. Current periods run through today. Select previous periods for history.

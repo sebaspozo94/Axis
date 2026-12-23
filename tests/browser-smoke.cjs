@@ -327,7 +327,24 @@ async function smoke(engine,name,viewport){
  const notes25=page.getByRole('region',{name:'Monthly observations'});
  if(await notes25.locator('article').count()>1){await swipe22(notes25.locator('.axis32-track'),-90);await notes25.getByText(/^2 \/ /).waitFor();assert.equal(await reviewMonth.inputValue(),reviewKey)}
  const reports25=page.getByRole('group',{name:'Report section'});
- await btn('Trends',reports25).click();await btn('Monthly').first().click();await page.getByText('Net cash movements',{exact:true}).click();
+ await btn('Trends',reports25).click();
+ const periods47=page.getByRole('group',{name:'Trend period',exact:true}),cards47=page.locator('.trendCards47 strong'),jump47=page.getByLabel('Jump to period',{exact:true});
+ assert.equal(await cards47.count(),4);
+ assert.equal(await btn('Month',periods47).getAttribute('aria-pressed'),'true');
+ const month47=await cards47.allTextContents(),key47=await jump47.inputValue();
+ await btn('Quarter',periods47).click();assert.match(await jump47.inputValue(),/^\d{4} Q[1-4]$/);
+ await btn('Year',periods47).click();assert.equal(await jump47.inputValue(),key47.slice(0,4));
+ await btn('Month',periods47).click();assert.deepEqual(await cards47.allTextContents(),month47);
+ await page.locator('.trendCards47 button').last().click();assert.equal(await jump47.inputValue(),key47);
+ const bars47=page.locator('.trendBars47 button');
+ if(await bars47.count()>1){
+  await bars47.first().click();assert.notEqual(await jump47.inputValue(),key47);
+  await jump47.selectOption(key47);assert.deepEqual(await cards47.allTextContents(),month47);
+ }
+ await btn('Custom',periods47).click();await btn('All time').click();
+ await btn('Month',periods47).click();assert.deepEqual(await cards47.allTextContents(),month47);
+ assert.equal(await page.getByText('Net across accounts',{exact:true}).count(),0);
+ await shot('trends47');await page.getByText('Net cash movements',{exact:true}).click();
  await text('Net across accounts');await shot('cash-movements');
  await btn('Compare',reports25).click();await btn('Month').first().click();
  const period25=page.getByLabel('Period A',{exact:true}),prior25=page.getByLabel('Period B',{exact:true}),key25=await period25.inputValue();
