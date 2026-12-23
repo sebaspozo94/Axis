@@ -141,3 +141,74 @@ assert.deepEqual(T.earningKinds40({...simple,accounts:[{id:'a',type:'Checking',n
  assert.equal(JSON.stringify(s),before);
  console.log('PASS V41.1 mixed 8/10 price coverage, carried marks, old opening marks, no look-ahead and actual flat returns');
 }
+// A single visible account may use a separate settlement posting internally.
+{
+ const day='2026-12-08',initial='2026-11-01',symbol='SIRLOINUSDC',H={Income:{Investments:['Lending','Interest','Dividends','Staking']},Expense:{Home:['Rent']},'Other Movement':{'Internal Transfer':['Between Accounts'],Investments:['Buy','Sell']}};
+ const acct=(id,name,type,opening=1000)=>({id,name,type,opening,owner:'Alex'});
+ const buy=(account,symbol,price,when=initial)=>({id:'seed-'+symbol,date:when,type:'buy',account,symbol,units:1,price,fee:0,amount:price,category:'Investment purchases',note:''});
+ const data={...empty(),accounts:[acct('p','Coinbase','Crypto'),acct('c','Coinbase Cash','Checking'),acct('b','Other','Brokerage'),acct('h','Savings','HYSA')],
+  transactions:[buy('p',symbol,100),buy('p','MORPHO',2),buy('b','ABC',5),buy('p','NEXT',10,'2026-12-10')],
+  classificationMetadata:{schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{income:H.Income,expense:H.Expense},v7_0_reorganization:{},records:[]}};
+ T.validate(data);
+ const original=JSON.stringify(data),product=T.groups29(data)[0].v.id;
+ const fields={kind:'lending',source:'p',product,date:day,amount:10,buyUnits:5,targetAsset:'MORPHO',destination:'h',target:'b',purchaseDate:initial};
+ assert.deepEqual(T.sources412(data,'lending').map(x=>x.id),['p']);
+ assert.deepEqual(T.sources412(data,'lending',{householdOwner:'Jamie'}),[]);
+ for(const s of [data,{...data,accounts:data.accounts.filter(a=>a.id!=='c')}]){
+  const cash=s.accounts.some(a=>a.id==='c')?'c':'p';
+  for(const receive of ['cash','product','asset']){
+   const key='earnings:source'+receive,{next,records}=T.earnings412(s,{...fields,receive},key);
+   const old=T.ledger(s,day),now=T.ledger(next,day),income=records[0],trade=records.at(-1);
+   assert.equal(income.account,cash);assert.equal(income.earningsSourceAccount,product);
+   assert.equal(income.earningsSourceAsset,symbol);assert.equal(income.earningsKind,'lending');
+   assert.equal(T.v102Rewards(next,product,day),10);
+   assert.equal(T.result41(next,[s.accounts[0]],'1',day).earnings.income,10);
+   assert.equal(T.result41(next,[s.accounts[0]],'1',day).gain,10);
+   assert.equal(now.cash[cash]-old.cash[cash],receive==='cash'?10:0);
+   assert.equal(records.length,receive==='cash'?1:cash==='p'?2:3);
+   assert(records.every(t=>t.date===day&&t.linkedEventId===key));
+   if(receive!=='cash'){
+    assert.equal(trade.symbol,receive==='product'?symbol:'MORPHO');
+    assert.equal(T.v90Activity(next,trade).category,receive==='product'?'Internal Transfer':'Investments');
+    assert.equal(trade.amount,10);assert.equal(trade.account,'p');
+   }
+   const draft=T.draft412(next,key);assert.equal(draft.receive,receive);
+   const restored=T.deleteTransactionRecords(next,records.map(t=>t.id));
+   const edited=T.earnings412(restored,{...draft,note:'Updated'},key,{},trade);
+   assert.deepEqual(T.ledger(edited.next,day),now);
+   assert.throws(()=>T.earnings412(next,{...fields,receive},key));
+  }
+ }
+ for(const targetAsset of ['ABC','NEXT',symbol,'NEW',''])assert.throws(()=>T.earnings412(data,{...fields,receive:'asset',targetAsset},'bad'));
+ assert.throws(()=>T.earnings412(data,{...fields,receive:'cash',source:'b'},'bad'));
+ assert.equal(JSON.stringify(data),original);
+ for(const [kind,source,sourceAsset] of [['dividend','b','ABC'],['staking','p','MORPHO'],['interest','h','']]){
+  for(const receive of ['cash','reinvest']){
+   const z={...fields,kind,source,sourceAsset,receive,buyUnits:kind==='dividend'?2:5,targetAsset:'FOREIGN'};
+   const {next,records}=T.earnings412(data,z,'event');
+   assert.equal(records[0].earningsSourceAccount,source);
+   assert.equal(records[0].earningsKind,kind);assert.equal(T.axis44Income(next,data.accounts,day,day).total,10);
+   if(receive==='cash'||kind==='interest')assert.equal(records.length,1);
+   else {assert.equal(records.at(-1).symbol,sourceAsset);assert.equal(records.at(-1).account,source);assert.equal(records.at(-1).date,day)}
+   assert.equal(T.draft412(next,'event').receive,receive);
+   assert.throws(()=>T.earnings412(data,{...z,receive:'asset'},'bad'));
+  }
+ }
+ const plain={...data,classificationMetadata:undefined,accounts:data.accounts.slice(2),transactions:[buy('b','ABC',5)]};
+ const {next}=T.earnings412(plain,{kind:'dividend',source:'b',sourceAsset:'ABC',date:day,receive:'reinvest',amount:10,buyUnits:2},'simple');
+ assert.equal(T.axis44Income(next,plain.accounts,day,day).total,10);
+ let multi=data;
+ for(const method of ['balance','shares','token'])multi=T.addProduct40(multi,'b',{product:method,method,provider:'Example',asset:'USD',access:'available',apy:''});
+ const choices=T.sources412(multi,'lending');
+ assert.deepEqual(choices.map(row=>row.id),['p','b']);assert.equal(choices[1].routes.length,3);
+ for(const p of T.products40(multi))for(const receive of ['cash','product','asset']){
+  const z={...fields,product:p.id,source:'b',receive,shares:5,targetAsset:'ABC',buyUnits:2};
+  const {next,records}=T.earnings412(multi,z,'multi');
+  assert.equal(T.balance40(next,p,day).rewards,10);assert.equal(T.balance40(next,p,day).value,receive==='product'?10:0);
+  assert.equal(T.axis44Income(next,next.accounts,day,day).byKind.lending,10);
+  assert.equal(T.ledger(next,day).cash.b-T.ledger(multi,day).cash.b,receive==='cash'?10:0);
+  assert.equal(records[0].earningsSourceAsset,p.name);assert.equal(T.draft412(next,'multi').receive,receive);
+  if(receive!=='cash')assert.equal(T.v90Activity(next,records[1]).category,receive==='asset'?'Investments':'Internal Transfer');
+ }
+ console.log('PASS V41.2 same-account income, reinvestment, compound interest, product isolation, asset guards and edit round trips');
+}

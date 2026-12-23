@@ -34,16 +34,16 @@ async function smoke(engine,name,viewport){
  await nav('Investments');await btn('Holdings',page.getByRole('group',{name:'Investment section'})).click();await btn('Lending',page.locator('.parts41')).click();await btn('Lend').click();
  await dialog40.locator('[name=amount]').fill('100');
  await btn('Record deposit').click();await dialog40.waitFor({state:'hidden'});
- await btn('Register reward').click();await dialog40.locator('[name=receive]').selectOption('product');
- await dialog40.locator('[name=amount]').fill('3.25');await btn('Save reward').click();await dialog40.waitFor({state:'hidden'});
+ await btn('Register reward').click();await btn('Reinvest in lending',dialog40).click();
+ await dialog40.locator('[name=amount]').fill('3.25');await dialog40.locator('button[type=submit]').click();await dialog40.waitFor({state:'hidden'});
  await text('$103.25');await shot('yield40');
  await page.locator('.product40 summary').first().click();await btn('Edit product').click();
  await dialog40.locator('[name=access]').selectOption('locked');await dialog40.locator('[name=receive]').selectOption('product');
  await btn('Save product').click();await dialog40.waitFor({state:'hidden'});
- await btn('Register reward').click();assert.equal(await dialog40.locator('[name=receive]').inputValue(),'product');await btn('Cancel',dialog40).click();
+ await btn('Register reward').click();assert.equal(await btn('Reinvest in lending',dialog40).getAttribute('aria-pressed'),'true');await btn('Cancel',dialog40).click();
  assert.equal(await page.evaluate(()=>window.FolioLedgerTest.axis92LendingLiquidity(window.FolioVault.data,{}).value),0);
  assert.equal(await page.evaluate(()=>{const s=window.FolioVault.data;return window.FolioLedgerTest.ledger(s).balances[s.accounts[0].id]}),2503.25);
- await btn('Add earnings').click();await btn('Harbor · Example yield',dialog40).click();assert.equal(await dialog40.locator('[name=receive]').inputValue(),'product');await btn('Cancel',dialog40).click();
+ await btn('Add earnings').click();await btn('Lending',dialog40).click();assert.equal(await dialog40.locator('select[name=source] option:checked').innerText(),'Harbor');assert.equal(await btn('Reinvest in lending',dialog40).getAttribute('aria-pressed'),'true');await btn('Cancel',dialog40).click();
  await nav('Dashboard');console.log('PASS V40 initial setup, member, preset, deposit and reinvestment');
  await page.evaluate(async()=>{const s=window.FolioDemo();s.demo=false;s.accounts=s.accounts.map(a=>({...a,owner:'Sebastian'}));const date=n=>{let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};s.transactions.push({id:'interest35',date:date(0),type:'income',account:'b',amount:7.25,category:'Interest',note:'Monthly interest'});for(let i=0;i<6;i++)s.transactions.push({id:'history'+i,date:date([120,105,80,60,50,40][i]),type:'expense',account:'a',amount:50,category:'Groceries',note:'Historical sample'});for(let i=0;i<2;i++)s.transactions.push({id:'unusual'+i,date:date(4+i),type:'expense',account:'a',amount:250+i*25,category:'Groceries',note:'Unusual sample '+i});window.FolioLedgerTest.validate(s);await window.FolioVault.save(s);});
  const startup140=performance.now();await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();console.log('V14 synthetic '+name+' startup to shell '+(performance.now()-startup140).toFixed(1)+' ms');
@@ -244,7 +244,22 @@ async function smoke(engine,name,viewport){
   assert(layout.mode==='static'&&layout.top>=layout.start-1&&layout.bottom<=layout.end+1&&!layout.covered.length,
     'Save controls should follow visible fields and scroll into view '+JSON.stringify(layout));
  };
- await btn('Add earnings').click();const earning=page.getByRole('dialog',{name:'Register earnings'});await earning.locator('select[name=source]').selectOption('c');await earning.locator('select[name=sourceAsset]').selectOption('VTI');assert.deepEqual(await earning.getByRole('group',{name:'Earnings type'}).getByRole('button').allTextContents(),['Dividend','Staking','Lending','Interest']);assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Cash','In kind','Reinvest']);await earning.locator('input[name=amount]').fill('84.50');await earning.locator('select[name=destination]').selectOption('a');assert.match(await earning.locator('button[type=submit]').innerText(),/84\.50/);await checkFormFooter(earning);assert(await earning.evaluate(el=>el.scrollWidth<=el.clientWidth+2));await shot('earnings-cash');await earning.getByRole('button',{name:'In kind',exact:true}).click();await earning.locator('input[name=units]').fill('2');await earning.locator('input[name=unitPrice]').fill('10');assert.match(await earning.locator('button[type=submit]').innerText(),/20\.00/);await earning.getByRole('button',{name:'Reinvest',exact:true}).click();assert.equal(await earning.locator('input[name=amount]').inputValue(),'84.50');await earning.locator('select[name=target]').selectOption('c');assert.deepEqual((await earning.locator('select[name=targetAsset] option').allTextContents()).slice(1),['JEPI','SPHY','SPMO','VTI','VXUS']);assert.equal(await earning.locator('input[name=targetAsset]').count(),0);await earning.locator('select[name=targetAsset]').selectOption('VTI');await earning.locator('input[name=buyUnits]').fill('1');await earning.locator('input[name=buyPrice]').fill('50');await checkFormFooter(earning);await shot('earnings-reinvest');await earning.locator('select[name=target]').selectOption('d');assert.equal(await earning.locator('select[name=targetAsset]').inputValue(),'');await btn('Cancel',earning).click();console.log('PASS V10.2 earnings segmented methods, amount and existing asset guards');
+ await btn('Add earnings').click();const earning=page.getByRole('dialog',{name:'Register earnings'});await earning.locator('select[name=source]').selectOption('c');await earning.locator('select[name=sourceAsset]').selectOption('VTI');assert.deepEqual(await earning.getByRole('group',{name:'Earnings type'}).getByRole('button').allTextContents(),['Dividend','Staking','Lending','Interest']);assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Cash','Reinvest']);
+ await earning.locator('input[name=amount]').fill('84.50');
+ assert.equal(await earning.locator('[name=destination], [name=target], [name=targetAsset], [name=purchaseDate]').count(),0);
+ assert.match(await earning.locator('button[type=submit]').innerText(),/84\.50/);
+ await checkFormFooter(earning);await shot('earnings-cash');
+ await btn('Reinvest',earning).click();
+ assert.equal(await earning.locator('input[name=amount]').inputValue(),'84.50');
+ assert.equal(await earning.locator('[name=targetAsset], [name=buyPrice], [name=target]').count(),0);
+ await earning.locator('input[name=buyUnits]').fill('1.5');
+ await checkFormFooter(earning);await shot('earnings-reinvest');
+ for(const name of ['Staking','Interest']){
+  await btn(name,earning).click();
+  assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Cash','Reinvest']);
+  await btn('Reinvest',earning).click();assert.equal(await earning.locator('[name=targetAsset],[name=destination]').count(),0);
+ }
+ await btn('Cancel',earning).click();console.log('PASS V41.2 source-only earnings and reinvestment');
  await btn('Add activity').click();const trade=page.getByRole('dialog',{name:'transaction'});await trade.locator('select[name=type]').selectOption('sell');await trade.locator('select[name=account]').selectOption('c');assert.deepEqual((await trade.locator('select[name=symbol] option').allTextContents()).slice(1),['JEPI','SPHY','SPMO','VTI','VXUS']);await trade.locator('select[name=account]').selectOption('d');assert.equal(await trade.locator('select[name=symbol] option').count(),1);await trade.locator('select[name=type]').selectOption('buy');await trade.locator('input[name=symbol]').fill('NEW');assert.equal(await trade.locator('input[name=symbol]').inputValue(),'NEW');await btn('Cancel',trade).click();assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),baseline);
 
  await nav('Dashboard');const netWorth=page.locator('.axis102-net-worth');await netWorth.waitFor();assert(await netWorth.evaluate(e=>e.scrollWidth<=e.clientWidth+2));assert.equal(await netWorth.getByRole('button',{name:'Change growth period'}).count(),0);assert.equal(await netWorth.getByRole('button',{name:'30D',exact:true}).getAttribute('aria-pressed'),'true');assert.equal(await netWorth.getByLabel(/YTD net worth growth/).count(),0);
@@ -547,21 +562,15 @@ async function smoke(engine,name,viewport){
   await btn('Lending',earn183).click();
   assert.equal(await earn183.locator('select[name=destination]').count(),0);
   assert.equal(await earn183.locator('select[name=source] option:checked').innerText(),'Coinbase');
-  await earn183.locator('select[name=rewardSource]').selectOption('morpho');
-  await btn('Receive as crypto',earn183).click();
-  const dest332=earn183.locator('select[name=targetAsset]');
-  assert.equal(await dest332.inputValue(),'MORPHO');
-  await earn183.locator('input[name=units]').fill('2');
-  await earn183.locator('input[name=unitPrice]').fill('1.27');
-  await earn183.getByText('$2.54',{exact:true}).waitFor();
-  await earn183.locator('select[name=rewardSource]').selectOption('claim');
-  await btn('Reinvest in another asset',earn183).click();
-  assert.equal(await btn('Reinvest in another asset',earn183).getAttribute('aria-pressed'),'true');
-  await dest332.selectOption('MORPHO');
-  await earn183.locator('input[name=buyUnits]').fill('2');
-  await btn('Reinvest in USDC Lending',earn183).click();
-  assert.equal(await dest332.count(),0);
-  assert.equal(await btn('Reinvest in USDC Lending',earn183).getAttribute('aria-pressed'),'true');
+  assert.deepEqual(await earn183.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Receive as cash','Reinvest in lending','Receive as asset']);
+  assert.equal(await earn183.locator('[name=rewardSource],[name=purchaseDate],[name=target],[name=product]').count(),0);
+  assert.deepEqual(await earn183.locator('[name=source] option').allTextContents(),['Choose account…','Coinbase']);
+  await btn('Receive as asset',earn183).click();
+  await earn183.getByText('No recorded market assets in this account on this date.').waitFor();
+  assert(await earn183.locator('button[type=submit]').isDisabled());
+  await btn('Reinvest in lending',earn183).click();
+  assert.equal(await earn183.locator('[name=targetAsset]').count(),0);
+  assert.equal(await btn('Reinvest in lending',earn183).getAttribute('aria-pressed'),'true');
   await shot('lending-methods');
   assert.equal(await earn183.locator('input[name=buyUnits]').count(),0);
   assert(await earn183.evaluate(el=>el.querySelector('.axis101-save').getBoundingClientRect().top>=el.querySelector('input[name=date]').getBoundingClientRect().bottom));
