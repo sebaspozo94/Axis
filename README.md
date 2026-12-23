@@ -1,4 +1,4 @@
-# AXIS V41.1
+# AXIS V41.2
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Development and release guide](AGENTS.md)
 
@@ -14,7 +14,7 @@ Use Account features when adding an account or editing its identity. Apply a pre
 
 From account details, add a lending product, then open Investments → Holdings → Lending. On-demand products contribute to potential liquidity. Locked or unknown products stay outside that estimate. Lend and Withdraw use the account’s cash. Balance products are marked by total USD value. Share and token products use quantities and a USD unit price. Rates and advertised APYs are independent. Use Product details → Edit product to update withdrawal access, provider, advertised rate and default reward method. The underlying asset and valuation method stay fixed to preserve historical units. Updates record observations and never initiate transactions outside AXIS.
 
-Record separately paid rewards as cash, reinvestment into the same product or, for accounts with market holdings, receipt or reinvestment in another asset. Do not enter changes already reflected in a valuation as separate rewards. Product growth includes value changes and recorded rewards. Cash left over from partial reinvestment remains with the account. Use encrypted backups for complete recovery and full-history JSON for portable product records. The legacy Coinbase workflow remains available.
+Record separately paid rewards as cash, reinvestment in the original product or a purchase of an asset recorded in that account. Do not enter changes already reflected in a valuation as separate rewards. Product growth includes value changes and recorded rewards. Cash left over from partial reinvestment remains with the account. Use encrypted backups for complete recovery and full-history JSON for portable product records. The legacy Coinbase workflow remains available.
 
 
 Use **Import…** in the New activity header for screenshots, PDFs and CSVs. Portfolio cards show current value, daily gain and lifetime gain. Expand **Price, cost basis & earnings** for income YTD and price comparisons. The chart date slider supports touch and keyboard navigation.
@@ -63,7 +63,9 @@ The monthly budget compares usage with elapsed calendar days. The vertical marke
 
 ## Coinbase
 
-In Register earnings → Lending, choose the reward source separately from the receiving method. Receive as cash settles at the selected brokerage. Receive as crypto records tokens at their receipt value. Reinvest in USDC Lending returns the full reward to the vault. Reinvest in another asset records a purchase such as MORPHO. Select Other to enter a new ticker. Purchases leave any unused cash in the brokerage. The reward counts once as lending income and later price changes belong to the acquired asset.
+**+ Earnings → Lending** lists active accounts with lending. Choose a product only if the account has several. **Receive as cash** credits that account. **Reinvest in lending** moves the credit into the original lending balance. **Receive as asset** uses the full credit to buy an asset already recorded in this account. Enter the units received so AXIS can calculate the price. Share and token products use the actual quantity. Coinbase vault shares can be estimated from a saved rate. Income belongs to the lending source in all three cases.
+
+**Dividend, Staking and Interest** offer Cash and Reinvest. Dividend and staking reinvestment buys the source asset. Reinvested account interest compounds in place as a single credit. AXIS records all linked entries on the earnings date and never sends instructions to a financial institution. Older cross-account and in-kind events retain their original edit controls.
 
 New Activity lists Coinbase once. Income, expenses and bank transfers use settlement cash. Buys, sells and asset transfers use the trading account. Choose USDC Lending for lending transfers. Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through Crypto and Cash, plus USDC Lending when present. In Investments → Portfolio, Market shows traded positions with weights based on their market value. Yield shows USDC lending with net deposits, estimated monthly, YTD and lifetime earnings, recorded rewards, historical APY when available and a cumulative earnings chart. All includes positive brokerage cash and lending. Expand Combined growth for a YTD breakdown. Performance includes brokerage cash and treats lending deposits and withdrawals as transfers. Market risk and allocation targets exclude lending. Income retains recorded lending rewards.
 
