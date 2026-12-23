@@ -31,7 +31,11 @@ async function smoke(engine,name,viewport){
  await btn('Harbor',dialog40).click();await dialog40.locator('[name=product]').fill('Example yield');
  await dialog40.locator('[name=access]').selectOption('available');
  await shot('product40');await btn('Add product').click();await dialog40.waitFor({state:'hidden'});
- await nav('Investments');await btn('Holdings',page.getByRole('group',{name:'Investment section'})).click();await btn('Lending',page.locator('.parts41')).click();await btn('Lend').click();
+ await nav('Investments');await btn('Holdings',page.getByRole('group',{name:'Investment section'})).click();await btn('Lending',page.locator('.parts41')).click();
+ const manageLending47=btn('Manage lending products');
+ await manageLending47.waitFor();
+ assert(await manageLending47.evaluate(el=>el.parentElement.classList.contains('deck181')&&el===el.parentElement.lastElementChild&&!!el.parentElement.querySelector('.product40')));
+ await btn('Lend').click();
  await dialog40.locator('[name=amount]').fill('100');
  await btn('Record deposit').click();await dialog40.waitFor({state:'hidden'});
  await btn('Register reward').click();await btn('Reinvest in lending',dialog40).click();
