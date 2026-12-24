@@ -688,7 +688,10 @@ async function smoke(engine,name,viewport){
   if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click()}
   await page.locator('.release-version').waitFor();
   await openPlanning();await page.getByRole('button',{name:/^Cash flow /}).click();
-  await page.getByLabel('Cash account',{exact:true}).selectOption('cash');
+  await text('Cash flow forecast');
+  const cashFilter48=page.locator('label.field').filter({has:page.getByText('Cash account',{exact:true})}).locator('select');
+  await cashFilter48.selectOption('cash');
+  assert.equal(await cashFilter48.inputValue(),'cash');
   const calendar48=page.locator('.axis83-calendar-card').filter({hasText:'Financial calendar'});
   await btn('Edit schedule',calendar48).click();
   const form48=page.locator('form').filter({has:btn('Save schedule')});
