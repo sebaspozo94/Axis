@@ -184,6 +184,14 @@ test('Near matches respect cent and date boundaries and require explicit inclusi
  const flags=(patch={})=>T.duplicates20(s,[r,{...r,id:'b',...patch}]);
  assert(flags({amount:'51',note:'Coffee ref ABC123'}).has('b'));
  assert(!flags({amount:'51.01'}).has('b'));
+ for(const [lo,hi,warn] of [[50,51,true],[50,51.01,false],[150,152,true],[150,152.01,false]]){
+  for(const [first,next] of [[lo,hi],[hi,lo]]){
+   const saved={id:'prior',type:'expense',account:'b',amount:first,note:r.note,date,category:'Home'};
+   const incoming={...r,id:'b',amount:String(next)};
+   assert.equal(T.duplicates20({...s,transactions:[saved]},[incoming]).has('b'),warn,'saved '+first+' vs '+next);
+   assert.equal(T.duplicates20(s,[{...r,amount:String(first)},incoming]).has('b'),warn,'batch '+first+' vs '+next);
+  }
+ }
  assert(!flags({amount:'51',date:'2025-02-09'}).has('b'));
  assert(!flags({amount:'51',note:'Breakfast'}).has('b'));
  assert(flags({note:'Breakfast'}).has('b'));

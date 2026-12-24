@@ -60,11 +60,11 @@ I compared the current source with the user guide, maintenance instructions and 
 
 ### 6. Medium priority · Import warnings depended on where a match was found
 
-**Problem.** A $100 purchase followed by a $101 entry from the same merchant seven days later triggered a warning against saved activity but could pass within one file. A CSV status of “Canceled” could also slip through the spelling check.
+**Problem.** A $100 purchase followed by a $101 entry from the same merchant seven days later triggered a warning against saved activity but could pass within one file. At the edge of the percentage threshold, $50 followed by $51.01 could warn against a saved entry while the reverse order did not. A CSV status of “Canceled” could also slip through the spelling check.
 
 **Objective.** Apply predictable review rules before a user can import a possible repeat or unposted payment.
 
-**Implemented.** `duplicates20` indexes earlier drafts by amount and normalized merchant. Equal amounts still warn across accounts and directions. Near amounts in a batch must be within seven days, $2 and 2% of the smaller amount. The warning shows the earlier row’s actual amount. `unposted48` and `flagged27` keep recognized canceled, pending, processing, declined, voided or reversed entries out of automatic selection. The user can review and explicitly include a legitimate entry.
+**Implemented.** `duplicates20` indexes earlier drafts by amount and normalized merchant. Equal amounts still warn across accounts and directions. For both saved records and the current batch, near amounts must be within seven days, $2 and 2% of the smaller amount. The comparison uses integer cents in either order. The warning shows the earlier row’s actual amount. `unposted48` and `flagged27` keep recognized canceled, pending, processing, declined, voided or reversed entries out of automatic selection. The user can review and explicitly include a legitimate entry.
 
 **Alternative.** Drop matches automatically. That could lose genuine repeat purchases. Explicit review keeps the user in control.
 

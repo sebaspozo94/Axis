@@ -5493,6 +5493,11 @@ function suggest20(s,r){
 function route20(r){
  return r.kind==='in'?[r.other,r.source]:[r.source,r.other];
 }
+// Integer cents keep the $2 and 2% boundaries identical in both directions.
+function closeAmount48(a,b){
+ const gap=Math.abs(a-b);
+ return gap<=200&&gap*100<=2*Math.min(a,b);
+}
 function duplicates20(s,rows){
  const flags=new Map(),details=new Map(),batch=new Map(),byMerchant=new Map();
  flags.details=details;
@@ -5513,7 +5518,7 @@ function duplicates20(s,rows){
      if(date!==(a<b||a===b&&r.source!==x.to?x.date:other))continue;
     }
     const cents=Math.round(Math.abs(x.amount)*100),diff=Math.abs(cents-amount);
-    if(!cents||diff>Math.min(200,amount*.02))continue;
+    if(!cents||!closeAmount48(cents,amount))continue;
     const label=v89Description(x)||x.category||x.type,sameLabel=merchant.length>=3&&merchant===merchant26(label);
     if(diff&&!sameLabel)continue;
     const same=x.account===r.source||move&&x.to===r.source;
@@ -5530,7 +5535,7 @@ function duplicates20(s,rows){
   const candidates=batch.get(amount)||[],related=merchant.length>=3?byMerchant.get(merchant)||[]:[];
   for(const prior of [...candidates,...related.filter(x=>x.amount!==amount)]){
    const diff=Math.abs(prior.amount-amount);
-   if(diff>200||diff*100>2*Math.min(prior.amount,amount)||Math.abs(days21(prior.r.date,r.date))>7)continue;
+   if(!closeAmount48(prior.amount,amount)||Math.abs(days21(prior.r.date,r.date))>7)continue;
    hits.push({rank:diff?60:10,text:'Similar entry in this import · see row '+prior.n+' · '+name(prior.r.source)+' · '+prior.r.date+' · '+prior.r.note+' · '+usd(prior.amount/100)});
   }
   const entry={r,n:i+1,amount};
