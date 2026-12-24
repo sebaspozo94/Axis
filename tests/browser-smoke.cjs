@@ -550,6 +550,20 @@ async function smoke(engine,name,viewport){
   assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),original20);
   await btn('Confirm import (4)',scan).click();await scan.waitFor({state:'hidden',timeout:8000});
   assert.deepEqual(await page.evaluate(()=>window.FolioVault.data.transactions.slice(-4).map(t=>[t.type,t.amount])),[['expense',42.75],['expense',6.25],['income',825],['transfer',100]]);
+  // Two near amounts from one file and a canceled row require separate review.
+  await btn('Add activity').click();await btn('Import screenshot, PDF or CSV').click();
+  await account34.selectOption('saving');
+  await scan.getByLabel('Choose PDF or CSV').setInputFiles({
+   name:'batch.csv',mimeType:'text/csv',
+   buffer:Buffer.from('Date,Description,Amount,Status\n01/01/25,Harbor shop,-81,Posted\n01/08/25,Harbor shop,-82,Posted\n01/09/25,Other,-61,Canceled')
+  });
+  await cards.nth(2).waitFor();
+  assert.match(await cards.nth(1).innerText(),/see row 1/);
+  assert.match(await cards.nth(2).innerText(),/Check posting status/);
+  await btn('Select ready rows',scan).click();
+  for(const n of [1,2,3])assert.equal(await scan.getByLabel('Include row '+n,{exact:true}).isChecked(),n===1);
+  await btn('Close activity import',scan).click();
+  assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),original20+4);
   // Different account, description and posting date from the screenshot above.
   for(const file of [
    {name:'bank.csv',mimeType:'text/csv',buffer:Buffer.from('Date,Description,Amount\n01/19/2025,Grocery Shop,-42.75')},
@@ -659,6 +673,34 @@ async function smoke(engine,name,viewport){
   await btn('Review changes',manage).click();await manage.waitFor({state:'hidden',timeout:7000});
   assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.some(t=>t.linkedEventId)),false);
   console.log('PASS linked lending reinvestment and atomic batch delete');
+  // Confirm editing a parent schedule does not move it into the settlement subaccount.
+  await page.evaluate(async()=>{
+   const s=window.FolioLedgerTest.household40(window.FolioEmpty(),{person:'Alex',mode:'individual'});
+   s.accounts=[{id:'p',name:'Coinbase',type:'Crypto',owner:'Alex',opening:200},
+    {id:'cash',name:'Coinbase Cash',type:'Checking',owner:'Alex',opening:100}];
+   s.cashFlowSchedules=[{id:'bill',name:'Harbor invoice',account:'p',amount:61,kind:'expense',
+    start:new Date().toLocaleDateString('sv-SE'),frequency:'once',paused:false}];
+   window.FolioLedgerTest.validate(s);
+   await window.FolioVault.save(s);
+  });
+  await page.reload();
+  await page.locator('.release-version, #pass').first().waitFor({state:'visible'});
+  if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click()}
+  await page.locator('.release-version').waitFor();
+  await openPlanning();await page.getByRole('button',{name:/^Cash flow /}).click();
+  await page.getByLabel('Cash account',{exact:true}).selectOption('cash');
+  const calendar48=page.locator('.axis83-calendar-card').filter({hasText:'Financial calendar'});
+  await btn('Edit schedule',calendar48).click();
+  const form48=page.locator('form').filter({has:btn('Save schedule')});
+  assert.equal(await form48.locator('select[name=account]').inputValue(),'p');
+  await form48.locator('input[name=name]').fill('Updated invoice');
+  await btn('Save schedule',form48).click();
+  await form48.waitFor({state:'hidden'});
+  await page.getByText('Manage schedules · 1',{exact:true}).click();
+  await page.locator('[data-action=schedules32]').getByText('Updated invoice',{exact:true}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.FolioVault.data.cashFlowSchedules.map(x=>[x.id,x.account])),[['bill','p']]);
+  assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),0);
+  console.log('PASS V48 Coinbase calendar, management and original posting ID on edit');
   // V12: disposable classified cash vault, actual reviewed import, split, claim and payment confirmation.
   await page.evaluate(async()=>{const s=window.FolioEmpty(),H={Income:{Employment:['Salary']},Expense:{Home:['Rent','Utilities'],Subscriptions:['Streaming']},'Other Movement':{Reimbursements:['Home'],'Internal Transfer':['Between Accounts']}};const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');s.accounts=[{id:'cash',name:'Test checking',type:'Checking',opening:1000,owner:'Sebastian'}];s.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:H,category_hierarchy:{income:H.Income,expense:H.Expense},records:[]};s.cashFlowSchedules=[{id:'test-payment',name:'Synthetic planned payment',kind:'expense',account:'cash',amount:43.25,frequency:'once',start:today,paused:false}];await window.FolioVault.save(s);});
   await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();
@@ -678,7 +720,8 @@ async function smoke(engine,name,viewport){
   await shot('statement-review');
   await nav('Activity');await btn('List',page.getByRole('group',{name:'Activity view'})).click();await page.getByRole('button',{name:/Synthetic split/}).first().click();await btn('Split expense').click();await text('Portion 1');await btn('+ Add portion').click();await page.getByLabel('Portion 2 amount ($)',{exact:true}).fill('20');await page.locator('select[name=part1_subcategory]').selectOption('Utilities');await shot('expense-split');await btn('Save split').click();await text('Expense split. Undo available.');assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.length),4);assert.equal(await page.evaluate(()=>window.FolioLedgerTest.ledger(window.FolioVault.data).cash.cash),877.85);assert.equal(await page.evaluate(()=>window.FolioLedgerTest.axis15StatementLedger(window.FolioVault.data,'cash').find(x=>x.name.includes('split purchase')).amount),-78.9);
   await openPlanning();await page.getByRole('button',{name:/^Financial checklist & reconciliation /}).click();await btn('Suggestions',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Expected reimbursements');await page.getByText('Set expected reimbursement',{exact:true}).click();await page.getByLabel('Find expense',{exact:true}).fill('Synthetic scheduled');const expectedId=await page.evaluate(()=>window.FolioVault.data.transactions.find(t=>t.note==='Synthetic scheduled').id);await page.locator('select[name=expense]').selectOption(expectedId);await page.getByLabel('Expected amount ($)',{exact:true}).fill('20');await btn('Save expected amount').click();await text('Expected reimbursement updated. Undo available.');assert(await page.evaluate(()=>window.FolioVault.data.classificationMetadata.records.some(r=>r.reimbursable==='Expected USD: 20.00')));await shot('expected-reimbursements');
-  await btn('Checklist',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Scheduled movement review');await page.getByText('Possible matches',{exact:true}).click();await btn('Confirm match').click();await btn('Unconfirm').waitFor();assert.equal(await page.evaluate(async()=>(await window.FolioVault.paymentReviews()).length),1);await btn('Unconfirm').click();await btn('Confirm match').waitFor();assert.equal(await page.evaluate(async()=>(await window.FolioVault.paymentReviews()).length),0);await btn('Alerts',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Subscription price history');assert.equal(await page.evaluate(()=>window.FolioLedgerTest.ledger(window.FolioVault.data).cash.cash),877.85);console.log('PASS V12 reviewed statement import, multi-part split, expected claim and encrypted payment confirmation');
+  await btn('Checklist',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Scheduled movement review');await page.getByText('Possible matches',{exact:true}).click();await btn('Review reserve').waitFor();
+  await btn('Confirm match').click();await btn('Unconfirm').waitFor();assert.equal(await page.evaluate(async()=>(await window.FolioVault.paymentReviews()).length),1);await btn('Unconfirm').click();await btn('Confirm match').waitFor();assert.equal(await page.evaluate(async()=>(await window.FolioVault.paymentReviews()).length),0);await btn('Alerts',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Subscription price history');assert.equal(await page.evaluate(()=>window.FolioLedgerTest.ledger(window.FolioVault.data).cash.cash),877.85);console.log('PASS V12 reviewed statement import, multi-part split, expected claim and encrypted payment confirmation');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}

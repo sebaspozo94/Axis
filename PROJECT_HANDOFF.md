@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**Snapshot from December 24, 2026.** The verified application baseline is [V47.2 at c13b1e9](https://github.com/sebaspozo94/Axis/commit/c13b1e9320d235a2f36376f0789a6d2bb23b4087). Both main checks and Pages deployment passed. No pull requests were open at the start of this handoff. This document adds no application release. A later documentation commit may leave the app version unchanged. For later work, use [current main](https://github.com/sebaspozo94/Axis/commits/main/) and its checks as the source of truth.
+**V48.0 · December 24, 2026.** This release follows the [independent review](REVIEW.md) of [main at 6245fa6](https://github.com/sebaspozo94/Axis/tree/6245fa68c0bd18ca9e9a8f3f2ef9410c9ad42b75). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions for the deployed revision.
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -94,6 +94,9 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V47 | Period-driven Trends. Test period changes, reimbursements, transfers, zero income, CSV scope and cache invalidation in `tests/budget-health.cjs`. |
 | [V47.1](https://github.com/sebaspozo94/Axis/pull/104) | Suppress accidental double-tap zoom while preserving pinch zoom and nested scrolling. |
 | [V47.2](https://github.com/sebaspozo94/Axis/pull/105) | Lending management follows all holdings. See `tests/browser-smoke.cjs` for the placement check. |
+| V48.0 | Sync household settings with stable owner IDs. Use postingDays48 for transfer scope and scopedSchedules48 for the financial calendar and forecast. Check expense descriptions before releasing reserves. See [tests/v48.cjs](tests/v48.cjs) for examples. |
+
+Whenever a payment description differs, a local checklist confirmation leaves the reserve unchanged. After verifying payment, skip only the appropriate scheduled occurrence. A previously lost household edit cannot be reconstructed automatically.
 
 ## How to ship the next change
 

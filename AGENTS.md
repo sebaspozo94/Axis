@@ -94,3 +94,7 @@ Keep persisted investment route keys compatible. V41 uses section41 for Overview
 ## V40 household and product invariants
 
 Preserve optional household40 members and their IDs, features40, products40 and transaction product40 links when saving or restoring. Keep empty vaults unchanged until setup is submitted so a fresh vault can still join sync. Existing USDC lending uses its historical reader and account-scoped conversion prices. New lending uses independent AXL position IDs and cash on the same parent. Never send those IDs to quote services. Include total balances once, exclude lending from the market scope and spending, and restrict potential liquidity to on-demand products. Keep Manage lending products after both custom and legacy lending cards. Keep full-history portable and legacy regression fixtures in tests/v40.cjs. Use the Account features panel for new product capabilities.
+
+## V48.0 consistency checks
+
+Read [REVIEW.md](REVIEW.md) for the synthetic examples and trade-offs. Keep the [V48 regressions](tests/v48.cjs) in the main suite. Merge household settings together and stop on inconsistent member IDs and names. Use the relevant transfer legs in postingDays48 and keep earned income attributed to its source. Preserve a single transfer per combined range. Keep the mapped schedule list shared by Cash flow, the calendar and the manager. Reopen the stored schedule ID on edit. Local match confirmations must not silently release a household reserve. Keep both near-amount and posting-status warnings in import review.
