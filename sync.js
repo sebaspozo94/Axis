@@ -28,7 +28,14 @@ function mergePlan(base,local,remote,choices=null){
   out.transactions=transactions;out.classificationMetadata={...metadata[2],records};
  }
  if(all.some(x=>x.cashFlowSchedules!==undefined)){const f='cashFlowSchedules',[bm,lm,rm]=all.map(x=>new Map((x[f]||[]).map(r=>[r.id,r])));out[f]=[...new Set([...rm.keys(),...lm.keys(),...bm.keys()])].map(id=>choose(bm.get(id),lm.get(id),rm.get(id),f+' / '+id)).filter(x=>x!==undefined);}
- for(const f of ['plan','demo','categories','rules','autoRules','assetGroups','classificationMetadata'])if(f!=='classificationMetadata'||!paired)out[f]=choose(base[f],local[f],remote[f],f);
+ for(const f of ['plan','demo','categories','rules','autoRules','assetGroups','household40','classificationMetadata'])if(f!=='classificationMetadata'||!paired)out[f]=choose(base[f],local[f],remote[f],f);
+ // A member rename and an account created on the other device can merge
+ // independently. Never silently split one stable owner ID across two names.
+ if(out.household40&&!eq(local.household40,remote.household40)){
+  const members=new Map(out.household40.members.map(m=>[m.id,m.name]));
+  if(out.accounts.some(a=>members.has(a.ownerId40)&&members.get(a.ownerId40)!==a.owner))
+   conflicts.push({key:'Household member and account owner disagree',canResolve:false});
+ }
  // Concurrent same-day trades, including removals, are deliberately not resolved interactively.
  const isTrade=t=>t&&!daily(t)&&['buy','sell','asset_transfer','price'].includes(t.type),bm=new Map(base.transactions.map(t=>[t.id,t]));
  const changes=x=>{const m=new Map(x.transactions.map(t=>[t.id,t]));return [...new Set([...bm.keys(),...m.keys()])].flatMap(id=>{const b=bm.get(id),t=m.get(id);if(eq(b,t))return [];return [b,t].filter(isTrade).map(y=>({id,date:y.date,symbol:y.symbol,value:t}));});};

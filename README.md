@@ -1,10 +1,20 @@
-# AXIS V47.2
+# AXIS V48.0
 
-[Open AXIS](https://sebaspozo94.github.io/Axis/) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
+[Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## What changed in V48.0
+
+- **Sync** keeps household changes alongside independent edits on another device. Conflicting member changes require review.
+- **Cash flow** uses the same brokerage schedules in the forecast, calendar and manager. Open All accessible cash accounts to find schedules with a missing or restricted source. Choose a replacement explicitly when editing one.
+- **Payments to check** keeps an expense reserved when the only amount match has a different description. Check the transaction. If the payment was made, use **Skip this occurrence** to remove only that planned reserve. Checklist confirmations stay on this device.
+- **Trends and Activity** use the receiving owner’s posting date for incoming cash transfers. Across a combined range a transfer counts once and leaves savings unchanged. Investment **All** includes earlier attributed payouts sent to another account.
+- **Import** flags close same-merchant amounts within the batch as well as saved matches. Check posting status before including a canceled or pending row.
+
+Existing vaults need no reimport. The [review](REVIEW.md) explains the examples, changes and alternatives.
 
 ## Household and accounts
 
@@ -138,7 +148,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 2. Choose up to ten screenshots or one PDF or CSV. The [image reader](OCR-LICENSES.txt) and [PDF.js 5.6.205](PDF-LICENSE.txt) load locally on demand. Connect for first use. Use English and USD with US or ISO dates.
    - PDF supports up to 30 unlocked pages and 25 MB. Use lines with a date, description and dollar amount. Scanned pages can use OCR. Check signs, totals and missing rows on every page, especially multi-column layouts.
    - CSV supports up to 2 MB with a header row, Date, Description and signed Amount or separate Debit and Credit columns. Reverse the sign before selecting a file if purchases have positive amounts. Explicit transaction types and separate debit and credit columns take precedence. Split documents above 300 recognized rows.
-3. **Review matches** compares each item with all accounts from seven days before through seven days after. Equal amounts can match across different labels or directions. Close amounts within both 2% and $2 require a matching normalized merchant. Transfer dates include both postings. Later same-amount entries in the batch are flagged too. Leave possible repeats unchecked to skip them. To keep a separate transaction, select it and confirm the override. Check all selected rows, including any hidden by a filter.
+3. **Review matches** compares each item with all accounts from seven days before through seven days after. Equal amounts can match across different labels or directions. Close amounts within both 2% of the smaller amount and $2 require a matching normalized merchant. Transfer dates include both postings. The same batch also checks later entries for equal amounts or the same normalized merchant within $2 and 2% of the smaller amount. Leave possible repeats unchecked to skip them. To keep a separate transaction, select it and confirm the override. Check all selected rows, including any hidden by a filter.
 4. Review suggestions from the same account’s history. Under **Edit & classify**, you can copy a category to selected rows with the same description and type that still need a category. For transfers, choose the other account. Enter trades and conversions through the investment tools.
 5. Tap **Remove** on a draft or check several and tap **Remove selected**. When filtered, only visible checked rows are removed. **Undo** restores the last removal in its original order, including edits. Repeat to restore earlier removals before leaving this import. Saved activity stays unchanged.
 6. Review possible duplicates and confirm up to 100 selected rows. **Import & export** can undo the most recent unchanged import.
