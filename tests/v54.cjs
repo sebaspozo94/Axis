@@ -118,3 +118,53 @@ test('Legitimate decisions are scoped to a whole matching group and reversible a
  assert.throws(()=>T.validate({...s,duplicateReviews54:['invalid']}),/review markers/);
  assert.equal(T.axis95Duplicate(all,row('new')),true);
 });
+test('Backdating before a later advance cannot make principal negative between events',()=>{
+ const x=payment(book(),'borrowed','__new',100,{counterparty:'Lender',date:'2025-01-01'});
+ const paid=payment(x.next,'repay',x.loan.id,90,{date:'2025-01-20'});
+ const later=payment(paid.next,'borrowed',x.loan.id,100,{date:'2025-02-10'});
+ assert.equal(cash(later.next,x.loan.id),-110);
+ assert.throws(()=>payment(later.next,'repay',x.loan.id,20,{date:'2025-01-10'}),/exceeds/);
+ assert.equal(cash(payment(later.next,'repay',x.loan.id,10,{date:'2025-01-10'}).next,x.loan.id),-100);
+});
+test('An existing restricted account is reusable and cannot be confused with a card or another owner',()=>{
+ const s=book();
+ s.accounts.push({id:'held',name:'OnePay Credit Builder',type:'Savings',opening:7,owner:'Alex'});
+ const y=payment(s,'builder','held',2);
+ assert.equal(y.created,false);assert.equal(cash(y.next,'held'),9);
+ assert.deepEqual(T.axis14Scope(y.next,{}).map(a=>a.id),['a']);
+ for(const patch of [{owner:'Taylor'},{type:'Credit card'},{cashEligible:true},{archived:true}]){
+  const other={...s,accounts:s.accounts.map(a=>a.id==='held'?{...a,...patch}:a)};
+  assert.throws(()=>payment(other,'builder','held',2),/restricted/);
+ }
+ assert.throws(()=>payment(s,'builder','held',-1),/positive/);
+ assert.throws(()=>payment(s,'builder','held',1,{destinationDate:'2023-05-01'}),/dates/);
+});
+test('Both duplicate detection methods remain visible, same-day search and exact ledger matches',()=>{
+ const s=book();
+ const buy=row('b1','buy',{account:'b',symbol:'A',units:1,price:20,fee:0,category:'Investment purchases'});
+ s.transactions=[row('t1','expense',{note:'Station cafe | first'}),row('t2','expense',{note:'Station cafe | second'}),buy,{...buy,id:'b2'}];
+ const {pending}=T.duplicateGroups54(s);assert.equal(pending.length,2);
+ const next=T.changeDuplicate54(s,pending[0].key,true);
+ assert.equal(T.axis15Duplicates(next,{}).length,1);
+ assert.deepEqual(T.duplicateGroups54({...next,transactions:next.transactions.slice().reverse()}).reviewed.map(x=>x.key),[pending[0].key]);
+});
+test('Repeating either leg of a reinvested dividend creates one fresh income and acquisition pair',()=>{
+ const s=book();
+ s.transactions=[row('seed','buy',{account:'b',symbol:'DEMO',units:2,price:10,fee:0,category:'Investment purchases'})];
+ const first=T.earnings412(s,{kind:'dividend',source:'b',sourceAsset:'DEMO',receive:'reinvest',amount:4,buyUnits:.2,date,note:'Reinvest'},'first');
+ assert.equal(first.records.length,2);
+ const original=JSON.stringify(first.next);
+ for(const t of first.records){
+  const m=T.repeat54(first.next,t,today);
+  assert.equal(m?.kind,'earnings106');assert(!m.event);
+  const second=T.earnings412(first.next,m.draft,'second');
+  assert.equal(second.records.length,2);
+  assert.deepEqual(second.records.map(t=>t.earningsEventRole).sort(),['acquisition','income']);
+  assert(second.records.every(t=>t.linkedEventId==='second'&&t.date===today));
+  assert.equal(new Set(second.next.transactions.map(t=>t.id)).size,5);
+  assert.equal(T.axis44Income(second.next,s.accounts,date,today).total,8);
+  assert.equal(T.ledger(second.next,today).cash.b,T.ledger(first.next,today).cash.b);
+  assert.equal(T.ledger(second.next,today).balances.b,T.ledger(first.next,today).balances.b+4);
+  assert.equal(JSON.stringify(first.next),original);
+ }
+});
