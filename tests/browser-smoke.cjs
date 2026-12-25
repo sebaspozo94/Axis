@@ -68,6 +68,13 @@ async function smoke(engine,name,viewport){
   assert.equal(await grid.locator('.balance192').count(),await grid.getByRole('button',{includeHidden:true}).count());
  };
  // V49–53. Exercise device preferences without putting them in the ledger.
+ const wait49=async(fn,arg)=>{
+  const limit=Date.now()+6000;
+  while(!await page.evaluate(fn,arg)){
+   if(Date.now()>limit)throw Error('Did not update: '+fn.toString());
+   await new Promise(resolve=>setTimeout(resolve,35));
+  }
+ };
  const rail49=page.getByRole('region',{name:'Quick access',exact:true});
  await rail49.waitFor();
  const list49=rail49.locator('[data-quick]:visible');
@@ -89,13 +96,13 @@ async function smoke(engine,name,viewport){
  const option49=label=>rail49.getByLabel(label+' shortcut',{exact:true});
  const pin49=async(label,value)=>{
   await option49(label).selectOption(value);
-  await page.waitForFunction(([label,value])=>document.querySelector('.quick49 [aria-label="'+label+' shortcut"]')?.value===value,[label,value]);
+  await wait49(([label,value])=>document.querySelector('.quick49 [aria-label="'+label+' shortcut"]')?.value===value,[label,value]);
  };
  await pin49('Compare','pin');
- await page.waitForFunction(()=>document.querySelector('[data-quick]')?.dataset.quick==='compare');
+ await wait49(()=>document.querySelector('[data-quick]')?.dataset.quick==='compare');
  await pin49('Prices','hide');await rail49.locator('[data-quick=prices]').waitFor({state:'detached'});
  const learn49=rail49.getByLabel('Suggest frequently used tools',{exact:true});
- await learn49.uncheck();await page.waitForFunction(()=>document.querySelectorAll('[data-quick]').length===1);
+ await learn49.click();await wait49(()=>document.querySelectorAll('[data-quick]').length===1);
  await shot('edit-shortcuts49');
  await btn('Done',rail49).click();
  await btn('Open Compare',rail49).click();
@@ -104,20 +111,21 @@ async function smoke(engine,name,viewport){
  const counts49=async()=>page.evaluate(async()=>Object.values((await window.FolioVault.navigation49()).counts));
  assert(!(await counts49()).some(w=>w.compare));
  await btn('Edit quick access',rail49).click();
- await learn49.check();await page.waitForFunction(()=>document.querySelectorAll('[data-quick]').length===5);
+ await learn49.click();await wait49(()=>document.querySelectorAll('[data-quick]').length===5);
  await pin49('Prices','auto');
  await pin49('Compare','auto');
- await page.waitForFunction(()=>document.querySelector('[data-quick]')?.dataset.quick==='trends');
+ await wait49(()=>document.querySelector('[data-quick]')?.dataset.quick==='trends');
  await btn('Done',rail49).click();
  await btn('Open Trends',rail49).click();
  await page.getByRole('group',{name:'Report section'}).getByRole('button',{name:'Trends',exact:true,pressed:true}).waitFor();
- await page.waitForFunction(async()=>Object.values((await window.FolioVault.navigation49()).counts).some(w=>w.trends===1));
+ await wait49(async()=>Object.values((await window.FolioVault.navigation49()).counts).some(w=>w.trends===1));
  await btn('Go back').click();await rail49.waitFor();
  await btn('Go forward').click();await page.getByRole('group',{name:'Report section'}).waitFor();
  await btn('Go back').click();await rail49.waitFor();
+ assert.equal((await counts49()).reduce((sum,w)=>sum+(w.trends||0),0),1);
  await btn('Edit quick access',rail49).click();
  await btn('Clear history',rail49).click();
- await page.waitForFunction(async()=>!Object.keys((await window.FolioVault.navigation49()).counts).length);
+ await wait49(async()=>!Object.keys((await window.FolioVault.navigation49()).counts).length);
  await btn('Done',rail49).click();
  assert(await page.evaluate(async()=>{
   const d=await new Promise((ok,fail)=>{const r=indexedDB.open('folio-private-ledger-storage');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});
@@ -140,11 +148,12 @@ async function smoke(engine,name,viewport){
  const slider52=homeChart50.getByRole('slider',{name:'Inspect chart date'});
  await slider52.press('Home');
  await settings50.click();
- await group52.scrollIntoViewIfNeeded();
+ await group52.evaluate(el=>el.scrollIntoView({block:'center'}));
  const y52=await page.evaluate(()=>scrollY);
  await btn('View details ›',group52).click();
  await page.getByRole('group',{name:'Report section'}).waitFor();
  await btn('Go back').click();await group52.getByText(/^2 \/ 5/).waitFor();
+ await wait49(y=>Math.abs(scrollY-y)<5,y52);
  assert.equal(await slider52.inputValue(),'0');
  assert(await settings50.evaluate(el=>el.closest('details').open));
  await btn('Previous summary',group52).click();await settings50.click();
@@ -190,7 +199,7 @@ async function smoke(engine,name,viewport){
  await summary18.getByText('Checking through payday',{exact:true}).click();
  await summary18.getByLabel('Minimum cash buffer ($)').fill('250');
  const track182=summary18.locator('.axis32-track');
- await page.waitForFunction(()=>{const t=document.querySelector('[aria-label="Financial summary"] .axis32-track');return t.clientHeight>=t.children[0].offsetHeight});
+ await wait49(()=>{const t=document.querySelector('[aria-label="Financial summary"] .axis32-track');return t.clientHeight>=t.children[0].offsetHeight});
  await track182.focus();
  await track182.press('End');await summary18.getByText(/^5 \/ 5/).waitFor();
  await track182.press('Home');await summary18.getByText(/^1 \/ 5/).waitFor();
