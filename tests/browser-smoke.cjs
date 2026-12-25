@@ -148,12 +148,23 @@ async function smoke(engine,name,viewport){
  const slider52=homeChart50.getByRole('slider',{name:'Inspect chart date'});
  await slider52.press('Home');
  await settings50.click();
- await group52.evaluate(el=>el.scrollIntoView({block:'center'}));
- const y52=await page.evaluate(()=>scrollY);
- await btn('View details ›',group52).click();
+ const details52=btn('View details ›',group52);
+ // Capture the actual departure position after any browser focus/scroll adjustment.
+ await details52.evaluate(el=>{
+  el.scrollIntoView({block:'center',behavior:'instant'});
+  el.addEventListener('click',()=>{window.depart52={y:scrollY,height:document.documentElement.scrollHeight}},{once:true,capture:true});
+ });
+ await details52.click();
+ const departure52=await page.evaluate(()=>window.depart52);
+ assert(departure52.y>0);
  await page.getByRole('group',{name:'Report section'}).waitFor();
  await btn('Go back').click();await group52.getByText(/^2 \/ 5/).waitFor();
- await wait49(y=>Math.abs(scrollY-y)<5,y52);
+ const arrival52=await page.evaluate(async()=>{
+  for(let i=0;i<5;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
+  return {y:scrollY,height:document.documentElement.scrollHeight};
+ });
+ console.log('V52 history',name,departure52,arrival52);
+ assert(Math.abs(arrival52.y-departure52.y)<5,'Restore the departure scroll position');
  assert.equal(await slider52.inputValue(),'0');
  assert(await settings50.evaluate(el=>el.closest('details').open));
  await btn('Previous summary',group52).click();await settings50.click();
