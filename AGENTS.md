@@ -108,6 +108,6 @@ Maintain Standard as the dashboard default. Keep the layout setting separate fro
 
 ## V54 activity and duplicate review
 
-Keep OnePay Credit Builder in net savings mode. Post only the actual personal transfer and any later release. Maintain ownership and restricted cash eligibility. Ordinary pre-ledger debt starts with negative principal. Validate repayments on their posting date and across later balances. Do not fabricate borrowing proceeds.
+Keep net savings as the default for OnePay Credit Builder contributions and later releases. For a ledger with a previous single-account Repayment Made debit on Credit Builder, allow an explicit balance payment from the same account. It reduces that balance and net worth only. Never infer a matching bank transfer or rewrite earlier payments. Keep one Repeat button per eligible calendar row. Maintain ownership and restricted cash eligibility. Ordinary pre-ledger debt starts with negative principal. Validate repayments on their posting date and across later balances. Do not fabricate borrowing proceeds.
 
 Repeat into a fresh draft from an allowlist. Never reuse a transaction ID, receipt, purchase link, statement match or linked event ID. Keep historical exceptions guarded. Share pending duplicate groups across Financial health, the checklist, Suggestions, Database health and their reporting. Merge duplicateReviews54 independently by marker. Do not suppress import warnings, change transactions or automatically delete a record. Run tests/v54.cjs and both browser engines with generated records.
