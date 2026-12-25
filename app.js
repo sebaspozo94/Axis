@@ -478,10 +478,11 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V48.0';
+const AXIS_RELEASE='V53.0';
+const UX=window.AxisNavigation||(typeof require==='function'?require('./navigation.js'):null);
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
-const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
+const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={pencil:['M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1z','M14 6l4 4'],overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
 const navIcon=key=>$('span',{className:'nav-icon','aria-hidden':true},$('svg',{viewBox:'0 0 24 24'},(iconPaths[key]||iconPaths.settings).map((d,i)=>$('path',{d,key:i}))));
 const dashboardDefaults=['assets','liabilities','income','expenses','surplus','accounts','activity'];const dashboardOptions=[['assets','Assets'],['liabilities','Liabilities'],['income','Monthly income'],['expenses','Monthly spending'],['surplus','Net savings / surplus'],['investments','Investment value'],['cash','Cash & savings'],['review','Needs review'],['distribution','Asset allocation'],['accounts','Account balances'],['activity','Recent activity']];function dashboardPrefs(){try{let p=JSON.parse(localStorage.getItem('folio-dashboard-v5')||'null');return Array.isArray(p)?[...new Set(p.map(x=>x==='savingsRate'?'surplus':x))].filter(x=>dashboardOptions.some(y=>y[0]===x)):dashboardDefaults.slice()}catch{return dashboardDefaults.slice()}};
 const fold=(title,...content)=>$('details',{className:'collapse'},$('summary',null,title),$('div',{className:'stack'},...content));
@@ -508,14 +509,22 @@ const axisMoney=v=>{let a=Math.abs(v),digits=a>=1?2:4,format=axis80Format({maxim
 const chartDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 class ValueChart extends R.Component{
  constructor(p){super(p);this.state={index:null}}
+ remember52=node=>{
+  if(!node)return;
+  node.read52=()=>this.props.dates?.[this.state.index]||null;
+  node.restore52=date=>{
+   const index=date?this.props.dates?.indexOf(date):-1;
+   if(index>=0)this.setState({index});
+  };
+ }
  render(){
- const {values,labels,dates,priceMode,color='var(--accent)'}=this.props, W=360,H=195,L=63,T=13,B=H-30,RX=W-11,scale=chartScale(values),y=v=>B-(B-T)*(v-scale.lo)/(scale.hi-scale.lo),x=i=>L+(RX-L)*i/Math.max(1,values.length-1),pts=values.map((v,i)=>[x(i),y(v)]),path=pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' '),idx=Math.max(0,Math.min(values.length-1,this.state.index??values.length-1)),p=pts[idx],select=e=>{let rect=e.currentTarget.getBoundingClientRect(),client=e.clientX??e.touches?.[0]?.clientX;if(client==null||!rect.width)return;let xv=(client-rect.left)/rect.width*W;this.setState({index:Math.max(0,Math.min(values.length-1,Math.round((xv-L)/(RX-L)*Math.max(1,values.length-1))))})},dateAt=i=>dates?.[i]||labels?.[Math.round(i/Math.max(1,values.length-1)*Math.max(0,labels.length-1))]||'',short=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v))?new Intl.DateTimeFormat('en-US',{month:'short',...(dates&&dates.length<=92&&Date.parse(dates.at(-1))-Date.parse(dates[0])<=92*86400000?{day:'numeric'}:{year:'2-digit'}),timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')):v;
+ const {values,labels,dates,priceMode,color='var(--accent)'}=this.props, W=360,H=this.props.compact?108:195,L=63,T=13,B=H-30,RX=W-11,scale=chartScale(values),y=v=>B-(B-T)*(v-scale.lo)/(scale.hi-scale.lo),x=i=>L+(RX-L)*i/Math.max(1,values.length-1),pts=values.map((v,i)=>[x(i),y(v)]),path=pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' '),idx=Math.max(0,Math.min(values.length-1,this.state.index??values.length-1)),p=pts[idx],select=e=>{let rect=e.currentTarget.getBoundingClientRect(),client=e.clientX??e.touches?.[0]?.clientX;if(client==null||!rect.width)return;let xv=(client-rect.left)/rect.width*W;this.setState({index:Math.max(0,Math.min(values.length-1,Math.round((xv-L)/(RX-L)*Math.max(1,values.length-1))))})},dateAt=i=>dates?.[i]||labels?.[Math.round(i/Math.max(1,values.length-1)*Math.max(0,labels.length-1))]||'',short=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v))?new Intl.DateTimeFormat('en-US',{month:'short',...(dates&&dates.length<=92&&Date.parse(dates.at(-1))-Date.parse(dates[0])<=92*86400000?{day:'numeric'}:{year:'2-digit'}),timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')):v;
  const date=dateAt(idx),caption=/^\d{4}-\d{2}-\d{2}$/.test(date)?chartDate.format(new Date(date+'T00:00:00Z')):date;
  const amount=priceMode?displayPrice(values[idx]):usd(values[idx]);
- return $('div',{className:'chart'},
+ return $('div',{className:'chart','data-memory52':'chart',ref:this.remember52},
   $('div',{className:'chart-readout'},$('span',null,caption),$('b',null,amount)),
-  $('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Value chart, ${usd(scale.lo)} to ${usd(scale.hi)}. Use the slider to inspect dates.`,onClick:select,onMouseMove:e=>{if(e.buttons===1)select(e)},onTouchStart:select,onTouchMove:select,style:{touchAction:'pan-y pinch-zoom'}},scale.ticks.map(v=>$('g',{key:v},$('line',{x1:L,y1:y(v),x2:RX,y2:y(v),stroke:'var(--chart-grid)',strokeWidth:.6,strokeDasharray:'3 4'}),$('text',{x:L-7,y:y(v)+3.5,textAnchor:'end',fill:'var(--muted)',fontSize:12},(priceMode&&Math.abs(v)<.01?displayPrice(v):axisMoney(v))))),$('path',{d:path+` L${pts.at(-1)[0]},${B} L${pts[0][0]},${B} Z`,fill:color,fillOpacity:.09}),$('path',{d:path,fill:'none',stroke:color,strokeWidth:2.2,strokeLinejoin:'round',strokeLinecap:'round'}),$('line',{x1:p[0],x2:p[0],y1:T,y2:B,stroke:'var(--chart-marker)',strokeDasharray:'3 3',strokeWidth:.8}),$('circle',{cx:p[0],cy:p[1],r:3.5,fill:color,stroke:'var(--chart-marker)',strokeWidth:1}),[0,Math.floor((values.length-1)/2),values.length-1].filter((v,i,a)=>a.indexOf(v)===i).map((v,i,a)=>$('text',{key:v,x:x(v),y:H-9,fill:'var(--muted)',fontSize:12,textAnchor:i===0?'start':i===a.length-1?'end':'middle'},short(dateAt(v))))),$('input',{type:'range',min:0,max:Math.max(0,values.length-1),step:1,value:idx,'aria-label':'Inspect chart date','aria-valuetext':caption+' · '+amount,onChange:e=>this.setState({index:Number(e.target.value)}),className:'chart-scrubber'}),this.props.onInspect&&button('View '+dateAt(idx)+' transactions',()=>this.props.onInspect(idx),'text'))}}
-function chart(values,labels,dates){return $('div',{className:'chart-frame'},$(ValueChart,{key:JSON.stringify([values.length,labels,values[0],values.at(-1)]),values,labels,dates}))}
+  $('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Value chart, ${usd(scale.lo)} to ${usd(scale.hi)}. Use the slider to inspect dates.`,onClick:select,onMouseMove:e=>{if(e.buttons===1)select(e)},onTouchStart:select,onTouchMove:select,style:{touchAction:'pan-y pinch-zoom'}},scale.ticks.filter((_,i,a)=>!this.props.compact||!i||i===a.length-1||i===Math.floor(a.length/2)&&a.length>3).map(v=>$('g',{key:v},$('line',{x1:L,y1:y(v),x2:RX,y2:y(v),stroke:'var(--chart-grid)',strokeWidth:.6,strokeDasharray:'3 4'}),$('text',{x:L-7,y:y(v)+3.5,textAnchor:'end',fill:'var(--muted)',fontSize:12},(priceMode&&Math.abs(v)<.01?displayPrice(v):axisMoney(v))))),$('path',{d:path+` L${pts.at(-1)[0]},${B} L${pts[0][0]},${B} Z`,fill:color,fillOpacity:.09}),$('path',{d:path,fill:'none',stroke:color,strokeWidth:2.2,strokeLinejoin:'round',strokeLinecap:'round'}),$('line',{x1:p[0],x2:p[0],y1:T,y2:B,stroke:'var(--chart-marker)',strokeDasharray:'3 3',strokeWidth:.8}),$('circle',{cx:p[0],cy:p[1],r:3.5,fill:color,stroke:'var(--chart-marker)',strokeWidth:1}),[0,Math.floor((values.length-1)/2),values.length-1].filter((v,i,a)=>a.indexOf(v)===i).map((v,i,a)=>$('text',{key:v,x:x(v),y:H-9,fill:'var(--muted)',fontSize:12,textAnchor:i===0?'start':i===a.length-1?'end':'middle'},short(dateAt(v))))),$('input',{type:'range',min:0,max:Math.max(0,values.length-1),step:1,value:idx,'aria-label':'Inspect chart date','aria-valuetext':caption+' · '+amount,onChange:e=>this.setState({index:Number(e.target.value)}),className:'chart-scrubber'}),this.props.onInspect&&button('View '+dateAt(idx)+' transactions',()=>this.props.onInspect(idx),'text'))}}
+function chart(values,labels,dates,compact=false){return $('div',{className:'chart-frame'},$(ValueChart,{key:JSON.stringify([values.length,labels,values[0],values.at(-1)]),values,labels,dates,compact}))}
 
 function categoryRing(items,kind){const positive=items.reduce((a,x)=>a+Math.max(0,x.value),0),net=items.reduce((a,x)=>a+x.value,0);let offset=0;const parts=items.filter(x=>x.value>0).map(x=>{const start=offset;offset+=x.value/positive*100;return `${x.color} ${start}% ${offset}%`});return $('div',{className:'category-ring-wrap'},$('div',{className:'category-ring-label'},$('span',{className:'muted'},kind==='income'?'TOTAL INCOME':'NET SPENDING'),$('strong',null,usd(net)),$('small',{className:'muted'},items.filter(x=>Math.abs(x.value)>1e-9).length+' active categories'),positive-net>0.005&&$('small',{className:'muted'},'Wheel shows positive amounts only.')),$('div',{className:'donut category-ring',role:'img','aria-label':'Category distribution',style:{background:positive?`conic-gradient(${parts.join(',')})`:'var(--track)'}},$('div',null,$('span',null,'BREAKDOWN'),$('b',null,items.length+' categories'))))}
 
@@ -594,9 +603,59 @@ function exchangeCSV(rows){const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"
 function downloadReport(headers,rows,name){const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';downloadText([headers,...rows].map(r=>r.map(cell).join(',')).join('\r\n'),name+'.csv','text/csv')}
 function downloadText(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 
+// History lives in this unlocked app instance. Keep component selections and
+// disclosure paths, never DOM nodes, file contents, form values or credentials.
+function landmarks52(){
+ const result=new Map(),seen=new Map();
+ if(typeof document==='undefined')return result;
+ for(const node of document.querySelectorAll('main .content details, main .content [data-memory52]')){
+  const parts=[];
+  for(let el=node;el&&!el.classList.contains('content');el=el.parentElement){
+   if(el.tagName==='DETAILS')parts.unshift(el.querySelector('summary')?.textContent||'');
+   else if(el.hasAttribute('aria-label')&&['SECTION','ARTICLE','DIV'].includes(el.tagName))parts.unshift(el.getAttribute('aria-label'));
+  }
+  const path=JSON.stringify([node.dataset.memory52||'fold',...parts]);
+  const i=seen.get(path)||0;seen.set(path,i+1);
+  result.set(path+i,node);
+ }
+ return result;
+}
+function capture52(){
+ const map=new Map();
+ for(const [k,node] of landmarks52()){
+  if(node.tagName==='DETAILS'){if(node.open)map.set(k,true)}
+  else if(node.read52)map.set(k,node.read52());
+ }
+ return map;
+}
+function restore52(app,token,scroll,memory){
+ const done=new WeakSet();
+ function pass(index){
+  if(app.routeToken!==token||app.alive===false)return;
+  if(memory?.size){
+   for(const [k,node] of landmarks52()){
+    if(done.has(node)||!memory.has(k))continue;
+    done.add(node);
+    if(node.tagName==='DETAILS')node.open=true;
+    else node.restore52?.(memory.get(k));
+   }
+  }
+  window.scrollTo(0,scroll);
+  // Nested lazy sections mount after their parent's toggle.
+  if(index<(memory?.size?3:1)&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>pass(index+1));
+ }
+ pass(0);
+}
+
 class App extends R.Component{
  constructor(p){super(p);this.state={data:load(),page:p?.start27==='join'?'sync':p?.start27==='restore'?'backupTools':'overview',axis65BackupTab:p?.start27==='restore'?'restore':'backup',activityView:axis21ActivityView(),accountExpanded:{},dashboardAccountExpanded:{},period:30,historyFrom:'',historyTo:'',activityFrom:'',activityTo:'',activityAccount:'',activitySearch:'',activityPage:0,selectedMonth:month(),modal:null,txType:'expense',toast:'',cloud:null,config:{url:'',key:''},busy:false,saveStatus:'Saved',dashboard:dashboardPrefs(),activityBulk:false,categoryPresentation:categoryPresentation(),v6HomeExtras:(()=>{try{return localStorage.getItem('folio-v6-home-extras')==='true'}catch{return false}})()};if(p?.start27==='join')this.syncDraft={mode:'join'};this.file={current:null};this.backStack=[];this.forwardStack=[];this.syncTimer=null;this.marketKey=window.FolioVault.marketPrefs?.().key||'';this.autoPrices=window.FolioVault.marketPrefs?.().auto!==false;this.lastQuoteAttempt=window.FolioVault.marketPrefs?.().lastAttempt||0;}
- componentDidMount(){this.alive=true;this.startupNotBefore=Date.now()+1800;this.syncTick=()=>this.startupPrices();this.startupTimer=setTimeout(this.syncTick,1800);this.syncTimer=setInterval(this.syncTick,30000);window.addEventListener('online',this.syncTick);window.addEventListener('focus',this.syncTick);document.addEventListener('visibilitychange',this.syncTick);}
+ componentDidUpdate(_,prev){
+  observe49(this,prev);
+  if(prev.page!=='overview'&&this.state.page==='overview'&&this.state.quick49&&this.state.week49!==UX.week()){
+   this.setState({quick49:this.tally49||this.state.quick49,week49:UX.week(),start49:0});
+  }
+ }
+ componentDidMount(){this.alive=true;load49(this);this.startupNotBefore=Date.now()+1800;this.syncTick=()=>this.startupPrices();this.startupTimer=setTimeout(this.syncTick,1800);this.syncTimer=setInterval(this.syncTick,30000);window.addEventListener('online',this.syncTick);window.addEventListener('focus',this.syncTick);document.addEventListener('visibilitychange',this.syncTick);}
  componentWillUnmount(){this.alive=false;this.marketKey='';clearInterval(this.syncTimer);clearTimeout(this.startupTimer);clearTimeout(this.timer);window.removeEventListener('online',this.syncTick);window.removeEventListener('focus',this.syncTick);document.removeEventListener('visibilitychange',this.syncTick);}
  async startupPrices(){if(this.startupBusy||!this.alive||document.hidden||!navigator.onLine||Date.now()<(this.startupNotBefore||0)||this.state.modal||this.saving||this.state.busy)return;this.startupBusy=true;try{if(window.FolioVault.linked()&&slot183(Date.now()))await this.syncNow(undefined,true);if(this.alive&&this.autoPrices&&!String(this.state.syncStatus||'').startsWith('Sync paused'))await this.refreshPrices(true);}finally{this.startupBusy=false;}}
  async syncNow(opts,scheduled=false){if(!this.alive||this.saving||this.quoteBusy||this.state.quotePreview||this.state.modal||this.state.exchangePreview||this.state.accountReview||(!opts&&(!window.FolioVault.linked()||document.hidden||!navigator.onLine)))return;if(!claim183(this)&&scheduled)return;this.saving=true;this.setState({busy:true,syncStatus:'Syncing…'});try{let data=await window.FolioVault.sync(opts,status=>{if(this.alive)this.setState({syncStatus:status});});if(this.alive)this.setState({data,syncStatus:'Synced · '+new Date().toLocaleTimeString()});return true;}catch(e){if(this.alive)this.setState({syncStatus:'Sync paused · '+e.message});}finally{this.saving=false;if(this.alive)this.setState({busy:false});}}
@@ -609,11 +668,22 @@ class App extends R.Component{
  notify(msg){this.setState({toast:msg});clearTimeout(this.timer);this.timer=setTimeout(()=>this.setState({toast:''}),4500)}
  async save(data,options){if(this.saving)throw Error('A save is in progress. Please wait.');data=v106Migrate(data);if(!(options?.forceRecovery&&options?.requireUnlinked))data=window.AxisActivityAudit.record(this.state.data,data,{at:new Date().toISOString(),makeId:()=>crypto.randomUUID(),source:options?.auditSource||'local',skipCreates:options?.auditSource==='import'&&!this.state.data.transactions.length});validate(data);this.saving=true;let committed=false;this.setState({busy:true,saveStatus:'Saving encrypted records…'});try{await window.FolioVault.save(data,options);committed=true;this.setState({data,saveStatus:'Saved'});}catch(err){this.setState({saveStatus:'Save failed — records not committed'});throw Error('Could not save: '+(err.name==='QuotaExceededError'?'Device storage is full.':err.message)+'. Records were not confirmed.');}finally{this.saving=false;this.setState({busy:false});if(committed&&window.FolioVault.linked()&&!String(this.state.syncStatus||'').startsWith('Sync paused'))this.setState({syncStatus:'Sync pending · saved on device'});}}
  change(k,arr){return this.save({...this.state.data,[k]:arr})}
- routeSnapshot(){const z=this.state,keys=['page','flow181','edit181','restore18','dashboardChart','dashboardAccountExpanded','accountExpanded','accountSearch','householdOwner','detailAccount','detailPeriod','detailHistoryPage','detailGainPeriod','detailGainMode','detailChartTab','detailAssetTab','detailAssetSort','detailHoldingAccount','detailHoldingSelected','detailOrigin','detailAnalysisMonth','detailAnalysisYear','detailAnalysisLevel','detailAnalysisSelection','assetRange','assetGainMode','assetChartTab','loanId','accountOwner','showArchived','period','historyFrom','historyTo','selectedMonth',...Object.keys(z).filter(k=>/^(activity|perf|valuation|analytics|expenseTimeline|v6BudgetTab|budgetPeriod|intel|cashflow|autoTab|v6TrendKind|v82Timeline|v7Comparison|v7Compare|v7Attribution|planTab|reconcileAccount|axis65HealthTab|axis65BackupTab|axis65SyncTab|axis65ExchangeTab|axis45Month|axis46InsightsView|axis43GoalMonths|axis48TravelFrom|axis48TravelTo|axis48TripFilter|axis48TravelSelected|travelTile25|historyPeriod25|axis49CashOwner|axis50IncomeCategory|axis50IncomeSub|axis50ExpenseCategory|axis50ExpenseSub)/.test(k))];const folds=typeof document==='undefined'?[]:Array.from(document.querySelectorAll('main .content details')).map(e=>({label:e.querySelector('summary')?.textContent||'',open:e.open}));return {values:Object.fromEntries([...new Set(keys)].map(k=>[k,z[k]])),scroll:window.scrollY||0,folds}}
- navigateRoute(values,scroll=0,folds=[]){const token=this.routeToken=(this.routeToken||0)+1;this.setState({...activityDefaults,panel181:false,status18:false,flow181:'forecast',edit181:false,sort181:false,histSort181:false,repeat181:false,detailAccount:'',detailPeriod:30,detailGainPeriod:30,detailGainMode:'total',detailChartTab:'balance',detailAssetTab:'holdings',detailAssetSort:'allocation',detailHoldingAccount:'',detailHoldingSelected:'',detailAnalysisMonth:'all',detailAnalysisYear:iso().slice(0,4),detailAnalysisLevel:'category',detailAnalysisSelection:{},assetRange:30,assetGainMode:'total',assetChartTab:'value',detailHistoryPage:0,loanId:'',dashboardAccountExpanded:{},accountExpanded:{},accountSearch:'',...values,modal:null,quotePreview:null,exportFilters:{},accountReview:null,exchangePreview:null},()=>{if(typeof document!=='undefined'&&folds.length)Array.from(document.querySelectorAll('main .content details')).forEach((e,i)=>{if(folds[i]?.label===(e.querySelector('summary')?.textContent||''))e.open=folds[i].open});window.scrollTo(0,scroll);if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(this.routeToken===token)window.scrollTo(0,scroll)})})}
+ routeSnapshot(){const z=this.state,keys=['page','panel181','start49','axis57Holding','axis163Sort','axis163Direction','axis163HistoricalSort','axis163HistoricalDirection',
+  'view33','period41','compare41','percent41','trading41','left41','right41','tool41','reportPeriod','axis46InsightsView','date18','axis63ReconcileArchived',
+  'flow181','edit181','restore18','dashboardChart','dashboardAccountExpanded','accountExpanded','accountSearch','householdOwner','detailAccount','detailPeriod','detailHistoryPage','detailGainPeriod','detailGainMode','detailChartTab','detailAssetTab','detailAssetSort','detailHoldingAccount','detailHoldingSelected','detailOrigin','detailAnalysisMonth','detailAnalysisYear','detailAnalysisLevel','detailAnalysisSelection','assetRange','assetGainMode','assetChartTab','loanId','accountOwner','showArchived','period','historyFrom','historyTo','selectedMonth',...Object.keys(z).filter(k=>/^(activity|perf|valuation|analytics|expenseTimeline|v6BudgetTab|budgetPeriod|intel|cashflow|autoTab|v6TrendKind|v82Timeline|v7Comparison|v7Compare|v7Attribution|planTab|reconcileAccount|axis65HealthTab|axis65BackupTab|axis65SyncTab|axis65ExchangeTab|axis45Month|axis46InsightsView|axis43GoalMonths|axis48TravelFrom|axis48TravelTo|axis48TripFilter|axis48TravelSelected|travelTile25|historyPeriod25|axis49CashOwner|axis50IncomeCategory|axis50IncomeSub|axis50ExpenseCategory|axis50ExpenseSub)/.test(k))];
+  return {values:Object.fromEntries([...new Set(keys)].map(k=>[k,z[k]])),scroll:window.scrollY||0,memory:capture52()}
+ }
+ navigateRoute(values,scroll=0,memory=null){
+  const token=this.routeToken=(this.routeToken||0)+1;
+  this.replaying52=memory!==null;
+  this.setState({...activityDefaults,edit49:false,panel181:false,status18:false,flow181:'forecast',edit181:false,sort181:false,histSort181:false,repeat181:false,detailAccount:'',detailPeriod:30,detailGainPeriod:30,detailGainMode:'total',detailChartTab:'balance',detailAssetTab:'holdings',detailAssetSort:'allocation',detailHoldingAccount:'',detailHoldingSelected:'',detailAnalysisMonth:'all',detailAnalysisYear:iso().slice(0,4),detailAnalysisLevel:'category',detailAnalysisSelection:{},assetRange:30,assetGainMode:'total',assetChartTab:'value',detailHistoryPage:0,loanId:'',dashboardAccountExpanded:{},accountExpanded:{},accountSearch:'',...values,modal:null,quotePreview:null,exportFilters:{},accountReview:null,exchangePreview:null},()=>{
+   this.replaying52=false;
+   restore52(this,token,scroll,memory);
+  });
+ }
  go(page,extra={}){if(page==='budget'&&extra.v6BudgetTab==='health')page='health';if(page==='cashflow'&&extra.flow181===undefined)extra={...extra,flow181:'forecast'};if(page==='plan'&&extra.planTab==='cashflow'){page='cashflow';extra={flow181:'forecast',...extra}}if(this.state.page===page&&!Object.keys(extra).length)return;this.backStack.push(this.routeSnapshot());if(this.backStack.length>100)this.backStack.shift();this.forwardStack=[];this.navigateRoute({page,...(page==='transactions'&&!Object.keys(extra).length?{activityView:axis21ActivityView()}:{}),...extra})}
- goBack(){if(this.state.modal){this.close();return}if(!this.backStack.length)return;this.forwardStack.push(this.routeSnapshot());let prev=this.backStack.pop();this.navigateRoute(prev.values,prev.scroll,prev.folds)}
- goForward(){if(!this.forwardStack.length)return;this.backStack.push(this.routeSnapshot());let next=this.forwardStack.pop();this.navigateRoute(next.values,next.scroll,next.folds)}
+ goBack(){if(this.state.modal){this.close();return}if(!this.backStack.length)return;this.forwardStack.push(this.routeSnapshot());let prev=this.backStack.pop();this.navigateRoute(prev.values,prev.scroll,prev.memory)}
+ goForward(){if(!this.forwardStack.length)return;this.backStack.push(this.routeSnapshot());let next=this.forwardStack.pop();this.navigateRoute(next.values,next.scroll,next.memory)}
  openAccount(a){this.go('accountDetail',{detailAccount:a.id,detailPeriod:30,detailHistoryPage:0,detailOrigin:this.state.page==='investments'||this.state.page==='portfolioTools'?'investments':this.state.page==='accounts'?'accounts':'overview'})}
  openActivity(a){this.go('transactions',{...activityDefaults,activityAccount:a.id,activityYear:'all',activityMonth:'all'})}
  loanMovement(a,fromLoan){const bank=realAccounts(this.state.data).find(x=>!x.archived&&x.type==='Checking')||realAccounts(this.state.data).find(x=>!x.archived);if(!bank)return this.notify('Create a real bank account first.');this.open('transactions',null,{type:'transfer',account:fromLoan?a.id:bank.id,to:fromLoan?bank.id:a.id,loanId:a.id,fromLoan})}
@@ -752,7 +822,7 @@ class App extends R.Component{
    $('select',{'aria-label':'Household owner',value:current,onChange:change},
     v6OwnerOptions(data,page,current).map(o=>$('option',{value:o,key:o},o||'All owners'))))
  }
- render(){axis140MarkRevision(this.state.data);let {page,data,toast}=this.state,title=pages.find(x=>x[0]===page)?.[1]||'Home',active=page==='accountDetail'?(this.state.detailOrigin||'overview'):['accounts','loans','loanDetail','accountTools'].includes(page)?'accounts':['assetDetail','valuations','portfolioTools'].includes(page)?'investments':['analytics','budget','health','plan','cashflow','review','overviewTools'].includes(page)?'planning':mainPages.some(x=>x[0]===page)?page:'',status=this.state.saveStatus+(window.FolioVault.linked()?' · '+(this.state.syncStatus||'Sync pending'):''),warn=/failed|paused|error/i.test(status),road=['transactions','budget','health','cashflow','investments'].includes(page);return $('div',{className:'shell '+(road?'road181 ':'')+((this.state.density18||pref18('density'))==='compact'?'a18-compact ':'')+(this.state.hidden18?'a18-hidden':'')},$('aside',{className:'sidebar'},$('div',{className:'brand'},$('div',{className:'brand-mark','aria-hidden':true},'A'),$('div',null,$('b',null,'AXIS.'),$('small',null,'PERSONAL FINANCE'))),$('nav',{'aria-label':'Navigation',className:simple40(data)?'compact40':undefined},mainPages.filter(([key])=>key!=="investments"||!simple40(data)).map(([key,name])=>$('button',{type:'button',key,className:'nav-item'+(active===key?' active':''),onClick:()=>this.go(key),'aria-current':active===key?'page':undefined},navIcon(key==='planning'?'plan':key),name))),$('div',{className:'side-foot'},'AXIS '+AXIS_RELEASE+' · Private ledger')),$('main',null,$('nav',{className:'v103-top-nav','aria-label':'Page history and quick actions'},$('button',{type:'button',className:'v103-back',disabled:!this.backStack.length,'aria-label':'Go back',title:'Go back',onClick:()=>this.goBack()},v103BackIcon()),$('button',{type:'button',className:'v109-quick v109-activity','aria-label':'Add activity',title:'Add activity',onClick:()=>data.accounts.length?this.open('transactions'):this.open(!members40(data).length?'house40':'accounts')},'+ Activity'),saveDot182(this,status),$('button',{type:'button',className:'v109-quick v109-earnings','aria-label':'Add earnings',title:'Add earnings',onClick:()=>data.accounts.length?this.open('earnings106'):this.open(!members40(data).length?'house40':'accounts')},'+ Earnings'),$('button',{type:'button',className:'v103-back v104-forward',disabled:!this.forwardStack.length,'aria-label':'Go forward',title:'Go forward',onClick:()=>this.goForward()},v103BackIcon()),$('button',{type:'button',className:'axis82-settings',title:'Settings','aria-label':'Settings','aria-current':['settings','more','appearance','sync','exchangePage','accountTools','categoryTools','backupTools','dataHealth'].includes(page)?'page':undefined,onClick:()=>this.go('settings')},navIcon('settings'))),road?top181(this,page,title):$('header',{className:'topbar'},$('h1',null,title),$('div',{className:'topright'},this.ownerFilter(),$('span',{className:'release-version sr181'},AXIS_RELEASE),privacyButton182(this))),data.demo&&$('div',{className:'demo-banner'},$('span',null,'Sample data'),button('Start fresh',()=>{if(confirm('Replace sample data with an empty workspace?'))this.reset(empty())},'text')),$('div',{className:'content','data-page':page},warn&&$('div',{className:'warning182',role:'alert'},status),this.state.status18&&card('Save status','',$(Save18,{app:this,status,data}),statusKey182()),road&&this.state.panel181&&$('div',{className:'line181'},privacyButton182(this),$('span',{className:'release-version sr181'},AXIS_RELEASE)),road&&this.state.panel181&&this.ownerFilter(),page==='overview'&&!data.accounts.length?start40(this):this.pageContent(page))),this.modal(),toast&&$('div',{className:'toast',role:'status'},$('span',null,toast),/Undo available/i.test(toast)&&this.structuralUndo&&button('Undo',()=>this.undoStructure(),'text',{'aria-label':'Undo saved activity'})),this.state.hidden18&&privacy18(this))}
+ render(){axis140MarkRevision(this.state.data);let {page,data,toast}=this.state,title=pages.find(x=>x[0]===page)?.[1]||'Home',active=page==='accountDetail'?(this.state.detailOrigin||'overview'):['accounts','loans','loanDetail','accountTools'].includes(page)?'accounts':['assetDetail','valuations','portfolioTools'].includes(page)?'investments':['analytics','budget','health','plan','cashflow','review','overviewTools'].includes(page)?'planning':mainPages.some(x=>x[0]===page)?page:'',status=this.state.saveStatus+(window.FolioVault.linked()?' · '+(this.state.syncStatus||'Sync pending'):''),warn=/failed|paused|error/i.test(status),road=['transactions','budget','health','cashflow','investments'].includes(page);return $('div',{className:'shell '+(road?'road181 ':'')+((this.state.density18||pref18('density'))==='compact'?'a18-compact ':'')+(this.state.hidden18?'a18-hidden':'')},$('a',{href:'#workspace53',className:'skip53',onClick:e=>{e.preventDefault();document.getElementById('workspace53')?.focus()}},'Skip to content'),$('aside',{className:'sidebar'},$('div',{className:'brand'},$('div',{className:'brand-mark','aria-hidden':true},'A'),$('div',null,$('b',null,'AXIS.'),$('small',null,'PERSONAL FINANCE'))),$('nav',{'aria-label':'Navigation',className:simple40(data)?'compact40':undefined},mainPages.filter(([key])=>key!=="investments"||!simple40(data)).map(([key,name])=>$('button',{type:'button',key,className:'nav-item'+(active===key?' active':''),onClick:()=>this.go(key),'aria-current':active===key?'page':undefined},navIcon(key==='planning'?'plan':key),name))),$('div',{className:'side-foot'},'AXIS '+AXIS_RELEASE+' · Private ledger')),$('main',null,$('nav',{className:'v103-top-nav','aria-label':'Page history and quick actions'},$('button',{type:'button',className:'v103-back',disabled:!this.backStack.length,'aria-label':'Go back',title:'Go back',onClick:()=>this.goBack()},v103BackIcon()),$('button',{type:'button',className:'v109-quick v109-activity','aria-label':'Add activity',title:'Add activity',onClick:()=>data.accounts.length?this.open('transactions'):this.open(!members40(data).length?'house40':'accounts')},'+ Activity'),saveDot182(this,status),$('button',{type:'button',className:'v109-quick v109-earnings','aria-label':'Add earnings',title:'Add earnings',onClick:()=>data.accounts.length?this.open('earnings106'):this.open(!members40(data).length?'house40':'accounts')},'+ Earnings'),$('button',{type:'button',className:'v103-back v104-forward',disabled:!this.forwardStack.length,'aria-label':'Go forward',title:'Go forward',onClick:()=>this.goForward()},v103BackIcon()),$('button',{type:'button',className:'axis82-settings',title:'Settings','aria-label':'Settings','aria-current':['settings','more','appearance','sync','exchangePage','accountTools','categoryTools','backupTools','dataHealth'].includes(page)?'page':undefined,onClick:()=>this.go('settings')},navIcon('settings'))),road?top181(this,page,title):$('header',{className:'topbar'},$('h1',null,title),$('div',{className:'topright'},this.ownerFilter(),$('span',{className:'release-version sr181'},AXIS_RELEASE),privacyButton182(this))),data.demo&&$('div',{className:'demo-banner'},$('span',null,'Sample data'),button('Start fresh',()=>{if(confirm('Replace sample data with an empty workspace?'))this.reset(empty())},'text')),$('div',{className:'content',id:'workspace53',tabIndex:-1,'data-page':page},warn&&$('div',{className:'warning182',role:'alert'},status),this.state.status18&&card('Save status','',$(Save18,{app:this,status,data}),statusKey182()),road&&this.state.panel181&&$('div',{className:'line181'},privacyButton182(this),$('span',{className:'release-version sr181'},AXIS_RELEASE)),road&&this.state.panel181&&this.ownerFilter(),page==='overview'&&!data.accounts.length?start40(this):this.pageContent(page))),this.modal(),toast&&$('div',{className:'toast',role:'status'},$('span',null,toast),/Undo available/i.test(toast)&&this.structuralUndo&&button('Undo',()=>this.undoStructure(),'text',{'aria-label':'Undo saved activity'})),this.state.hidden18&&privacy18(this))}
 
 }
 // view composition. Existing ledger, import, vault and sync contracts remain intact.
@@ -1034,7 +1104,7 @@ function v88DistributionMap(app,group,label){const total=usd(Math.abs(group.tota
  const cards=tiles.map(r=>({...r,symbol:r.a.id,label:r.a.name})),details=axis80DistributionDetails(app.state.data);
  return $('section',{className:'v86-wheel-section','aria-label':label},$('div',{className:'v88-map-heading'},$('h3',null,label),$('b',{className:'v88-map-total'},total)),tiles.length?$('div',{className:'v88-map-body'},v110Chart(tiles,$('div',{className:'v91-map v110-holdings-map',role:'group','aria-label':label+' account treemap'},...tiles.map((r,i)=>$('button',{type:'button',className:cls(r),key:r.a.id,'aria-pressed':selected?.a.id===r.a.id,'aria-label':r.a.name+' '+usd(r.value)+' '+pct(r.share),title:r.a.name+' · '+usd(r.value)+' · '+pct(r.share),onClick:()=>choose(r),style:tileBox22(r,pref181(i,r.color))},tileLabel22(r,r.a.name,r.share))))),$(Axis79Carousel,{key:label+'|'+cards.map(r=>r.symbol).join(','),rows:cards,selected:selected?.a.id||'',onSelect:select,region:label+' distribution carousel',unit:'account',renderCard:r=>axis80BalanceSlide(app,r,label,details)}),selected&&button('Clear selection',()=>select(''),'text')):$('p',{className:'empty'},'No '+label.toLowerCase()+'.'));}
 function v86DistributionPanel(app,s,z,l,distribution){const expanded=!!z.dashboardAccountExpanded?.distribution;const d=expanded?(distribution||v86Distribution(s,z,l)):null;return $('section',{className:'card v86-distribution'},$('button',{type:'button',className:'account-group-toggle v86-toggle','aria-expanded':expanded,'aria-controls':'dashboard-distribution',onClick:()=>app.setState(prev=>({dashboardAccountExpanded:{...prev.dashboardAccountExpanded,distribution:!prev.dashboardAccountExpanded?.distribution}}))},$('span',{className:'account-group-chevron','aria-hidden':true},expanded?'⌄':'›'),$('b',null,'Distribution')),$('div',{id:'dashboard-distribution',hidden:!expanded},d&&$('div',{className:'stack v86-content'},v88DistributionMap(app,d.positive,'Assets'),v88DistributionMap(app,d.negative,'Liabilities'),$('p',{className:'fine'},'All nonzero account balances for the selected owner. Liabilities are shown as amounts owed; individual account balances retain their signs. Transfer clearing is not an account.'))));}
-App.prototype.overview=function(){const s=this.state.data,z=this.state,{raw,l,ids,rows,inv,d,g,returns,transit}=axis80DashboardModel(s,z),tabs=[['checking','Checking',a=>!inv.has(a.id)&&a.type==='Checking'],['savings','Savings & HYSA',a=>!inv.has(a.id)&&['Savings','HYSA','CD'].includes(a.type)],['credit','Credit cards',a=>a.type==='Credit card'],['investments','Investments',a=>a.type!=='Credit card'&&inv.has(a.id)]],h=v6NetHistory(s,z),v=h&&h.vals,hide=v111HideZero();return home23(this,$('section',{className:'hero v8-hero v83-history axis102-net-worth'},$('div',{className:'axis102-net-head'},$('div',null,$('div',{className:'eyebrow'},'Net worth'),$('div',{className:'big'},usd(ledgerTotal(raw,ids))),growth18(z,h))), $('div',{className:'segmented axis102-range segmented-control',role:'group','aria-label':'Net worth chart range'},[7,30,90,'ytd',365,'all'].map(p=>button(p==='all'?'All':p==='ytd'?'YTD':p===365?'1Y':p+'D',()=>this.setState({period:p}),z.period===p?'selected':'text',{'aria-pressed':z.period===p}))),h&&v&&chart(v,[h.dates[0],h.dates[Math.floor(h.dates.length/2)],h.dates.at(-1)],h.dates),$('div',{className:'v6-pair v87-balance-totals'},$('div',null,$('small',null,'Assets'),$('b',{'data-balance-total':'assets'},usd(d.positive.total))),$('div',null,$('small',null,'Liabilities'),$('b',{'data-balance-total':'liabilities'},usd(Math.abs(d.negative.total))))),transit!==0&&$('div',{className:'fine v87-transit'},'Transfer clearing: '+usd(transit)+' (included in net worth)')),()=>budgetDashboard182(this),()=>card('Account balances','',...tabs.map(([k,label,test])=>{const rs=rows.filter(test),expanded=!!z.dashboardAccountExpanded?.[k],panel='dashboard-group-'+k,total=usd(rs.reduce((n,a)=>n+(l.balances[a.id]||0),0)),visible=rs.filter(a=>!hide||Math.abs(l.balances[a.id]||0)>.005),showGrowth=k==='savings'||k==='investments',growth=money(rs.reduce((n,a)=>n+(returns.get(a.id)||0),0));return $('section',{className:'v6-group dashboard-balance-group',key:k},$('button',{type:'button',className:'account-group-toggle dashboard-group-toggle','aria-label':label,'aria-expanded':expanded,'aria-controls':panel,onClick:()=>this.setState(prev=>({dashboardAccountExpanded:{...prev.dashboardAccountExpanded,[k]:!prev.dashboardAccountExpanded?.[k]}}))},$('span',{className:'axis102-group-icon','aria-hidden':true},axis101Icon(k==='investments'?'tag':'wallet')),$('span',{className:'axis102-group-name'},$('b',null,label),$('small',null,rs.length+' account'+(rs.length===1?'':'s'))),$('span',{className:'v101-account-amount dashboard-group-total'},$('strong',null,total),showGrowth&&v111GrowthLabel(growth,g.label,'net earnings and investment growth')),$('span',{className:'account-group-chevron','aria-hidden':true},expanded?'⌄':'›')),$('div',{id:panel,hidden:!expanded,className:'dashboard-group-content'},expanded&& (visible.length?visible.map(a=>v6Row(a.name,accountOwner(a)+' · '+a.type,$('span',{className:'v101-account-amount'},$('b',null,usd(l.balances[a.id]||0)),showGrowth&&v111GrowthLabel(returns.get(a.id)||0,g.label,'net earnings and investment growth')),()=>this.openAccount(a),'accounts')):$('p',{className:'empty'},'No accounts in this group.'))));}),button('View all accounts',()=>this.go('accounts'),'text')),()=>dashboard18(this),()=>v86DistributionPanel(this,s,z,l,d));};
+App.prototype.overview=function(){const s=this.state.data,z=this.state,{raw,l,ids,rows,inv,d,g,returns,transit}=axis80DashboardModel(s,z),tabs=[['checking','Checking',a=>!inv.has(a.id)&&a.type==='Checking'],['savings','Savings & HYSA',a=>!inv.has(a.id)&&['Savings','HYSA','CD'].includes(a.type)],['credit','Credit cards',a=>a.type==='Credit card'],['investments','Investments',a=>a.type!=='Credit card'&&inv.has(a.id)]],h=v6NetHistory(s,z),v=h&&h.vals,hide=v111HideZero();return home23(this,$('section',{className:'hero v8-hero v83-history axis102-net-worth'},$('div',{className:'axis102-net-head'},$('div',null,$('div',{className:'eyebrow'},'Net worth'),$('div',{className:'big'},usd(ledgerTotal(raw,ids))),growth18(z,h))), $('div',{className:'segmented axis102-range segmented-control',role:'group','aria-label':'Net worth chart range'},[7,30,90,'ytd',365,'all'].map(p=>button(p==='all'?'All':p==='ytd'?'YTD':p===365?'1Y':p+'D',()=>this.setState({period:p}),z.period===p?'selected':'text',{'aria-pressed':z.period===p}))),h&&v&&chart(v,[h.dates[0],h.dates[Math.floor(h.dates.length/2)],h.dates.at(-1)],h.dates,compact50(this)),$('div',{className:'v6-pair v87-balance-totals'},$('div',null,$('small',null,'Assets'),$('b',{'data-balance-total':'assets'},usd(d.positive.total))),$('div',null,$('small',null,'Liabilities'),$('b',{'data-balance-total':'liabilities'},usd(Math.abs(d.negative.total))))),transit!==0&&$('div',{className:'fine v87-transit'},'Transfer clearing: '+usd(transit)+' (included in net worth)')),()=>budgetDashboard182(this),()=>card('Account balances','',...tabs.map(([k,label,test])=>{const rs=rows.filter(test),expanded=!!z.dashboardAccountExpanded?.[k],panel='dashboard-group-'+k,total=usd(rs.reduce((n,a)=>n+(l.balances[a.id]||0),0)),visible=rs.filter(a=>!hide||Math.abs(l.balances[a.id]||0)>.005),showGrowth=k==='savings'||k==='investments',growth=money(rs.reduce((n,a)=>n+(returns.get(a.id)||0),0));return $('section',{className:'v6-group dashboard-balance-group',key:k},$('button',{type:'button',className:'account-group-toggle dashboard-group-toggle','aria-label':label,'aria-expanded':expanded,'aria-controls':panel,onClick:()=>this.setState(prev=>({dashboardAccountExpanded:{...prev.dashboardAccountExpanded,[k]:!prev.dashboardAccountExpanded?.[k]}}))},$('span',{className:'axis102-group-icon','aria-hidden':true},axis101Icon(k==='investments'?'tag':'wallet')),$('span',{className:'axis102-group-name'},$('b',null,label),$('small',null,rs.length+' account'+(rs.length===1?'':'s'))),$('span',{className:'v101-account-amount dashboard-group-total'},$('strong',null,total),showGrowth&&v111GrowthLabel(growth,g.label,'net earnings and investment growth')),$('span',{className:'account-group-chevron','aria-hidden':true},expanded?'⌄':'›')),$('div',{id:panel,hidden:!expanded,className:'dashboard-group-content'},expanded&& (visible.length?visible.map(a=>v6Row(a.name,accountOwner(a)+' · '+a.type,$('span',{className:'v101-account-amount'},$('b',null,usd(l.balances[a.id]||0)),showGrowth&&v111GrowthLabel(returns.get(a.id)||0,g.label,'net earnings and investment growth')),()=>this.openAccount(a),'accounts')):$('p',{className:'empty'},'No accounts in this group.'))));}),button('View all accounts',()=>this.go('accounts'),'text')),()=>dashboard18(this),()=>v86DistributionPanel(this,s,z,l,d));};
 function v83DateRange(z){if(z.activityMonth==null&&z.activityYear==null&&(z.activityFrom||z.activityTo))return {from:z.activityFrom||'',to:z.activityTo||''};const y=z.activityYear||iso().slice(0,4),m=z.activityMonth??iso().slice(5,7);if(y==='all')return {from:'',to:''};if(m==='all')return {from:y+'-01-01',to:y+'-12-31'};return {from:y+'-'+m+'-01',to:new Date(Date.UTC(+y,+m,0)).toISOString().slice(0,10)};}
 const v89LoanFilter='view:all-loans';
 function v89IsLoan(t,ids){return isPersonalLoanMovement(t,ids)||/^(Loan repayment reversal|Debt principal repayment|Loan principal|Principal repayment)/i.test(t.category||'');}
@@ -2006,16 +2076,20 @@ App.prototype.syncAndRecovery=function(){return $('div',{className:'stack'},this
 // separate everyday financial decisions from workspace administration.
 App.prototype.planningMenu=function(){
  const row=(label,sub,page,icon,extra)=>v6Row(label,sub,'',()=>this.go(page,extra),icon);
- return $('div',{className:'stack axis82-hub planning35'},
- card('Spending & budget','How much can I spend?',
- row('Budget','Limits and spending pace','budget','budget',{v6BudgetTab:'month'}),
- row('Cash flow','Forecast and spending scenarios','cashflow','plan')),
- card('Financial security','How prepared am I?',
- row('Financial health','Emergency coverage and savings rate','health','health'),
- row('Financial checklist & reconciliation','Statements, reimbursements and open issues','review','review',{autoTab:'center'})),
- card('Goals & projections','Where am I heading?',
- row('Savings goals','Goals and financial independence','plan','plan',{planTab:'goals'}),
- row('Reports','Trends, comparisons, travel and tax','analytics','analytics',{analyticsTab:'insights'})));
+ const group=(name,...links)=>$('section',{className:'plan-group51'},$('h2',null,name),$('div',null,links));
+ return $('nav',{className:'plan51 planning35','aria-label':'Planning tools'},
+  group('Spending & budget',
+   row('Budget','Limits and spending pace','budget','budget',{v6BudgetTab:'month'}),
+   row('Cash flow','Forecast and scenarios','cashflow','transactions')),
+  group('Financial security',
+   row('Financial health','Emergency coverage and savings rate','health','plan'),
+   row('Financial checklist & reconciliation','Statements and open issues','review','review',{autoTab:'center'})),
+  group('Goals & projections',
+   row('Savings goals','Targets and progress','plan','plan',{planTab:'goals'}),
+   row('Independence','Project future investments','plan','investments',{planTab:'projection'})),
+  group('Reports & review',
+   row('Reports','Trends, comparisons, travel and tax','analytics','analytics',{analyticsTab:'insights',axis46InsightsView:'recent'}),
+   row('Monthly financial review','Last completed month','analytics','review',{householdOwner:'',analyticsTab:'insights',axis46InsightsView:'month',axis45Month:axis111MonthShift(iso().slice(0,7),-1)})));
 };
 App.prototype.settings=function(){
  const row=(label,sub,page,icon,extra)=>v6Row(label,sub,'',()=>this.go(page,extra),icon);
@@ -3332,7 +3406,22 @@ class Axis32Carousel extends R.Component{
  cards(){return this.props.rows||this.props.items}
  keyOf(x){return x.symbol||x.name}
  current(){return Math.max(0,Math.min(this.state.index,this.cards().length-1))}
- setTrack=t=>{this.track=t}
+ setTrack=t=>{
+  this.track=t;
+  if(!t)return;
+  t.read52=()=>{
+   const i=this.current(),row=this.cards()[i];
+   return {name:row&&(row.id||this.keyOf(row)||row.label),index:i,selection:this.props.selected};
+  };
+  t.restore52=saved=>{
+   const rows=this.cards();
+   const i=saved.name?rows.findIndex(row=>(row.id||this.keyOf(row)||row.label)===saved.name):saved.index;
+   if(i<0||i>=rows.length)return;
+   // The budget ring owns its selection. The other linked selections use route state.
+   if(this.props.select&&saved.selection!==undefined)this.props.select(saved.selection);
+   this.setState({index:i},()=>this.align());
+  };
+ }
  componentDidMount(){
   this.sync();
   if(this.track&&typeof ResizeObserver!=='undefined'){
@@ -3358,7 +3447,7 @@ class Axis32Carousel extends R.Component{
  }
  choose(i){
   const rows=this.cards(),n=rows.length;if(!n)return;
-  const index=(i%n+n)%n;
+  const index=UX.wrap(i,n);
   if(index===this.state.index){this.align();return}
   this.setState({index},()=>{
    const card=this.track?.children[index];
@@ -3376,17 +3465,19 @@ class Axis32Carousel extends R.Component{
   const rows=this.cards(),n=rows.length,i=this.current();if(!n)return null;
   const label=unit==='expense'?'':rows[i].label||(productSymbol40(rows[i].symbol)?rows[i].name:rows[i].symbol)||rows[i].name;
   return $('div',{className:'axis32-carousel carousel181',role:'region','aria-roledescription':'carousel','aria-label':region},
-   $('div',{className:'axis32-track',role:'group',ref:this.setTrack,...this.gesture,onScroll:()=>this.scroll(),tabIndex:0,'aria-label':'Swipe through '+unit+' cards','aria-keyshortcuts':'ArrowLeft ArrowRight Home End',
+   $('div',{className:'axis32-track',role:'group','data-memory52':'cards',ref:this.setTrack,...this.gesture,onScroll:()=>this.scroll(),tabIndex:0,'aria-label':'Swipe through '+unit+' cards','aria-keyshortcuts':'ArrowLeft ArrowRight Home End',
     onKeyDown:e=>{if(e.target===e.currentTarget&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();this.choose(e.key==='Home'?0:e.key==='End'?n-1:i+(e.key==='ArrowRight'?1:-1))}}},
     ...rows.map((row,index)=>{
      const slide=renderCard(row,index,i);
      // Retain native scroll positions while sizing the track to its visible card.
-     return index!==i&&R.isValidElement?.(slide)&&typeof slide.type==='string'
-       ?R.cloneElement(slide,{'data-offscreen':'true',inert:''}):slide;
+     if(!R.isValidElement?.(slide)||typeof slide.type!=='string')return slide;
+     return R.cloneElement(slide,{'aria-roledescription':'slide','data-position52':index+1,
+      ...(index===i?{}:{'data-offscreen':'true',inert:'','aria-hidden':true})});
     })),
    $('div',{className:'axis32-carousel-nav'},
     button('‹',()=>this.choose(i-1),'secondary',{'aria-label':'Previous '+unit,disabled:n<2}),
-    $('span',{'aria-live':'polite'},(i+1)+' / '+n+(label?' · '+label:'')),
+    $('div',{className:'position52'},$('span',{'aria-live':'polite','aria-atomic':true},(i+1)+' / '+n+(label?' · '+label:'')),
+     n>1&&n<=10&&$('div',{className:'dots52','aria-hidden':true},rows.map((_,j)=>$('i',{key:j,className:j===i?'current':''})))),
     button('›',()=>this.choose(i+1),'secondary',{'aria-label':'Next '+unit,disabled:n<2})),after);
  }
  render(){return this.deck('Asset performance carousel','asset',h=>axis32AssetSlide(h,this.props.app,this.props.account))}
@@ -3542,7 +3633,7 @@ function axis34QuoteOutcomes(base,next,rows,today=iso()){
 }
 function axis34PriceHeader(app){
  const z=app.state,total=v7Cached(z.data,'axis34-active-price-count',()=>quoteTargets(z.data).length),q=z.quoteSummary,phase=q?.phase||'',loading=!!z.quoteLoading,amount=phase==='checking'?q.checked+'/'+q.attempted:phase==='saving'?q.checked+'/'+q.attempted:q?q.updated+'/'+q.total:'—/'+total,label=loading?(phase==='saving'?'Saving':'Checking'):phase==='done'?(q.total===total?'Updated':'Last update'):phase==='failed'?'Not saved':phase==='skipped'?'Skipped':'Last update';
- return $('div',{className:'axis34-price-header'},button(loading?'Updating prices…':'↻ Update prices',()=>app.refreshPrices(false),'primary',{'aria-label':loading?'Updating prices…':'↻ Update prices',disabled:loading||!!z.busy||!total}),$('button',{type:'button',className:'axis83-price-details','aria-label':'Asset prices',title:'Open saved asset prices and refresh details',onClick:()=>app.go('valuations',{valuationSymbol:''})},$('span',{className:'axis34-price-count',role:'status','aria-live':'polite','data-count':amount,title:label+' ('+amount+')'},label+' ('+amount+')')));
+ return $('div',{className:'axis34-price-header'},button(loading?'Updating prices…':'↻ Update prices',()=>app.refreshPrices(false),'primary',{'aria-label':loading?'Updating prices…':'↻ Update prices',title:loading?'Updating prices…':'Update asset prices',disabled:loading||!!z.busy||!total}),$('button',{type:'button',className:'axis83-price-details','aria-label':'Asset prices','aria-describedby':'price-count53',title:'Open saved asset prices and refresh details',onClick:()=>app.go('valuations',{valuationSymbol:''})},$('span',{id:'price-count53',className:'axis34-price-count',role:'status','aria-live':'polite','data-count':amount,title:label+' ('+amount+')'},label+' ('+amount+')')));
 }
 
 function axis40ActivityTotals(s,z,rows,asOf=iso()){
@@ -4174,7 +4265,10 @@ window.FolioApp=App;window.FolioDemo=demo;window.FolioEmpty=empty;
  return card('Financial briefing','Household · '+date341(b.asOf),rows.length?$(Axis79Carousel,{key:rows.map(x=>x.id).join('|'),rows,region:'Financial briefing carousel',unit:'insight',renderCard:slide}):$('p',{className:'fine'},'No observations available from the recorded information.'),b.items.length>3&&fold('More observations · '+(b.items.length-3),...b.items.slice(3).map(x=>v6Row(x.title,x.detail,x.value,()=>app.go(x.page,x.extra)))),b.gaps.length>0&&fold('Data limitations · '+b.gaps.length,...b.gaps.map((g,i)=>$('p',{key:i,className:'fine'},g))));
  }
  
- App.prototype.planning=function(){return $('div',{className:'stack'},axis90BriefCard(this),button('Monthly financial review ›',()=>this.go('analytics',{householdOwner:'',analyticsTab:'insights',axis46InsightsView:'month',axis45Month:axis111MonthShift(iso().slice(0,7),-1)}),'secondary'),this.planningMenu(),lazy18('Find advanced tools',()=>$(ToolFinder32,{app:this})));};
+ App.prototype.planning=function(){
+  return $('div',{className:'stack'},this.planningMenu(),axis90BriefCard(this),
+   lazy18('Find advanced tools',()=>$(ToolFinder32,{app:this})));
+ };
 class ToolFinder32 extends R.Component{
  constructor(p){super(p);this.state={search:''}}
  render(){
@@ -4568,6 +4662,115 @@ function priceIssues34(s,p){
  const names=[...new Set(p.holdings.filter(h=>v111QuoteInfo(s,h.symbol,p.date).stale).map(h=>h.symbol))];
  return 'Stale or missing market prices · '+names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):'');
 }
+// Only explicit screen changes contribute to the tally. No account, search,
+// amount, transaction, scroll position or other route state goes to storage.
+function observe49(app,prev){
+ const z=app.state;
+ if(app.replaying52||!z.quick49?.learn||!z.quick49.show||z.hidden18||!z.data.accounts.length)return;
+ if(prev.page===z.page&&prev.modal===z.modal&&prev.intelTab===z.intelTab&&prev.intelAnalysisTab===z.intelAnalysisTab&&
+    prev.analyticsTab===z.analyticsTab&&prev.axis46InsightsView===z.axis46InsightsView&&prev.autoTab===z.autoTab&&
+    prev.flow181===z.flow181&&prev.planTab===z.planTab)return;
+ if(prev.modal&&!z.modal&&prev.page===z.page)return;
+ const tool=s=>UX.destination(s,s.page==='investments'?section41(s):'');
+ const id=tool(z);
+ if(id&&id!==tool(prev)&&!z.quick49.hidden.includes(id))update49(app,{type:'visit',id});
+}
+async function load49(app){
+ if(!window.FolioVault.navigation49)return;
+ try{
+  const prefs=await window.FolioVault.navigation49();
+  if(app.alive)app.setState({quick49:prefs,week49:UX.week()});
+ }catch{if(app.alive)app.setState({quickError49:true})}
+}
+async function update49(app,op){
+ try{
+  const prefs=await window.FolioVault.changeNavigation49(op);
+  if(!app.alive)return;
+  // Keep the same order on screen until the next visit to Dashboard.
+  if(op.type==='visit'){app.tally49=prefs;return}
+  app.tally49=null;
+  app.setState({quick49:prefs,start49:0,quickError49:false,week49:UX.week()});
+  if(op.type==='reset')app.notify('Shortcut history cleared. Pins kept.');
+ }catch{if(app.alive)app.setState({quickError49:true})}
+}
+function allowed49(app){
+ const s=app.state.data;
+ const invests=v7Cached(s,'quick-investments-49',()=>!simple40(s)&&portfolioAccounts(s).length>0);
+ return UX.tools.filter(t=>invests||!['investments','valuations'].includes(t.page));
+}
+function open49(app,t){
+ if(t.id==='import')return app.open('scan20');
+ app.go(t.page,{...t.extra});
+}
+function preferences49(app){
+ const z=app.state,p=z.quick49;
+ if(!p)return hint18(z.quickError49?'Shortcut preferences unavailable. Reopen AXIS to retry.':'Loading shortcuts…');
+ const tools=allowed49(app),selected=UX.select(p,tools,z.week49);
+ const edit=(type,id,by)=>update49(app,{type,id,by});
+ const toggle=(key,label)=>$('label',{className:'check-label'},$('input',{type:'checkbox',checked:p[key],onChange:e=>update49(app,{type:key,value:e.target.checked})}),label);
+ const list=[...p.pins.map(id=>UX.tools.find(t=>t.id===id)),...tools.filter(t=>!p.pins.includes(t.id))];
+ return $('div',{className:'quick-settings49'},
+  toggle('show','Show Quick Access'),
+  toggle('learn','Suggest frequently used tools'),
+  hint18('Pins come first. Suggestions refresh on Mondays using four weeks of encrypted tool counts on this device. Hiding Quick Access or turning suggestions off pauses counting.'),
+  $('div',{className:'line181'},$('b',null,'Pinned · '+p.pins.length+' / 5'),button('Clear history',()=>{if(confirm('Clear usage counts on this device? Your pins will stay.'))edit('reset')},'text')),
+  ...list.map(t=>{
+   const id=t.id,i=p.pins.indexOf(id),status=i>=0?'pin':p.hidden.includes(id)?'hide':'auto',suggested=i<0&&selected.some(x=>x.id===id);
+   return $('div',{className:'quick-option49',key:id},
+    $('div',null,$('b',null,t.label),!tools.includes(t)?hint18('Unavailable'):suggested?hint18('Suggested'):null),
+    i>0&&button('↑',()=>edit('move',id,-1),'text',{'aria-label':'Move '+t.label+' up'}),
+    $('select',{'aria-label':t.label+' shortcut',value:status,onChange:e=>edit(e.target.value,id)},
+     $('option',{value:'pin',disabled:i<0&&p.pins.length>=5},'Pinned'),
+     $('option',{value:'auto'},p.learn?'Automatic':'Unpinned'),
+     $('option',{value:'hide'},'Hidden')));
+  }),
+  z.quickError49&&$('p',{role:'alert'},'Unable to save shortcut preferences. Try again.'),
+  button('Done',e=>{
+   const fold=e.currentTarget.closest('details');
+   if(fold){fold.open=false;fold.querySelector('summary')?.focus();return}
+   app.setState({edit49:false},()=>{
+    const target=document.getElementById('edit-shortcuts49')||document.getElementById('workspace53');
+    target?.focus();
+   });
+  },'secondary'));
+}
+function quick49(app){
+ const z=app.state,p=z.quick49;
+ if(!p||(!p.show&&!z.edit49))return null;
+ const rows=UX.select(p,allowed49(app),z.week49),n=rows.length;
+ const index=n>3?UX.wrap(z.start49||0,n):0;
+ const move=by=>{if(n>3)app.setState({start49:UX.wrap(index+by,n)})};
+ const edit=()=>app.setState({edit49:!z.edit49});
+ const keys=e=>{
+  if(e.key==='Escape'&&z.edit49){edit();document.getElementById('edit-shortcuts49')?.focus();return}
+  if(!n||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const root=e.currentTarget,buttons=Array.from(root.querySelectorAll('[data-quick]')).filter(b=>b.offsetWidth);
+  const current=buttons.indexOf(e.target);
+  const target=e.key==='Home'?0:e.key==='End'?n-1:UX.wrap(index+Math.max(0,current)+(e.key==='ArrowLeft'?-1:1),n);
+  const shown=buttons.find(b=>b.dataset.quick===rows[target].id);
+  if(shown)shown.focus();
+  else app.setState({start49:target},()=>root.querySelector('[data-quick]')?.focus());
+ };
+ return $('section',{className:'quick49',role:'region','aria-label':'Quick access','aria-roledescription':'carousel'},
+  $('div',{className:'quick-row49',onKeyDown:keys,...swipe22(move)},
+   $('div',{className:'quick-list49','aria-live':'polite'},
+    n?rows.map((_,i)=>{
+     const t=rows[(index+i)%n];
+     return button([navIcon(t.icon),$('span',{key:'name'},t.label)],()=>open49(app,t),'secondary',
+      {key:i,'data-quick':t.id,'aria-label':'Open '+t.label});
+    }):button('Choose shortcuts',edit,'secondary')),
+   n>3&&button($('span',null,'›',$('small',null,(index+1)+'/'+n)),()=>move(1),'text',{className:'btn text more49','aria-label':'Next shortcuts'}),
+   button(navIcon('pencil'),edit,'text',{id:'edit-shortcuts49','aria-label':'Edit quick access','aria-expanded':!!z.edit49,title:'Edit quick access'})),
+  z.edit49&&$('div',{className:'card'},$('h2',null,'Quick access'),preferences49(app)));
+}
+function compact50(app){return (app.state.layout50||pref18('dashboard50'))==='compact'}
+function layout50(app){
+ return pick18('Dashboard layout',compact50(app)?'compact':'standard',[['standard','Standard'],['compact','Compact']],v=>{
+  store18('dashboard50',v);app.setState({layout50:v});
+ });
+}
+
 function home23(app,hero,...sections){
  const key='axis-home-layout-23',labels=new Map(homeOptions23);
  let order=app.state.home23;
@@ -4579,13 +4782,15 @@ function home23(app,hero,...sections){
   app.setState({home23:layout})
  };
  const options=[...order,...[...labels.keys()].filter(id=>!order.includes(id))];
- return $('div',{className:'stack v83-dashboard axis102-dashboard'},priorities27(app),hero,
+ return $('div',{className:'stack v83-dashboard axis102-dashboard'+(compact50(app)?' compact50':'')},quick49(app),priorities27(app),hero,
   ...options.map(id=>{
    if(!order.includes(id))return null;
    const section=sections[homeOptions23.findIndex(([k])=>id===k)]();
    return section&&R.cloneElement?R.cloneElement(section,{key:id}):section
   }),
-  fold('Customize Dashboard',hint18('Net worth stays at the top. Layout changes save on this device.'),
+  fold('Customize Dashboard',hint18('Layout changes save on this device.'),
+   layout50(app),
+   lazy18('Quick access settings',()=>preferences49(app)),
    ...options.map(id=>$('div',{key:id,className:'line181'},$('span',null,labels.get(id)),
     $('select',{'aria-label':labels.get(id)+' position',value:String(order.indexOf(id)+1),onChange:e=>{
      const next=order.filter(k=>k!==id),position=+e.target.value;
@@ -4596,7 +4801,7 @@ function home23(app,hero,...sections){
     const visible=visibleCards24(app.state),checked=visible.includes(k);
     return $('label',{className:'check-label',key:k},$('input',{type:'checkbox',checked,disabled:checked&&visible.length===1,onChange:()=>changeCards24(app,checked?visible.filter(v=>v!==k):[...visible,k])}),k)
    })),
-   button('Restore default layout',()=>{save([]);changeCards24(app,summary24)},'secondary')))
+   button('Restore default layout',()=>{save([]);changeCards24(app,summary24);store18('dashboard50','standard');app.setState({layout50:'standard'})},'secondary')))
 }
 
 function spend18(s,z){
@@ -4818,7 +5023,7 @@ function privacy18(app){
 }
 function display18(app){
  const mode=app.state.density18||pref18('density','detailed');
- return card('Display preferences','Applies to this device',pick18('Screen density',mode,[['compact','Compact'],['detailed','Detailed']],v=>{store18('density',v);app.setState({density18:v})}),hint18('Use the eye icon under ••• to hide balances. Lock the vault when leaving this device.'))
+ return card('Display preferences','Applies to this device',layout50(app),pick18('Screen density',mode,[['compact','Compact'],['detailed','Detailed']],v=>{store18('density',v);app.setState({density18:v})}),hint18('Use the eye to hide balances. On tool screens, open Privacy and owner first. Lock the vault when leaving this device.'))
 }
 function metric18(x,mode){
  if(mode==='weight')return x.weight;
@@ -4875,7 +5080,7 @@ function top181(app,page,title){
  return $('header',{className:'top181'},$('h1',null,info),page==='transactions'&&button('Filters'+(count?' · '+count:''),()=>app.setState({activityFiltersOpen:!z.activityFiltersOpen}),'text',{'aria-label':'Filters','aria-expanded':!!z.activityFiltersOpen,'aria-controls':'axis40-activity-filters'}),
  page==='budget'&&['quarter','month'].includes(z.budgetPeriod||'month')&&$('label',{className:'month181'},fmt181((z.selectedMonth||month())+'-01',{month:'long',year:'numeric'}),$('input',{'aria-label':'Budget month',type:'month',max:month(),value:z.selectedMonth||month(),onChange:e=>app.setState({selectedMonth:e.target.value||month()})})),
  page==='investments'&&$('div',{className:'price181'},axis34PriceHeader(app)),
- button(z.panel181?'×':'•••',()=>app.setState({panel181:!z.panel181}),'text',{'aria-label':'Privacy and owner','aria-expanded':!!z.panel181}))
+ button(z.panel181?'×':navIcon('more'),()=>app.setState({panel181:!z.panel181}),'text',{'aria-label':'Privacy and owner',title:'Privacy and owner','aria-expanded':!!z.panel181}))
 }
 function growth181(app,r,q,m){
  const change=money(r.end-r.start),gainC=r.profit<0?'var(--danger)':'var(--positive)',parts=m?.parts||[];

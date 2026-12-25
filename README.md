@@ -1,4 +1,4 @@
-# AXIS V48.0
+# AXIS V53.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -6,7 +6,17 @@ AXIS is a personal finance app for tracking a household’s accounts, spending, 
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
 
-## What changed in V48.0
+## Shortcuts, layouts and navigation
+
+**Quick access** sits under the Dashboard title. Open a tool in one tap. On a phone, swipe the row or use the arrow to see up to five shortcuts, three at a time. A wider screen shows all available shortcuts. Opening a shortcut never posts a transaction or refreshes prices automatically.
+
+- Select the pencil at the end of the row to edit shortcuts. Choose **Pinned** to keep a tool first, use the up arrow to reorder pins or choose **Hidden** to exclude a tool. Use **Automatic** to return it to suggestions. A full row of pins leaves no room for suggestions.
+- **Suggest frequently used tools** is on by default. The first suggestions are starter links. From the next Monday, recent usage and the number of steps saved influence suggestions. The order stays fixed during the week. Disabled investment tools are omitted. Switch suggestions off to use pins alone.
+- Turn off **Show Quick Access** to hide the row. Reopen it through **Customize Dashboard → Quick access settings**. Hiding the row or turning off suggestions stops new counts. **Clear history** removes counts and keeps pins. The encrypted device record holds only shortcut choices and per-tool weekly counts for the current week and up to four prior weeks. It never enters the ledger, backups or sync. Each device learns separately.
+- **Dashboard layout** is in Customize Dashboard and Settings → Appearance. Standard keeps the full chart. Compact shortens the chart and reduces spacing. Both keep date inspection, range selection, balances, alerts and the existing order of dashboard sections.
+- Use **Back** and **Forward** to return to a selected card, chart date, filter or expanded section during the current unlocked session. Use the arrow keys, Home or End on a card track. Calendar navigation respects date boundaries. Keyboard users can skip to the page content.
+
+## Financial safeguards
 
 - **Sync** keeps household changes alongside independent edits on another device. Conflicting member changes require review.
 - **Cash flow** uses the same brokerage schedules in the forecast, calendar and manager. Open All accessible cash accounts to find schedules with a missing or restricted source. Choose a replacement explicitly when editing one.
@@ -37,7 +47,7 @@ Investments opens on Overview. Select Net growth or Trading only in Account perf
 
 Holdings separates market positions, lending and cash. Select All holdings for the combined view. Income groups receipts by source, account, destination and asset. Expand Market performance & history on Overview for calendar periods and market-only analysis. Strategy includes allocation targets, rebalancing, exposure, overlap, asset groups and hypothetical declines. Changes to report controls leave the ledger untouched.
 
-Planning starts with the Financial briefing. Spending & budget contains Budget and Cash flow. Financial security contains Financial health and the checklist. Goals & projections contains savings goals and reports. The dashboard budget always covers the household. Dashboard runway uses average net expenses. Financial health also shows coverage based on essentials when classifications are complete. The forecast history combines cash postings from both parts of Coinbase. Potential liquidity excludes archived and closed lending.
+Planning opens with four groups above the Financial briefing. Spending & budget contains Budget and Cash flow. Financial security contains Financial health and the checklist. Goals & projections opens Savings goals or Independence. Reports & review opens Reports or the last completed month directly. The dashboard budget always covers the household. Dashboard runway uses average net expenses. Financial health also shows coverage based on essentials when classifications are complete. The forecast history combines cash postings from both parts of Coinbase. Potential liquidity excludes archived and closed lending.
 
 ## Shared calculations and display
 
