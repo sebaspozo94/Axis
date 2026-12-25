@@ -105,3 +105,9 @@ Read [REVIEW.md](REVIEW.md) for the synthetic examples and trade-offs. Keep the 
 Keep navigation.js before app.js in the shell and in the static cache. Limit the dashboard to five shortcuts with a three-link viewport on phones. Keep pins stable and refresh recommendations on completed local weeks only. Store only the approved tool IDs, aggregate weekly counts and shortcut preferences in the encrypted local slot. Exclude this slot from ledger saves, exports, sync, recovery and analytics. Disable counting when suggestions or the row are off. Test with synthetic data using tests/v53.cjs and tests/browser-smoke.cjs.
 
 Maintain Standard as the dashboard default. Keep the layout setting separate from general screen density. Keep planning routes explicit, including the monthly review and independence calculator. Preserve history in memory only, including controlled card selections, nested disclosures and scroll. Test the privacy cover, reduced motion, keyboard, narrow widths, both themes and both browser engines before release.
+
+## V54 activity and duplicate review
+
+Keep OnePay Credit Builder in net savings mode. Post only the actual personal transfer and any later release. Maintain ownership and restricted cash eligibility. Ordinary pre-ledger debt starts with negative principal. Validate repayments on their posting date and across later balances. Do not fabricate borrowing proceeds.
+
+Repeat into a fresh draft from an allowlist. Never reuse a transaction ID, receipt, purchase link, statement match or linked event ID. Keep historical exceptions guarded. Share pending duplicate groups across Financial health, the checklist, Suggestions, Database health and their reporting. Merge duplicateReviews54 independently by marker. Do not suppress import warnings, change transactions or automatically delete a record. Run tests/v54.cjs and both browser engines with generated records.

@@ -1,10 +1,22 @@
-# AXIS V53.0
+# AXIS V54.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## Payments, repeat entries and duplicates
+
+**OnePay Credit Builder Loan.** Choose **+ Activity → Other → Credit Builder**. Select the account charged and enter only the amount taken from it. For example, if a $25 installment includes $24 from locked proceeds and $1 from your bank, record $1. AXIS transfers the contribution into restricted savings and excludes it from available cash. The first entry can create that account with a zero balance. Record any earlier contributions separately, once. When OnePay actually returns the money, select **Credit Builder savings returned** and select the receiving bank account. Both movements leave income, expenses and total net worth unchanged.
+
+This is a net view of refundable savings. It does not show gross loan principal or locked proceeds. If you already track both sides in full, keep using those accounts to avoid double counting. The OnePay Builder Card is a different product. See [OnePay’s description of its Credit Builder Loan](https://www.onepay.com/help-center/articles/about-onepay-credit-builder-loan?from=products).
+
+**Ordinary loans.** Choose **+ Activity → Other → Loan payment**. For a loan already in progress before your ledger began, use **Add existing loan with balance**. Enter the outstanding principal immediately before the first recorded payment. Opening balances affect your full history. Use **Money borrowed** or **Money lent** for new loans with actual proceeds. Record principal separately from fees and interest. Review the account, sign and amount before confirming.
+
+**Repeat an entry.** Open its details in Activity and choose **Repeat as new activity**. Alternatively, select Expense, Income or Other under **+ Activity** and expand **Repeat previous activity** to search within that type. A copy starts with today’s date. Check the amount, direction, assets and posting dates. It gets new IDs only when saved. Reimbursements leave the original purchase unlinked. Review funding separately for purchases. Supported linked earnings open as a new complete event. Historical events that cannot be recreated safely, price updates, unavailable accounts and unsupported classifications require manual review.
+
+**Resolve a false alarm.** Open **Planning → Financial health → Possible duplicates** or **Financial checklist & reconciliation → Suggestions**. Compare each record with your statement. If every entry in a group is real, choose **Mark all as legitimate**. To reverse it, open **Marked legitimate** and choose **Reopen review**. AXIS stores a marker in the encrypted ledger and syncs it with your other changes. The transactions and totals stay intact. An edit or another matching record can reopen the warning. Statement and import checks still run independently.
 
 ## Shortcuts, layouts and navigation
 

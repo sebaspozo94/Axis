@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const R={createElement:(tag,props,...children)=>({tag,props:props||{},children}),Component:class{}};
-global.window={React:R,FolioFinance:require('../finance.js'),FolioV7:require('../v7.js'),FolioVault:{linked:()=>false}};
+global.window={React:R,AxisAutomation:require('../automation.js'),FolioFinance:require('../finance.js'),FolioV7:require('../v7.js'),FolioVault:{linked:()=>false}};
 require('../app.js');
 const T=window.FolioLedgerTest,s=window.FolioEmpty(),end='2026-12-13';
 const a=(id,name,type,opening,owner='Sebastian',extra={})=>({id,name,type,opening,owner,...extra});

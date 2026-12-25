@@ -856,6 +856,80 @@ async function smoke(engine,name,viewport){
   await openPlanning();await page.getByRole('button',{name:/^Financial checklist & reconciliation /}).click();await btn('Suggestions',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Expected reimbursements');await page.getByText('Set expected reimbursement',{exact:true}).click();await page.getByLabel('Find expense',{exact:true}).fill('Synthetic scheduled');const expectedId=await page.evaluate(()=>window.FolioVault.data.transactions.find(t=>t.note==='Synthetic scheduled').id);await page.locator('select[name=expense]').selectOption(expectedId);await page.getByLabel('Expected amount ($)',{exact:true}).fill('20');await btn('Save expected amount').click();await text('Expected reimbursement updated. Undo available.');assert(await page.evaluate(()=>window.FolioVault.data.classificationMetadata.records.some(r=>r.reimbursable==='Expected USD: 20.00')));await shot('expected-reimbursements');
   await btn('Checklist',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Scheduled movement review');await page.getByText('Possible matches',{exact:true}).click();await btn('Review reserve').waitFor();
   await btn('Confirm match').click();await btn('Unconfirm').waitFor();assert.equal(await page.evaluate(async()=>(await window.FolioVault.paymentReviews()).length),1);await btn('Unconfirm').click();await btn('Confirm match').waitFor();assert.equal(await page.evaluate(async()=>(await window.FolioVault.paymentReviews()).length),0);await btn('Alerts',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Subscription price history');assert.equal(await page.evaluate(()=>window.FolioLedgerTest.ledger(window.FolioVault.data).cash.cash),877.85);console.log('PASS V12 reviewed statement import, multi-part split, expected claim and encrypted payment confirmation');
+  // Synthetic V54 entries. Never post to any external service.
+  const reload54=async()=>{
+   await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});
+   if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click()}
+   await page.locator('.release-version').waitFor();
+  };
+  await page.evaluate(async()=>{
+   const T=window.FolioLedgerTest,d=new Date();d.setDate(d.getDate()-2);
+   const date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+   let s=T.household40(window.FolioEmpty(),{mode:'individual',person:'Alex'});
+   s.accounts=[{id:'bank',name:'Everyday',owner:'Alex',type:'Checking',opening:1000},{id:'save',name:'Rainy day',owner:'Alex',type:'Savings',opening:0}];
+   for(const [id,type,note,category,sub,amount] of [['p1','expense','Station cafe','Home','Rent',8],['p2','expense','Station cafe','Home','Rent',8],
+    ['inc','income','Payroll demo','Employment','Salary',260],['move','transfer','Save for later','Internal Transfer','Between Accounts',30]]){
+    const t={id,type,account:'bank',date,amount,category,note,...(type==='transfer'?{to:'save',destinationDate:date}:{})};
+    s=T.v90Record({...s,transactions:[...s.transactions,t]},t,{type:type==='income'?'Income':type==='expense'?'Expense':'Other Movement',category,subcategory:sub},null);
+   }
+   T.validate(s);await window.FolioVault.save(s);
+  });
+  await reload54();
+  const tx54=async()=>page.evaluate(()=>window.FolioVault.data.transactions);
+  const original54=await tx54(),dialog54=page.getByRole('dialog'),field54=name=>dialog54.locator('[name="'+name+'"]');
+  const add54=async type=>{await btn('Add activity').click();await btn(type,dialog54).click()};
+  const pick54=async(type,title)=>{
+   await add54(type);await dialog54.getByText('Repeat previous activity',{exact:true}).click();
+   await dialog54.getByLabel('Find previous activity').fill(title);
+   await dialog54.getByRole('button',{name:new RegExp(title)}).first().click();
+  };
+  await pick54('Income','Payroll demo');
+  await text('Repeat activity');
+  assert.equal(+await field54('amount').inputValue(),260);
+  assert.notEqual(await field54('date').inputValue(),original54[2].date);
+  await field54('amount').fill('275.50');await btn('Save',dialog54).click();await dialog54.waitFor({state:'hidden'});
+  const pay54=(await tx54()).at(-1);assert.equal(pay54.type,'income');assert.equal(pay54.amount,275.50);
+  assert.notEqual(pay54.id,'inc');
+  await pick54('Other','Save for later');await text('Repeat activity');
+  assert.equal(await field54('account').inputValue(),'bank');assert.equal(await field54('to').inputValue(),'save');
+  assert.equal(await field54('destinationDate').inputValue(),'');await shot('repeat-transfer54');
+  await btn('Save',dialog54).click();await dialog54.waitFor({state:'hidden'});
+  const move54=(await tx54()).at(-1);assert.equal(move54.type,'transfer');assert.equal(move54.to,'save');assert.equal(move54.amount,30);
+  await add54('Other');await btn('Loan payment',dialog54).click();
+  await btn('OnePay Credit Builder payment',dialog54).click();await field54('bank').selectOption('bank');
+  await field54('amount').fill('1');await shot('credit-builder54');
+  await btn('Save',dialog54).click();await dialog54.waitFor({state:'hidden'});
+  const saving54=(await tx54()).at(-1);
+  assert.equal(saving54.type,'transfer');assert.equal(saving54.account,'bank');assert.equal(saving54.amount,1);
+  assert(await page.evaluate(id=>window.FolioVault.data.accounts.some(a=>a.id===id&&a.cashEligible===false&&a.opening===0),saving54.to));
+  await pick54('Other','OnePay Credit Builder payment');
+  assert.equal(await field54('loan').inputValue(),saving54.to);await btn('Cancel',dialog54).click();
+  await add54('Other');await btn('Loan payment',dialog54).click();
+  await field54('bank').selectOption('bank');await field54('loan').selectOption('__opening');
+  await field54('counterparty').fill('Example lender');await field54('opening').fill('100');await field54('amount').fill('25');
+  await btn('Save',dialog54).click();await dialog54.waitFor({state:'hidden'});
+  const loan54=(await tx54()).at(-1);
+  assert.equal(loan54.category,'Loan repayment made');
+  assert.equal(await page.evaluate(id=>window.FolioLedgerTest.ledger(window.FolioVault.data).balances[id],loan54.to),-75);
+  await pick54('Other','Example lender');
+  assert.equal(await field54('loan').inputValue(),loan54.to);assert.equal(await field54('bank').inputValue(),'bank');
+  await btn('Cancel',dialog54).click();
+  const before54=await tx54();assert.deepEqual(before54.slice(0,4),original54);assert.equal(before54.length,8);
+  await openPlanning();await page.getByRole('button',{name:/^Financial health /}).click();
+  await page.getByText('Possible duplicates · 1 to review',{exact:true}).click();
+  await page.locator('.review54 summary').first().click();
+  await page.locator('.review54 .v6-row').first().click();
+  await text('Transaction details');await btn('Close dialog',dialog54).click();
+  await btn('Mark all as legitimate').scrollIntoViewIfNeeded();await shot('duplicates54');
+  await btn('Mark all as legitimate').click();await text('Possible duplicates · 0 to review');
+  assert.deepEqual(await tx54(),before54);await reload54();
+  await openPlanning();await page.getByRole('button',{name:/^Financial checklist & reconciliation /}).click();
+  await btn('Suggestions',page.getByRole('group',{name:'Reconciliation tools'})).click();
+  await text('No same-day duplicate candidates.');
+  await page.getByText('Marked legitimate (1)',{exact:true}).click();
+  await page.locator('.review54 summary').first().click();await btn('Reopen review').click();
+  await text('1 group to review');assert.deepEqual(await tx54(),before54);
+  console.log('PASS V54 repeating income and transfers, restricted savings, opening loan, persisted and reversible duplicate decisions');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}

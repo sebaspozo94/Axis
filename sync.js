@@ -40,6 +40,11 @@ function mergePlan(base,local,remote,choices=null){
  const isTrade=t=>t&&!daily(t)&&['buy','sell','asset_transfer','price'].includes(t.type),bm=new Map(base.transactions.map(t=>[t.id,t]));
  const changes=x=>{const m=new Map(x.transactions.map(t=>[t.id,t]));return [...new Set([...bm.keys(),...m.keys()])].flatMap(id=>{const b=bm.get(id),t=m.get(id);if(eq(b,t))return [];return [b,t].filter(isTrade).map(y=>({id,date:y.date,symbol:y.symbol,value:t}));});};
  const left=changes(local),right=changes(remote),byDay=new Map();for(const r of right){const k=JSON.stringify([r.date,r.symbol]);if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(r);}if(left.some(l=>(byDay.get(JSON.stringify([l.date,l.symbol]))||[]).some(r=>l.id!==r.id||!eq(l.value,r.value))))conflicts.push({key:'Concurrent same-day investment trades',canResolve:false});
+ // Three-way merge per review marker. A removed marker reopens the exact group.
+ if(all.some(x=>x.duplicateReviews54!==undefined)){
+  const [b,l,r]=all.map(x=>new Set(x.duplicateReviews54||[]));
+  out.duplicateReviews54=[...new Set([...l,...r])].filter(k=>!b.has(k)||l.has(k)&&r.has(k)).sort();
+ }
  if(all.some(x=>x.activityAudit!==undefined))out.activityAudit=window.AxisActivityAudit.union(...all.map(x=>x.activityAudit));
  delete out.lastImport;
  for(const k of Object.keys(out))if(out[k]===undefined)delete out[k];
