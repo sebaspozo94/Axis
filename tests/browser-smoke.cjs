@@ -622,7 +622,7 @@ async function smoke(engine,name,viewport){
  assert.equal(await tile25.getAttribute('aria-pressed'),'true');await shot('travel-allocation');
 
  await nav('Activity');await btn('Calendar').click();await btn('Today').click();await page.locator('.dayentry181').first().waitFor();
- assert.equal(await page.locator('.dayentry181 .v931-day-header').count(),0);await page.locator('.dayentry181 .axis100-tx-icon').first().waitFor();await page.locator('.dayentry181 .v89-tx-amount.negative').first().waitFor();await page.getByRole('button',{name:/^Repeat (Rent|Trip)/}).first().click();const copy=page.getByRole('dialog',{name:'transaction'});await copy.getByText('Repeat activity',{exact:true}).waitFor();await copy.getByText('Check before saving',{exact:true}).waitFor();await shot('repeat-activity');await btn('Cancel',copy).click();assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),before95);await openPlanning();await page.getByRole('button',{name:/^Budget /}).click();if(!await page.locator('.axis50-ring').isVisible())await page.getByText('Spending breakdown',{exact:true}).click();const budgetRing=page.locator('.axis50-ring'),homeSegment=budgetRing.getByRole('button',{name:'Select Home',exact:true}),travelSegment=budgetRing.getByRole('button',{name:'Select Travel',exact:true}),budgetCarousel=budgetRing.getByRole('region',{name:'Budget category carousel'});await budgetCarousel.waitFor();assert.equal(await homeSegment.getAttribute('aria-pressed'),'true');assert.equal(await budgetRing.locator('[data-pie-center-label]').getAttribute('data-pie-center-label'),'Home');await budgetCarousel.getByRole('article',{name:'Home budget summary'}).getByRole('button',{name:'Edit monthly limit'}).waitFor();await budgetCarousel.getByRole('button',{name:'Next budget category'}).click();assert.equal(await travelSegment.getAttribute('aria-pressed'),'true');assert.equal(await budgetRing.locator('[data-pie-center-label]').getAttribute('data-pie-center-label'),'Travel');await homeSegment.scrollIntoViewIfNeeded();const point=await homeSegment.evaluate(el=>{const p=el.ownerSVGElement.createSVGPoint();p.x=142;p.y=80;const q=p.matrixTransform(el.ownerSVGElement.getScreenCTM());return {x:q.x,y:q.y};});if(name==='webkit-mobile')await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);assert.equal(await homeSegment.getAttribute('aria-pressed'),'true');await budgetCarousel.getByRole('button',{name:'Show total spending'}).click();assert.equal(await homeSegment.getAttribute('aria-pressed'),'false');assert.equal(await budgetRing.locator('[data-pie-center-label]').getAttribute('data-pie-center-label'),'TOTAL');await btn('Quarter',page.getByRole('group',{name:'Budget period'})).click();await page.getByText(/Quarterly budget ·/).first().waitFor();await btn('YTD',page.getByRole('group',{name:'Budget period'})).click();await budgetCarousel.getByRole('article',{name:'Home budget summary'}).getByRole('button',{name:'Edit monthly limit'}).waitFor();
+ assert.equal(await page.locator('.dayentry181 .v931-day-header').count(),0);await page.locator('.dayentry181 .axis100-tx-icon').first().waitFor();await page.locator('.dayentry181 .v89-tx-amount.negative').first().waitFor();await page.locator('.dayentry181').filter({hasText:/Rent|Trip/}).getByRole('button',{name:/^Repeat /}).first().click();const copy=page.getByRole('dialog',{name:'transaction'});await copy.getByText('Repeat activity',{exact:true}).waitFor();await copy.getByText('Check before saving',{exact:true}).waitFor();await shot('repeat-activity');await btn('Cancel',copy).click();assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),before95);await openPlanning();await page.getByRole('button',{name:/^Budget /}).click();if(!await page.locator('.axis50-ring').isVisible())await page.getByText('Spending breakdown',{exact:true}).click();const budgetRing=page.locator('.axis50-ring'),homeSegment=budgetRing.getByRole('button',{name:'Select Home',exact:true}),travelSegment=budgetRing.getByRole('button',{name:'Select Travel',exact:true}),budgetCarousel=budgetRing.getByRole('region',{name:'Budget category carousel'});await budgetCarousel.waitFor();assert.equal(await homeSegment.getAttribute('aria-pressed'),'true');assert.equal(await budgetRing.locator('[data-pie-center-label]').getAttribute('data-pie-center-label'),'Home');await budgetCarousel.getByRole('article',{name:'Home budget summary'}).getByRole('button',{name:'Edit monthly limit'}).waitFor();await budgetCarousel.getByRole('button',{name:'Next budget category'}).click();assert.equal(await travelSegment.getAttribute('aria-pressed'),'true');assert.equal(await budgetRing.locator('[data-pie-center-label]').getAttribute('data-pie-center-label'),'Travel');await homeSegment.scrollIntoViewIfNeeded();const point=await homeSegment.evaluate(el=>{const p=el.ownerSVGElement.createSVGPoint();p.x=142;p.y=80;const q=p.matrixTransform(el.ownerSVGElement.getScreenCTM());return {x:q.x,y:q.y};});if(name==='webkit-mobile')await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);assert.equal(await homeSegment.getAttribute('aria-pressed'),'true');await budgetCarousel.getByRole('button',{name:'Show total spending'}).click();assert.equal(await homeSegment.getAttribute('aria-pressed'),'false');assert.equal(await budgetRing.locator('[data-pie-center-label]').getAttribute('data-pie-center-label'),'TOTAL');await btn('Quarter',page.getByRole('group',{name:'Budget period'})).click();await page.getByText(/Quarterly budget ·/).first().waitFor();await btn('YTD',page.getByRole('group',{name:'Budget period'})).click();await budgetCarousel.getByRole('article',{name:'Home budget summary'}).getByRole('button',{name:'Edit monthly limit'}).waitFor();
  await openMore();await page.getByRole('button',{name:/^Categories & rules /}).click();await page.getByRole('button',{name:'Delete category Home'}).waitFor({state:'visible'});await openPlanning();await page.getByRole('button',{name:/^Financial checklist & reconciliation /}).click();await btn('Reconcile',page.getByRole('group',{name:'Reconciliation tools'})).click();await text('Statement reconciliation');await text('Match statement transactions');assert.equal(await page.getByRole('group',{name:'Reconciliation tools'}).getByRole('button',{name:'Statements',exact:true}).count(),0);
  // Two tabs share IndexedDB: stale saves cannot replace a newer encrypted ledger.
   const second=await context.newPage();try{await second.goto(url);await second.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await second.locator('#pass').isVisible()){await second.locator('#pass').fill(password);await btn('Unlock',second).click();}await second.locator('.release-version').waitFor();
@@ -930,6 +930,57 @@ async function smoke(engine,name,viewport){
   await page.locator('.review54 summary').first().click();await btn('Reopen review').click();
   await text('1 group to review');assert.deepEqual(await tx54(),before54);
   console.log('PASS V54 repeating income and transfers, restricted savings, opening loan, persisted and reversible duplicate decisions');
+  // Older statement imports may have a principal debit on just one restricted account.
+  await page.evaluate(async()=>{
+   const T=window.FolioLedgerTest,d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+   let s=T.household40(window.FolioEmpty(),{mode:'individual',person:'Alex'});
+   s.accounts=[{id:'daily',name:'Daily',owner:'Alex',type:'Checking',opening:50},{id:'held',name:'Test-Credit-Builder',owner:'Alex',type:'Savings',opening:11}];
+   const rows=[
+    [{id:'legacy',date,type:'expense',account:'held',category:'Debt principal repayment',amount:1,note:'Example principal payment'},'Loans','Repayment Made'],
+    [{id:'other',date,type:'transfer',account:'daily',to:'held',category:'Internal transfers',amount:4,note:'Bank contribution'},'Internal Transfer','Between Accounts']
+   ];
+   for(const [t,category,subcategory] of rows)s=T.v90Record({...s,transactions:[...s.transactions,t]},t,{type:'Other Movement',category,subcategory},null);
+   await window.FolioVault.save(T.validate(s));
+  });
+  await reload54();
+  const before541=await tx54();
+  await nav('Activity');await btn('Calendar').click();await btn('Today').click();
+  const old541=page.locator('.dayentry181').filter({hasText:'Repayment Made'});
+  const repeat541=old541.getByRole('button',{name:/^Repeat /});
+  await repeat541.waitFor();
+  assert.equal(await page.getByRole('button',{name:/^Repeat /}).count(),2);
+  assert.equal(await btn('Repeat…').count(),0);
+  assert(await page.locator('.dayentry181').evaluateAll(nodes=>nodes.every(el=>{
+   const [a,b]=el.querySelectorAll('button');
+   return b&&a.getBoundingClientRect().right<=b.getBoundingClientRect().left+1&&b.getBoundingClientRect().right<=innerWidth;
+  })));
+  await repeat541.scrollIntoViewIfNeeded();await shot('calendar541');
+  await repeat541.click();await text('Payment from the existing balance');
+  assert.equal(await field54('loan').inputValue(),'held');assert.equal(await field54('bank').count(),0);
+  assert.equal(+await field54('amount').inputValue(),1);
+  assert.equal(await field54('note').inputValue(),'Example principal payment');
+  await shot('balance541');
+  await btn('Paid from my bank instead',dialog54).click();
+  assert.equal(await field54('operation').inputValue(),'builder');
+  assert.equal(await field54('bank').inputValue(),'');assert.equal(await field54('loan').inputValue(),'held');
+  await btn('Cancel',dialog54).click();
+  await add54('Other');await btn('Credit Builder',dialog54).click();
+  await btn('Pay from Credit Builder balance',dialog54).click();
+  assert.equal(await field54('loan').inputValue(),'held');await btn('Cancel',dialog54).click();
+  await pick54('Other','Example principal payment');
+  assert.equal(await field54('operation').inputValue(),'balancePayment');await btn('Cancel',dialog54).click();
+  assert.deepEqual(await tx54(),before541);
+  await old541.locator('.v83-tx').click();await btn('Repeat as new activity',dialog54).click();
+  await field54('amount').fill('2');await btn('Save',dialog54).click();await dialog54.waitFor({state:'hidden'});
+  await reload54();
+  const saved541=await tx54();
+  assert.equal(saved541.length,3);assert.deepEqual(saved541.slice(0,2),before541);
+  assert.equal(saved541[2].amount,2);assert.notEqual(saved541[2].id,'legacy');assert(!saved541[2].to);
+  assert.deepEqual(await page.evaluate(()=>{
+   const T=window.FolioLedgerTest,s=window.FolioVault.data,t=s.transactions.at(-1),l=T.ledger(s);
+   return [s.accounts.length,l.balances.daily,l.balances.held,T.v90Activity(s,t).subcategory,T.breakdown(s,s.transactions).expense];
+  }),[2,46,12,'Repayment Made',0]);
+  console.log('PASS V54.1 compact calendar, legacy debit, bank switch, new entry, search, detail, cancel and persisted principal');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}

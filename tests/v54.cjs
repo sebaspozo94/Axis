@@ -168,3 +168,54 @@ test('Repeating either leg of a reinvested dividend creates one fresh income and
   assert.equal(JSON.stringify(first.next),original);
  }
 });
+function previousPayment54(){
+ const s=book();
+ s.accounts.push({id:'pocket',name:'Test-Credit-Builder',type:'Savings',owner:'Alex',opening:11});
+ const old=row('old','expense',{account:'pocket',category:'Debt principal repayment',amount:1,note:'Builder payment'});
+ return classified(s,old,'Other Movement','Loans','Repayment Made');
+}
+test('Repeat a one-account Credit Builder payment as a new principal debit without inventing a bank transfer',()=>{
+ const s=previousPayment54(),old=s.transactions[0],original=JSON.stringify(s);
+ const m=T.repeat54(s,old,today);
+ assert.equal(m.kind,'v89Loan');assert.equal(m.operation,'balancePayment');
+ assert.equal(m.loan,'pocket');assert(!m.bank);
+ assert.deepEqual(m.draft,{date:today,amount:1,note:old.note,copied181:date});
+ const {next,t,created}=T.principal54(s,m.operation,{...m.draft,loan:m.loan,amount:2});
+ assert.equal(created,false);assert.equal(next.accounts,s.accounts);
+ assert.equal(t.date,today);assert.equal(t.account,'pocket');assert.equal(t.amount,2);
+ assert.notEqual(t.id,old.id);assert.equal(t.to,undefined);assert.equal(t.destinationDate,undefined);
+ assert.equal(next.transactions.length,2);assert.equal(cash(next,'a'),1000);assert.equal(cash(next,'pocket'),8);
+ assert.deepEqual(T.v90Activity(next,t),{type:'Other Movement',category:'Loans',subcategory:'Repayment Made'});
+ const totals=T.breakdown(next,next.transactions);
+ assert.equal(totals.income,0);assert.equal(totals.expense,0);assert.equal(totals.nonOperatingOut,3);
+ assert.equal(T.repeat54(JSON.parse(JSON.stringify(next)),t,today).operation,'balancePayment');
+ assert.equal(JSON.stringify(s),original);assert.equal(T.validate(next),next);
+ const fromBank=payment(s,'builder','pocket',1,{date:today});
+ assert.equal(cash(fromBank.next,'a'),999);assert.equal(cash(fromBank.next,'pocket'),11);
+ assert.equal(T.repeat54(fromBank.next,fromBank.t,today).operation,'builder');
+});
+test('Single-account payments require a compatible prior debit, an active account and sufficient balance on every affected day',()=>{
+ const s=previousPayment54();
+ const debit=(data,fields={})=>T.principal54(data,'balancePayment',{loan:'pocket',date:today,amount:1,...fields});
+ assert.throws(()=>debit(s,{bank:'a'}),/existing Credit/);
+ assert.throws(()=>debit(s,{destinationDate:today}),/existing Credit/);
+ assert.throws(()=>debit(s,{loan:'a'}),/existing Credit/);
+ assert.throws(()=>debit(s,{amount:1.002}),/positive/);
+ assert.throws(()=>debit(s,{date:'2100-01-01'}),/date/);
+ assert.throws(()=>debit(s,{amount:10.01}),/exceeds/);
+ assert.equal(cash(debit(s,{amount:10}).next,'pocket'),0);
+ const replenished=payment(s,'builder','pocket',10,{date:today}).next;
+ assert.throws(()=>debit(replenished,{amount:11,date:'2025-01-01'}),/exceeds/);
+ const modern=payment(book(),'builder','__builder',1);
+ assert.throws(()=>debit(modern.next,{loan:modern.loan.id}),/previous balance/);
+ for(const patch of [{closed:true},{archived:true},{type:'Loan'},{type:'Credit card'}]){
+  const changed={...s,accounts:s.accounts.map(a=>a.id==='pocket'?{...a,...patch}:a)};
+  assert.equal(T.repeat54(changed,s.transactions[0],today),null);
+  assert.throws(()=>debit(changed),/previous balance/);
+ }
+ const reversal=classified(book(),row('reverse','income',{category:'Loan repayment reversal'}),'Other Movement','Loans','Repayment Reversal');
+ assert.equal(T.repeat54(reversal,reversal.transactions[0],today),null);
+ const bankOnly=classified(book(),row('unlinked','expense',{category:'Debt principal repayment'}),'Other Movement','Loans','Repayment Made');
+ const m=T.repeat54(bankOnly,bankOnly.transactions[0],today);
+ assert.equal(m.operation,'repay');assert.equal(m.bank,'a');assert(!m.loan);
+});

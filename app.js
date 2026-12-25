@@ -480,7 +480,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V54.0';
+const AXIS_RELEASE='V54.1';
 const UX=window.AxisNavigation||(typeof require==='function'?require('./navigation.js'):null);
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
@@ -678,7 +678,7 @@ class App extends R.Component{
  navigateRoute(values,scroll=0,memory=null){
   const token=this.routeToken=(this.routeToken||0)+1;
   this.replaying52=memory!==null;
-  this.setState({...activityDefaults,edit49:false,panel181:false,status18:false,flow181:'forecast',edit181:false,sort181:false,histSort181:false,repeat181:false,detailAccount:'',detailPeriod:30,detailGainPeriod:30,detailGainMode:'total',detailChartTab:'balance',detailAssetTab:'holdings',detailAssetSort:'allocation',detailHoldingAccount:'',detailHoldingSelected:'',detailAnalysisMonth:'all',detailAnalysisYear:iso().slice(0,4),detailAnalysisLevel:'category',detailAnalysisSelection:{},assetRange:30,assetGainMode:'total',assetChartTab:'value',detailHistoryPage:0,loanId:'',dashboardAccountExpanded:{},accountExpanded:{},accountSearch:'',...values,modal:null,quotePreview:null,exportFilters:{},accountReview:null,exchangePreview:null},()=>{
+  this.setState({...activityDefaults,edit49:false,panel181:false,status18:false,flow181:'forecast',edit181:false,sort181:false,histSort181:false,detailAccount:'',detailPeriod:30,detailGainPeriod:30,detailGainMode:'total',detailChartTab:'balance',detailAssetTab:'holdings',detailAssetSort:'allocation',detailHoldingAccount:'',detailHoldingSelected:'',detailAnalysisMonth:'all',detailAnalysisYear:iso().slice(0,4),detailAnalysisLevel:'category',detailAnalysisSelection:{},assetRange:30,assetGainMode:'total',assetChartTab:'value',detailHistoryPage:0,loanId:'',dashboardAccountExpanded:{},accountExpanded:{},accountSearch:'',...values,modal:null,quotePreview:null,exportFilters:{},accountReview:null,exchangePreview:null},()=>{
    this.replaying52=false;
    restore52(this,token,scroll,memory);
   });
@@ -1275,20 +1275,55 @@ function axis100ActivityIcon(s,t,ids){
 App.prototype.transactions=function(){const s=this.state.data,original=v90Hierarchy(s)&&this.state.activityQuick==='loan'?{...this.state,activityQuick:'other',activityCategory:'Loans'}:this.state,calendar=original.activityView==='calendar',monthKey=axis151Month(original),z=calendar?{...original,activityYear:monthKey.slice(0,4),activityMonth:monthKey.slice(5,7),activityFrom:'',activityTo:''}:original,dayData=calendar?axis151ActivityCalendar(s,z,monthKey):null,rows=calendar?dayData.selected.rows:v83ActivityRows(s,z),account=z.activityAccount||'',ids=loanIds(s),names=new Map(displayAccounts(s).map(a=>[a.id,a.name])),cat=z.activityCategory||'',quick=z.activityQuick||'',year=z.activityYear||z.activityFrom?.slice(0,4)||iso().slice(0,4),mo=z.activityMonth??(z.activityFrom&&z.activityTo?(z.activityFrom.slice(0,7)===z.activityTo.slice(0,7)?z.activityFrom.slice(5,7):'all'):iso().slice(5,7)),years=[...new Set([iso().slice(0,4),...(calendar?[monthKey.slice(0,4)]:[]),...activityYears48(s)])].sort().reverse(),categories=[...new Set([...v891ActivityCategories(s,quick,ids),...(!quick&&cat?[cat]:[])])].sort(),subs=v90Hierarchy(s)&&!z.activityBudgetNet&&!z.activityIncomeDetail?v90Subs(s,quick,cat):cat==='Loans'?[...new Set(s.transactions.filter(t=>v89IsLoan(t,ids)).map(t=>v89Subcategory(s,t,ids)))].sort():cat?v82SubOptions(s,cat):[],size=60,pages=Math.max(1,Math.ceil(rows.length/size)),page=Math.min(z.activityPage||0,pages-1),visible=rows.slice(page*size,(page+1)*size),set=(extra)=>this.setState({...(z!==this.state?{activityQuick:z.activityQuick,activityCategory:z.activityCategory}:{}),...extra,activityPage:0,activitySelected:[],...(calendar&&('activityYear' in extra||'activityMonth' in extra||'activityFrom' in extra||'activityTo' in extra)?{activityCalendarDay:''}:{})}),sel=(label,value,options,onChange)=>$('label',{className:'field'},$('span',null,label),$('select',{'aria-label':label,value,onChange:e=>onChange(e.target.value)},...options.map(o=>$('option',{key:o.value,value:o.value},o.label)))),all=(xs,label='All')=>[{value:'',label},...xs],opt=x=>({value:x,label:x}),label=t=>{const c=v89Category(s,t,ids),sub=v89Subcategory(s,t,ids);return [(c||labels[t.type]||'Transaction').replace(/^Refund \/ reimbursement · /,'Reimbursement / '),sub].filter(Boolean).join(' / ')},amount=t=>v89Amount(t,account,ids,s),desc=t=>[v89AccountLabel(s,t,account,ids,names),v89Description(t)].filter(Boolean).join(' / '),posting=activityPosting48(s,z,ids),selected=new Set(z.activitySelected||[]),u=this.structuralUndo;return $('div',{className:'stack v83-activity axis83-activity'+(calendar?' axis83-calendar':'')},z.activityFiltersOpen&&$('div',{className:'axis150-primary-filters'},sel('Type',quick||z.activityType||'',all(v90Hierarchy(s)?[{value:'income',label:'Income'},{value:'expense',label:'Expense'},{value:'other',label:'Other Movement'}]:[{value:'income',label:'Income'},{value:'expense',label:'Expense'},{value:'refund',label:'Reimbursement'},{value:'loan',label:'Loans'}],'All types'),v=>set({activityQuick:v,activityType:'',activityAccount:account===v89LoanFilter&&v!=='loan'?'':account,activityCategory:v==='loan'?'Loans':'',activitySubcategory:null,activityGroupKind:'',activityExpenseNet:false,activityBudgetNet:false,activityIncomeDetail:false})),$('div',{className:'v83-date'},sel('Category',cat,all(categories.map(opt),'All'),v=>set({activityCategory:v,activitySubcategory:null,activityGroupKind:'',activityExpenseNet:false,activityBudgetNet:false,activityIncomeDetail:false})),sel('Subcategory',z.activitySubcategory==null?'__all':z.activitySubcategory,[{value:'__all',label:'All'},...(!v90Hierarchy(s)?[{value:'',label:'Unspecified'}]:[]),...subs.map(opt)],v=>set({activitySubcategory:v==='__all'?null:v})))),$('div',{className:'seg181 segmented-control',role:'group','aria-label':'Activity view'},button('Calendar',()=>{axis21RememberActivityView('calendar');set({activityView:'calendar',restore18:calendar?original.restore18:range18(original,monthKey),activityFiltersOpen:false,activityYear:monthKey.slice(0,4),activityMonth:monthKey.slice(5,7),activityFrom:'',activityTo:'',activityCalendarDay:'',activityBulk:false});},calendar?'selected':'text',{'aria-pressed':calendar}),button('List',()=>{axis21RememberActivityView('list');set({activityView:'list',restore18:null,activityFiltersOpen:false,...(calendar&&original.restore18?.key===monthKey?original.restore18.range:calendar?{activityYear:monthKey.slice(0,4),activityMonth:monthKey.slice(5,7),activityFrom:'',activityTo:''}:{})});},!calendar?'selected':'text',{'aria-pressed':!calendar})), z.page!=='transactions'&&button('Filters',()=>this.setState({activityFiltersOpen:!z.activityFiltersOpen}),'text'),$('div',{id:'axis40-activity-filters',hidden:!z.activityFiltersOpen,className:'card axis40-filter-body axis83-filter-body'},$('small',{className:'fine'},axis40FilterCaption(s,z)),!calendar&&$('div',{className:'page-actions',role:'group','aria-label':'Quick date filters'},button('This month',()=>set({activityYear:iso().slice(0,4),activityMonth:iso().slice(5,7),activityFrom:'',activityTo:''}),'text'),button('This year',()=>set({activityYear:iso().slice(0,4),activityMonth:'all',activityFrom:'',activityTo:''}),'text'),button('All dates',()=>set({activityYear:'all',activityMonth:'all',activityFrom:'',activityTo:''}),'text')),$('label',{className:'field axis40-search'},$('span',null,'Search activity'),$('input',{type:'search','aria-label':'Search activity',placeholder:'Try Market >50 or Chase December',value:z.activitySearch||'',onChange:e=>set({activitySearch:e.target.value})})),$('div',{className:'axis40-filter-body'},$('div',{className:'v83-date'},sel('Month',year==='all'&&!z.activityAccountDrill?'all':mo,[...(calendar?[]:[{value:'all',label:'All'}]),...Array.from({length:12},(_,i)=>({value:String(i+1).padStart(2,'0'),label:new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,i,1)))}))],v=>set({activityMonth:v,activityYear:year==='all'&&!z.activityAccountDrill?iso().slice(0,4):year,activityFrom:'',activityTo:''})),sel('Year',year,[...(calendar?[]:[{value:'all',label:'All years'}]),...years.map(opt)],v=>set({activityYear:v,activityMonth:v==='all'&&!z.activityAccountDrill?'all':mo,activityFrom:'',activityTo:''}))),sel('Account',ids.has(account)?v89LoanFilter:account,all(v89AccountOptions(s,z), 'All accounts'),v=>set({activityAccount:v,...(v===v89LoanFilter?{activityQuick:v90Hierarchy(s)?'other':'loan',activityCategory:'Loans',activitySubcategory:null}:{})})),),z.activityMonth==null&&z.activityYear==null&&(z.activityFrom||z.activityTo)&&$('p',{className:'fine'},'Linked period: '+(z.activityFrom||'Beginning')+' – '+(z.activityTo||'Today')), $('div',{className:'page-actions'},button('Clear filters',()=>this.setState({...activityDefaults,restore18:null,...(calendar?{activityView:'calendar',activityMonth:monthKey.slice(5,7),activityYear:monthKey.slice(0,4),activityCalendarDay:dayData.selected.date}:{activityMonth:'all',activityYear:iso().slice(0,4)})}),'text'),button(z.activityAdvanced?'Hide advanced':'Advanced filters',()=>this.setState({activityAdvanced:!z.activityAdvanced}),'text'),button('Undo',()=>this.undoStructure(),'secondary',{disabled:!u})),axis83SavedFilters(this,z),button('Trades & dividends',()=>this.go('transactions',{...activityDefaults,activityView:'list',activityInvestment:true,activityOwner:v6Owner(z),activityYear:'all',activityMonth:'all'}),'text'),(quick==='loan'||account===v89LoanFilter||cat==='Loans')&&button('Record loan',()=>this.setState({modal:{kind:'v89Loan',operation:'lent'}}),'secondary'),z.activityAdvanced&&$('div',{className:'v89-advanced'},button('Manage loan history',()=>this.go('loans'),'text'),!calendar&&$('div',{className:'v83-date'},...['From','To'].map(k=>$('label',{className:'field',key:k},$('span',null,k),$('input',{type:'date',value:v83DateRange(z)[k.toLowerCase()],onChange:e=>{const r=v83DateRange(z);set({activityMonth:null,activityYear:null,activityFrom:k==='From'?e.target.value:r.from,activityTo:k==='To'?e.target.value:r.to})}})))),sel('Sort',z.activitySort||'date',[{value:'date',label:'Newest date'},{value:'amount',label:'Largest amount'},{value:'account',label:'Account'},{value:'category',label:'Category'}],v=>set({activitySort:v})),$('div',{className:'v83-date'},...['Min','Max'].map(k=>$('label',{className:'field',key:k},$('span',null,k+' amount'),$('input',{type:'number',min:0,value:z['activity'+k]||'',onChange:e=>set({['activity'+k]:e.target.value})})))),$('label',{className:'check-label'},$('input',{type:'checkbox',checked:!!z.activityReview,onChange:e=>set({activityReview:e.target.checked})}),'Review required only'),$('div',{className:'page-actions'},button(z.activityBulk?'Done selecting':'Select transactions',()=>this.setState({activityBulk:!z.activityBulk,activitySelected:[]}),'text'),z.activityBulk&&button('Select page',()=>this.setState({activitySelected:[...new Set([...selected,...visible.map(t=>t.id)])]}),'secondary'),z.activityBulk&&button('Clear',()=>this.setState({activitySelected:[]}),'text')),z.activityBulk&&selected.size>0&&$('div',null,button('Delete selected ('+selected.size+')',()=>this.deleteTransactions([...selected]),'danger'),v90Hierarchy(s)?$(V90BulkFields,{s,app:this,selected}):$('form',{onSubmit:e=>this.bulkEdit(e,selected)},field('Action','action',{options:[{value:'category',label:'Change category'},{value:'account',label:'Move source account'}]}),field('Category','category',{options:categoryList(s).filter(c=>!c.archived).map(c=>c.name)}),field('Destination account','destination',{options:realAccounts(s).filter(a=>!a.archived).map(a=>({value:a.id,label:a.name}))}),$('button',{className:'btn secondary',type:'submit'},'Preview bulk edit'))))),calendar?axis151CalendarPanel(this,dayData,set):$('div',{className:'stack axis83-list-tools'},axis40ActivitySummary(this,s,z,rows),v91ActivityMap(this,s,z,set)),calendar&&!z.activityBulk?day181(this,s,z,dayData,visible,amount,label,desc,page,pages,ids):card(calendar?axis85DayHeading(this,dayData):'Transactions',rows.length.toLocaleString()+(rows.length===1?' record':' records'),calendar&&dayData.selected.date<=iso()&&s.accounts.some(k=>!k.archived&&!loanAccount(k))&&button('Add activity on '+dayData.selected.date,()=>this.open('transactions',null,{type:'expense',date:dayData.selected.date}),'primary'),this.splitPanel(),...visible.map((t,i)=>$('div',{key:t.id},!calendar&&(i===0||posting(visible[i-1])!==posting(t))&&$('div',{className:'tx-date v931-day-header'},$('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:'false'},$('rect',{x:3,y:5,width:18,height:16,rx:2}),$('path',{d:'M16 3v4M8 3v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1'})),$('span',null,posting(t))),z.activityAdvanced&&z.activityBulk&&$('input',{type:'checkbox','aria-label':'Select '+t.id,checked:selected.has(t.id),onChange:e=>{const v=new Set(selected);e.target.checked?v.add(t.id):v.delete(t.id);this.setState({activitySelected:[...v]})}}),txRow182(this,s,t,ids,label,amount,desc))),!visible.length&&$('p',{className:'empty'},'No transactions match these filters.'),$('div',{className:'page-actions'},button('Previous',()=>this.setState({activityPage:page-1}),'secondary',{disabled:page===0}),$('span',null,'Page '+(page+1)+' of '+pages),button('Next',()=>this.setState({activityPage:page+1}),'secondary',{disabled:page>=pages-1}))));};
 // A loan already in progress needs an opening principal, never a fictitious bank deposit.
 // OnePay contributions instead track the refundable net amount in restricted savings.
-const loanOps54={repay:'Repayment made',received:'Repayment received',borrowed:'Money borrowed',lent:'Money lent',builder:'OnePay Credit Builder payment',release:'Credit Builder savings returned'};
+const loanOps54={repay:'Repayment made',received:'Repayment received',borrowed:'Money borrowed',lent:'Money lent',builder:'OnePay Credit Builder payment',balancePayment:'Payment from Credit Builder balance',release:'Credit Builder savings returned'};
 const builder54=a=>!!a&&(a.creditBuilder54===true||/credit[ -]?builder/i.test(a.name))&&!loanAccount(a)&&!debt(a.type);
 const active54=a=>!!a&&!a.archived&&!a.closed&&owned40(accountOwner(a));
-const builderSavings54=a=>builder54(a)&&active54(a)&&!cashChoice27(a)&&['Savings','HYSA','Other','Cash','Checking'].includes(a.type);
+const builderAccount54=a=>builder54(a)&&active54(a)&&!a.virtualLending&&['Savings','HYSA','Other','Cash','Checking'].includes(a.type);
+const builderSavings54=a=>builderAccount54(a)&&!cashChoice27(a);
 const bank54=(a,builder)=>active54(a)&&!a.virtualLending&&!loanAccount(a)&&(!builder||!builder54(a)&&!debt(a.type)&&['Savings','HYSA','Cash','Checking'].includes(a.type));
 const loanMatches54=(a,borrow)=>active54(a)&&loanAccount(a)&&a.name.startsWith(borrow?'Loan payable':'Loan receivable');
+// A historic one-account debit is different from a bank contribution. Allow
+// this path only on Credit Builder accounts with an actual prior principal debit.
+function singleRepayment54(s,t,ids){
+ if(t.type!=='expense'||t.to||t.date>iso()||t.symbol||t.linkedEventId||t.earningsSourceAccount||t.product40)return false;
+ const a=v90Activity(s,t,ids);
+ return !a.excluded&&a.type==='Other Movement'&&a.category==='Loans'&&a.subcategory==='Repayment Made'&&v90Valid(s,a);
+}
+function balanceAccounts54(s){
+ return v7Cached(s,'balanceAccounts54',()=>{
+  const ids=loanIds(s),accounts=s.accounts.filter(builderAccount54);
+  return accounts.filter(a=>s.transactions.some(t=>t.account===a.id&&singleRepayment54(s,t,ids)));
+ });
+}
+function checkPrincipal54(s,loan,amount,posting,borrow,message){
+ // A backdated payment must also fit before any later advance.
+ const days=new Set([posting]);
+ for(const t of s.transactions){
+  if(t.account===loan.id&&t.date>posting)days.add(t.date);
+  if(t.to===loan.id&&receiptDate(t)>posting)days.add(receiptDate(t));
+ }
+ const balances=axis96LedgerSeries(s,[...days].sort());
+ if(balances.some(l=>amount>money((l.balances[loan.id]||0)*(borrow?-1:1))))throw Error(message);
+}
 function principal54(s,op,f){
  if(!Object.hasOwn(loanOps54,op))throw Error('Choose a loan activity.');
+ const amount=Number(f.amount),date=f.date;
+ if(!validPostingDate(date))throw Error('Check the payment date. It must be no later than today.');
+ if(!Number.isFinite(amount)||amount<=0||amount!==money(amount)||amount>1e12)throw Error('Enter a positive amount in dollars and cents.');
+ if(op==='balancePayment'){
+  const loan=balanceAccounts54(s).find(a=>a.id===f.loan);
+  if(!loan||f.bank||f.destinationDate||f.opening)throw Error('Choose an existing Credit Builder account with a previous balance payment.');
+  checkPrincipal54(s,loan,amount,date,false,'Payment exceeds the recorded Credit Builder balance. Check the amount and date.');
+  const t={id:id(),type:'expense',date,account:loan.id,amount,category:'Debt principal repayment',note:String(f.note||'').trim()||'Credit Builder payment'};
+  const next=v90Record({...s,transactions:[...s.transactions,t]},t,{type:'Other Movement',category:'Loans',subcategory:'Repayment Made'},null);
+  validate(next);
+  return {next,t,loan,created:false};
+ }
  const credit=op==='builder'||op==='release',borrow=op==='borrowed'||op==='repay',pay=op==='received'||op==='repay';
  const fromLoan=['borrowed','received','release'].includes(op),bank=s.accounts.find(a=>a.id===f.bank&&bank54(a,credit));
  if(!bank)throw Error('Select an active financial account with an assigned owner.');
- const amount=Number(f.amount),date=f.date,receipt=f.destinationDate||date,owner=accountOwner(bank);
- if(!validPostingDate(date)||date>iso()||!validPostingDate(receipt)||receipt>iso()||receipt<date)throw Error('Check both posting dates. Receipt must be on or after withdrawal and no later than today.');
- if(!Number.isFinite(amount)||amount<=0||amount!==money(amount)||amount>1e12)throw Error('Enter a positive amount in dollars and cents.');
+ const receipt=f.destinationDate||date,owner=accountOwner(bank);
+ if(!validPostingDate(receipt)||receipt<date)throw Error('Check both posting dates. Receipt must be on or after withdrawal and no later than today.');
  let loan=s.accounts.find(a=>a.id===f.loan),accounts=s.accounts;
  const create=(name,type,opening,extra={})=>{
   if(accounts.some(a=>a.name.trim().toLowerCase()===name.toLowerCase()))throw Error('This account already exists. Check the name and archived accounts.');
@@ -1311,17 +1346,7 @@ function principal54(s,op,f){
   }
   if(!loanMatches54(loan,borrow))throw Error('Select a matching active loan.');
  }
- if(pay||op==='release'){
-  const posting=fromLoan?date:receipt;
-  // A backdated repayment must also fit before any later advance.
-  const days=new Set([posting]);
-  for(const t of s.transactions){
-   if(t.account===loan.id&&t.date>posting)days.add(t.date);
-   if(t.to===loan.id&&receiptDate(t)>posting)days.add(receiptDate(t));
-  }
-  const balances=axis96LedgerSeries({...s,accounts},[...days].sort());
-  if(balances.some(l=>amount>money((l.balances[loan.id]||0)*(borrow?-1:1))))throw Error(credit?'Return exceeds recorded Credit Builder savings.':'Payment exceeds the outstanding principal. Check the amount and posting dates.');
- }
+ if(pay||op==='release')checkPrincipal54({...s,accounts},loan,amount,fromLoan?date:receipt,borrow,credit?'Return exceeds recorded Credit Builder savings.':'Payment exceeds the outstanding principal. Check the amount and posting dates.');
  const category=credit?'Internal transfers':fromLoan?(borrow?'Loan received':'Loan repayment received'):(borrow?'Loan repayment made':'Loan given');
  const t={id:id(),type:'transfer',date,account:fromLoan?loan.id:bank.id,to:fromLoan?bank.id:loan.id,amount,category,
   note:String(f.note||'').trim()||(credit?loanOps54[op]:loan.name.replace(/^Loan (receivable|payable) · /,'')),...(receipt!==date?{destinationDate:receipt}:{})};
@@ -1336,48 +1361,65 @@ App.prototype.v89SaveLoan=async function(e){
  const s=this.state.data,op=this.state.modal.operation,f=Object.fromEntries(new FormData(e.currentTarget));
  try{
   const {next,t,loan,bank,created,fromLoan}=principal54(s,op,f);
-  const possible=s.transactions.some(x=>x.type==='transfer'&&x.date===t.date&&x.account===t.account&&x.to===t.to&&x.amount===t.amount);
-  const prompt=[possible?'Possible duplicate. A transfer of this amount is already recorded on this date.':'',
+  const debit=op==='balancePayment';
+  const possible=s.transactions.some(x=>x.date===t.date&&x.amount===t.amount&&(
+   x.type===t.type&&x.account===t.account&&x.to===t.to||
+   debit&&x.type==='transfer'&&x.to===loan.id||
+   op==='builder'&&x.account===loan.id&&singleRepayment54(s,x)));
+  const prompt=[possible?'Possible duplicate. This amount is already recorded on this date. Check your statement before saving.':'',
    created?'Create '+loan.name+' with '+usd(loan.opening)+' opening balance?':'',
-   loanOps54[op]+' · '+usd(t.amount)+' · '+t.date,(fromLoan?loan.name:bank.name)+' → '+(fromLoan?bank.name:loan.name),
+   loanOps54[op]+' · '+usd(t.amount)+' · '+t.date,
+   debit?loan.name+' and recorded net worth each decrease by '+usd(t.amount)+'. Your bank balance stays the same.':(fromLoan?loan.name:bank.name)+' → '+(fromLoan?bank.name:loan.name),
    'Record in AXIS?'].filter(Boolean).join('\n');
   if(!confirm(prompt))return;
   if(this.state.data!==s)throw Error('Records changed. Check the payment again.');
   await this.save(next);this.structuralUndo={before:s,after:this.state.data};
-  this.close();this.notify('Transfer recorded. Undo available.');
+  this.close();this.notify(debit?'Payment recorded. Undo available.':'Transfer recorded. Undo available.');
  }catch(err){this.notify(err.message)}
 };
 App.prototype.v89LoanModal=function(){
  const s=this.state.data,m=this.state.modal,op=m.operation,borrow=op==='borrowed'||op==='repay',pay=op==='received'||op==='repay',credit=['builder','release'].includes(op);
+ const debit=op==='balancePayment',previous=balanceAccounts54(s);
  const banks=s.accounts.filter(a=>bank54(a,credit)),bank=banks.find(a=>a.id===m.bank);
- const matches=s.accounts.filter(a=>credit?builderSavings54(a)&&(!bank||accountOwner(a)===accountOwner(bank)):loanMatches54(a,borrow));
- const options=matches.map(a=>({value:a.id,label:credit?a.name+' · '+accountOwner(a):loanDisplayTitle(s,a)}));
- if(!credit)options.push({value:pay?'__opening':'__new',label:pay?'Add existing loan with balance':'New loan'});
+ const matches=debit?previous:s.accounts.filter(a=>credit?builderSavings54(a)&&(!bank||accountOwner(a)===accountOwner(bank)):loanMatches54(a,borrow));
+ const options=matches.map(a=>({value:a.id,label:credit||debit?a.name+' · '+accountOwner(a):loanDisplayTitle(s,a)}));
+ if(!credit&&!debit)options.push({value:pay?'__opening':'__new',label:pay?'Add existing loan with balance':'New loan'});
  if(op==='builder'&&!matches.length)options.push({value:'__builder',label:'Create restricted savings'});
- const selected=options.some(x=>x.value===m.loan)?m.loan:!credit&&!pay?'__new':options.length===1?options[0].value:'';
+ const selected=options.some(x=>x.value===m.loan)?m.loan:!credit&&!debit&&!pay?'__new':options.length===1?options[0].value:'';
  const change=patch=>this.setState({modal:{...m,...patch}});
  const select=(label,name,value,rows,set)=>$('label',{className:'field'},$('span',null,label),$('select',{name,value,required:true,onChange:e=>set(e.target.value)},
   $('option',{value:''},rows.length?'Select…':'No matching accounts'),...rows.map(x=>$('option',{key:x.value,value:x.value},x.label))));
- return dialog40(this,'Record loan',$('form',{className:'stack',onSubmit:e=>this.v89SaveLoan(e)},
-  select('Loan activity','operation',op,Object.entries(loanOps54).map(([value,label])=>({value,label})),v=>v&&change({operation:v,loan:'',draft:null})),
-  pay&&button(op==='repay'?'OnePay Credit Builder payment':'Credit Builder savings returned',()=>change({operation:borrow?'builder':'release',loan:'',draft:null}),'text'),
+ const switchTo=v=>{
+  if(!v)return;
+  const related=['builder','balancePayment'].includes(v)&&['builder','balancePayment'].includes(op);
+  change({operation:v,loan:related?selected:'',bank:v==='balancePayment'?'':bank?.id||'',draft:related?m.draft:null});
+ };
+ const operations=Object.entries(loanOps54).filter(([v])=>v!=='balancePayment'||previous.length).map(([value,label])=>({value,label}));
+ return dialog40(this,debit?'Credit Builder payment':'Record loan',$('form',{key:debit||op==='builder'?'builder':op,className:'stack',onSubmit:e=>this.v89SaveLoan(e)},
+  select('Loan activity','operation',op,operations,switchTo),
+  pay&&button(op==='repay'?'OnePay Credit Builder payment':'Credit Builder savings returned',()=>switchTo(borrow?'builder':'release'),'text'),
+  op==='builder'&&previous.length>0&&button('Pay from Credit Builder balance',()=>switchTo('balancePayment'),'secondary'),
+  debit&&$('div',{className:'v7-note'},$('b',null,'Payment from the existing balance'),
+   sub('Use this only for a debit on the Credit Builder account itself. It lowers that balance and net worth. Your bank balance stays the same.'),
+   button('Paid from my bank instead',()=>switchTo('builder'),'text')),
   credit&&$('div',{className:'v7-note'},$('b',null,op==='builder'?'Only enter what you paid':'Only enter the savings returned'),
    sub(op==='builder'?'If OnePay used $24 of locked funds toward a $25 payment and debited $1, enter $1.':'Use the amount actually released to your bank account.'),
    sub('Tracks refundable contributions as restricted savings. Do not use if you already track the full locked funds and loan separately.')),
-  select(credit?(op==='builder'?'Paid from':'Returned to'):'Financial account','bank',bank?.id||'',banks.map(a=>({value:a.id,label:a.name})),v=>change({bank:v,...(credit?{loan:''}:{})})),
-  select(credit?'Restricted savings':'Loan / counterparty','loan',selected,options,v=>change({loan:v})),
+  !debit&&select(credit?(op==='builder'?'Paid from':'Returned to'):'Financial account','bank',bank?.id||'',banks.map(a=>({value:a.id,label:a.name})),v=>change({bank:v,...(credit?{loan:''}:{})})),
+  select(debit?'Credit Builder account':credit?'Restricted savings':'Loan / counterparty','loan',selected,options,v=>change({loan:v})),
+  debit&&selected&&pair('Current balance',usd(ledger(s,iso()).balances[selected]||0)),
   !credit&&pay&&selected!=='__opening'&&button('Add existing loan with balance',()=>change({loan:'__opening'}),'text'),
   credit&&!options.length&&sub('Record previous contributions first or check the owner and restricted account.'),
   selected==='__builder'&&sub('Creates OnePay Credit Builder with a zero opening balance. Enter previous contributions separately if needed.'),
   ['__new','__opening'].includes(selected)&&field('Counterparty / loan name','counterparty',{maxLength:100}),
   selected==='__opening'&&[num('Principal before this payment ($)','opening','',.01,1e12,.01),
    sub('For loans that predate your ledger. This sets an opening balance across your history without adding money to the bank. Enter only principal. Record fees or interest separately.')],
-  field('Withdrawal / source date','date',{type:'date',value:iso(),max:iso()}),
-  field('Receipt / destination date (optional)','destinationDate',{type:'date',required:false,max:iso()}),
+  field(debit?'Payment date':'Withdrawal / source date','date',{type:'date',value:iso(),max:iso()}),
+  !debit&&field('Receipt / destination date (optional)','destinationDate',{type:'date',required:false,max:iso()}),
   num(credit?(op==='builder'?'Your contribution ($)':'Savings returned ($)'):'Amount ($)','amount',m.draft?.amount??'',.01,1e12,.01),
   field('Description','note',{required:false,value:m.draft?.note||'',maxLength:500}),
-  sub('This records a transfer between balances. Income and spending stay unchanged.'),
-  $('div',{className:'form-actions'},button('Cancel',()=>this.close()),$('button',{className:'btn primary',type:'submit',disabled:!selected||!bank||this.saving},'Save'))));
+  sub(debit?'Recorded as Loans / Repayment Made. Income and spending stay unchanged.':'This records a transfer between balances. Income and spending stay unchanged.'),
+  $('div',{className:'form-actions'},button('Cancel',()=>this.close()),$('button',{className:'btn primary',type:'submit',disabled:!selected||(!debit&&!bank)||this.saving},'Save'))));
 };
 App.prototype.loanAndActivityEditor=function(){const m=this.state.modal;if(m?.kind==='v89Loan')return this.v89LoanModal();if(m?.kind!=='transactionDetail')return this.baseEditor();const s=this.state.data,t=s.transactions.find(t=>t.id===m.item.id);if(!t)return null;const logical=axis87Draft(s,axis87RouteTrade(s,t)||t),names=new Map(displayAccounts(s).map(a=>[a.id,a.name])),r=v82MetaIndex(s).get(t.id),row=(k,v)=>v!==undefined&&v!==''&&$('div',{className:'cash-row'},$('span',null,k),$('b',null,String(v)));return $('div',{className:'overlay',onClick:e=>{if(e.target===e.currentTarget)this.close()}},$('section',{className:'modal',role:'dialog','aria-modal':'true','aria-label':'Transaction details'},$('div',{className:'modal-head v103-detail-modal-head'},$('button',{type:'button',className:'v103-back','aria-label':'Close dialog',title:'Back to transactions',onClick:()=>this.close()},v103BackIcon()),$('h2',null,'Transaction details')), $('div',{className:'account-value'},txPrimary(logical)),row('Date',dateLabel(logical)),row('Type',v90Hierarchy(s)?v90Activity(s,t).type:isRecovery(t.category)?'Reimbursement':labels[t.type]),row('Account',names.get(logical.account)),row('Destination',names.get(logical.to)),row('Category',v89Category(s,t)),row('Subcategory',v89Subcategory(s,t)||'Unspecified'),row('Trip',r?.trip_label),v90Hierarchy(s)&&v90Activity(s,t).category==='Reimbursements'&&row('Reimbursed expense detail',r?.reimbursed_expense_subcategory),v89IsLoan(t,loanIds(s))&&row('Recorded classification',catName(s,t)),row('Asset',t.symbol),row('Units',t.units),row('Price',t.price),row('Fee',t.fee),$('h3',null,'Description'),$('p',{className:'v83-full-note'},t.note||'No description'),r?.review_note&&fold('Audit notes',$('p',null,r.review_note)),lazy18('Receipt on this device',()=>$(Receipt18,{id:t.id,key:t.id})),axis78AuditPanel(s,t.id),t.type==='expense'&&button('Split expense',()=>{this.close();this.splitExpense(t)},'text'),repeat54(s,t)&&button('Repeat as new activity',()=>startRepeat54(this,t),'secondary'),$('div',{className:'form-actions'},button('Delete',()=>this.deleteTransactions([t.id]),'danger'),button('Edit',()=>this.open('transactions',t),'primary'))));};
 
@@ -5491,14 +5533,12 @@ function cashTabs181(app){
  return tabs181('Cash flow view',[['forecast','Forecast'],['scenario','Scenario']],app.state.flow181||'forecast',v=>app.setState({flow181:v,edit181:false}))
 }
 function day181(app,s,z,data,visible,amount,label,desc,page,pages,ids){
- const d=data.selected,day=d.date,eligible=visible.filter(x=>repeat54(s,x)),repeat=t=>startRepeat54(app,t);
- const controls=$('div',{className:'line181'},button('Add activity on '+day,()=>app.open('transactions',null,{type:'expense',date:day}),'text'),eligible.length>1&&button('Repeat…',()=>app.setState({repeat181:!z.repeat181}),'text'));
+ const day=data.selected.date;
  return box(null,axis85DayHeading(app,data),app.splitPanel(),...visible.map(t=>$('div',{key:t.id,className:'dayentry181'},
- txRow182(app,s,t,ids,label,amount,desc),
- z.repeat181&&eligible.length>1&&eligible.includes(t)&&button('Repeat',()=>repeat(t),'text'))),
+  txRow182(app,s,t,ids,label,amount,desc),
+  repeat54(s,t)&&button('Repeat',()=>startRepeat54(app,t),'text',{'aria-label':'Repeat '+label(t)+' '+amount(t)+' '+desc(t)}))),
  !visible.length&&sub('No transactions match these filters.'),
- eligible.length>0&&button('Repeat '+(v89Description(eligible[0])||label(eligible[0])).slice(0,30),()=>repeat(eligible[0]),'primary'),
- day<=iso()&&s.accounts.some(k=>!k.archived&&!loanAccount(k))&&controls,
+ day<=iso()&&s.accounts.some(k=>!k.archived&&!loanAccount(k))&&$('div',{className:'line181'},button('Add activity on '+day,()=>app.open('transactions',null,{type:'expense',date:day}),'text')),
  pages>1&&$('div',{className:'line181'},button('Previous',()=>app.setState({activityPage:page-1}),'secondary',{disabled:!page}),sub((page+1)+' of '+pages),button('Next',()=>app.setState({activityPage:page+1}),'secondary',{disabled:page>=pages-1})))
 }
 // Build a fresh draft using only fields accepted by the destination editor.
@@ -5534,6 +5574,13 @@ function repeat54(s,t,today=iso()){
    return {kind:'v89Loan',operation:release?'release':'builder',bank:bank.id,loan:loan.id,draft:base};
  }
  if(a.category==='Loans'){
+  if(singleRepayment54(s,t)){
+   if(balanceAccounts54(s).some(k=>k.id===t.account))
+    return {kind:'v89Loan',operation:'balancePayment',loan:t.account,draft:base};
+   // An old bank debit has no counterparty. Require an explicit loan selection.
+   if(bank54(from,true))return {kind:'v89Loan',operation:'repay',bank:from.id,draft:base};
+   return null;
+  }
   const operation=loanRoute54[a.subcategory],inbound=['received','borrowed'].includes(operation),loan=inbound?from:to,bank=inbound?to:from;
   if(t.type!=='transfer'||!operation||!loanMatches54(loan,['borrowed','repay'].includes(operation))||!bank54(bank,false))return null;
   return {kind:'v89Loan',operation,loan:loan.id,bank:bank.id,draft:base};
