@@ -482,7 +482,7 @@ const AXIS_RELEASE='V53.0';
 const UX=window.AxisNavigation||(typeof require==='function'?require('./navigation.js'):null);
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
-const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
+const mainPages=[['overview','Dashboard'],['transactions','Activity'],['accounts','Accounts'],['investments','Investments'],['planning','Planning']], iconPaths={pencil:['M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1z','M14 6l4 4'],overview:['M3 10 12 3l9 7','M5 9v12h14V9','M9 21v-7h6v7'],accounts:['M3 6h18v14H3z','M3 10h18','M15 15h3'],transactions:['M4 7h16l-4-4','M20 17H4l4 4','M20 7l-4 4','M4 17l4-4'],budget:['M11 3a9 9 0 1 0 10 10H11z','M14 3v7h7a8 8 0 0 0-7-7z'],more:['M5 12h.01','M12 12h.01','M19 12h.01'],investments:['M3 19h18','M4 15l6-6 4 4 6-8','M15 5h5v5'],analytics:['M4 20V10','M10 20V4','M16 20v-7','M22 20H2'],plan:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','M12 12h.01'],settings:['M4 7h16','M4 12h16','M4 17h16','M8 5v4','M16 10v4','M10 15v4'],sync:['M20 8a8 8 0 0 0-13-3L4 8','M4 3v5h5','M4 16a8 8 0 0 0 13 3l3-3','M20 21v-5h-5'],exchangePage:['M12 3v13','M5 9l7 7 7-7','M4 17v4h16v-4'],accountTools:['M3 6h18v14H3z','M3 10h18','M15 15h3'],categoryTools:['M3 3h9l9 9-9 9-9-9z','M7 7h.01'],review:['M4 3h16v18H4z','M8 8h8','M8 12h8','M8 16h5'],backupTools:['M5 10h14v11H5z','M8 10V7a4 4 0 0 1 8 0v3','M12 14v3'],customize:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],expense:['M12 4v16','M5 13l7 7 7-7'],income:['M12 20V4','M5 11l7-7 7 7'],add:['M12 5v14','M5 12h14']};
 const navIcon=key=>$('span',{className:'nav-icon','aria-hidden':true},$('svg',{viewBox:'0 0 24 24'},(iconPaths[key]||iconPaths.settings).map((d,i)=>$('path',{d,key:i}))));
 const dashboardDefaults=['assets','liabilities','income','expenses','surplus','accounts','activity'];const dashboardOptions=[['assets','Assets'],['liabilities','Liabilities'],['income','Monthly income'],['expenses','Monthly spending'],['surplus','Net savings / surplus'],['investments','Investment value'],['cash','Cash & savings'],['review','Needs review'],['distribution','Asset allocation'],['accounts','Account balances'],['activity','Recent activity']];function dashboardPrefs(){try{let p=JSON.parse(localStorage.getItem('folio-dashboard-v5')||'null');return Array.isArray(p)?[...new Set(p.map(x=>x==='savingsRate'?'surplus':x))].filter(x=>dashboardOptions.some(y=>y[0]===x)):dashboardDefaults.slice()}catch{return dashboardDefaults.slice()}};
 const fold=(title,...content)=>$('details',{className:'collapse'},$('summary',null,title),$('div',{className:'stack'},...content));
@@ -4725,7 +4725,14 @@ function preferences49(app){
      $('option',{value:'hide'},'Hidden')));
   }),
   z.quickError49&&$('p',{role:'alert'},'Unable to save shortcut preferences. Try again.'),
-  button('Done',()=>app.setState({edit49:false},()=>document.getElementById('edit-shortcuts49')?.focus({preventScroll:true})),'secondary'));
+  button('Done',e=>{
+   const fold=e.currentTarget.closest('details');
+   if(fold){fold.open=false;fold.querySelector('summary')?.focus();return}
+   app.setState({edit49:false},()=>{
+    const target=document.getElementById('edit-shortcuts49')||document.getElementById('workspace53');
+    target?.focus();
+   });
+  },'secondary'));
 }
 function quick49(app){
  const z=app.state,p=z.quick49;
@@ -4746,15 +4753,15 @@ function quick49(app){
   else app.setState({start49:target},()=>root.querySelector('[data-quick]')?.focus());
  };
  return $('section',{className:'quick49',role:'region','aria-label':'Quick access','aria-roledescription':'carousel'},
-  $('div',{className:'quick-row49',onKeyDown:keys,...swipe22(d=>move(d*(n-3)))},
+  $('div',{className:'quick-row49',onKeyDown:keys,...swipe22(move)},
    $('div',{className:'quick-list49','aria-live':'polite'},
     n?rows.map((_,i)=>{
      const t=rows[(index+i)%n];
      return button([navIcon(t.icon),$('span',{key:'name'},t.label)],()=>open49(app,t),'secondary',
       {key:i,'data-quick':t.id,'aria-label':'Open '+t.label});
     }):button('Choose shortcuts',edit,'secondary')),
-   n>3&&button($('span',null,'›',$('small',null,(index+1)+'/'+n)),()=>move(n-3),'text',{className:'btn text more49','aria-label':'Next shortcuts'}),
-   button(navIcon('settings'),edit,'text',{id:'edit-shortcuts49','aria-label':'Edit quick access','aria-expanded':!!z.edit49,title:'Edit quick access'})),
+   n>3&&button($('span',null,'›',$('small',null,(index+1)+'/'+n)),()=>move(1),'text',{className:'btn text more49','aria-label':'Next shortcuts'}),
+   button(navIcon('pencil'),edit,'text',{id:'edit-shortcuts49','aria-label':'Edit quick access','aria-expanded':!!z.edit49,title:'Edit quick access'})),
   z.edit49&&$('div',{className:'card'},$('h2',null,'Quick access'),preferences49(app)));
 }
 function compact50(app){return (app.state.layout50||pref18('dashboard50'))==='compact'}

@@ -87,7 +87,7 @@ async function smoke(engine,name,viewport){
  assert(await row49.evaluate(t=>t.scrollWidth<=t.clientWidth+1));
  await shot('quick-access49');
  if(!desktop49){
-  await swipe22(row49,-100);assert.notDeepEqual(await order49(),first49);
+  await swipe22(row49,-100);assert.equal((await order49())[0],first49[1]);
   await swipe22(row49,100);assert.deepEqual(await order49(),first49);
   await btn('Next shortcuts',rail49).click();assert.notDeepEqual(await order49(),first49);
   await list49.first().press('Home');assert.deepEqual(await order49(),first49);
@@ -132,6 +132,25 @@ async function smoke(engine,name,viewport){
   const data=await new Promise((ok,fail)=>{const r=d.transaction('vault').objectStore('vault').get('folio-private-ledger-v2:axis-navigation-v1');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});
   d.close();return !!data?.cipher&&!!data.iv&&!('pins' in data)&&!('counts' in data);
  }));
+ // Hide and recover the whole row through the independent settings entry.
+ await btn('Edit quick access',rail49).click();
+ await rail49.getByLabel('Show Quick Access',{exact:true}).click();
+ await wait49(()=>!document.querySelector('.quick49 [data-quick]'));
+ await btn('Done',rail49).click();
+ await rail49.waitFor({state:'detached'});
+ const customize49=page.getByText('Customize Dashboard',{exact:true});
+ await customize49.click();
+ const preferences49=page.getByText('Quick access settings',{exact:true});
+ await preferences49.click();
+ const folded49=preferences49.locator('..');
+ await folded49.getByLabel('Show Quick Access',{exact:true}).click();
+ await rail49.waitFor();
+ await btn('Done',folded49).click();
+ assert(await preferences49.evaluate(el=>!el.closest('details').open&&document.activeElement===el));
+ await customize49.click();
+ const skip53=page.getByRole('link',{name:'Skip to content'});
+ await skip53.focus();await skip53.press('Enter');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'workspace53');
  const homeChart50=page.locator('.axis102-net-worth');
  const full50=await homeChart50.evaluate(x=>x.offsetHeight);
  const settings50=page.getByText('Customize Dashboard',{exact:true});
@@ -140,11 +159,15 @@ async function smoke(engine,name,viewport){
  await mode50.selectOption('compact');
  await page.locator('.compact50').waitFor();
  assert(await homeChart50.evaluate((x,h)=>x.offsetHeight<h-40,full50));
+ await page.locator('.toast').waitFor({state:'hidden'});
  await page.evaluate(()=>window.scrollTo(0,0));await shot('compact50');
  await mode50.selectOption('standard');await settings50.click();
  const group52=page.getByRole('region',{name:'Financial summary'});
+ await page.emulateMedia({reducedMotion:'reduce'});
  await btn('Next summary',group52).click();
  await group52.getByText(/^2 \/ 5/).waitFor();
+ assert(await group52.evaluate(el=>matchMedia('(prefers-reduced-motion: reduce)').matches&&el.getAnimations({subtree:true}).length===0));
+ await page.emulateMedia({reducedMotion:'no-preference'});
  const slider52=homeChart50.getByRole('slider',{name:'Inspect chart date'});
  await slider52.press('Home');
  await settings50.click();
