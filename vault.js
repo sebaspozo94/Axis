@@ -35,7 +35,44 @@ function showApp(start27){root.innerHTML='';ReactDOM.render(React.createElement(
 function resetKey(){key=null;salt=null;meta=null;expiresAt=0;market={key:'',historyKey:'',auto:true,lastAttempt:0};vault.data=null;}
 
 async function persist(data,m){await writeDB(await seal({...data,...(m?{_folioSync:m}:{}),_folioMarket:market},key,salt));meta=m;vault.data=data;}
-const vault={data:null,
+// A small sidecar, outside ledger saves, recovery points, exports and sync.
+// Serialize preference edits and count increments even when two tabs are open.
+const navSlot=storage+':axis-navigation-v1';
+async function navigation49(){
+ const k=key;
+ if(!k||locking)throw Error('Locked');
+ const old=await sessionStore('readonly',o=>o.get(navSlot));
+ return window.AxisNavigation.clean(old&&sameSalt49(old)?await unseal(old,k):null);
+}
+function sameSalt49(record){return !!salt&&JSON.stringify(record.salt)===JSON.stringify(encode(salt))}
+function changeNavigation49(op){
+ const k=key;
+ if(!k||locking)return Promise.reject(Error('Locked'));
+ const task=queue.catch(()=>{}).then(()=>deviceLock(async()=>{
+  for(let retry=0;retry<3;retry++){
+   if(k!==key||!salt)throw Error('Locked');
+   const before=await sessionStore('readonly',o=>o.get(navSlot));
+   const prefs=before&&sameSalt49(before)?await unseal(before,k):null;
+   const next=window.AxisNavigation.change(prefs,op);
+   if(op.type==='visit'&&(!next.show||!next.learn||next.hidden.includes(op.id)))return next;
+   const record=await seal(next,k,salt),d=await db();
+   const saved=await new Promise((resolve,reject)=>{
+    const tx=d.transaction('vault','readwrite'),store=tx.objectStore('vault'),get=store.get(navSlot);
+    let ok=false;
+    get.onsuccess=()=>{
+     if(k===key&&sameRecord(get.result||null,before||null)){store.put(record,navSlot);ok=true}
+    };
+    tx.oncomplete=()=>resolve(ok);
+    tx.onerror=tx.onabort=()=>reject(tx.error||Error('Shortcut preferences unavailable.'));
+   });
+   if(saved)return next;
+  }
+  throw Error('Shortcut preferences changed in another tab.');
+ }));
+ queue=task.then(()=>{},()=>{});
+ return task;
+}
+const vault={data:null,navigation49,changeNavigation49,
 async receipt18(id,file){
  if(!key||locking)throw Error('Locked');
  const k=key,slot=storage+':receipt18:'+compact(await crypto.subtle.digest('SHA-256',enc.encode(compact(salt)+JSON.stringify(id))));

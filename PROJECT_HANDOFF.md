@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V48.0 · December 24, 2026.** This release follows the [independent review](REVIEW.md) of [main at 6245fa6](https://github.com/sebaspozo94/Axis/tree/6245fa68c0bd18ca9e9a8f3f2ef9410c9ad42b75). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions for the deployed revision.
+**V53.0 · December 24, 2026.** Includes V49 through V53 in one release from [V48.0](https://github.com/sebaspozo94/Axis/tree/3c67851580d051077e5294a84247b0e09637886e). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -26,7 +26,7 @@ AXIS grew from Folio. It is a mobile-first personal and household finance app wi
 | Activity | Calendar, day list, filters and entry | Day balance equals classified income less net expenses. Transfers can appear in the list without changing that figure. Preserve the selected day and explicit drilldown filters. Imports start in + Activity. |
 | Accounts | Balances, history, account details and identity | Investment performance here stays YTD. Account features govern cash, investing, staking, lending and interest. Cash availability is a separate decision. Preserve archived and closed history. |
 | Investments | Overview, Holdings, Income, Strategy | Overview compares accounts and periods. Holdings separates Market, Lending and Cash. Income explains sources and destinations. Strategy covers targets, exposure, overlap and scenarios. |
-| Planning | Briefing, budget, cash flow, health, goals, reports and reconciliation | Keep obligations, spendable cash, potential liquidity and net worth distinct. A forecast or proposed recurring item never creates a posting by itself. |
+| Planning | Eight destinations in four groups, followed by the financial briefing and advanced tools | Keep obligations, spendable cash, potential liquidity and net worth distinct. A forecast or proposed recurring item never creates a posting by itself. |
 
 Settings handles household membership, preferences, backup, recovery and sync. Renaming a member preserves identity. Household membership alone grants no device access. Keep a new vault eligible to connect to an existing vault until setup is confirmed.
 
@@ -95,6 +95,11 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | [V47.1](https://github.com/sebaspozo94/Axis/pull/104) | Suppress accidental double-tap zoom while preserving pinch zoom and nested scrolling. |
 | [V47.2](https://github.com/sebaspozo94/Axis/pull/105) | Lending management follows all holdings. See `tests/browser-smoke.cjs` for the placement check. |
 | V48.0 | Sync household settings with stable owner IDs. Use postingDays48 for transfer scope and scopedSchedules48 for the financial calendar and forecast. Check expense descriptions before releasing reserves. See [tests/v48.cjs](tests/v48.cjs) for examples. |
+| V49 | Quick access uses a fixed destination list and weekly ranking in navigation.js. Store encrypted choices and weekly counts in the separate device slot in vault.js. Respect the five-item cap and manual controls. |
+| V50 | Standard and Compact are device preferences independent of existing screen density. Keep chart inspection and all growth periods. |
+| V51 | Planning links to eight destinations, including Independence and Monthly financial review. Keep all four groups, the briefing and advanced tool search. |
+| V52 | Back and Forward restore selected cards, date cursors, filters and nested disclosures. Keep route memory in the unlocked instance. Card decks wrap, calendars respect date limits. |
+| V53 | Protect keyboard navigation, focus, touch size, dark mode, reduced motion and pinch zoom. See tests/v53.cjs, tests/navigation.cjs and the browser suite. |
 
 Whenever a payment description differs, a local checklist confirmation leaves the reserve unchanged. After verifying payment, skip only the appropriate scheduled occurrence. A previously lost household edit cannot be reconstructed automatically.
 

@@ -20,6 +20,7 @@
 | Files | Responsibilities |
 | --- | --- |
 | index.html, app.js | Page shell, bundled React, styles, routing, forms, ledger and charts. Follow prototype assignments and captured methods through the final renderer. |
+| navigation.js | Shortcut catalog, weekly ranking, allowed preferences and card wrapping |
 | finance.js, v7.js, axis18.js | Reporting, exchange metadata, checks, forecasts and scenario helpers |
 | investment.js, historical.js | Holdings, performance and historical quotes |
 | automation.js, cashflow.js, activity-audit.js | Schedule analysis, cash projections and activity history |
@@ -98,3 +99,9 @@ Preserve optional household40 members and their IDs, features40, products40 and 
 ## V48.0 consistency checks
 
 Read [REVIEW.md](REVIEW.md) for the synthetic examples and trade-offs. Keep the [V48 regressions](tests/v48.cjs) in the main suite. Merge household settings together and stop on inconsistent member IDs and names. Use the relevant transfer legs in postingDays48 and keep earned income attributed to its source. Preserve a single transfer per combined range. Keep the mapped schedule list shared by Cash flow, the calendar and the manager. Reopen the stored schedule ID on edit. Local match confirmations must not silently release a household reserve. Keep both near-amount and posting-status warnings in import review.
+
+## Dashboard and navigation through V53
+
+Keep navigation.js before app.js in the shell and in the static cache. Limit the dashboard to five shortcuts with a three-link viewport on phones. Keep pins stable and refresh recommendations on completed local weeks only. Store only the approved tool IDs, aggregate weekly counts and shortcut preferences in the encrypted local slot. Exclude this slot from ledger saves, exports, sync, recovery and analytics. Disable counting when suggestions or the row are off. Test with synthetic data using tests/v53.cjs and tests/browser-smoke.cjs.
+
+Maintain Standard as the dashboard default. Keep the layout setting separate from general screen density. Keep planning routes explicit, including the monthly review and independence calculator. Preserve history in memory only, including controlled card selections, nested disclosures and scroll. Test the privacy cover, reduced motion, keyboard, narrow widths, both themes and both browser engines before release.
