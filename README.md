@@ -1,10 +1,19 @@
-# AXIS V54.1
+# AXIS V55.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## Record an investment purchase
+
+Choose **+ Activity → Other → Buy**, then the investment account and trade date. In **Asset**, select a current holding or **+ Add new asset** and enter its symbol. Holdings in that account come first, followed by other active holdings for the same owner. A new symbol becomes a holding when you save the purchase.
+
+- **Total paid** is the default for a new buy. Enter the amount that left the account, shares or units bought, and any fee already included in the total. AXIS calculates the price per unit from the remaining trade value. For example, a $100 debit including a $0.37 fee buys $99.63 of shares. The total debit and cost basis are both $100.
+- **Price per share** accepts an execution price, shares or units, and a separate fee. Use this when the broker provides the exact price. Edits and repeats open with the saved price. Either method shows **Cash out** before saving.
+
+Leave **Funding account** blank when using existing brokerage cash or when you already recorded the transfer. Choosing another account creates a separate same-day transfer for the full debit. An existing transfer remains independent if you edit the trade later.
 
 ## Payments, repeat entries and duplicates
 
