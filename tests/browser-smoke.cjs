@@ -401,7 +401,7 @@ async function smoke(engine,name,viewport){
   await btn('Reinvest',earning).click();assert.equal(await earning.locator('[name=targetAsset],[name=destination]').count(),0);
  }
  await btn('Cancel',earning).click();console.log('PASS V41.2 source-only earnings and reinvestment');
- await btn('Add activity').click();const trade=page.getByRole('dialog',{name:'transaction'});await trade.locator('select[name=type]').selectOption('sell');await trade.locator('select[name=account]').selectOption('c');assert.deepEqual((await trade.locator('select[name=symbol] option').allTextContents()).slice(1),['JEPI','SPHY','SPMO','VTI','VXUS']);await trade.locator('select[name=account]').selectOption('d');assert.equal(await trade.locator('select[name=symbol] option').count(),1);await trade.locator('select[name=type]').selectOption('buy');await trade.locator('input[name=symbol]').fill('NEW');assert.equal(await trade.locator('input[name=symbol]').inputValue(),'NEW');await btn('Cancel',trade).click();assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),baseline);
+ await btn('Add activity').click();const trade=page.getByRole('dialog',{name:'transaction'});await trade.locator('select[name=type]').selectOption('sell');await trade.locator('select[name=account]').selectOption('c');assert.deepEqual((await trade.locator('select[name=symbol] option').allTextContents()).slice(1),['JEPI','SPHY','SPMO','VTI','VXUS']);await trade.locator('select[name=account]').selectOption('d');assert.equal(await trade.locator('select[name=symbol] option').count(),1);await trade.locator('select[name=type]').selectOption('buy');await trade.locator('select[name=symbol]').selectOption(':new');await trade.locator('input[name=newSymbol]').fill('NEW');assert.equal(await trade.locator('input[name=newSymbol]').inputValue(),'NEW');await btn('Cancel',trade).click();assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),baseline);
 
  await nav('Dashboard');const netWorth=page.locator('.axis102-net-worth');await netWorth.waitFor();assert(await netWorth.evaluate(e=>e.scrollWidth<=e.clientWidth+2));assert.equal(await netWorth.getByRole('button',{name:'Change growth period'}).count(),0);assert.equal(await netWorth.getByRole('button',{name:'30D',exact:true}).getAttribute('aria-pressed'),'true');assert.equal(await netWorth.getByLabel(/YTD net worth growth/).count(),0);
  await netWorth.getByLabel(/30D net worth growth/).waitFor();
@@ -981,6 +981,78 @@ async function smoke(engine,name,viewport){
    return [s.accounts.length,l.balances.daily,l.balances.held,T.v90Activity(s,t).subcategory,T.breakdown(s,s.transactions).expense];
   }),[2,46,12,'Repayment Made',0]);
   console.log('PASS V54.1 compact calendar, legacy debit, bank switch, new entry, search, detail, cancel and persisted principal');
+  await page.evaluate(async()=>{
+   const T=window.FolioLedgerTest,d=new Date();d.setDate(d.getDate()-2);
+   const date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+   let s=T.household40(window.FolioEmpty(),{mode:'individual',person:'Alex'});
+   s.accounts=['bank','broker','another'].map((id,i)=>({id,name:['Day to day','Investing','Retirement'][i],owner:'Alex',type:i?'Brokerage':'Checking',opening:500}));
+   for(const [account,symbol] of [['broker','ALFA'],['another','BETA']]){
+    const t={id:'seed'+account,type:'buy',date,account,symbol,amount:20,price:10,units:2,fee:0,note:'Seed position',category:'Investment purchases'};
+    s=T.v90Record({...s,transactions:[...s.transactions,t]},t,{type:'Other Movement',category:'Investments',subcategory:'Buy'},null);
+   }
+   await window.FolioVault.save(T.validate(s));
+  });
+  await reload54();
+  const begin55=async()=>{
+   await add54('Other');await btn('Buy',dialog54).click();
+   await field54('account').selectOption('broker');
+  };
+  await begin55();
+  assert.deepEqual(await field54('symbol').locator('option').evaluateAll(options=>options.map(o=>o.value)),['','ALFA','BETA',':new']);
+  await field54('symbol').selectOption('ALFA');
+  await field54('account').selectOption('another');assert.equal(await field54('symbol').inputValue(),'');
+  await field54('account').selectOption('broker');
+  await field54('symbol').selectOption('ALFA');
+  await field54('funding_account').selectOption('bank');
+  await field54('totalPaid').fill('100.00');await field54('units').fill('0.38769');await field54('fee').fill('0.37');
+  const preview55=dialog54.locator('.preview55');
+  assert.match(await preview55.innerText(),/\$100\.00/);
+  assert.match(await preview55.innerText(),/\$99\.63/);
+  await btn('Price per share',dialog54).click();
+  assert.equal(Number(await field54('price').inputValue()),99.63/.38769);
+  await btn('Total paid',dialog54).click();
+  assert.equal(Number(await field54('totalPaid').inputValue()),100);
+  await field54('note').fill('Fractional purchase');
+  await dialog54.locator('.purchase55').scrollIntoViewIfNeeded();await shot('purchase55');
+  assert(await dialog54.locator('.purchase55').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await btn('Save',dialog54).click();await dialog54.waitFor({state:'hidden'});
+  await reload54();
+  const ledger55=()=>page.evaluate(()=>{
+   const T=window.FolioLedgerTest,s=window.FolioVault.data,l=T.ledger(s);
+   return [l.cash.bank,l.cash.broker,l.holdings.find(x=>x.account==='broker'&&x.symbol==='ALFA').basis,T.breakdown(s,s.transactions).expense];
+  });
+  assert.deepEqual(await ledger55(),[400,480,120,0]);
+  const funded55=await tx54(),trade55=funded55.find(t=>t.note==='Fractional purchase');
+  assert.equal(funded55.length,4);
+  assert.deepEqual([trade55.symbol,trade55.units,trade55.price,trade55.fee,trade55.amount],['ALFA',.38769,99.63/.38769,.37,99.63]);
+  assert.equal(funded55.find(t=>t.type==='transfer').amount,100);
+  await pick54('Other','Fractional purchase');
+  assert.equal(await field54('symbol').inputValue(),'ALFA');assert.equal(await field54('funding_account').inputValue(),'');
+  assert.equal(+await field54('price').inputValue(),trade55.price);
+  assert.match(await preview55.innerText(),/\$100\.00/);await btn('Cancel',dialog54).click();
+  assert.deepEqual(await tx54(),funded55);
+  await begin55();
+  await field54('symbol').selectOption(':new');await field54('newSymbol').fill('demo.x');
+  await btn('Price per share',dialog54).click();
+  await field54('price').fill('19.9876543');await field54('units').fill('2.5');await field54('fee').fill('0.03');
+  await field54('note').fill('New asset purchase');
+  assert.match(await preview55.innerText(),/\$50\.00/);
+  await dialog54.locator('.purchase55').scrollIntoViewIfNeeded();await shot('new-asset55');
+  await btn('Save',dialog54).click();await dialog54.waitFor({state:'hidden'});
+  const latest55=(await tx54()).at(-1);
+  assert.deepEqual([latest55.symbol,latest55.price,latest55.amount],['DEMO.X',19.9876543,49.97]);
+  assert.deepEqual(await ledger55(),[400,430,120,0]);
+  await nav('Activity');await btn('Calendar').click();await btn('Today').click();
+  await page.locator('.dayentry181 .v83-tx').filter({hasText:'New asset purchase'}).click();
+  await btn('Edit',dialog54).click();
+  assert.equal(await field54('symbol').inputValue(),'DEMO.X');
+  await btn('Total paid',dialog54).click();assert.equal(+await field54('totalPaid').inputValue(),50);
+  await field54('totalPaid').fill('50.23');await btn('Save',dialog54).click();await dialog54.waitFor({state:'hidden'});
+  assert.deepEqual(await ledger55(),[400,429.77,120,0]);
+  const after55=await tx54();
+  assert.equal(after55.length,5);assert.equal(after55.at(-1).id,latest55.id);
+  assert.equal(after55.at(-1).amount,50.2);
+  console.log('PASS V55 asset picker, fractional shares, cash and fee reconciliation, price entry, repeat, edit and reload');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}

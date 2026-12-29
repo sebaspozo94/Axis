@@ -43,6 +43,8 @@
 
 ### Investments and earnings
 
+- V55 purchase entry uses Purchase55, purchaseAssets55 and purchase55 for both transaction editors. Total paid includes the fee. Subtract it in cents before deriving the unrounded unit price. Save the standard amount, units, price and fee only. Cash, basis and optional funding include the fee once. Preserve sell and in-kind restrictions and keep linked earnings on their own path. Exercise tests/v55.cjs and the purchase scenarios in tests/browser-smoke.cjs.
+
 - Purchase: may use an existing or new symbol. Sell and in-kind transfer: require assets actually held in the selected source account on the transaction date; preserve valid historical edits. Reinvest/direct asset earnings: require recorded assets in the receiving account (exclude price-only symbols). Validate on save, not just in the UI.
 - Keep cash, lending and holdings distinct, including the existing Coinbase lending representation. Separate dividends, staking, lending rewards, interest and fees under the current ledger rules.
 - Reinvestment is linked income plus acquisition; do not duplicate income or cash flows. Respect cost basis, realized/unrealized gains, trade fees, and in-kind transfer basis effects.

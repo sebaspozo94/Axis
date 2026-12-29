@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V54.1 · December 25, 2026.** Built on [V54.0](https://github.com/sebaspozo94/Axis/tree/a1f4783e1cefb2d6bb58f44094e5cc65c8e28415). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V55.0 · December 29, 2026.** Built on [V54.1](https://github.com/sebaspozo94/Axis/tree/261706794b41a5f677fccb0003de6b052335bba7). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -100,6 +100,7 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V51 | Planning links to eight destinations, including Independence and Monthly financial review. Keep all four groups, the briefing and advanced tool search. |
 | V52 | Back and Forward restore selected cards, date cursors, filters and nested disclosures. Keep route memory in the unlocked instance. Card decks wrap, calendars respect date limits. |
 | V53 | Protect keyboard navigation, focus, touch size, dark mode, reduced motion and pinch zoom. See tests/v53.cjs, tests/navigation.cjs and the browser suite. |
+| V55 | Both Buy forms use an account and date aware picker plus total paid or price per share. Total paid includes fees. See tests/v55.cjs for funding, precision, and portable data. |
 | V54.1 | Calendar Repeat is per row. Older one-account Credit Builder debits use balancePayment with prior history and balance checks. Keep bank contributions and savings releases separate. |
 | V54 | Use principal54 for loan transfers and restricted Credit Builder savings, repeat54 for independent drafts, duplicateGroups54 for joint review and changeDuplicate54 for reversible decisions. Preserve per-marker sync. |
 
