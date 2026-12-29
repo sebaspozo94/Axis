@@ -1,10 +1,27 @@
-# AXIS V55.0
+# AXIS V56.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## Rename or move a category
+
+Go to **Settings → Categories & rules** and choose **Expense** or **Income**. Tap **Edit** beside a category, or expand **Subcategories** and tap **Edit** beside a subcategory.
+
+- Change **Name** to rename it in place.
+- Pick a **Parent group** to move a subcategory. Choose **Top level** to promote it to a category and name its first subcategory. Existing activities move there. If the previous parent loses its last subcategory, AXIS supplies a replacement.
+- To make a category a subcategory, choose another category as its parent. AXIS has two levels. This combines the original subcategories into one, so move any you want to keep separate first. The monthly limits combine under the destination. Moving a single subcategory leaves existing category budgets in place.
+- **Review changes** shows the destination, activity and reimbursement counts and budget effects. Save to apply, or cancel to leave the ledger untouched. **Undo structural change** is available before another save or sync. Financial operations and investment earnings are protected. A move stays within Income or Expense.
+
+Matching templates and saved Activity views on the editing device follow the change. These preferences stay on that device. Check saved shortcuts on other devices after syncing. Category-wide filters and rules stay with the parent when moving just one subcategory.
+
+## Last activity edit
+
+An edited activity keeps one **Last edit** comparison. The next edit replaces it. Activities with no edits, deleted activities and automated price snapshots keep no change log. See **Settings → Database health → History** for a list of edited activities. An older classification-only record can retain its last classification change until a full edit replaces it.
+
+AXIS compacts existing logs when you unlock the updated app. The next normal sync carries the change to your connected vault. Old edit logs cannot be reconstructed from the compacted ledger. Previously saved backups and recovery points stay as they were.
 
 ## Record an investment purchase
 

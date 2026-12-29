@@ -108,6 +108,12 @@ Keep navigation.js before app.js in the shell and in the static cache. Limit the
 
 Maintain Standard as the dashboard default. Keep the layout setting separate from general screen density. Keep planning routes explicit, including the monthly review and independence calculator. Preserve history in memory only, including controlled card selections, nested disclosures and scroll. Test the privacy cover, reduced motion, keyboard, narrow widths, both themes and both browser engines before release.
 
+## V56 categories and history
+
+Keep edits within Income or Expense and protect operating classifications, investment earnings and transaction links. Update both trees, the registry, reimbursements, affected activity, limits and rules together. Review the effects of flattening two levels explicitly. Keep template and saved view changes device-local and atomic with the edit. Preserve undo. Keep the Travel report attached to its classification when renamed or demoted.
+
+Retain only the most recent before/after edit for each live non-price activity. Validate old logs before compacting. Keep at most the latest legacy classification change where a full edit is unavailable. Preserve separate reconciliation, statement, trip and import provenance. Test old vaults, sync, conflicts and portable restore with synthetic data only.
+
 ## V54 activity and duplicate review
 
 Keep net savings as the default for OnePay Credit Builder contributions and later releases. For a ledger with a previous single-account Repayment Made debit on Credit Builder, allow an explicit balance payment from the same account. It reduces that balance and net worth only. Never infer a matching bank transfer or rewrite earlier payments. Keep one Repeat button per eligible calendar row. Maintain ownership and restricted cash eligibility. Ordinary pre-ledger debt starts with negative principal. Validate repayments on their posting date and across later balances. Do not fabricate borrowing proceeds.
