@@ -1053,6 +1053,65 @@ async function smoke(engine,name,viewport){
   assert.equal(after55.length,5);assert.equal(after55.at(-1).id,latest55.id);
   assert.equal(after55.at(-1).amount,50.2);
   console.log('PASS V55 asset picker, fractional shares, cash and fee reconciliation, price entry, repeat, edit and reload');
+  // V56 changes remain inside this synthetic, encrypted browser context.
+  await page.evaluate(async()=>{
+   const T=window.FolioLedgerTest,v=window.FolioVault;
+   let s=T.household40(window.FolioEmpty(),{mode:'individual',person:'Alex'});
+   s.accounts=[{id:'main56',name:'Daily',owner:'Alex',type:'Checking',opening:900}];
+   const t={id:'tx56',account:'main56',date:'2025-12-01',amount:23,type:'expense',category:'Food',note:'Example meal'};
+   s=T.v90Record({...s,transactions:[t]},t,{type:'Expense',category:'Food',subcategory:'Dining'},null);
+   s.budgets=[{category:'Home',limit:600},{category:'Food',limit:200}];
+   await v.save(s);
+   await v.changeTransactionTemplates({kind:'save',name:'Meal 56',template:{account:'main56',type:'Expense',category:'Food',subcategory:'Dining',note:'Eat'}});
+   await v.changeActivityViews({kind:'save',name:'Meals 56',filters:{activityQuick:'expense',activityCategory:'Food',activitySubcategory:'Dining'}});
+  });
+  await reload54();
+  const categories56=async()=>{await openMore();await page.getByRole('button',{name:/^Categories & rules /}).click();await text('Activity categories');};
+  const state56=()=>page.evaluate(async()=>{
+   const v=window.FolioVault,s=v.data,row=s.classificationMetadata.records[0];
+   const tpl=(await v.transactionTemplates()).find(t=>t.name==='Meal 56');
+   const view=(await v.activityViews()).find(t=>t.name==='Meals 56').filters;
+   return [row.activity_category,row.activity_subcategory,tpl.category,tpl.subcategory,view.activityCategory,view.activitySubcategory,s.activityAudit?.length||0];
+  });
+  const check56=async(c,u,n=1)=>assert.deepEqual(await state56(),[c,u,c,u,c,u,n]);
+  const edit56=page.locator('.edit56'),name56=edit56.locator('[name=name]'),parent56=edit56.locator('[name=parent]');
+  const child56=async(c,u)=>{
+   const box=page.locator('.category56').filter({has:btn('Edit category '+c)});
+   const child=btn('Edit subcategory '+c+' / '+u,box);
+   if(!await child.isVisible())await box.locator('summary').first().click();
+   await child.click();
+  };
+  const review56=async()=>{await btn('Review changes',edit56).click();await edit56.locator('.path56').waitFor()};
+  const save56=async(confirm='Save changes')=>{await btn(confirm,edit56).click();await edit56.waitFor({state:'hidden'});};
+  await categories56();await check56('Food','Dining',0);
+  await btn('Edit category Food').click();await name56.fill('home');
+  await btn('Review changes',edit56).click();await edit56.getByRole('alert').waitFor();
+  await name56.fill('Meals');await review56();await btn('Cancel',edit56).click();await check56('Food','Dining',0);
+  await btn('Edit category Food').click();await name56.fill('Meals');await review56();await save56();
+  await check56('Meals','Dining');
+  await child56('Meals','Dining');await name56.fill('Eating out');await parent56.selectOption('Home');
+  await name56.blur();await shot('move56');await review56();await save56();await check56('Home','Eating out');
+  await btn('Undo structural change').click();
+  await page.waitForFunction(()=>window.FolioVault.data.transactions[0].category==='Meals');
+  await check56('Meals','Dining');
+  await child56('Meals','Dining');await name56.fill('Restaurants');await parent56.selectOption('');
+  await edit56.locator('[name=first]').fill('Dinner');await review56();await save56();await check56('Restaurants','Dinner');
+  await btn('Edit category Restaurants').click();await name56.fill('Eating out');await parent56.selectOption('Home');
+  await review56();await shot('review56');
+  assert(await edit56.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.match(await edit56.innerText(),/Dinner/);
+  await save56('Move and save');await reload54();await check56('Home','Eating out');
+  await categories56();await btn('Edit category Home').click();await parent56.selectOption('Meals');
+  await review56();assert.match(await edit56.innerText(),/Rent, Utilities, Household, Eating out/);
+  await btn('Combine and save',edit56).waitFor();await btn('Cancel',edit56).click();await check56('Home','Eating out');
+  assert.deepEqual(await page.evaluate(()=>{
+   const s=window.FolioVault.data,r=s.activityAudit[0];
+   return [r.before.classification.activity_category,r.after.classification.activity_category,s.transactions[0].amount,s.classificationMetadata.records[0].local_classification_history||null];
+  }),['Restaurants','Home',23,null]);
+  await btn('Income').click();await btn('Edit category Employment').waitFor();
+  assert.equal(await btn('Edit category Investments').count(),0);
+  await btn('Other Movement').click();assert.equal(await btn('Edit category Loans').count(),0);
+  console.log('PASS V56 category promotion, demotion, rename, move, cancel, undo, local preferences and last edit after reload');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}
