@@ -235,3 +235,51 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
  assert.equal(T.merchant26('Lunch Ref #238920'),'lunch');assert.equal(T.merchant26('Store 12345'),'store 12345');
  console.log('PASS OCR corrections require review and nearby repeats stay flagged');
 }
+
+// The chart must use the full filtered period, including the selected leg of a transfer.
+{
+ const chart=(scope,data=s,asOf='2025-02-01')=>T.chartGroups59(data,scope,T.v83ActivityRows(data,scope),asOf);
+ const january=chart(z),find=(m,k)=>m.items.find(g=>g.name===k);
+ assert.equal(january.count,7);
+ assert.equal(january.total,700);
+ assert.deepEqual(january.items.map(x=>[x.name,x.value]),[['Income',500],['Expense',160],['Other Movement',40]]);
+ const category=chart({...z,activityChartLevel:'category',activityChartPath:['Expense']});
+ assert.equal(category.total,160);
+ assert.equal(find(category,'Home').value,135);
+ const rent=chart({...z,activityChartLevel:'subcategory',activityChartPath:['Expense','Home'],activityAccount:'a'});
+ assert.equal(rent.total,120);assert.equal(find(rent,'Rent').value,100);
+ assert.equal(chart({...z,activityQuick:'expense',activitySearch:'rent'}).total,115);
+ const week=T.chartDates59('week','2025-01-05');
+ assert.equal(week.activityFrom,'2024-12-30');assert.equal(week.activityTo,'2025-01-05');
+ assert.equal(chart(week).total,765);
+ assert.equal(chart({...week,activityAccount:'b'}).count,0);
+ assert.equal(chart({...T.chartDates59('week','2025-01-06'),activityAccount:'b'}).total,30);
+ assert.equal(chart(T.chartDates59('year','2025-01-15')).total,800);
+ const custom={activityFrom:'2025-01-05',activityTo:'2025-01-06',activityChartPeriod:'custom'};
+ assert.equal(chart(custom).total,675);
+ assert.equal(chart({...custom,activityOwner:'Sebastian'}).total,660);
+ assert.equal(chart({...custom,activityAccount:'b'}).count,1);
+ const allDates=T.chartDates59('all','2025-01-01');
+ assert.equal(chart(allDates).total,890);
+ assert.equal(chart(allDates,s,'2025-01-31').future,1);
+ assert.equal(chart(allDates,s,'2025-01-31').total,790);
+ assert.equal(chart(T.chartDates59('month','2024-02-29')).count,0);
+ const mixed=structuredClone(s);
+ mixed.classificationMetadata.activity_hierarchy.Income.Home=['Rent'];
+ Object.assign(mixed.classificationMetadata.records[0],{activity_category:'Home',activity_subcategory:'Rent'});
+ const dup=chart({...z,activityChartLevel:'subcategory'},mixed).items.filter(g=>g.name==='Rent');
+ assert.equal(dup.length,2);assert.notEqual(dup[0].key,dup[1].key);
+ const state=app.state;
+ app.state={data:s,...z,activityView:'list'};
+ const pick=label=>nodes(app.transactions()).find(n=>n.tag==='button'&&txt(n)===label).props.onClick();
+ pick('Charts');assert.equal(app.state.activityView,'charts');
+ assert.equal(global.localStorage.getItem('axis-activity-view-v83'),'charts');
+ pick('Week');assert.equal(app.state.activityFrom,'2024-12-30');
+ pick('Month');pick('Pie');
+ assert(nodes(app.transactions()).some(n=>n.props['aria-label']==='Activity type pie chart'));
+ pick('Treemap');pick('Category');pick('Subcategory');
+ assert(nodes(app.transactions()).some(n=>n.props['aria-label']==='Activity subcategory treemap'));
+ pick('Year');pick('Custom');pick('List');assert.equal(app.state.activityFrom,'2025-01-01');
+ app.state=state;
+ console.log('PASS Activity charts, full hierarchy, identical labels, periods, source dates, filters and tab transitions');
+}

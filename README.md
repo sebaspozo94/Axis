@@ -1,10 +1,18 @@
-# AXIS V58.0
+# AXIS V59.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## Explore Activity in Charts
+
+Open **Activity → Charts** beside Calendar and List. Choose **Week**, **Month**, **Year**, **All**, or **Custom** for an inclusive date range. Weeks run Monday through Sunday. The arrows move one period at a time. List shares the same dates, account, owner, search and classification filters.
+
+Choose **Type**, **Category**, or **Subcategory** and either **Treemap** or **Pie**. Selecting a slice, tile or legend row highlights the group and shows its amount and percentage. Choose **View categories** or **View subcategories** to narrow the chart, then **View records** to inspect the entries. The links above the total return to a parent group. Switching the chart style here leaves the rest of AXIS unchanged.
+
+**Gross activity** adds the absolute dollar amounts of the matching records. A transfer counts once in the selected period. Reimbursements stay in Other Movement. Future entries and price observations are excluded. Each legend entry shows its parent group so similarly named categories stay distinct. For net spending or the day balance, use List or Calendar.
 
 ## Compare gains with and without dividends
 

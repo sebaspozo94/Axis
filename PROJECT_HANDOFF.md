@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V58.0 · December 29, 2026.** Built on [V57.0](https://github.com/sebaspozo94/Axis/tree/79c19a5cf7d07b19780bff7eaa05825ad0aa179d). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V59.0 · December 29, 2026.** Built on [V58.0](https://github.com/sebaspozo94/Axis/tree/ab32b5f841b475ac8c2d6e729ca3d34dcf1674d8). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -23,7 +23,7 @@ AXIS grew from Folio. It is a mobile-first personal and household finance app wi
 | Tab | First place to look | Important behavior |
 | --- | --- | --- |
 | Dashboard | Net worth, distribution, growth, budget and accounts | Signed balances and transfer timing matter. Growth may use YTD or lifetime. Household budget is shared. |
-| Activity | Calendar, day list, filters and entry | Day balance equals classified income less net expenses. Transfers can appear in the list without changing that figure. Preserve the selected day and explicit drilldown filters. Imports start in + Activity. |
+| Activity | Calendar, List, Charts, filters and entry | Day balance equals classified income less net expenses. Transfers can appear in the list without changing that figure. Preserve the selected day and explicit drilldown filters. Imports start in + Activity. |
 | Accounts | Balances, history, account details and identity | Investment performance here stays YTD. Account features govern cash, investing, staking, lending and interest. Cash availability is a separate decision. Preserve archived and closed history. |
 | Investments | Overview, Holdings, Income, Strategy | Overview compares accounts and periods. Holdings separates Market, Lending and Cash. Income explains sources and destinations. Strategy covers targets, exposure, overlap and scenarios. |
 | Planning | Eight destinations in four groups, followed by the financial briefing and advanced tools | Keep obligations, spendable cash, potential liquidity and net worth distinct. A forecast or proposed recurring item never creates a posting by itself. |
@@ -100,6 +100,7 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V51 | Planning links to eight destinations, including Independence and Monthly financial review. Keep all four groups, the briefing and advanced tool search. |
 | V52 | Back and Forward restore selected cards, date cursors, filters and nested disclosures. Keep route memory in the unlocked instance. Card decks wrap, calendars respect date limits. |
 | V53 | Protect keyboard navigation, focus, touch size, dark mode, reduced motion and pinch zoom. See tests/v53.cjs, tests/navigation.cjs and the browser suite. |
+| V59 | Activity → Charts shares List filters and groups recorded gross amounts by full type, category and subcategory paths. Week starts Monday. The chart style is local to the view. |
 | V58 | Account Trading history and asset Gain / loss show two Total curves, solid with dividends and dashed without. Lifetime cards and rankings include dividends. V57’s switch is retired. See tests/v57.cjs and tests/browser-smoke.cjs. |
 | V56 | Edit category names and parent groups with review and undo. Keep one latest edit per live activity, no creation log. Exercise tests/v56.cjs, activity-audit.cjs, compression.cjs and the browser suite. |
 | V55 | Both Buy forms use an account and date aware picker plus total paid or price per share. Total paid includes fees. See tests/v55.cjs for funding, precision, and portable data. |
