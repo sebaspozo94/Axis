@@ -1188,6 +1188,58 @@ async function smoke(engine,name,viewport){
   }
   assert.equal(await rows57(),before57);
   console.log('PASS V58 account and asset dividend comparison, ranges, dates, components and unchanged vault');
+  // Exercise the third Activity tab with all three types and an exact custom interval.
+  await page.evaluate(async()=>{
+   const T=window.FolioLedgerTest;
+   let s=window.FolioVault.data;
+   s={...s,accounts:[...s.accounts,{id:'daily59',name:'Everyday',owner:'Alex',type:'Checking',opening:1000}]};
+   for(const [id,date,category,subcategory,amount] of [
+    ['rent59','2025-01-31','Home','Rent',120],['bill59','2025-02-01','Home','Utilities',50],['meal59','2025-02-02','Food','Dining',30]
+   ]){
+    const t={id,date,category,amount,type:'expense',account:'daily59',note:'Example '+subcategory};
+    s=T.v90Record({...s,transactions:[...s.transactions,t]},t,{type:'Expense',category,subcategory},null);
+   }
+   T.validate(s);await window.FolioVault.save(s);
+  });
+  await reload54();
+  const before59=await rows57(),views59=page.getByRole('group',{name:'Activity view'});
+  const chart59=page.locator('.activity59'),total59=async value=>{
+   assert.equal(await chart59.locator('[data-chart-total]').getAttribute('data-chart-total'),String(value));
+   assert(await chart59.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+  };
+  const row59=name=>chart59.locator('.row59').filter({hasText:name});
+  await nav('Activity');await btn('Charts',views59).click();
+  await btn('All',chart59).click();await btn('Treemap',chart59).click();await total59(330);
+  await chart59.getByRole('group',{name:'Activity type treemap'}).waitFor();
+  assert(await btn('Treemap',chart59).evaluate(el=>{
+   const range=document.createRange();range.selectNodeContents(el);
+   return range.getClientRects().length===1&&el.scrollWidth<=el.clientWidth+1;
+  }),'Treemap control should fit on a single line');
+  assert.equal(await chart59.locator('.row59').count(),3);
+  await chart59.screenshot({path:path.join(shotDir,name+'-type59.png')});
+  await row59('Expense').click();await total59(330);await btn('View categories',chart59).click();await total59(200);
+  await btn('Pie',chart59).click();
+  await chart59.getByRole('group',{name:'Activity category pie chart'}).waitFor();
+  await row59('Home').click();await btn('View subcategories',chart59).click();await total59(170);
+  await row59('Rent').click();await chart59.getByText('View records (1)',{exact:true}).click();
+  await chart59.getByRole('button',{name:/Example Rent/}).waitFor();
+  await chart59.screenshot({path:path.join(shotDir,name+'-detail59.png')});
+  await btn('Type',chart59).click();await btn('Custom',chart59).click();
+  await chart59.getByLabel('From',{exact:true}).fill('2025-02-01');
+  await chart59.getByLabel('To',{exact:true}).fill('2025-02-02');
+  await total59(80);
+  await chart59.screenshot({path:path.join(shotDir,name+'-custom59.png')});
+  await btn('Week',chart59).click();await total59(200);
+  await btn('Previous activity week',chart59).click();await total59(0);
+  await btn('Next activity week',chart59).click();await total59(200);
+  await btn('Year',chart59).click();await total59(200);
+  await btn('Month',chart59).click();await total59(120);
+  await btn('Next activity month',chart59).click();await total59(80);
+  await btn('List',views59).click();await text('2 records');
+  await btn('Charts',views59).click();await total59(80);
+  await nav('Accounts');await nav('Activity');await chart59.waitFor();
+  assert.equal(await rows57(),before59);
+  console.log('PASS V59 Activity charts, group paths, records, range controls, layout, memory and unchanged ledger');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}
