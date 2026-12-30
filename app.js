@@ -514,7 +514,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V59.0';
+const AXIS_RELEASE='V59.1';
 const UX=window.AxisNavigation||(typeof require==='function'?require('./navigation.js'):null);
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Home'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
@@ -1402,6 +1402,7 @@ function axis100ActivityIcon(s,t,ids){
 }
 // Share the Activity date fields with List. Chart navigation never changes a saved record.
 const levels59=[['type','Type'],['category','Category'],['subcategory','Subcategory']];
+const parentCount59=level=>Math.max(0,levels59.findIndex(([key])=>key===level));
 const periods59=[['week','Week'],['month','Month'],['year','Year'],['all','All'],['custom','Custom']];
 function chartPeriod59(z){
  if(z.activityYear==='all')return 'all';
@@ -1445,8 +1446,17 @@ function chartRange59(z,set){
 }
 function chartGroups59(s,z,rows,asOf=iso()){
  const ids=loanIds(s),posting=activityPosting48(s,z,ids),groups=new Map();
- const depth=levels59.findIndex(([k])=>k===(z.activityChartLevel||'type'))+1||1;
+ const depth=parentCount59(z.activityChartLevel)+1;
  const scope=(z.activityChartPath||[]).slice(0,depth-1);
+ const [type='',category='']=scope;
+ // Collect parent choices before filtering groups. The empty key means all types.
+ const parents=new Map([['',new Set()]]);
+ const addParent=(t,c)=>{
+  if(!parents.has(t))parents.set(t,new Set());
+  if(c){parents.get(t).add(c);parents.get('').add(c)}
+ };
+ // Keep the selected scope visible even in a period with no matching entries.
+ addParent(type,category);
  let total=0,count=0,future=0;
  for(const t of rows){
   const d=posting(t);
@@ -1454,14 +1464,26 @@ function chartGroups59(s,z,rows,asOf=iso()){
   const a=v90Activity(s,t,ids);
   if(a.excluded)continue;
   const path=[a.type||'Unspecified',a.category||'Uncategorized',a.subcategory||(!v90Hierarchy(s)&&v82Subcategory(s,t))||'Unspecified'].slice(0,depth);
-  if(!scope.every((p,i)=>path[i]===p))continue;
+  if(depth>1)addParent(path[0],path[1]);
+  if((type&&path[0]!==type)||(category&&path[1]!==category))continue;
   const key=JSON.stringify(path),r=groups.get(key)||{key,path,name:path.at(-1),value:0,records:[]};
   const amount=v91MovementValue(t);
   r.value+=amount;r.records.push(t);groups.set(key,r);total+=amount;count++;
  }
  const items=[...groups.values()].map(r=>({...r,value:money(r.value),share:total?r.value/total*100:0}))
   .sort((a,b)=>b.value-a.value||a.key.localeCompare(b.key));
- return {items,total:money(total),count,depth,scope,future};
+ return {items,total:money(total),count,depth,scope,future,parents};
+}
+function chartSelectors59({depth,scope,parents},group){
+ if(depth===1)return null;
+ const [type='',category='']=scope,level=levels59[depth-1][0];
+ const field=(label,value,choices,change)=>$('label',{className:'field'},$('span',null,label),
+  $('select',{value,'aria-label':'Chart '+label.toLowerCase(),onChange:e=>change(e.target.value)},
+   $('option',{value:''},'All'),
+   ...[...choices].filter(Boolean).sort((a,b)=>a.localeCompare(b)).map(c=>$('option',{key:c,value:c},c))));
+ return $('div',{className:'scope59'},
+  field('Type',type,parents.keys(),next=>group(level,depth===3&&parents.get(next).has(category)?[next,category]:[next])),
+  depth===3&&field('Category',category,parents.get(type),next=>group(level,[type,next])));
 }
 function chartRecords59(app,s,group){
  const ids=loanIds(s),names=new Map(displayAccounts(s).map(a=>[a.id,a.name])),account=app.state.activityAccount||'';
@@ -1495,9 +1517,8 @@ function activityChart59(app,s,z,rows,set){
   chartRange59(z,set),
   (z.activityAccount||z.activityQuick||z.activityCategory||z.activitySearch||z.activityOwner||v6Owner(z)||z.activityReview||z.activityMin||z.activityMax||z.activityInvestment)&&sub(axis40FilterCaption(s,z)),
   invalid?$('p',{role:'alert',className:'fine'},'Choose both dates, with From on or before To.'):
-  deck(tabs181('Group activity by',levels59,level,k=>group(k)),
-   scope.length>0&&$('div',{className:'path59'},button('All activity',()=>group('type'),'text'),
-    ...scope.map((p,i)=>button(p,()=>group(levels59[i+1][0],scope.slice(0,i+1)),'text',{key:i}))),
+  deck(tabs181('Group activity by',levels59,level,k=>group(k,scope.slice(0,parentCount59(k)))),
+   chartSelectors59(model,group),
    $('div',{className:'head59'},$('div',null,$('small',null,'Gross activity · '+count.toLocaleString()+(count===1?' record':' records')),
     $('strong',{'data-chart-total':total},usd(total))),
     tabs181('Activity chart style',[['treemap','Treemap'],['pie','Pie']],style,activityChartStyle=>app.setState({activityChartStyle}))),
@@ -4787,7 +4808,11 @@ function travel56(s,a,detail=''){
 // still matching this edit. Never overwrite a template the user changed later.
 function preferences56(p){
  return (slot,row)=>{
-  const template=slot==='templates',x=template?row:row.filters;
+  const template=slot==='templates',path=row.filters?.activityChartPath;
+  if(!template&&!p.sub&&path?.[1]===p.category&&(!path[0]||path[0]===p.type)){
+   row={...row,filters:{...row.filters,activityChartPath:[path[0],p.target]}};
+  }
+  const x=template?row:row.filters;
   const category=template?x.category:x.activityCategory,sub=template?x.subcategory:x.activitySubcategory;
   if(category==='Reimbursements'&&p.type==='Expense'&&!p.sub&&sub===p.category){
    return template?{...row,subcategory:p.target}:{...row,filters:{...x,activitySubcategory:p.target}};
