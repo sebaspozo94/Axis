@@ -1211,6 +1211,10 @@ async function smoke(engine,name,viewport){
   await nav('Activity');await btn('Charts',views59).click();
   await btn('All',chart59).click();await btn('Treemap',chart59).click();await total59(330);
   await chart59.getByRole('group',{name:'Activity type treemap'}).waitFor();
+  assert(await btn('Treemap',chart59).evaluate(el=>{
+   const range=document.createRange();range.selectNodeContents(el);
+   return range.getClientRects().length===1&&el.scrollWidth<=el.clientWidth+1;
+  }),'Treemap control should fit on a single line');
   assert.equal(await chart59.locator('.row59').count(),3);
   await chart59.screenshot({path:path.join(shotDir,name+'-type59.png')});
   await row59('Expense').click();await total59(330);await btn('View categories',chart59).click();await total59(200);
