@@ -1,4 +1,4 @@
-# AXIS V59.0
+# AXIS V59.1
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -10,7 +10,14 @@ Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling
 
 Open **Activity → Charts** beside Calendar and List. Choose **Week**, **Month**, **Year**, **All**, or **Custom** for an inclusive date range. Weeks run Monday through Sunday. The arrows move one period at a time. List shares the same dates, account, owner, search and classification filters.
 
-Choose **Type**, **Category**, or **Subcategory** and either **Treemap** or **Pie**. Selecting a slice, tile or legend row highlights the group and shows its amount and percentage. Choose **View categories** or **View subcategories** to narrow the chart, then **View records** to inspect the entries. The links above the total return to a parent group. Switching the chart style here leaves the rest of AXIS unchanged.
+Choose **Type**, **Category**, or **Subcategory** and either **Treemap** or **Pie**.
+
+- **Category** lets you select a type or **All**.
+- **Subcategory** lets you select both a type and a category. Each defaults to **All**. For example, choose **Expense** and **Home** to compare Rent and Utilities. Change Category to **All** to compare every expense subcategory.
+
+The menus show choices within your dates and Activity filters. Changing Type keeps your category if it still applies. Otherwise Category returns to **All**. Chart selections stay in place as you move through dates, including periods without matches. Saved views remember these choices on this device.
+
+Select a slice, tile or legend row to see its amount and percentage. **View categories** and **View subcategories** set the menus for you. Use **View records** to inspect matching entries. The level tabs take you back to a broader view. Switching the chart style here leaves the rest of AXIS unchanged.
 
 **Gross activity** adds the absolute dollar amounts of the matching records. A transfer counts once in the selected period. Reimbursements stay in Other Movement. Future entries and price observations are excluded. Each legend entry shows its parent group so similarly named categories stay distinct. For net spending or the day balance, use List or Calendar.
 
