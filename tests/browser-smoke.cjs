@@ -1092,7 +1092,7 @@ async function smoke(engine,name,viewport){
   await child56('Meals','Dining');await name56.fill('Eating out');await parent56.selectOption('Home');
   await name56.blur();await shot('move56');await review56();await save56();await check56('Home','Eating out');
   await btn('Undo structural change').click();
-  await page.waitForFunction(()=>window.FolioVault.data.transactions[0].category==='Meals');
+  await wait49(()=>window.FolioVault.data.transactions[0].category==='Meals');
   await check56('Meals','Dining');
   await child56('Meals','Dining');await name56.fill('Restaurants');await parent56.selectOption('');
   await edit56.locator('[name=first]').fill('Dinner');await review56();await save56();await check56('Restaurants','Dinner');
@@ -1112,7 +1112,8 @@ async function smoke(engine,name,viewport){
   assert.equal(await btn('Edit category Investments').count(),0);
   await btn('Other Movement').click();assert.equal(await btn('Edit category Loans').count(),0);
   console.log('PASS V56 category promotion, demotion, rename, move, cancel, undo, local preferences and last edit after reload');
-  // A price drop precedes the dividend. Inspect the same asset with both settings.
+  // Simulate a device upgraded with the previous dividend switch off.
+  await page.evaluate(()=>localStorage.setItem('folio-v111-includeDividends','false'));
   await page.evaluate(async()=>{
    const T=window.FolioLedgerTest,ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv-SE')};
    let s=T.household40(window.FolioEmpty(),{mode:'individual',person:'Alex'});
@@ -1125,33 +1126,68 @@ async function smoke(engine,name,viewport){
   });
   await reload54();
   const rows57=()=>page.evaluate(()=>JSON.stringify(window.FolioVault.data.transactions)),before57=await rows57();
-  const toggle57=page.getByRole('switch',{name:'Include dividends in gain/loss'});
-  const settings57=async()=>{
-   await openMore();await page.getByRole('button',{name:/^Appearance/}).click();await toggle57.waitFor();
+  await openMore();await page.getByRole('button',{name:/^Appearance/}).click();
+  await text('Growth display period');
+  assert.equal(await page.getByText('Include dividends in gain/loss',{exact:true}).count(),0);
+  const compare58=async(panel,expected=['+$2.67','-$27.33'])=>{
+   assert.deepEqual(await panel.locator('.gain-row58 strong').allTextContents(),expected);
+   assert.equal(await panel.locator('.chart svg path[stroke]:not([stroke-dasharray])').count(),1);
+   assert.equal(await panel.locator('.chart svg path[stroke-dasharray]').count(),1);
+   assert.equal(await panel.locator('.chart svg circle').count(),2);
+   assert.deepEqual(await panel.locator('.chart svg g text').allTextContents(),['−$30','−$20','−$10','$0','$10']);
+   assert.match(await panel.getByRole('slider').getAttribute('aria-valuetext'),/With dividends .*Without dividends/);
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2&&Array.from(el.querySelectorAll('svg circle')).every(c=>{
+    const y=Number(c.getAttribute('cy'));return y>=12&&y<=166;
+   })));
   };
-  const panel57=page.locator('.v81-history-panel'),read57=()=>panel57.locator('.chart-readout b').innerText();
-  const history57=async()=>{
-   await nav('Investments');await btn('Holdings',page.getByRole('group',{name:'Investment section'})).click();
-   await btn('View asset details ›',page.getByRole('article',{name:'DEMO summary'})).click();
-   await btn('Gain / loss',panel57).click();await btn('Total',panel57).click();
-   await panel57.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-   assert(await panel57.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+  const range58=async(panel,label,days)=>{
+   await btn(label,panel).click();
+   assert.equal(await btn(label,panel).getAttribute('aria-pressed'),'true');
+   assert.equal(await panel.getByRole('slider').getAttribute('max'),String(days));
+   await compare58(panel);
   };
-  await settings57();assert(await toggle57.isChecked());await shot('settings57');
-  await history57();assert.equal(await read57(),'$2.67');await shot('history57');
-  await btn('Unrealized',panel57).click();assert.equal(await read57(),'-$27.33');
-  assert((await panel57.getByRole('status').innerText()).includes('+$2.67'));
-  await btn('Realized',panel57).click();assert.equal(await read57(),'$0.00');
-  await btn('Total',panel57).click();await btn('7D',panel57).click();
-  const slider57=panel57.getByRole('slider',{name:'Inspect chart date'});
-  await slider57.press('ArrowLeft');assert.equal(await read57(),'$2.67');
-  await slider57.press('ArrowLeft');assert.equal(await read57(),'-$27.33');
-  await settings57();await toggle57.uncheck();await reload54();
-  await settings57();assert.equal(await toggle57.isChecked(),false);
-  await history57();assert.equal(await read57(),'-$27.33');
-  await settings57();await toggle57.check();await history57();assert.equal(await read57(),'$2.67');
+  const inspect58=async panel=>{
+   const slider=panel.getByRole('slider',{name:'Inspect chart date'});
+   await slider.press('ArrowLeft');await compare58(panel);
+   assert.match(await panel.locator('.gain-date58').innerText(),/\$30\.00 in dividends/);
+   await slider.press('ArrowLeft');await compare58(panel,['-$27.33','-$27.33']);
+   assert.match(await panel.locator('.gain-date58').innerText(),/\$0\.00 in dividends/);
+   const heights=await panel.locator('.chart circle').evaluateAll(cs=>cs.map(c=>c.getAttribute('cy')));
+   assert.equal(heights[0],heights[1]);
+   await slider.press('End');
+   for(const [mode,v] of [['Unrealized','-$27.33'],['Realized','$0.00']]){
+    await btn(mode,panel).click();
+    assert.equal(await panel.locator('.chart-readout b').innerText(),v);
+    assert.equal(await panel.locator('.chart svg path[stroke-dasharray]').count(),0);
+   }
+   await btn('Total',panel).click();await compare58(panel);
+  };
+  await nav('Investments');await btn('Holdings',page.getByRole('group',{name:'Investment section'})).click();
+  await btn('View asset details ›',page.getByRole('article',{name:'DEMO summary'})).click();
+  const panel57=page.locator('.v81-history-panel');
+  await btn('Gain / loss',panel57).click();await btn('Total',panel57).click();
+  await compare58(panel57);await range58(panel57,'7D',7);await inspect58(panel57);
+  await panel57.screenshot({path:path.join(shotDir,name+'-asset58.png')});
+  await btn('Unrealized',panel57).click();assert((await panel57.getByRole('status').innerText()).includes('+$2.67'));
+  await nav('Investments');await btn('Overview',page.getByRole('group',{name:'Investment section'})).click();
+  await btn('Open Broker',page.locator('.table41')).click();
+  await btn('Gain / loss',page.getByRole('group',{name:'Chart type'})).click();
+  await page.locator('summary').filter({hasText:'Trading history'}).click();
+  const account58=page.locator('.account-gain-history');
+  await account58.waitFor();
+  for(const [label,days] of [['All',19],['90D',90],['1Y',365],['30D',30],['7D',7]])await range58(account58,label,days);
+  await inspect58(account58);
+  await account58.screenshot({path:path.join(shotDir,name+'-account58.png')});
+  if(name==='webkit-mobile'){
+   await page.setViewportSize({width:375,height:812});
+   await compare58(account58);
+   await account58.screenshot({path:path.join(shotDir,'portrait-account58.png')});
+   await page.setViewportSize({width:812,height:375});
+   await compare58(account58);
+   await page.setViewportSize(viewport);
+  }
   assert.equal(await rows57(),before57);
-  console.log('PASS V57 dividend switch, persistence, dated chart, trading components and unchanged vault');
+  console.log('PASS V58 account and asset dividend comparison, ranges, dates, components and unchanged vault');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}

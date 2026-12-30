@@ -10,7 +10,8 @@ require('../app');
 const T=window.FolioLedgerTest,day='2026-11-30';
 const prefs=new Map();
 global.localStorage={getItem:k=>prefs.get(k)??null,setItem:(k,v)=>prefs.set(k,v)};
-const setting=include=>T.v111SetPref('includeDividends',include);
+// Simulate upgrading a device whose switch used to be off.
+prefs.set('folio-v111-includeDividends','false');
 const a={id:'b',name:'Broker',owner:'Alex',type:'Brokerage',opening:1000};
 const buy={id:'1',account:'b',category:'Investment purchases',date:'2026-11-01',amount:100,units:1,symbol:'DEMO',fee:0,price:100,type:'buy',note:''};
 const quote={...buy,id:'price',type:'price',category:'Price',amount:0,units:0,price:72.67,date:'2026-11-16'};
@@ -24,8 +25,7 @@ function payout(s,receive='cash',amount=30,buyUnits=0){
 function cards(s,asOf=day){
  return T.axis79AssetCards(s,[a],T.axis79Items(s,[a],asOf),asOf).filter(x=>!x.isCash);
 }
-test('Lifetime history and ranking switch together, without changing trading results or data',()=>{
- assert.equal(T.v111Pref('includeDividends'),true);
+test('Both curves, cards and rankings ignore an old switch without changing trading results or data',()=>{
  const b=payout(base()),growth={...buy,id:'grow',symbol:'GROW'};
  const s={...b,transactions:[quote,growth,...b.transactions]},before=JSON.stringify(s),ledger=T.ledger(s,day);
  T.validate(s);
@@ -43,22 +43,28 @@ test('Lifetime history and ranking switch together, without changing trading res
  assert.equal(cards(s,'2026-11-19').find(x=>x.symbol==='DEMO').total,-27.33);
  const summary=()=>T.v106AssetPerformance(s,'DEMO',['b'],day);
  const account=()=>T.axis32AssetCards(s,a,T.accountInvestmentSummary(s,a,ledger),day).find(x=>x.symbol==='DEMO');
- for(const enabled of [true,false,true]){
-  setting(enabled);
-  const expected=enabled?2.67:-27.33,rows=cards(s),x=rows.find(x=>x.symbol==='DEMO');
-  assert.equal(x.total,expected);
-  assert(Math.abs(x.lifetimeRate-expected)<1e-8);
-  assert.equal(x.earnings,30);
-  assert.equal(x.income.dividend,30);
-  for(const mode of ['total','lifetime'])assert.equal(T.axis163SortAssets(rows,mode,'desc')[0].symbol,enabled?'DEMO':'GROW');
-  assert.equal(account().total,expected);
-  assert.equal(hist().total.at(-1),expected);
-  for(const field of ['realized','unrealized','dividends','values'])assert.deepEqual(hist()[field],h[field]);
-  assert.equal(summary().total,2.67);
-  assert.deepEqual(T.ledger(s,day),ledger);
-  assert.equal(JSON.stringify(s),before);
+ const rows=cards(s),x=rows.find(x=>x.symbol==='DEMO');
+ assert.equal(x.total,2.67);
+ assert(Math.abs(x.lifetimeRate-2.67)<1e-8);
+ assert.equal(x.earnings,30);
+ assert.equal(x.income.dividend,30);
+ for(const mode of ['total','lifetime'])assert.equal(T.axis163SortAssets(rows,mode,'desc')[0].symbol,'DEMO');
+ assert.equal(account().total,2.67);
+ assert.equal(summary().total,2.67);
+ for(const period of [7,30,90,365,'all']){
+  const asset=T.v8AssetHistory(s,a,'DEMO',period,day),account=T.accountGainHistory(s,a,period,day);
+  for(const field of ['total','withoutDividends','realized','unrealized','dividends','dates'])assert.deepEqual(account[field],asset[field]);
+  assert.equal(asset.dates.length,period==='all'?31:period+1);
+  for(const [i,date] of asset.dates.entries()){
+   const trading=date<quote.date?0:-27.33,paid=date<'2026-11-20'?0:30;
+   assert.equal(asset.withoutDividends[i],trading);
+   assert.equal(asset.dividends[i],paid);
+   assert.equal(asset.total[i],paid?2.67:trading);
+  }
  }
- assert.equal(prefs.get('folio-v111-includeDividends'),'true');
+ assert.deepEqual(T.ledger(s,day),ledger);
+ assert.equal(JSON.stringify(s),before);
+ assert.equal(prefs.get('folio-v111-includeDividends'),'false');
 });
 test('Only the income leg of reinvestment contributes, and fees stay in basis',()=>{
  const s=payout(base(),'reinvest',5,0.05);
@@ -68,10 +74,11 @@ test('Only the income leg of reinvestment contributes, and fees stay in basis',(
  assert.equal(h.unrealized.at(-1),0);
  assert.equal(h.total.at(-1),5);
  assert.equal(cards(s)[0].basis,105);
- setting(false);
- assert.equal(T.v8AssetHistory(s,a,'DEMO',30,day).total.at(-1),0);
- assert.equal(cards(s)[0].basis,105);
- setting(true);
+ assert.equal(h.withoutDividends.at(-1),0);
+ const account=T.accountGainHistory(s,a,7,day);
+ assert.equal(account.total[0],5);
+ assert.equal(account.withoutDividends.at(-1),0);
+ assert.equal(account.dividends.at(-1),5);
 });
 test('Source account, date and symbol scope include only attributed amounts, even after a sale',()=>{
  const b=payout(base()),income=b.transactions.find(t=>t.type==='income');
@@ -90,9 +97,14 @@ test('Source account, date and symbol scope include only attributed amounts, eve
  assert.equal(h.dividends.at(-1),30);
  assert.equal(h.total.at(-1),9);
  assert.equal(T.v8AssetHistory(s,[a,other],'DEMO',30,day).total.at(-1),24);
- setting(false);
- assert.equal(T.v8AssetHistory(s,a,'DEMO',30,day).total.at(-1),-21);
- setting(true);
+ assert.equal(h.withoutDividends.at(-1),-21);
+ const account=T.accountGainHistory(s,a,'all',day);
+ // Account includes its other symbol and symbol-less dividend, but no other account or future income.
+ assert.equal(account.dividends.at(-1),180);
+ assert.equal(account.withoutDividends.at(-1),-21);
+ assert.equal(account.total.at(-1),159);
+ assert.equal(T.accountGainHistory(s,other,'all',day).total.at(-1),15);
+ assert.equal(T.accountGainHistory(s,cash,'all',day).total.at(-1),0);
 });
 test('Two accounts with fractional sale basis round once, including after an internal move',()=>{
  const b=payout(base(), 'cash',2),accounts=[a,{...a,id:'b2',name:'Second broker'}];
@@ -102,15 +114,45 @@ test('Two accounts with fractional sale basis round once, including after an int
  ]);
  const transfer={...buy,id:'move',type:'asset_transfer',date:'2026-11-15',to:'b2',units:0.5,price:0,amount:0};
  const s={...b,accounts,transactions:[...trades,transfer,...b.transactions.filter(t=>t.type==='income')]};
- for(const enabled of [false,true]){
-  setting(enabled);
-  const h=T.v8AssetHistory(s,accounts,'DEMO','all',day),items=T.axis79Items(s,accounts,day);
-  const card=T.axis79AssetCards(s,accounts,items,day).find(x=>x.symbol==='DEMO');
-  assert.equal(h.realized.at(-1),1.33);
-  assert.equal(card.realized,1.33);
-  assert.equal(h.total.at(-1),enabled?6:4);
-  assert.equal(card.total,h.total.at(-1));
-  assert.equal(card.lifetimeRate,enabled?3:2);
-  assert.equal(cards(s)[0].lifetimeRate,null);
+ const h=T.v8AssetHistory(s,accounts,'DEMO','all',day),items=T.axis79Items(s,accounts,day);
+ const card=T.axis79AssetCards(s,accounts,items,day).find(x=>x.symbol==='DEMO');
+ assert.equal(h.realized.at(-1),1.33);
+ assert.equal(card.realized,1.33);
+ assert.equal(h.total.at(-1),6);
+ assert.equal(h.withoutDividends.at(-1),4);
+ assert.equal(card.total,h.total.at(-1));
+ assert.equal(card.lifetimeRate,3);
+ assert.equal(cards(s)[0].lifetimeRate,null);
+ for(const account of accounts){
+  const local=T.accountGainHistory(s,account,'all',day);
+  for(const [i,d] of local.dates.entries()){
+   const summary=T.accountInvestmentSummary(s,account,T.ledger(s,d));
+   assert.equal(local.withoutDividends[i],summary.total);
+   assert.equal(local.realized[i],summary.realized);
+   assert.equal(local.unrealized[i],summary.unrealized);
+  }
  }
+});
+test('Only dividends separate the curves, with no inferred symbol or missed opening payout',()=>{
+ const b=payout(base()),income=b.transactions.find(t=>t.type==='income');
+ const s={...b,transactions:[
+  {...income,id:'early',date:'2026-10-15',amount:5},
+  {...income,id:'other',earningsKind:'interest',amount:3},
+  {...income,id:'second',amount:4},...b.transactions
+ ]};
+ for(const h of [T.accountGainHistory(s,a,'all',day),T.v8AssetHistory(s,a,'DEMO','all',day)]){
+  assert.equal(h.dates[0],'2026-10-14');
+  assert.equal(h.total[0],0);
+  assert.equal(h.total[1],5);
+  assert.equal(h.withoutDividends[1],0);
+  assert.equal(h.dividends.at(-1),39);
+ }
+ const asset=T.v8AssetHistory(s,a,'DEMO',7,day);
+ assert.equal(asset.withoutDividends[0],3);
+ assert.equal(asset.total[0],42);
+ const account=T.accountGainHistory(s,a,7,day);
+ assert.equal(account.withoutDividends[0],0);
+ assert.equal(account.total[0],39);
+ const noIncome=T.accountGainHistory(base(),a,'all',day);
+ assert.deepEqual(noIncome.total,noIncome.withoutDividends);
 });
