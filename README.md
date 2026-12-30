@@ -1,4 +1,4 @@
-# AXIS V57.0
+# AXIS V58.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -6,17 +6,17 @@ AXIS is a personal finance app for tracking a household’s accounts, spending, 
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
 
-## Compare assets with or without dividends
+## Compare gains with and without dividends
 
-**Settings → Appearance → Include dividends in gain/loss** is on by default on each device. It affects **Lifetime gain/loss**, the **Total return on purchases (%)** ranking, and **History → Gain / loss → Total** in the asset details. Find an asset under **Investments → Holdings → View asset details**. The chart is cumulative. Changing the date range changes how much history is visible.
+Open an investment account, choose **History → Gain / loss**, and expand **Trading history**. For one holding, go to **Investments → Holdings → View asset details → History → Gain / loss**.
 
-- **On** adds cash and reinvested dividends assigned to that asset and source account, once each, starting on the recorded income date. A price drop can appear before a payout. Use **+ Earnings → Dividend** to record a missing payment after checking its earnings history.
-- **Off** excludes dividends from those figures. Other attributed asset earnings keep their existing treatment.
-- **Realized** shows the result of sales. **Unrealized** shows the gain or loss on the remaining shares. Both stay separate from dividends. The chart readout also shows the total while inspecting either component.
+- **Total** shows both curves on one scale. The solid line includes dividends. The dashed line excludes them. The lines overlap until the first recorded dividend.
+- Drag the slider or use its arrow keys to see both amounts and their difference on the selected date. **7D, 30D, 90D, 1Y and All** change the visible range. Each point includes earlier cumulative gains and dividends.
+- **Realized** shows the result of sales. **Unrealized** shows the gain or loss on remaining shares. Neither includes dividends.
 
-Use the percentage ranking to compare differently sized positions. It divides lifetime gains by recorded purchases including fees and reinvestments. It does not adjust for different holding periods. The percentage is unavailable when assets have moved across the selected account boundary.
+Account trading history uses gains after trade fees and adds only the dividends earned by that account. The asset chart includes other attributed asset earnings in both lines. Cash and reinvested dividends count once on their income date. A dividend with an account but no symbol counts at account level only. Check **Earnings history** before recording a missing payment with **+ Earnings → Dividend**.
 
-This device preference leaves the ledger, daily trading changes, account performance, income reports and net worth unchanged.
+**Lifetime gain/loss** and **Total return on purchases (%)** include attributed dividends automatically. The former device switch has been removed. The ranking divides lifetime gains by purchases including fees and reinvestments. It does not adjust for different holding periods. The percentage is unavailable when assets have moved across the selected account boundary.
 
 ## Rename or move a category
 

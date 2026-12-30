@@ -43,7 +43,7 @@
 
 ### Investments and earnings
 
-- V57 uses the device preference includeDividends for lifetime asset gain/loss, return-on-purchases rankings and History → Gain / loss → Total. Keep the preference in display cache keys. Use payouts57 for effective source account, symbol and date. Count the income leg once and preserve trading components, income reports and the ledger. Exercise tests/v57.cjs and the chart and settings checks in tests/browser-smoke.cjs.
+- V58 plots both cumulative totals on a shared scale in account Trading history and asset Gain / loss. Use detailGainPeriod for the account range. Share incomeRows57 for attribution and count only the income leg once on its recorded date. An account dividend without a symbol stays out of asset history. Keep realized and unrealized trading figures separate. Lifetime cards and rankings include dividends regardless of the retired V57 preference. Exercise tests/v57.cjs and tests/browser-smoke.cjs.
 
 - V55 purchase entry uses Purchase55, purchaseAssets55 and purchase55 for both transaction editors. Total paid includes the fee. Subtract it in cents before deriving the unrounded unit price. Save the standard amount, units, price and fee only. Cash, basis and optional funding include the fee once. Preserve sell and in-kind restrictions and keep linked earnings on their own path. Exercise tests/v55.cjs and the purchase scenarios in tests/browser-smoke.cjs.
 
