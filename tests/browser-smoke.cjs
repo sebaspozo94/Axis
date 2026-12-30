@@ -1125,7 +1125,7 @@ async function smoke(engine,name,viewport){
   });
   await reload54();
   const rows57=()=>page.evaluate(()=>JSON.stringify(window.FolioVault.data.transactions)),before57=await rows57();
-  const toggle57=page.getByRole('checkbox',{name:'Include dividends in gain/loss'});
+  const toggle57=page.getByRole('switch',{name:'Include dividends in gain/loss'});
   const settings57=async()=>{
    await openMore();await page.getByRole('button',{name:/^Appearance/}).click();await toggle57.waitFor();
   };

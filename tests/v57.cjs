@@ -94,3 +94,23 @@ test('Source account, date and symbol scope include only attributed amounts, eve
  assert.equal(T.v8AssetHistory(s,a,'DEMO',30,day).total.at(-1),-21);
  setting(true);
 });
+test('Two accounts with fractional sale basis round once, including after an internal move',()=>{
+ const b=payout(base(), 'cash',2),accounts=[a,{...a,id:'b2',name:'Second broker'}];
+ const trades=accounts.flatMap(({id})=>[
+  {...buy,id:id+'-buy',account:id,units:3,price:100/3},
+  {...buy,id:id+'-sell',account:id,type:'sell',price:34,amount:34,date:'2026-11-14'}
+ ]);
+ const transfer={...buy,id:'move',type:'asset_transfer',date:'2026-11-15',to:'b2',units:0.5,price:0,amount:0};
+ const s={...b,accounts,transactions:[...trades,transfer,...b.transactions.filter(t=>t.type==='income')]};
+ for(const enabled of [false,true]){
+  setting(enabled);
+  const h=T.v8AssetHistory(s,accounts,'DEMO','all',day),items=T.axis79Items(s,accounts,day);
+  const card=T.axis79AssetCards(s,accounts,items,day).find(x=>x.symbol==='DEMO');
+  assert.equal(h.realized.at(-1),1.33);
+  assert.equal(card.realized,1.33);
+  assert.equal(h.total.at(-1),enabled?6:4);
+  assert.equal(card.total,h.total.at(-1));
+  assert.equal(card.lifetimeRate,enabled?3:2);
+  assert.equal(cards(s)[0].lifetimeRate,null);
+ }
+});

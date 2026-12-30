@@ -1938,23 +1938,29 @@ function v106Migrate(input){
 // Read only confirmed, asset-attributed income. A linked acquisition is a purchase,
 // and the account receiving cash may differ from the account that earned it.
 function payouts57(s,ids,symbols,end){
- const bySymbol=new Map(),ctx=v102Context(s);
- for(const t of axis20Ordered(s)){
-  if(t.date>end)break;
-  if(t.type!=='income'||typeof t.earningsSourceAsset!=='string'||!t.earningsSourceAsset)continue;
-  const sym=t.earningsSourceAsset.toUpperCase();
-  if(!symbols.has(sym))continue;
-  const source=v102Effective(s,t,ctx);
-  if(!source||!ids.has(source.earningsSourceAccount))continue;
-  if(!bySymbol.has(sym))bySymbol.set(sym,[]);
-  bySymbol.get(sym).push({row:t,dividend:source.earningsKind==='dividend'});
+ // A chart and its cards share the same ordered income rows per ledger revision.
+ const income=derived341(s,['asset-income'],()=>{
+  const rows=[],ctx=v102Context(s);
+  for(const row of axis20Ordered(s)){
+   if(row.type!=='income'||typeof row.earningsSourceAsset!=='string'||!row.earningsSourceAsset)continue;
+   const source=v102Effective(s,row,ctx);
+   if(source)rows.push({row,sym:row.earningsSourceAsset.toUpperCase(),account:source.earningsSourceAccount,dividend:source.earningsKind==='dividend'});
+  }
+  return rows;
+ });
+ const bySymbol=new Map();
+ for(const p of income){
+  if(p.row.date>end)break;
+  if(!symbols.has(p.sym)||!ids.has(p.account))continue;
+  if(!bySymbol.has(p.sym))bySymbol.set(p.sym,[]);
+  bySymbol.get(p.sym).push(p);
  }
  return bySymbol;
 }
 function gain57(realized,unrealized,earnings,dividends,include){
  return money(realized+unrealized+earnings-(include?0:dividends));
 }
-function assetResult57(realized,unrealized,payouts=[],include=v111Pref('includeDividends')){
+function assetResult57(realized,unrealized,payouts=[],include){
  const earnings=money(payouts.reduce((sum,p)=>sum+p.row.amount,0));
  const dividends=money(payouts.reduce((sum,p)=>sum+(p.dividend?p.row.amount:0),0));
  return {realized,unrealized,earnings,dividends,total:gain57(realized,unrealized,earnings,dividends,include)};
@@ -1965,7 +1971,8 @@ function v106AssetPerformance(s,symbol,accounts,until=iso(),l=lendingView(s,ledg
  const payouts=payouts57(s,ids,new Set([sym]),until).get(sym)||[];
  // Trade fees are already included in the ledger. Preserve the full growth
  // figure independently of the display preference.
- const realized=money([...new Set([...ids].map(v102Parent))].reduce((v,id)=>v+(l.realizedByPosition[posKey(id,sym)]||0),0));
+ const sources=new Set([...ids].map(v102Parent));
+ const realized=money([...sources].reduce((v,id)=>v+(l.realizedByPosition[posKey(id,sym)]||0),0));
  const unrealized=money(hs.reduce((v,h)=>v+h.value-h.basis,0));
  const result=assetResult57(realized,unrealized,payouts,true);
  return {symbol:sym,value:money(hs.reduce((v,h)=>v+h.value,0)),...result,rows:payouts.map(p=>p.row)};
@@ -2440,8 +2447,10 @@ function v111QuoteInfo(s,symbol,until=iso()){let cache=v111QuoteCache.get(s);if(
 function v111PriceBadge(s,symbol){const q=v111QuoteInfo(s,symbol);return $('small',{className:q.stale?'v111-stale':'muted',title:'Latest recorded trade or valuation price; stale after 7 calendar days.'},q.date?(q.stale?'Stale price · ':'Price · ')+q.date:'No recorded price');}
 
 App.prototype.appearance=function(){const period=v111Pref('period');return $('div',{className:'stack'},card('Investment returns','On this device',
- $('label',{className:'check-label'},$('input',{type:'checkbox',checked:v111Pref('includeDividends'),onChange:e=>{v111SetPref('includeDividends',e.target.checked);this.forceUpdate()}}),'Include dividends in gain/loss'),
- $('p',{className:'fine'},'Counts cash and reinvested dividends once, on the recorded date. Applies to asset history under Total, lifetime gains and return rankings. Realized and unrealized gains stay separate.')),
+ $('label',{className:'returns57'},'Include dividends in gain/loss',
+  $('input',{type:'checkbox',role:'switch','aria-describedby':'dividends57',checked:v111Pref('includeDividends'),onChange:e=>{v111SetPref('includeDividends',e.target.checked);this.forceUpdate()}}),
+  $('span',{'aria-hidden':true})),
+ $('p',{className:'fine',id:'dividends57'},'Adds cash and reinvested dividends once, on the recorded date, to lifetime asset gains, return rankings and History → Total. Realized and unrealized gains stay separate.')),
  display18(this),this.themeAndChartSettings(),card('Growth display period','One period across Dashboard, Accounts and account details.',$('div',{className:'segmented'},...['year','lifetime'].map(v=>button(v==='year'?'Current year (YTD)':'Lifetime',()=>{v111SetPref('period',v);this.forceUpdate()},period===v?'selected':'secondary',{'aria-pressed':period===v}))),$('p',{className:'fine'},'Net worth growth is balance change. Savings show earnings; investments show trading gains and attributed earnings less fees, not deposits or withdrawals. YTD subtracts the prior year-end cumulative amount. Checking and credit cards show balances only. History chart range is independent.')),card('Account visibility','Zero-balance accounts can be hidden without changing totals or history.',$('label',{className:'check-label'},$('input',{type:'checkbox',checked:v111HideZero(),onChange:e=>{v111SetPref('hideZero',e.target.checked);this.forceUpdate()}}),'Hide zero-balance active accounts'),$('p',{className:'fine'},'Archived and closed accounts remain accessible under Other accounts.')));};
 
 App.prototype.assetDetail=function(){const base=this.positionWithEarnings(),sym=this.state.perfSelected;return sym?$('div',{className:'stack'},card('Price freshness','Latest recorded trade or valuation price',v111PriceBadge(this.state.data,sym),$('p',{className:'fine'},'Prices older than 7 calendar days are flagged; market closures may affect freshness.')),base):base;};
@@ -3785,8 +3794,8 @@ class Axis31BackupVerifier extends R.Component{
 function axis32AssetCards(s,a,x,end=iso()){
  const results=v7Cached(s,'axis32-periods-'+end,()=>[1,7,30].map(days=>{const r=performanceData(s,days,end);return new Map(lendingPerformanceRows(s,r.rows).map(p=>[p.key,p]));})),symbols=new Set(x.holdings.map(h=>h.symbol)),observations=new Map(),cut=dayShift(end,-30);
  for(const t of axis20Ordered(s)){if(t.date>end)break;if(!symbols.has(t.symbol)||!['buy','sell','price'].includes(t.type)||!(t.price>0))continue;if(!observations.has(t.symbol))observations.set(t.symbol,new Map());observations.get(t.symbol).set(t.date,{date:t.date,observed:axis13Observation(t),price:t.price});}
- const payouts=payouts57(s,new Set([a.id]),symbols,end);
- return x.holdings.map(h=>{const list=[...(observations.get(h.symbol)?.values()||[])],last=list.at(-1),age=last?Math.round((Date.parse(end)-Date.parse(last.observed))/86400000):null,periods=results.map((m,i)=>{const p=m.get(posKey(a.id,h.symbol));return {days:[1,7,30][i],gain:p&&last&&!p.stale&&!p.openingStale&&age===0?money(p.values.at(-1)-p.income):null,carried:!!p&&(p.stale||p.openingStale||age>0)};});return {...h,...assetResult57(h.realized,h.unrealized,payouts.get(h.symbol)),openReturn:h.basis>0&&last?100*h.unrealized/h.basis:null,quote:last?.observed||'',age,periods,spark:list.filter(q=>q.date>=cut&&q.observed>=cut).filter((q,i,v)=>i===v.length-1||q.observed!==v[i+1].observed)};});
+ const payouts=payouts57(s,new Set([a.id]),symbols,end),include=v111Pref('includeDividends');
+ return x.holdings.map(h=>{const list=[...(observations.get(h.symbol)?.values()||[])],last=list.at(-1),age=last?Math.round((Date.parse(end)-Date.parse(last.observed))/86400000):null,periods=results.map((m,i)=>{const p=m.get(posKey(a.id,h.symbol));return {days:[1,7,30][i],gain:p&&last&&!p.stale&&!p.openingStale&&age===0?money(p.values.at(-1)-p.income):null,carried:!!p&&(p.stale||p.openingStale||age>0)};});return {...h,...assetResult57(h.realized,h.unrealized,payouts.get(h.symbol),include),openReturn:h.basis>0&&last?100*h.unrealized/h.basis:null,quote:last?.observed||'',age,periods,spark:list.filter(q=>q.date>=cut&&q.observed>=cut).filter((q,i,v)=>i===v.length-1||q.observed!==v[i+1].observed)};});
 }
 function axis32SortAssets(rows,sort){return rows.slice().sort((a,b)=>sort==='gain'?b.total-a.total||a.symbol.localeCompare(b.symbol):sort==='name'?a.symbol.localeCompare(b.symbol):b.value-a.value||a.symbol.localeCompare(b.symbol));}
 function axis32Legend(app,a,x,selected='',pick=symbol=>axis33SelectHolding(app,a,symbol)){
@@ -4311,13 +4320,19 @@ function axis79Items(s,accounts,end=iso(),allCash=false){return axis80Memo(s,['i
 function axis80ItemsCompute(s,accounts,end,allCash){const ids=new Set(scope29(s,accounts).map(a=>a.id)),l=axis80Snapshot(s,end).l,by=new Map();for(const h of l.holdings)if(ids.has(h.account)){const x=by.get(h.symbol)||{symbol:h.symbol,name:products40(s).find(p=>p.id===h.symbol)?.name||h.symbol,value:0,basis:0,color:axis101AssetColor(h.symbol)};x.value+=h.value;x.basis+=h.basis;by.set(h.symbol,x);}if(allCash||accounts.length===1&&groups29(s).some(g=>g.a.id===accounts[0].id)){
  const cash=cash33(s,accounts,l.cash);if(cash>0)by.set('Cash',{symbol:'Cash',name:'Available balance',value:cash,basis:cash,color:'var(--positive)'});
  }const total=[...by.values()].reduce((n,h)=>n+Math.max(0,h.value),0);return [...by.values()].map(h=>({...h,value:money(h.value),weight:total?100*Math.max(0,h.value)/total:0})).sort((a,b)=>b.value-a.value||a.symbol.localeCompare(b.symbol));}
-function axis79AssetCards(s,accounts,items,end=iso()){if(!items.length)return [];return axis80Memo(s,['asset-cards',end,accounts.map(a=>a.id).sort(),items,v111Pref('includeDividends')],()=>axis80AssetCardsCompute(s,accounts,items,end));}
-function axis80AssetCardsCompute(s,accounts,items,end){const ids=new Set(scope29(s,accounts).map(a=>a.id)),symbols=new Set(items.filter(x=>x.symbol!=='Cash').map(x=>x.symbol)),l=axis80Snapshot(s,end).l,p=v7Cached(s,'axis79-daily-'+end,()=>lendingPerformanceRows(s,performanceData(s,1,end).rows)),daily=new Map(),basis=new Map(),purchases18=new Map(),transferred18=new Set(),realized=new Map(),prices=new Map(),income=new Map(),payouts=payouts57(s,ids,symbols,end),ctx=v102Context(s),add=(m,k,v)=>m.set(k,(m.get(k)||0)+v);
+function axis79AssetCards(s,accounts,items,end=iso()){if(!items.length)return [];
+ const include=v111Pref('includeDividends');
+ return axis80Memo(s,['asset-cards',end,accounts.map(a=>a.id).sort(),items,include],()=>axis80AssetCardsCompute(s,accounts,items,end,include));}
+function axis80AssetCardsCompute(s,accounts,items,end,include){const ids=new Set(scope29(s,accounts).map(a=>a.id)),symbols=new Set(items.filter(x=>x.symbol!=='Cash').map(x=>x.symbol)),l=axis80Snapshot(s,end).l,p=v7Cached(s,'axis79-daily-'+end,()=>lendingPerformanceRows(s,performanceData(s,1,end).rows)),daily=new Map(),basis=new Map(),purchases18=new Map(),transferred18=new Set(),realized=new Map(),prices=new Map(),income=new Map(),payouts=payouts57(s,ids,symbols,end),ctx=v102Context(s),add=(m,k,v)=>m.set(k,(m.get(k)||0)+v);
  for(const h of l.holdings)if(ids.has(h.account)&&symbols.has(h.symbol))add(basis,h.symbol,h.basis);
- for(const a of accounts){const q=accountInvestmentSummary(s,a,l);for(const h of [...q.holdings,...q.closed])if(symbols.has(h.symbol))add(realized,h.symbol,h.realized||0);}
+ // Aggregate the unrounded sale results before rounding once for this scope.
+ for(const [key,gain] of Object.entries(l.realizedByPosition)){
+  const [account,symbol]=JSON.parse(key);
+  if(ids.has(account)&&symbols.has(symbol)&&!productSymbol40(symbol))add(realized,symbol,gain);
+ }
  for(const y of p)if(ids.has(y.account)&&symbols.has(y.symbol)){const rs=daily.get(y.symbol)||[];rs.push(y);daily.set(y.symbol,rs);}
  for(const t of axis20Ordered(s)){if(t.date>end)break;if(symbols.has(t.symbol)&&['buy','sell','price'].includes(t.type)&&t.price>0){if(!prices.has(t.symbol))prices.set(t.symbol,new Map());prices.get(t.symbol).set(t.date,{date:t.date,observed:axis13Observation(t),price:t.price});}if(symbols.has(t.symbol)){if(t.type==='buy'&&ids.has(t.account))add(purchases18,t.symbol,t.amount+(t.fee||0));if(t.type==='asset_transfer'&&ids.has(t.account)!==ids.has(t.to))transferred18.add(t.symbol)}if(t.type!=='income')continue;const e=v102Effective(s,t,ctx);if(!e||!ids.has(e.earningsSourceAccount))continue;const explicit=String(t.earningsSourceAsset||'').toUpperCase(),m=/^IBKR paid cash dividend \| ([A-Z0-9.\-]+)$/.exec(t.note||'')||/\bDIV:([A-Z0-9.\-]+)\(/.exec(t.note||''),sym=explicit||String(m?.[1]||'').toUpperCase();if(t.date>=end.slice(0,4)+'-01-01'&&symbols.has(sym)&&['dividend','staking','lending','interest'].includes(e.earningsKind)){const x=income.get(sym)||{};x[e.earningsKind]=money((x[e.earningsKind]||0)+t.amount);income.set(sym,x);}}
- return items.map(x=>{if(x.symbol==='Cash')return {...x,isCash:true,end};const list=[...(prices.get(x.symbol)?.values()||[])],last=list.at(-1),rs=daily.get(x.symbol)||[],age=last?Math.round((Date.parse(end)-Date.parse(last.observed))/86400000):null,cost=basis.get(x.symbol)??x.basis??0,real=money(realized.get(x.symbol)||0),unreal=money(x.value-cost),result=assetResult57(real,unreal,payouts.get(x.symbol));return {...x,end,basis:cost,...result,lifetimeRate:!transferred18.has(x.symbol)&&purchases18.get(x.symbol)>0?100*result.total/purchases18.get(x.symbol):null,price:last?.price,age,quote:last?.observed,prior:list.findLast(p=>p.observed<last?.observed),previousQuote:rs.find(y=>y.openingQuote)?.openingQuote,day:rs.length&&last&&age===0&&!rs.some(y=>y.stale||y.openingStale)?money(rs.reduce((n,y)=>n+(y.values.at(-1)||0)-y.income,0)):null,carried:age>0||rs.some(y=>y.stale||y.openingStale),spark:list.filter(q=>q.observed>=dayShift(end,-30)).filter((q,i,v)=>i===v.length-1||q.observed!==v[i+1].observed),income:income.get(x.symbol)||{}};});}
+ return items.map(x=>{if(x.symbol==='Cash')return {...x,isCash:true,end};const list=[...(prices.get(x.symbol)?.values()||[])],last=list.at(-1),rs=daily.get(x.symbol)||[],age=last?Math.round((Date.parse(end)-Date.parse(last.observed))/86400000):null,cost=basis.get(x.symbol)??x.basis??0,real=money(realized.get(x.symbol)||0),unreal=money(x.value-cost),result=assetResult57(real,unreal,payouts.get(x.symbol),include);return {...x,end,basis:cost,...result,lifetimeRate:!transferred18.has(x.symbol)&&purchases18.get(x.symbol)>0?100*result.total/purchases18.get(x.symbol):null,price:last?.price,age,quote:last?.observed,prior:list.findLast(p=>p.observed<last?.observed),previousQuote:rs.find(y=>y.openingQuote)?.openingQuote,day:rs.length&&last&&age===0&&!rs.some(y=>y.stale||y.openingStale)?money(rs.reduce((n,y)=>n+(y.values.at(-1)||0)-y.income,0)):null,carried:age>0||rs.some(y=>y.stale||y.openingStale),spark:list.filter(q=>q.observed>=dayShift(end,-30)).filter((q,i,v)=>i===v.length-1||q.observed!==v[i+1].observed),income:income.get(x.symbol)||{}};});}
 class Axis79Carousel extends Axis32Carousel{
  render(){const {region='Asset carousel',unit='asset',renderCard}=this.props;return this.deck(region,unit,renderCard)}
 }
