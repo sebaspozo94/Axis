@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V59.1 · December 29, 2026.** Built on [V59.0](https://github.com/sebaspozo94/Axis/tree/7f0a1bec1698ff2370943f58f7516bb5e351493b). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V59.2 · December 29, 2026.** Built on [V59.1](https://github.com/sebaspozo94/Axis/tree/0df082e9ed7bc191a02e502fc0ae6e22d04bf5d0). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -100,7 +100,8 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V51 | Planning links to eight destinations, including Independence and Monthly financial review. Keep all four groups, the briefing and advanced tool search. |
 | V52 | Back and Forward restore selected cards, date cursors, filters and nested disclosures. Keep route memory in the unlocked instance. Card decks wrap, calendars respect date limits. |
 | V53 | Protect keyboard navigation, focus, touch size, dark mode, reduced motion and pinch zoom. See tests/v53.cjs, tests/navigation.cjs and the browser suite. |
-| V59.1 | Activity → Charts shares List filters and groups gross amounts by full paths. Category has a Type selector. Subcategory has Type and Category selectors. Each supports All and follows drill-downs and saved views. Week starts Monday. Chart style is local to the view. |
+| V59.2 | Settings → Appearance → Chart style controls every allocation and distribution chart on the device through v110Chart. Preserve signed spending totals when chart areas omit refunds. |
+| V59.1 | Activity → Charts shares List filters and groups gross amounts by full paths. Category has a Type selector. Subcategory has Type and Category selectors. Each supports All and follows drill-downs and saved views. Week starts Monday. |
 | V58 | Account Trading history and asset Gain / loss show two Total curves, solid with dividends and dashed without. Lifetime cards and rankings include dividends. V57’s switch is retired. See tests/v57.cjs and tests/browser-smoke.cjs. |
 | V56 | Edit category names and parent groups with review and undo. Keep one latest edit per live activity, no creation log. Exercise tests/v56.cjs, activity-audit.cjs, compression.cjs and the browser suite. |
 | V55 | Both Buy forms use an account and date aware picker plus total paid or price per share. Total paid includes fees. See tests/v55.cjs for funding, precision, and portable data. |
