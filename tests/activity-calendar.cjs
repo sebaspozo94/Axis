@@ -306,9 +306,14 @@ app.state={data:d,analyticsTab:'insights',axis46InsightsView:'month',axis45Month
  pick('Category');assert.equal(parent('type').props.value,'Other Movement');assert.equal(total(),40);
  choose('type','');assert.equal(total(),700);pick('Type');assert(!parent('type'));
  pick('Week');assert.equal(app.state.activityFrom,'2024-12-30');
- pick('Month');pick('Pie');
+ pick('Month');
+ assert(!nodes(app.transactions()).some(n=>n.props['aria-label']==='Activity chart style'));
+ const oldStyle={...app.state,activityChartStyle:'treemap'};
+ assert(!Object.hasOwn(window.FolioFinance.filterView(oldStyle),'activityChartStyle'));
+ app.state=oldStyle;
+ global.localStorage.setItem('folio-chart-format-v1','pie');
  assert(nodes(app.transactions()).some(n=>n.props['aria-label']==='Activity type pie chart'));
- pick('Treemap');pick('Category');pick('Subcategory');
+ global.localStorage.setItem('folio-chart-format-v1','treemap');pick('Category');pick('Subcategory');
  assert(nodes(app.transactions()).some(n=>n.props['aria-label']==='Activity subcategory treemap'));
  pick('Year');pick('Custom');pick('List');assert.equal(app.state.activityFrom,'2025-01-01');
  app.state=state;

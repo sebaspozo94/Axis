@@ -13,6 +13,7 @@
 - Use only synthetic vaults, fixtures and screenshots. Never access or modify real ledgers, credentials or private sync repositories during development. Never commit financial exports, personal screenshots, API keys or credentials.
 - Preserve storage keys, encryption, sync and exchange formats, original record IDs, classifications, ownership and linked postings. Internal Folio names and numbered identifiers can be compatibility contracts. Trace callers before changing them.
 - Keep every useful workflow reachable. Preserve Dashboard capabilities, signed balances, growth periods and selection behavior. Prefer compact primary views and expandable advanced tools. Check touch, keyboard, portrait and landscape layouts. Chart selection highlights the named item. Use explicit links for navigation.
+- Route distribution and allocation plots through v110Chart. Read the device chart style only from Appearance. Keep chart format out of individual screens and saved views. Test both styles with tests/ui-consistency.cjs and tests/browser-smoke.cjs.
 - Save locally. Keep the manual and 6 PM America/Chicago sync policy, with no catch-up. Never silently post transactions, resolve conflicts, trade, or repair discrepancies. Never instruct users to clear site data as an update step.
 
 ## Source map
