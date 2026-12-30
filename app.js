@@ -1130,7 +1130,7 @@ function v81HistoryPanel(app,s,accounts,sym,observations){
     return $('p',{className:'fine',role:'status'},parts.join(' · '));
    };
    content=$('div',null,
-    tabs('Gain components','segmented account-gain-modes',gainModes58,mode,'assetGainMode'),
+    tabs('Gain components','segmented-control account-gain-modes',gainModes58,mode,'assetGainMode'),
     gainPlot58(sym+'-'+period,h,mode,detail));
   }else{
    description=accounts.length===1?'Market value in this account':'Market value across selected accounts';

@@ -1092,7 +1092,7 @@ async function smoke(engine,name,viewport){
   await child56('Meals','Dining');await name56.fill('Eating out');await parent56.selectOption('Home');
   await name56.blur();await shot('move56');await review56();await save56();await check56('Home','Eating out');
   await btn('Undo structural change').click();
-  await page.waitForFunction(()=>window.FolioVault.data.transactions[0].category==='Meals');
+  await wait49(()=>window.FolioVault.data.transactions[0].category==='Meals');
   await check56('Meals','Dining');
   await child56('Meals','Dining');await name56.fill('Restaurants');await parent56.selectOption('');
   await edit56.locator('[name=first]').fill('Dinner');await review56();await save56();await check56('Restaurants','Dinner');
@@ -1134,6 +1134,7 @@ async function smoke(engine,name,viewport){
    assert.equal(await panel.locator('.chart svg path[stroke]:not([stroke-dasharray])').count(),1);
    assert.equal(await panel.locator('.chart svg path[stroke-dasharray]').count(),1);
    assert.equal(await panel.locator('.chart svg circle').count(),2);
+   assert.deepEqual(await panel.locator('.chart svg g text').allTextContents(),['−$30','−$20','−$10','$0','$10']);
    assert.match(await panel.getByRole('slider').getAttribute('aria-valuetext'),/With dividends .*Without dividends/);
    assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2&&Array.from(el.querySelectorAll('svg circle')).every(c=>{
     const y=Number(c.getAttribute('cy'));return y>=12&&y<=166;
@@ -1148,9 +1149,9 @@ async function smoke(engine,name,viewport){
   const inspect58=async panel=>{
    const slider=panel.getByRole('slider',{name:'Inspect chart date'});
    await slider.press('ArrowLeft');await compare58(panel);
-   assert.match(await panel.locator('.gain-date58').innerText(),/\$30.00 in dividends/);
+   assert.match(await panel.locator('.gain-date58').innerText(),/\$30\.00 in dividends/);
    await slider.press('ArrowLeft');await compare58(panel,['-$27.33','-$27.33']);
-   assert.match(await panel.locator('.gain-date58').innerText(),/\$0.00 in dividends/);
+   assert.match(await panel.locator('.gain-date58').innerText(),/\$0\.00 in dividends/);
    const heights=await panel.locator('.chart circle').evaluateAll(cs=>cs.map(c=>c.getAttribute('cy')));
    assert.equal(heights[0],heights[1]);
    await slider.press('End');
@@ -1177,6 +1178,14 @@ async function smoke(engine,name,viewport){
   for(const [label,days] of [['All',19],['90D',90],['1Y',365],['30D',30],['7D',7]])await range58(account58,label,days);
   await inspect58(account58);
   await account58.screenshot({path:path.join(shotDir,name+'-account58.png')});
+  if(name==='webkit-mobile'){
+   await page.setViewportSize({width:375,height:812});
+   await compare58(account58);
+   await account58.screenshot({path:path.join(shotDir,'portrait-account58.png')});
+   await page.setViewportSize({width:812,height:375});
+   await compare58(account58);
+   await page.setViewportSize(viewport);
+  }
   assert.equal(await rows57(),before57);
   console.log('PASS V58 account and asset dividend comparison, ranges, dates, components and unchanged vault');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
