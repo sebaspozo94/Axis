@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V56.0 · December 29, 2026.** Built on [V55.0](https://github.com/sebaspozo94/Axis/tree/d3e9223968b8fbced843466d923e37090821848e). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V57.0 · December 29, 2026.** Built on [V56.0](https://github.com/sebaspozo94/Axis/tree/f229dbe786f8f29423b438e9adf0605e8c8d9b64). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -100,6 +100,7 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V51 | Planning links to eight destinations, including Independence and Monthly financial review. Keep all four groups, the briefing and advanced tool search. |
 | V52 | Back and Forward restore selected cards, date cursors, filters and nested disclosures. Keep route memory in the unlocked instance. Card decks wrap, calendars respect date limits. |
 | V53 | Protect keyboard navigation, focus, touch size, dark mode, reduced motion and pinch zoom. See tests/v53.cjs, tests/navigation.cjs and the browser suite. |
+| V57 | Settings → Appearance includes dividends in asset lifetime gain/loss and rankings by default. The Total chart accrues assigned dividends on the recorded date. Realized and unrealized remain trading figures. See tests/v57.cjs. |
 | V56 | Edit category names and parent groups with review and undo. Keep one latest edit per live activity, no creation log. Exercise tests/v56.cjs, activity-audit.cjs, compression.cjs and the browser suite. |
 | V55 | Both Buy forms use an account and date aware picker plus total paid or price per share. Total paid includes fees. See tests/v55.cjs for funding, precision, and portable data. |
 | V54.1 | Calendar Repeat is per row. Older one-account Credit Builder debits use balancePayment with prior history and balance checks. Keep bank contributions and savings releases separate. |

@@ -1,10 +1,22 @@
-# AXIS V56.0
+# AXIS V57.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## Compare assets with or without dividends
+
+**Settings → Appearance → Include dividends in gain/loss** is on by default on each device. It affects **Lifetime gain/loss**, the **Total return on purchases (%)** ranking, and **History → Gain / loss → Total** in the asset details. Find an asset under **Investments → Holdings → View asset details**. The chart is cumulative. Changing the date range changes how much history is visible.
+
+- **On** adds cash and reinvested dividends assigned to that asset and source account, once each, starting on the recorded income date. A price drop can appear before a payout. Use **+ Earnings → Dividend** to record a missing payment after checking its earnings history.
+- **Off** excludes dividends from those figures. Other attributed asset earnings keep their existing treatment.
+- **Realized** shows the result of sales. **Unrealized** shows the gain or loss on the remaining shares. Both stay separate from dividends. The chart readout also shows the total while inspecting either component.
+
+Use the percentage ranking to compare differently sized positions. It divides lifetime gains by recorded purchases including fees and reinvestments. It does not adjust for different holding periods. The percentage is unavailable when assets have moved across the selected account boundary.
+
+This device preference leaves the ledger, daily trading changes, account performance, income reports and net worth unchanged.
 
 ## Rename or move a category
 
