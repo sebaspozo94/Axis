@@ -123,3 +123,14 @@ test('One edit per existing activity across repeated edits, old imports, exports
  assert.equal(removed.activityAudit.length,4);
  assert.equal(S.merge(b,removed,b).activityAudit.length,4);
 });
+test('Clock skew cannot replace the selected activity edit with an older snapshot during sync',()=>{
+ const s=book(),update=(x,amount)=>({...x,transactions:x.transactions.map(t=>t.id==='lunch'?{...t,amount}:t)});
+ const base=log(s,update(s,24),'2026-11-01T01:00:00Z');
+ const saved=log(base,update(base,36),'2026-11-01T00:30:00Z');
+ for(const [l,r] of [[base,saved],[saved,base]]){
+  const merged=S.merge(base,l,r);
+  assert.equal(merged.activityAudit.length,1);
+  assert.equal(merged.activityAudit[0].after.transaction.amount,36);
+  assert.equal(merged.activityAudit[0].before.transaction.amount,24);
+ }
+});

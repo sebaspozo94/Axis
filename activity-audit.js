@@ -62,10 +62,30 @@ function compact(data){
 }
 function index(s){const meta=new Map((s.classificationMetadata?.records||[]).map(r=>[r.transaction_id,r]));return new Map(s.transactions.filter(t=>t.type!=='price').map(t=>[t.id,{transaction:t,metadata:meta.get(t.id)||null}]));}
 function snapshot(x){if(!x)return null;const r=x.metadata;return {transaction:x.transaction,classification:r?Object.fromEntries(classificationKeys.filter(k=>Object.hasOwn(r,k)).map(k=>[k,r[k]])):null};}
+// Clock skew can make an older device's edit look newer. When two edits
+// compete, prefer the snapshot matching the accepted ledger version.
+function forLedger(data,...lists){
+ const latest=union(...lists),live=index(data),byId=new Map(latest.map(r=>[r.transactionId,r]));
+ const competing=new Set();
+ for(const list of lists)for(const r of list||[]){
+  const winner=byId.get(r.transactionId);
+  if(winner&&r.kind==='edited'&&winner.id!==r.id)competing.add(r.transactionId);
+ }
+ if(!competing.size)return latest.filter(r=>live.has(r.transactionId));
+ const current=new Map([...competing].filter(id=>live.has(id)).map(id=>[id,snapshot(live.get(id))]));
+ const matched=new Map();
+ for(const list of lists)for(const r of list||[]){
+  const id=r.transactionId;
+  if(r.kind!=='edited'||!current.has(id)||!eq(current.get(id),r.after))continue;
+  const prior=matched.get(id);
+  if(!prior||order(prior,r)<0)matched.set(id,r);
+ }
+ return latest.filter(r=>live.has(r.transactionId)).map(r=>matched.get(r.transactionId)||r).sort(order);
+}
 function record(before,after,{at,makeId,source='local'}={}){
  if(before.transactions===after.transactions&&before.classificationMetadata===after.classificationMetadata&&before.activityAudit===after.activityAudit)return compact(after);
  const old=index(before),next=index(after);
- const history=before.activityAudit===after.activityAudit?(after.activityAudit||[]):union(before.activityAudit,after.activityAudit);
+ const history=before.activityAudit===after.activityAudit?(after.activityAudit||[]):forLedger(after,before.activityAudit,after.activityAudit);
  const rows=new Map(history.filter(r=>old.has(r.transactionId)&&next.has(r.transactionId)).map(r=>[r.transactionId,r]));
  // A full import may bring edits for newly imported records. An undo of a
  // deletion is a fresh creation and must not revive an old snapshot.
@@ -82,5 +102,5 @@ function record(before,after,{at,makeId,source='local'}={}){
 }
 function matches(rows,asOf,maxDays=180){const spent=new Map(),groups=new Map(),reimburse=[];for(const r of rows){if(r.date>asOf||!Number.isFinite(r.amount)||r.amount<=0)continue;if(r.kind==='reimbursement'){if(r.link)spent.set(r.link,(spent.get(r.link)||0)+cents(r.amount)*(r.direction==='income'?1:-1));else if(r.direction==='income')reimburse.push(r);continue;}if(r.kind==='expense'&&r.owner&&r.category){const key=JSON.stringify([r.owner,r.category]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}}
 return reimburse.sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id)).map(r=>{const amount=cents(r.amount),key=JSON.stringify([r.owner,r.category]),possible=r.owner?(groups.get(key)||[]):[],candidates=possible.flatMap(p=>{const age=Math.round((Date.parse(r.date)-Date.parse(p.date))/day),linked=spent.get(p.id)||0,remaining=cents(p.amount)-linked;if(!Number.isFinite(age)||age<0||age>maxDays||linked<0||remaining<amount||r.subcategory&&p.subcategory!==r.subcategory)return [];return [{id:p.id,date:p.date,amount:p.amount,remaining:remaining/100,exact:remaining===amount,age}];}).sort((a,b)=>Number(b.exact)-Number(a.exact)||a.age-b.age||a.id.localeCompare(b.id));return {id:r.id,candidates};});}
-const api={validate,union,compact,record,matches};if(typeof module==='object'&&module.exports)module.exports=api;else root.AxisActivityAudit=api;
+const api={validate,union,forLedger,compact,record,matches};if(typeof module==='object'&&module.exports)module.exports=api;else root.AxisActivityAudit=api;
 })(typeof window==='object'?window:globalThis);

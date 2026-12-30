@@ -544,7 +544,7 @@ function accountMatches(s,x){let v=x.trim().toLowerCase();const exact=s.accounts
 function suggestedType(name){return /credit card|freedom|bilt|discover|rewards|amazon/i.test(name)?'Credit card':/bask|openbank|onepay.savings|hysa/i.test(name)?'HYSA':/saving/i.test(name)?'Savings':/checking|chase/i.test(name)?'Checking':/coinbase|crypto/i.test(name)?'Crypto':/brokerage|interactive brokers/i.test(name)?'Brokerage':'Other';}
 function accountReview(s,text){let {raw,metadata}=parseExchange(text),m=new Map();for(const r of raw){if(!r||typeof r!=='object'||Array.isArray(r))throw Error('Invalid transaction record.');for(const x of [...new Set([r.account,...(['transfer','asset_transfer'].includes(r.type)?[r.to]:[]),...(r.earningsSourceAccount?[v102Parent(r.earningsSourceAccount)]:[])])]){if(typeof x!=='string'||!x.trim()||x.trim().length>100)throw Error('Missing or invalid account name.');let name=x.trim(),key=name.toLowerCase(),row=m.get(key);if(row){row.count++;continue;}let matches=accountMatches(s,name),a=metadata.get(key);m.set(key,{name,count:1,matches:matches.map(x=>x.id),type:a?.type||suggestedType(name),declared:!!a?.type});}}let doc;try{doc=JSON.parse(text)}catch{};if(doc?.folio_export_version===7&&doc.full_history===true)for(const [key,a] of metadata){if(!m.has(key))m.set(key,{name:a.name,count:0,matches:accountMatches(s,a.name).map(x=>x.id),type:a.type||suggestedType(a.name),declared:!!a.type});}return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name));}
 // exchange preserves original IDs, category definitions and audit metadata.
-function axis78ImportAudit(next,doc){if(doc?.activity_audit===undefined)return next;if(doc.full_history!==true||doc.folio_export_version!==7)throw Error('Activity audit history requires a full portable export.');return window.AxisActivityAudit.compact({...next,activityAudit:window.AxisActivityAudit.union(next.activityAudit,doc.activity_audit)});}
+function axis78ImportAudit(next,doc){if(doc?.activity_audit===undefined)return next;if(doc.full_history!==true||doc.folio_export_version!==7)throw Error('Activity audit history requires a full portable export.');return window.AxisActivityAudit.compact({...next,activityAudit:window.AxisActivityAudit.forLedger(next,next.activityAudit,doc.activity_audit)});}
 function prepareAccounts(s,text,choices){
  let incoming92;try{incoming92=JSON.parse(text)}catch{};if(s.transactions.length&&incoming92?.axis19Migration)return preview19(s,incoming92);if(s.transactions.length&&incoming92?.full_history&&incoming92.classification_metadata?.v7_1_travel_review){const target=incoming92.classification_metadata.v7_1_travel_review;if(s.classificationMetadata?.v7_1_travel_review){if(v106SameFullExport(portableExport(s),incoming92)){const next=axis78ImportAudit(s,incoming92);return {next,added:[],updated:[],skipped:s.transactions,newAccounts:[],categoryChanges:0,metadataChanges:0,auditChanges:(next.activityAudit?.length||0)-(s.activityAudit?.length||0),notes:['Matching travel review records; existing financial records unchanged.']};}throw Error('Travel review already applied or locally edited. Full replacement blocked; preserve newer entries and reconcile separately.');}if(v92Enabled(s))return v93Migration(s,incoming92);}if(s.classificationMetadata?.v7_1_travel_review&&incoming92?.full_history&&!incoming92.classification_metadata?.v7_1_travel_review)throw Error('This full export predates your travel review. Your current vault was preserved.');if(s.transactions.length&&incoming92?.full_history&&incoming92.classification_metadata?.v7_0_reorganization&&!v92Enabled(s))return v92Migration(s,incoming92);if(v92Enabled(s)&&incoming92?.full_history&&!incoming92.classification_metadata?.v7_0_reorganization)throw Error('This full export predates your account reorganization. Keep your current vault.');
  let review=accountReview(s,text),newAccounts=[],mapping=new Map(),names=new Set(s.accounts.flatMap(a=>[a.name,...(a.aliases||[])].map(n=>n.trim().toLowerCase()))),{raw,metadata}=parseExchange(text),doc;try{doc=JSON.parse(text)}catch{};
@@ -4369,7 +4369,7 @@ function categoryPlan56(s,{type,category,sub='',parent='',name,first='General'})
  return finishPlan(updated);
  function finishPlan(groups){
   return {type,kind,category,sub,target,detail,demote,promote,replacement,groups,
-   from:label56({category,sub}),to:label56({category:target,sub:detail})};
+   to:label56({category:target,sub:detail})};
  }
 }
 // Translate an exact path. For a parent rename, keep each original detail.
@@ -4428,7 +4428,13 @@ function updateReferences56(s,next,p,summary){
 function editCategory56(s,input){
  const p=categoryPlan56(s,input),metadata=updateHierarchy56(s,p),next={...s,classificationMetadata:metadata};
  const summary=[],records=s.classificationMetadata.records||[],idx=v82MetaIndex(s),ids=loanIds(s),patch=new Map();
- if(p.demote)summary.push('AXIS has two levels. All '+v90Hierarchy(s)[p.type][p.category].length+' original subcategories will be combined into '+p.detail+'. Move any you want to keep separately first.');
+ if(p.demote){
+  const children=v90Hierarchy(s)[p.type][p.category];
+  const names=children.slice(0,4).join(', ')+(children.length>4?' and '+(children.length-4)+' more':'');
+  summary.push(children.length===1
+   ?'Activities in “'+children[0]+'” will move to “'+p.detail+'”. The old subcategory will no longer be listed separately.'
+   :'AXIS has two levels. These '+children.length+' subcategories will become “'+p.detail+'” — '+names+'. Move any you want to keep separately first.');
+ }
  if(p.replacement)summary.push(p.category+' will keep a new '+p.replacement+' subcategory because the last one is moving.');
  updateReferences56(s,next,p,summary);
  let activities=0,refunds=0;
@@ -4536,7 +4542,7 @@ class CategoryEditor56 extends R.Component{
     v7Line('Activities',String(review.activities)),type==='Expense'&&v7Line('Reimbursements',String(review.refunds)),
     ...review.summary.map((line,i)=>$('p',{key:i,className:!i&&review.plan.demote?'notice56':'fine'},line)),
     $('small',{className:'fine'},'Amounts, dates and balances stay the same. Matching templates and saved views on this device will follow the change.'),
-    button(review.plan.demote?'Combine and save':'Save changes',()=>this.save(),'primary',{disabled:!!app.saving}),
+    button(review.plan.demote?(v90Hierarchy(s)[type][category].length>1?'Combine and save':'Move and save'):'Save changes',()=>this.save(),'primary',{disabled:!!app.saving}),
     button('Back to edit',()=>this.setState({review:null,error:''}),'secondary')):
    $('form',{className:'stack',onSubmit:e=>this.review(e)},
     input('name','Name',name),
@@ -4566,7 +4572,7 @@ class Axis63CategoryAdmin extends R.Component{
   if(!editable56(type,category))return $('small',null,'Protected');
   const path={category,sub,type},label=(sub?'subcategory ':'category ')+label56(path);
   return $('div',{className:'actions56'},
-   button('Edit',()=>this.setState({editing:path,base:s,create:false}),'text',{'aria-label':'Edit '+label}),
+   button('Edit',()=>{if(app.state.toast==='Category changes saved. Undo available.')app.setState({toast:''});this.setState({editing:path,base:s,create:false});},'text',{'aria-label':'Edit '+label}),
    (!sub||axis65CanDeleteSub(type,category,h[type][category],sub))&&button('Delete',()=>sub?removeSub(category,sub):remove(category),'danger text',{'aria-label':'Delete '+label}));
  };
  const entries=Object.entries(h[type]||{}).map(([c,subs])=>$('div',{className:'v7-note category56',key:type+'-'+c},

@@ -1099,12 +1099,16 @@ async function smoke(engine,name,viewport){
   await btn('Edit category Restaurants').click();await name56.fill('Eating out');await parent56.selectOption('Home');
   await review56();await shot('review56');
   assert(await edit56.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-  await save56('Combine and save');await reload54();await check56('Home','Eating out');
+  assert.match(await edit56.innerText(),/Dinner/);
+  await save56('Move and save');await reload54();await check56('Home','Eating out');
+  await categories56();await btn('Edit category Home').click();await parent56.selectOption('Meals');
+  await review56();assert.match(await edit56.innerText(),/Rent, Utilities, Household, Eating out/);
+  await btn('Combine and save',edit56).waitFor();await btn('Cancel',edit56).click();await check56('Home','Eating out');
   assert.deepEqual(await page.evaluate(()=>{
    const s=window.FolioVault.data,r=s.activityAudit[0];
    return [r.before.classification.activity_category,r.after.classification.activity_category,s.transactions[0].amount,s.classificationMetadata.records[0].local_classification_history||null];
   }),['Restaurants','Home',23,null]);
-  await categories56();await btn('Income').click();await btn('Edit category Employment').waitFor();
+  await btn('Income').click();await btn('Edit category Employment').waitFor();
   assert.equal(await btn('Edit category Investments').count(),0);
   await btn('Other Movement').click();assert.equal(await btn('Edit category Loans').count(),0);
   console.log('PASS V56 category promotion, demotion, rename, move, cancel, undo, local preferences and last edit after reload');
