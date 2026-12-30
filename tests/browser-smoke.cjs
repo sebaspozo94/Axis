@@ -1112,6 +1112,46 @@ async function smoke(engine,name,viewport){
   assert.equal(await btn('Edit category Investments').count(),0);
   await btn('Other Movement').click();assert.equal(await btn('Edit category Loans').count(),0);
   console.log('PASS V56 category promotion, demotion, rename, move, cancel, undo, local preferences and last edit after reload');
+  // A price drop precedes the dividend. Inspect the same asset with both settings.
+  await page.evaluate(async()=>{
+   const T=window.FolioLedgerTest,ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv-SE')};
+   let s=T.household40(window.FolioEmpty(),{mode:'individual',person:'Alex'});
+   s.accounts=[{id:'b',name:'Broker',owner:'Alex',type:'Brokerage',opening:100}];
+   const t={id:'1',date:ago(18),type:'buy',account:'b',symbol:'DEMO',amount:100,units:1,fee:0,price:100,category:'Investment purchases',note:''};
+   s=T.v90Record({...s,transactions:[t]},t,{type:'Other Movement',category:'Investments',subcategory:'Buy'},null);
+   s=T.earnings412(s,{kind:'dividend',source:'b',sourceAsset:'DEMO',date:ago(1),receive:'cash',amount:30},'earn').next;
+   s.transactions.push({...t,id:'q',date:ago(4),category:'Price',type:'price',price:72.67,amount:0,units:0});
+   T.validate(s);await window.FolioVault.save(s);
+  });
+  await reload54();
+  const rows57=()=>page.evaluate(()=>JSON.stringify(window.FolioVault.data.transactions)),before57=await rows57();
+  const toggle57=page.getByRole('switch',{name:'Include dividends in gain/loss'});
+  const settings57=async()=>{
+   await openMore();await page.getByRole('button',{name:/^Appearance/}).click();await toggle57.waitFor();
+  };
+  const panel57=page.locator('.v81-history-panel'),read57=()=>panel57.locator('.chart-readout b').innerText();
+  const history57=async()=>{
+   await nav('Investments');await btn('Holdings',page.getByRole('group',{name:'Investment section'})).click();
+   await btn('View asset details ›',page.getByRole('article',{name:'DEMO summary'})).click();
+   await btn('Gain / loss',panel57).click();await btn('Total',panel57).click();
+   await panel57.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   assert(await panel57.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+  };
+  await settings57();assert(await toggle57.isChecked());await shot('settings57');
+  await history57();assert.equal(await read57(),'$2.67');await shot('history57');
+  await btn('Unrealized',panel57).click();assert.equal(await read57(),'-$27.33');
+  assert((await panel57.getByRole('status').innerText()).includes('+$2.67'));
+  await btn('Realized',panel57).click();assert.equal(await read57(),'$0.00');
+  await btn('Total',panel57).click();await btn('7D',panel57).click();
+  const slider57=panel57.getByRole('slider',{name:'Inspect chart date'});
+  await slider57.press('ArrowLeft');assert.equal(await read57(),'$2.67');
+  await slider57.press('ArrowLeft');assert.equal(await read57(),'-$27.33');
+  await settings57();await toggle57.uncheck();await reload54();
+  await settings57();assert.equal(await toggle57.isChecked(),false);
+  await history57();assert.equal(await read57(),'-$27.33');
+  await settings57();await toggle57.check();await history57();assert.equal(await read57(),'$2.67');
+  assert.equal(await rows57(),before57);
+  console.log('PASS V57 dividend switch, persistence, dated chart, trading components and unchanged vault');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}
