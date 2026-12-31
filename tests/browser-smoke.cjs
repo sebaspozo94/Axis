@@ -651,6 +651,8 @@ async function smoke(engine,name,viewport){
   await btn('+ Set target').click();
   const dialog=page.getByRole('dialog');
   const asset=dialog.getByLabel('Asset',{exact:true});
+  await shot('target-open651');
+  assert.deepEqual(errors,[]);
   await asset.waitFor();
   const listed=await asset.locator('option').allTextContents();
   if(account==='c'){

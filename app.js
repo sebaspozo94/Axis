@@ -1014,9 +1014,9 @@ class TargetAsset65 extends R.Component{
  render(){
   const {s,z,account,symbol}=this.props,{selected,ticker}=this.state;
   const choices=targetAssets65(s,z,account),manual=selected==='_new_';
-  return $(R.Fragment,null,
+  return $('div',{className:'stack'},
    $('label',{className:'field'},$('span',null,'Asset'),
-    $('select',{name:manual?undefined:'symbol',required:true,value:selected,onChange:e=>this.setState({selected:e.target.value})},
+    $('select',{'aria-label':'Asset',name:manual?undefined:'symbol',required:true,value:selected,onChange:e=>this.setState({selected:e.target.value})},
      $('option',{value:'',disabled:true},'Select an asset'),
      ...choices.map(x=>{
       const taken=x.assigned&&x.symbol!==symbol;
