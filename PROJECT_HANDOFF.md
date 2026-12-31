@@ -6,7 +6,8 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V66.2 · December 31, 2026.** Built on [V65.2](https://github.com/sebaspozo94/Axis/tree/d8d7b5424d00cfff31335c595563717a61fdd2e0). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V73.0 · December 31, 2026.** Built on [V66.2](https://github.com/sebaspozo94/Axis/tree/1ae19615f3d786b1c53384172d79b9a990f9bb47). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -101,6 +102,19 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V52 | Back and Forward restore selected cards, date cursors, filters and nested disclosures. Keep route memory in the unlocked instance. Card decks wrap, calendars respect date limits. |
 | V53 | Protect keyboard navigation, focus, touch size, dark mode, reduced motion and pinch zoom. See tests/v53.cjs, tests/navigation.cjs and the browser suite. |
 | V66.2 | Retry failed stock and fund quotes with Twelve Data. Fill gaps through yesterday once per day in batches while unlocked and online. Keep progress in encrypted device preferences. |
+| V67.0 | Parse dividends, staking units, statement dates and category hints in local drafts. |
+| V67.1 | Link transfers to settlement cash and the original earnings event. |
+| V67.2 | Offer the previous receipt method by account, asset and earnings type. |
+| V67.3 | Account-first entry, frequent routes, calculated trade fields and consecutive saves. |
+| V67.4 | Combine statement reviews and suggest matched transfers, reinvestments and reimbursements. |
+| V67.5 | Show balance changes and linked entries before saving. |
+| V67.6 | Partial receipts, dated transfers, withholding, fees and linked editing. |
+| V68 | Quick entry, predictive merchant choices, pinned amounts, calculator and similar-entry prompts. |
+| V69 | Local statement identification, CSV mapping, review filters, investment trades and cash reconciliation. |
+| V70 | Historical payout projections, staking yield estimate, contributions and recorded cash preview. |
+| V71 | Data quality review with manual follow-up actions. |
+| V72 | Recurring patterns and amount change prompts before schedule approval. |
+| V73 | Daily account balances and shortfalls based on saved schedules. |
 | V66.1 | One allocation row per asset with inline weights, target markers and expandable edit actions. |
 | V65.2 | Compare price-only references and selected investments over the same dates. Keep partial comparisons distinct from the main plot. |
 | V65.1 | Separate staking and dividends in curve comparisons. Keep interest-only currency labels out of market assets. Pick current account holdings or enter a planned target. |

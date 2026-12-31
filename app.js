@@ -124,9 +124,25 @@ function deleteCategory(s,name,destination){const list=categoryList(s),a=list.fi
 
 const empty=()=>({version:2,demo:false,accounts:[],transactions:[],holdings:[],targets:[],budgets:[],goals:[],plan:{initial:null,monthly:500,years:20,rate:6,inflation:2.5}});
 function demo(){let s=empty();s.demo=true;s.accounts=[{id:'a',name:'Everyday checking',type:'Checking',opening:3200},{id:'b',name:'Emergency savings',type:'HYSA',opening:15000},{id:'c',name:'ETF portfolio',type:'Brokerage',opening:24000},{id:'d',name:'Digital assets',type:'Crypto',opening:2000},{id:'e',name:'Credit card',type:'Credit card',opening:-450}];s.transactions=[{id:'t1',date:daysAgo(2),type:'income',account:'a',amount:2500,category:'Salary',note:'Example paycheck'},{id:'t2',date:daysAgo(1),type:'expense',account:'a',amount:120,category:'Groceries',note:'Example groceries'},{id:'t3',date:iso(),type:'expense',account:'e',amount:54,category:'Dining',note:'Example dining'},{id:'t4',date:iso(),type:'transfer',account:'a',to:'b',amount:350,category:'Transfer',note:'Example savings transfer'}];s.transactions.push(...[['VTI',40,220,240],['SPMO',80,80,90],['VXUS',80,57,60],['JEPI',20,58,60],['SPHY',48,24,25]].flatMap(([symbol,units,cost,price],i)=>[{id:'buy'+i,date:daysAgo(30),type:'buy',account:'c',symbol,units,price:cost,fee:0,amount:money(units*cost),category:'Investment purchase',note:''},{id:'price'+i,date:iso(),type:'price',account:'c',symbol,units:0,price,fee:0,amount:0,category:'Price update',note:''}]));s.accounts.find(a=>a.id==='c').opening=22072;s.targets=symbols.map((symbol,i)=>({symbol,weight:[40,30,20,5,5][i]}));s.budgets=[{category:'Groceries',limit:450},{category:'Dining',limit:200},{category:'Housing',limit:2000},{category:'Transport',limit:200}];s.goals=[{id:'g1',name:'Emergency fund',target:15000,saved:15000},{id:'g2',name:'Home down payment',target:40000,saved:2500}];return s}
+function validatePayouts67(s){
+ const groups=new Map();
+ for(const t of s.transactions)if(t.linkedEventId&&['payout','withholding','charge'].includes(t.earningsEventRole))groups.set(t.linkedEventId,[]);
+ if(!groups.size)return;
+ for(const t of s.transactions)groups.get(t.linkedEventId)?.push(t);
+ for(const rows of groups.values()){
+  const income=rows.find(t=>t.earningsEventRole==='income');
+  const linked=rows.filter(t=>['payout','withholding','charge'].includes(t.earningsEventRole));
+  const purchase=rows.find(t=>t.earningsEventRole==='acquisition');
+  const used=linked.reduce((n,t)=>n+t.amount,(purchase?.amount||0)+(purchase?.fee||0));
+  if(!income||!['dividend','staking'].includes(income.earningsKind)||new Set(rows.map(t=>t.earningsEventRole)).size!==rows.length||
+    money(used)>income.amount||linked.some(t=>t.account!==income.account||t.earningsEventMode!==income.earningsEventMode||!(t.amount>0)||
+      (t.earningsEventRole==='payout'?purchase||t.date<income.date||receiptDate(t)<t.date||t.to===income.account:t.date!==income.date)))
+   throw Error('Keep earnings, transfers and deductions together within the gross payment.');
+ }
+}
 function validate(s){
  if(s?.duplicateReviews54!==undefined&&(!Array.isArray(s.duplicateReviews54)||s.duplicateReviews54.length>50000||new Set(s.duplicateReviews54).size!==s.duplicateReviews54.length||s.duplicateReviews54.some(k=>typeof k!=='string'||!/^\d{1,10}:[a-f0-9]{1,8}:[a-f0-9]{1,8}$/.test(k))))throw Error('Invalid duplicate review markers.');
- if(s?.accounts?.some?.(a=>a?.cashEligible!==undefined&&typeof a.cashEligible!=='boolean'))throw Error('Invalid cash eligibility.');if(s?.activityAudit!==undefined)window.AxisActivityAudit.validate(s.activityAudit);if(s?.cashFlowSchedules!==undefined)window.AxisCashFlow.validate(s.cashFlowSchedules);if(s?.assetGroups!==undefined&&(!Array.isArray(s.assetGroups)||s.assetGroups.length>100||s.assetGroups.some(g=>!g||typeof g.id!=='string'||typeof g.name!=='string'||!g.name.trim()||g.name.length>80||!Array.isArray(g.symbols)||!g.symbols.length||g.symbols.length>500||g.symbols.some(x=>typeof x!=='string'||!x.trim()||x.length>100)||new Set(g.symbols).size!==g.symbols.length)||new Set(s.assetGroups.map(g=>g.id)).size!==s.assetGroups.length))throw Error('Invalid asset groups.');if(s?.rules&&(!Array.isArray(s.rules)||s.rules.some(r=>!r||typeof r.id!=='string'||typeof r.match!=='string'||!r.match.trim()||!['income','expense'].includes(r.kind)||typeof r.category!=='string')))throw Error('Invalid categorization rules.');if(s?.categories&&(!Array.isArray(s.categories)||s.categories.some(c=>!c||typeof c.name!=='string'||!c.name.trim()||c.name.length>100||!/^#[0-9a-f]{6}$/i.test(c.color)||!['income','expense','review'].includes(c.kind))||new Set(s.categories.map(c=>c.name)).size!==s.categories.length))throw Error('Invalid category registry.');if(!s||s.version!==2||!['accounts','transactions','holdings','targets','budgets','goals'].every(k=>Array.isArray(s[k]))||!s.plan)throw Error('Invalid or unsupported backup.');const valid=x=>typeof x==='number'&&Number.isFinite(x),str=x=>typeof x==='string'&&x.length<=500, unique=(arr,key)=>new Set(arr.map(x=>x[key])).size===arr.length; if(!unique(s.accounts,'id')||!unique(s.transactions,'id')||!unique(s.holdings,'id')||!unique(s.goals,'id')||new Set(s.targets.map(targetKey26)).size!==s.targets.length||!unique(s.budgets,'category'))throw Error('Duplicate records in backup.');for(const a of s.accounts)if(!a||!str(a.id)||!str(a.name)||!types.includes(a.type)||!valid(a.opening))throw Error('Invalid account.');for(const a of s.accounts){if(a.statementName!==undefined&&(typeof a.statementName!=='string'||a.statementName.length>100)||a.accountLast4!==undefined&&(typeof a.accountLast4!=='string'||a.accountLast4!==''&&!/^[0-9]{4}$/.test(a.accountLast4)))throw Error('Invalid account statement identity.');if(a.closed!==undefined&&typeof a.closed!=='boolean'||a.closed===true&&!a.archived||a.closedOn!==undefined&&(!a.closed||!validPostingDate(a.closedOn))||a.reconciledOn!==undefined&&(!validPostingDate(a.reconciledOn)||!valid(a.reconciledBalance)))throw Error('Invalid account lifecycle metadata.');if(a.reconciliationHistory!==undefined&&(!Array.isArray(a.reconciliationHistory)||a.reconciliationHistory.length>10000||a.reconciliationHistory.some(r=>!r||!validPostingDate(r.date)||!valid(r.balance)||r.verifiedAt!==undefined&&(typeof r.verifiedAt!=='string'||!Number.isFinite(Date.parse(r.verifiedAt))))))throw Error('Invalid statement verification history.');}const ids=new Set(s.accounts.map(a=>a.id));for(const t of s.transactions)if(!t||!str(t.id)||!str(t.note)||!str(t.category)||!/^\d{4}-\d{2}-\d{2}$/.test(t.date)||!['income','expense','transfer','buy','sell','price','asset_transfer'].includes(t.type)||!ids.has(t.account)||!valid(t.amount)||(['price','asset_transfer'].includes(t.type)?t.amount!==0:t.amount<=0)||(['transfer','asset_transfer'].includes(t.type)&&(!ids.has(t.to)||t.to===t.account))||(['buy','sell','price','asset_transfer'].includes(t.type)&&(!str(t.symbol)||!t.symbol.trim()||!valid(t.units)||!valid(t.price)||!valid(t.fee)||t.fee<0||(t.type==='price'?(t.price<=0||t.units!==0):t.units<=0)||( ['buy','sell'].includes(t.type)&&(t.price<=0||t.amount!==money(t.units*t.price)||t.type==='sell'&&t.fee>t.amount)))))throw Error('Invalid transaction.');for(const t of s.transactions)if(v102Fields.some(k=>t[k]!==undefined)&&(t.type!=='income'||typeof t.earningsSourceAccount!=='string'||!ids.has(v102Parent(t.earningsSourceAccount))||!v102Kinds.has(t.earningsKind)||(t.earningsAttribution!==undefined&&!['auto-v1','explicit'].includes(t.earningsAttribution))))throw Error('Invalid earnings source metadata.');for(const t of s.transactions){if(t.earningsSourceAsset!==undefined&&(t.type!=='income'||!t.earningsSourceAccount||typeof t.earningsSourceAsset!=='string'||!t.earningsSourceAsset.trim()||t.earningsSourceAsset.length>100))throw Error('Invalid earnings source asset.');if(t.linkedEventId!==undefined&&(typeof t.linkedEventId!=='string'||!t.linkedEventId||t.linkedEventId.length>500||!['income','acquisition','funding'].includes(t.earningsEventRole)||!['cash','direct','reinvest','historical'].includes(t.earningsEventMode)||({income:'income',acquisition:'buy',funding:'transfer'})[t.earningsEventRole]!==t.type))throw Error('Invalid linked earnings record.');}for(const t of s.transactions)if(t.destinationDate!==undefined&&(t.type!=='transfer'||!validPostingDate(t.destinationDate)))throw Error('Invalid transfer receipt date.');for(const x of s.holdings)if(!x||!str(x.id)||!str(x.symbol)||![x.shares,x.price,x.cost].every(v=>valid(v)&&v>=0))throw Error('Invalid holding.');for(const x of s.targets)if((x.account!==undefined&&(!str(x.account)||!x.account))||!str(x.symbol)||!valid(x.weight)||x.weight<0||x.weight>100)throw Error('Invalid target.');for(const x of s.budgets)if(!str(x.category)||!valid(x.limit)||x.limit<=0)throw Error('Invalid budget.');for(const x of s.goals)if(!str(x.id)||!str(x.name)||!valid(x.target)||x.target<=0||!valid(x.saved)||x.saved<0)throw Error('Invalid goal.');if(!(s.plan.initial===null||valid(s.plan.initial)&&s.plan.initial>=0)||!valid(s.plan.monthly)||s.plan.monthly<0||!valid(s.plan.years)||s.plan.years<1||s.plan.years>60||!valid(s.plan.rate)||s.plan.rate<=-100||s.plan.rate>100||!valid(s.plan.inflation)||s.plan.inflation<=-100||s.plan.inflation>100)throw Error('Invalid projection settings.');validate40(s);ledger(s);return s}
+ if(s?.accounts?.some?.(a=>a?.cashEligible!==undefined&&typeof a.cashEligible!=='boolean'))throw Error('Invalid cash eligibility.');if(s?.activityAudit!==undefined)window.AxisActivityAudit.validate(s.activityAudit);if(s?.cashFlowSchedules!==undefined)window.AxisCashFlow.validate(s.cashFlowSchedules);if(s?.assetGroups!==undefined&&(!Array.isArray(s.assetGroups)||s.assetGroups.length>100||s.assetGroups.some(g=>!g||typeof g.id!=='string'||typeof g.name!=='string'||!g.name.trim()||g.name.length>80||!Array.isArray(g.symbols)||!g.symbols.length||g.symbols.length>500||g.symbols.some(x=>typeof x!=='string'||!x.trim()||x.length>100)||new Set(g.symbols).size!==g.symbols.length)||new Set(s.assetGroups.map(g=>g.id)).size!==s.assetGroups.length))throw Error('Invalid asset groups.');if(s?.rules&&(!Array.isArray(s.rules)||s.rules.some(r=>!r||typeof r.id!=='string'||typeof r.match!=='string'||!r.match.trim()||!['income','expense'].includes(r.kind)||typeof r.category!=='string')))throw Error('Invalid categorization rules.');if(s?.categories&&(!Array.isArray(s.categories)||s.categories.some(c=>!c||typeof c.name!=='string'||!c.name.trim()||c.name.length>100||!/^#[0-9a-f]{6}$/i.test(c.color)||!['income','expense','review'].includes(c.kind))||new Set(s.categories.map(c=>c.name)).size!==s.categories.length))throw Error('Invalid category registry.');if(!s||s.version!==2||!['accounts','transactions','holdings','targets','budgets','goals'].every(k=>Array.isArray(s[k]))||!s.plan)throw Error('Invalid or unsupported backup.');const valid=x=>typeof x==='number'&&Number.isFinite(x),str=x=>typeof x==='string'&&x.length<=500, unique=(arr,key)=>new Set(arr.map(x=>x[key])).size===arr.length; if(!unique(s.accounts,'id')||!unique(s.transactions,'id')||!unique(s.holdings,'id')||!unique(s.goals,'id')||new Set(s.targets.map(targetKey26)).size!==s.targets.length||!unique(s.budgets,'category'))throw Error('Duplicate records in backup.');for(const a of s.accounts)if(!a||!str(a.id)||!str(a.name)||!types.includes(a.type)||!valid(a.opening))throw Error('Invalid account.');for(const a of s.accounts){if(a.statementName!==undefined&&(typeof a.statementName!=='string'||a.statementName.length>100)||a.accountLast4!==undefined&&(typeof a.accountLast4!=='string'||a.accountLast4!==''&&!/^[0-9]{4}$/.test(a.accountLast4)))throw Error('Invalid account statement identity.');if(a.closed!==undefined&&typeof a.closed!=='boolean'||a.closed===true&&!a.archived||a.closedOn!==undefined&&(!a.closed||!validPostingDate(a.closedOn))||a.reconciledOn!==undefined&&(!validPostingDate(a.reconciledOn)||!valid(a.reconciledBalance)))throw Error('Invalid account lifecycle metadata.');if(a.reconciliationHistory!==undefined&&(!Array.isArray(a.reconciliationHistory)||a.reconciliationHistory.length>10000||a.reconciliationHistory.some(r=>!r||!validPostingDate(r.date)||!valid(r.balance)||r.verifiedAt!==undefined&&(typeof r.verifiedAt!=='string'||!Number.isFinite(Date.parse(r.verifiedAt))))))throw Error('Invalid statement verification history.');}const ids=new Set(s.accounts.map(a=>a.id));for(const t of s.transactions)if(!t||!str(t.id)||!str(t.note)||!str(t.category)||!/^\d{4}-\d{2}-\d{2}$/.test(t.date)||!['income','expense','transfer','buy','sell','price','asset_transfer'].includes(t.type)||!ids.has(t.account)||!valid(t.amount)||(['price','asset_transfer'].includes(t.type)?t.amount!==0:t.amount<=0)||(['transfer','asset_transfer'].includes(t.type)&&(!ids.has(t.to)||t.to===t.account))||(['buy','sell','price','asset_transfer'].includes(t.type)&&(!str(t.symbol)||!t.symbol.trim()||!valid(t.units)||!valid(t.price)||!valid(t.fee)||t.fee<0||(t.type==='price'?(t.price<=0||t.units!==0):t.units<=0)||( ['buy','sell'].includes(t.type)&&(t.price<=0||t.amount!==money(t.units*t.price)||t.type==='sell'&&t.fee>t.amount)))))throw Error('Invalid transaction.');for(const t of s.transactions)if(v102Fields.some(k=>t[k]!==undefined)&&(t.type!=='income'||typeof t.earningsSourceAccount!=='string'||!ids.has(v102Parent(t.earningsSourceAccount))||!v102Kinds.has(t.earningsKind)||(t.earningsAttribution!==undefined&&!['auto-v1','explicit'].includes(t.earningsAttribution))))throw Error('Invalid earnings source metadata.');for(const t of s.transactions){if(t.earningsSourceAsset!==undefined&&(t.type!=='income'||!t.earningsSourceAccount||typeof t.earningsSourceAsset!=='string'||!t.earningsSourceAsset.trim()||t.earningsSourceAsset.length>100))throw Error('Invalid earnings source asset.');if(t.linkedEventId!==undefined&&(typeof t.linkedEventId!=='string'||!t.linkedEventId||t.linkedEventId.length>500||!['income','acquisition','funding','payout','withholding','charge'].includes(t.earningsEventRole)||!['cash','direct','reinvest','historical'].includes(t.earningsEventMode)||({income:'income',acquisition:'buy',funding:'transfer',payout:'transfer',withholding:'expense',charge:'expense'})[t.earningsEventRole]!==t.type))throw Error('Invalid linked earnings record.');}for(const t of s.transactions)if(t.destinationDate!==undefined&&(t.type!=='transfer'||!validPostingDate(t.destinationDate)))throw Error('Invalid transfer receipt date.');for(const x of s.holdings)if(!x||!str(x.id)||!str(x.symbol)||![x.shares,x.price,x.cost].every(v=>valid(v)&&v>=0))throw Error('Invalid holding.');for(const x of s.targets)if((x.account!==undefined&&(!str(x.account)||!x.account))||!str(x.symbol)||!valid(x.weight)||x.weight<0||x.weight>100)throw Error('Invalid target.');for(const x of s.budgets)if(!str(x.category)||!valid(x.limit)||x.limit<=0)throw Error('Invalid budget.');for(const x of s.goals)if(!str(x.id)||!str(x.name)||!valid(x.target)||x.target<=0||!valid(x.saved)||x.saved<0)throw Error('Invalid goal.');if(!(s.plan.initial===null||valid(s.plan.initial)&&s.plan.initial>=0)||!valid(s.plan.monthly)||s.plan.monthly<0||!valid(s.plan.years)||s.plan.years<1||s.plan.years>60||!valid(s.plan.rate)||s.plan.rate<=-100||s.plan.rate>100||!valid(s.plan.inflation)||s.plan.inflation<=-100||s.plan.inflation>100)throw Error('Invalid projection settings.');validatePayouts67(s);validate40(s);ledger(s);return s}
 function load(){return window.FolioVault.data}
 const money=v=>Math.round((v+Number.EPSILON)*100)/100;
 // Store position quantities in decimal atoms while calculating the ledger. The
@@ -547,7 +563,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V66.2';
+const AXIS_RELEASE='V73.0';
 const UX=window.AxisNavigation||(typeof require==='function'?require('./navigation.js'):null);
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Dashboard'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
@@ -565,9 +581,21 @@ class Conditional24 extends R.Component{
 }
 const field=(label,name,opts={})=>$('label',{className:'field',key:name},$('span',null,label),opts.options?$('select',{name,onChange:opts.onChange,defaultValue:opts.value??opts.options[0]?.value,required:opts.required!==false},opts.groupKind?categorySelectOptions(opts.options,opts.groupKind,opts.data):opts.options.map(o=>$('option',{key:o.value??o,value:o.value??o},o.label??o))):$('input',{name,type:opts.type||'text',defaultValue:opts.value??'',required:opts.required!==false,placeholder:opts.placeholder,min:opts.min,max:opts.max,step:opts.step,maxLength:opts.maxLength||100,autoComplete:'off'}));
 function amountField(value,onChange,{step,max}){
- return $('label',{className:'field'},$('span',null,'Amount · USD'),
+ const expression=/[+*/()-]/.test(String(value)),result=amount68(String(value));
+ return $('div',{className:'field'},$('span',null,'Amount · USD'),
   $('span',{className:'axis100-amount-input'},$('span',{'aria-hidden':true},'$'),
-   $('input',{name:'amount',type:'number',inputMode:'decimal',value,onChange,required:true,min:.01,max,step,placeholder:'0.00',autoComplete:'off'})))
+   $('input',{name:'amount','aria-label':'Amount · USD',type:'text',inputMode:'decimal',value,onChange,required:true,placeholder:'0.00',autoComplete:'off',maxLength:90,
+    onBlur:e=>{if(expression&&result&&!e.currentTarget.closest('.field').contains(e.relatedTarget))onChange({target:{value:result}})}})),
+    expression&&$('small',null,result?'= '+usd(+result):'Check the expression'),
+    $('details',null,$('summary',{className:'fine'},'Calculator'),$('div',{className:'page-actions'},
+     ...['+','-','*','/','(',')'].map(op=>button(op==='*'?'×':op==='/'?'÷':op,e=>{
+      const field=e.currentTarget.closest('details').parentNode.querySelector('input');
+      const start=field.selectionStart??field.value.length,end=field.selectionEnd??start;
+      const next=field.value.slice(0,start)+op+field.value.slice(end);
+      if(next.length>90)return;
+      onChange({target:{value:next}});field.focus();
+      requestAnimationFrame(()=>field.setSelectionRange(start+1,start+1));
+     },'text',{key:op,onMouseDown:e=>e.preventDefault()})))))
 }
 const num=(label,name,value=0,min=0,max=undefined,step='any')=>field(label,name,{type:'number',value,min,max,step});
 const card=(title,sub,...children)=>$('section',{className:'card'},$('div',{className:'card-head'},$('div',null,$('h2',null,title),sub&&$('p',{className:'muted'},sub))),...children);
@@ -868,18 +896,18 @@ class App extends R.Component{
  async deleteTransactionSet(ids){if(this.saving||this.quoteBusy||this.state.busy)return this.notify('Finish the current save first.');let s=this.state.data;try{const next=deleteTransactionRecords(s,ids),rows=s.transactions.filter(t=>ids.includes(t.id)),a=ledger(s),b=ledger(next),names=new Map(s.accounts.map(a=>[a.id,a.name])),diff=Object.keys(a.balances).filter(k=>a.balances[k]!==b.balances[k]).slice(0,8).map(k=>names.get(k)+': '+usd(a.balances[k])+' → '+usd(b.balances[k])).join('\n'),label=rows.length===1?rows[0].date+' · '+(rows[0].note||rows[0].category)+' · '+txPrimary(rows[0]):rows.length+' selected transactions';if(!confirm('Are you sure you want to delete '+label+'?\n\n'+(diff||'No current balance change.')+'\n\nThis changes ledger history and may sync to other devices. A transfer is removed from both accounts. Cancel to keep the records.'))return;if(this.state.data!==s||this.saving)throw Error('Ledger changed. Try again.');await this.save(next);this.structuralUndo={before:s,after:this.state.data};this.setState({modal:null,activitySelected:[],activityBulk:false});this.notify(rows.length+' transaction'+(rows.length===1?'':'s')+' deleted. Undo last change is available until the next edit or sync.');}catch(e){this.notify(e.message)}}
  async remove(kind,item){if(kind==='transactions')return this.deleteTransactions([item.id]);let s=this.state.data;if(kind==='accounts'&&s.transactions.some(t=>t.account===item.id||t.to===item.id)){this.notify('Delete or move linked transactions before deleting this account.');return}if(kind==='accounts'&&targetsFor26(s,item.id).length)return this.notify('Remove this account’s allocation targets first.');if(!confirm('Delete this record?'))return;if(kind==='budgets'){try{await this.change(kind,normalizedBudgets(s).filter(x=>x.category!==item.category));this.notify('Budget limit removed')}catch(err){this.notify(err.message)}return}const key=x=>kind==='targets'?targetKey26(x):kind==='budgets'?x.category:x.id;try{await this.change(kind,s[kind].filter(x=>key(x)!==key(item)));this.notify('Record deleted')}catch(err){this.notify(err.message)}}
  editActions(kind,item){return $('div',{className:'actions'},button('Edit',()=>this.open(kind,item),'text'),button('Delete',()=>this.remove(kind,item),'danger text'))}
- async onSubmit(e){e.preventDefault();if(this.saving)return;let f=Object.fromEntries(new FormData(e.currentTarget)),{kind,item}=this.state.modal,s=this.state.data,obj;try{if(kind==='transactions'&&f.type==='reimbursement')f.type='income';if(kind==='accounts'){if(!members40(s).some(m=>m.name===f.owner))throw Error('Set up a member in Settings → Household, then select an owner.');let name=f.name.trim();if((this.state.modal.draft?.loanNew||loanAccount(item))&&(!/^Loan (receivable|payable) · .+/.test(name)||f.type!==(name.startsWith('Loan payable')?'Loan':'Other')))throw Error('Keep the loan prefix and matching loan type, and enter a person or loan name.');if(s.accounts.some(a=>a.id!==item?.id&&[a.name,...(a.aliases||[])].some(x=>x.toLowerCase()===name.toLowerCase())))throw Error('Account name or alias already exists.');if(item&&debt(item.type)!==debt(f.type)&&!confirm('Change asset/liability classification? Verify the opening balance.'))return;obj={...item,id:item?.id||id(),name,type:f.type,opening:debt(f.type)?-Math.abs(n(f.opening)):n(f.opening),owner:f.owner||'Unassigned',institution:f.institution.trim(),group:f.group.trim(),color:f.color,aliases:[...new Set([...(item?.aliases||[]),...(item&&item.name!==name?[item.name]:[])])],archived:item?.archived||false};if(!loanAccount(obj))obj={...obj,...axis64IdentityFields(s,item||null,name,f.statementName,f.accountLast4),...cashSettings27(item,f)};obj=configure40(s,obj,f);}if(kind==='transactions'){if(this.state.modal.draft?.activePriceOnly&&(f.type!=='price'||!quoteTargets(s).some(t=>t.symbol===String(f.symbol||'').trim().toUpperCase())))throw Error('Select a currently held asset.');if(['transfer','asset_transfer'].includes(f.type)&&f.account===f.to)throw Error('Choose two different accounts.');if(f.date>iso())throw Error('Future transactions are not supported.');let isTrade=trade(f.type),market=['buy','sell'].includes(f.type);obj={...item,id:item?.id||id(),date:f.date,type:f.type,account:f.account,to:['transfer','asset_transfer'].includes(f.type)?f.to:undefined,amount:f.type==='sell'?money(n(f.units)*n(f.price)):isTrade?0:money(n(f.amount)),category:f.type==='transfer'?(item?.type==='transfer'&&item.account===f.account&&item.to===f.to&&item.category!=='Transfer'?item.category:loanLabel(s,f.account,f.to)):isTrade?labels[f.type]:f.category,note:f.note.trim()};delete obj.destinationDate;for(const k of ['symbol','units','price','fee'])delete obj[k];if(f.type==='transfer'&&f.destinationDate){if(!validPostingDate(f.destinationDate))throw Error('Invalid receipt date.');if(f.destinationDate!==f.date)obj.destinationDate=f.destinationDate;}if(f.type==='buy')Object.assign(obj,purchase55(s,f,item||this.state.modal.draft));else if(isTrade){Object.assign(obj,{symbol:String(f.symbol||'').trim().toUpperCase(),units:f.type==='price'?0:n(f.units),price:f.type==='asset_transfer'?0:n(f.price),fee:market?money(n(f.fee)):0});axis81RequireExisting(s,f.type,obj.account,obj.symbol,obj.date,item);}}
+ async onSubmit(e){e.preventDefault();if(this.saving)return;let f=Object.fromEntries(new FormData(e.currentTarget)),{kind,item}=this.state.modal,s=this.state.data,obj;try{if(kind==='transactions'&&f.type==='reimbursement')f.type='income';if(kind==='accounts'){if(!members40(s).some(m=>m.name===f.owner))throw Error('Set up a member in Settings → Household, then select an owner.');let name=f.name.trim();if((this.state.modal.draft?.loanNew||loanAccount(item))&&(!/^Loan (receivable|payable) · .+/.test(name)||f.type!==(name.startsWith('Loan payable')?'Loan':'Other')))throw Error('Keep the loan prefix and matching loan type, and enter a person or loan name.');if(s.accounts.some(a=>a.id!==item?.id&&[a.name,...(a.aliases||[])].some(x=>x.toLowerCase()===name.toLowerCase())))throw Error('Account name or alias already exists.');if(item&&debt(item.type)!==debt(f.type)&&!confirm('Change asset/liability classification? Verify the opening balance.'))return;obj={...item,id:item?.id||id(),name,type:f.type,opening:debt(f.type)?-Math.abs(n(f.opening)):n(f.opening),owner:f.owner||'Unassigned',institution:f.institution.trim(),group:f.group.trim(),color:f.color,aliases:[...new Set([...(item?.aliases||[]),...(item&&item.name!==name?[item.name]:[])])],archived:item?.archived||false};if(!loanAccount(obj))obj={...obj,...axis64IdentityFields(s,item||null,name,f.statementName,f.accountLast4),...cashSettings27(item,f)};obj=configure40(s,obj,f);}if(kind==='transactions'){if(this.state.modal.draft?.activePriceOnly&&(f.type!=='price'||!quoteTargets(s).some(t=>t.symbol===String(f.symbol||'').trim().toUpperCase())))throw Error('Select a currently held asset.');if(['transfer','asset_transfer'].includes(f.type)&&f.account===f.to)throw Error('Choose two different accounts.');if(f.date>iso())throw Error('Future transactions are not supported.');let isTrade=trade(f.type),market=['buy','sell'].includes(f.type);obj={...item,id:item?.id||id(),date:f.date,type:f.type,account:f.account,to:['transfer','asset_transfer'].includes(f.type)?f.to:undefined,amount:f.type==='sell'?money(n(f.units)*n(f.price)):isTrade?0:money(n(f.amount)),category:f.type==='transfer'?(item?.type==='transfer'&&item.account===f.account&&item.to===f.to&&item.category!=='Transfer'?item.category:loanLabel(s,f.account,f.to)):isTrade?labels[f.type]:f.category,note:f.note.trim()};delete obj.destinationDate;for(const k of ['symbol','units','price','fee'])delete obj[k];if(f.type==='transfer'&&f.destinationDate){if(!validPostingDate(f.destinationDate))throw Error('Invalid receipt date.');if(f.destinationDate!==f.date)obj.destinationDate=f.destinationDate;}if(f.type==='buy')Object.assign(obj,purchase55(s,f,item||this.state.modal.draft));else if(isTrade){Object.assign(obj,{symbol:String(f.symbol||'').trim().toUpperCase(),units:f.type==='price'?0:n(f.units),price:f.type==='asset_transfer'?0:n(f.price),fee:market?money(n(f.fee)):0});axis81RequireExisting(s,f.type,obj.account,obj.symbol,obj.date,item);if(f.type==='sell'&&(!(obj.price>0)||!(obj.units>0)||money(obj.amount-obj.fee)!==Number(f.net)||Number(f.net)<0))throw Error('Check the sale proceeds and fee.');}}
  if(kind==='holdings')obj={id:item?.id||id(),symbol:f.symbol.trim().toUpperCase(),shares:n(f.shares),price:n(f.price),cost:n(f.cost)};if(kind==='targets'){
  const account=item?.account||this.state.modal.draft?.account;
  if(!account||!axis13Scope(s,this.state,account).length)throw Error('Choose an investment account.');
  if(!f.weight?.trim()||!Number.isFinite(+f.weight))throw Error('Enter a percentage from 0 to 100.');
  obj={account,symbol:f.symbol.trim().toUpperCase(),weight:+f.weight};
  if(isYield40(obj.symbol))throw Error('Lending products are excluded from market allocation targets.');
-}if(kind==='budgets'){const budgets=normalizedBudgets(s),key=v82Hierarchy(s)?f.category:budgetKey(f.category);if(budgets.some(b=>b.category!==item?.category&&(v82Hierarchy(s)?b.category:budgetKey(b.category))===key))throw Error('A budget already exists for this category.');await this.save({...s,budgets:[...budgets.filter(b=>b.category!==item?.category),{category:f.category,limit:n(f.limit)}]});this.close();this.notify('Saved successfully');return};if(kind==='goals')obj={id:item?.id||id(),name:f.name.trim(),target:n(f.target),saved:n(f.saved),...(f.linkedAccount?{linkedAccount:f.linkedAccount}:{})};if(kind==='plan'){await this.save({...s,plan:{initial:f.initial===''?null:n(f.initial),monthly:n(f.monthly),years:n(f.years),rate:n(f.rate),inflation:n(f.inflation)}});this.close();return}if(!obj||('name'in obj&&!obj.name)||('symbol'in obj&&!obj.symbol))throw Error('Enter a name or symbol.');const key=x=>kind==='targets'?targetKey26(x):kind==='budgets'?x.category:x.id;let next=s[kind].filter(x=>!item||key(x)!==key(item));if(next.some(x=>key(x)===key(obj)))throw Error('This record already exists. Edit it instead.');if(kind==='transactions'){const rows=item?s.transactions.map(x=>x.id===item.id?obj:x):[...next,obj],base={...s,transactions:rows},updated=v82Hierarchy(s)?v82RecordEdit(base,obj,f.subcategory,item):base;if(item&&!confirm('Save changes to this transaction? This may change account balances and financial reports.'))return;await this.save(updated);if(item)this.structuralUndo={before:s,after:this.state.data};this.close();this.notify(item?'Transaction updated. Undo available.':'Saved successfully');return;}if(item&&['transactions','accounts'].includes(kind)){await this.change(kind,s[kind].map(x=>x.id===item.id?obj:x))}else await this.change(kind,[...next,obj]);this.close();this.notify('Saved successfully')}catch(err){this.notify(err.message)}}
+}if(kind==='budgets'){const budgets=normalizedBudgets(s),key=v82Hierarchy(s)?f.category:budgetKey(f.category);if(budgets.some(b=>b.category!==item?.category&&(v82Hierarchy(s)?b.category:budgetKey(b.category))===key))throw Error('A budget already exists for this category.');await this.save({...s,budgets:[...budgets.filter(b=>b.category!==item?.category),{category:f.category,limit:n(f.limit)}]});this.close();this.notify('Saved successfully');return};if(kind==='goals')obj={id:item?.id||id(),name:f.name.trim(),target:n(f.target),saved:n(f.saved),...(f.linkedAccount?{linkedAccount:f.linkedAccount}:{})};if(kind==='plan'){await this.save({...s,plan:{initial:f.initial===''?null:n(f.initial),monthly:n(f.monthly),years:n(f.years),rate:n(f.rate),inflation:n(f.inflation)}});this.close();return}if(!obj||('name'in obj&&!obj.name)||('symbol'in obj&&!obj.symbol))throw Error('Enter a name or symbol.');const key=x=>kind==='targets'?targetKey26(x):kind==='budgets'?x.category:x.id;let next=s[kind].filter(x=>!item||key(x)!==key(item));if(next.some(x=>key(x)===key(obj)))throw Error('This record already exists. Edit it instead.');if(kind==='transactions'){const rows=item?s.transactions.map(x=>x.id===item.id?obj:x):[...next,obj],base={...s,transactions:rows},updated=v82Hierarchy(s)?v82RecordEdit(base,obj,f.subcategory,item):base;if(item&&!confirm('Save changes to this transaction? This may change account balances and financial reports.'))return;await this.save(updated);if(item)this.structuralUndo={before:s,after:this.state.data};if(!item&&f.again67==='on')this.setState({modal:{kind:'transactions',entryId:id(),draft:{date:f.date,account:f.account}},txType:this.state.txType});else this.close();this.notify(item?'Transaction updated. Undo available.':'Saved successfully');return;}if(item&&['transactions','accounts'].includes(kind)){await this.change(kind,s[kind].map(x=>x.id===item.id?obj:x))}else await this.change(kind,[...next,obj]);this.close();this.notify('Saved successfully')}catch(err){this.notify(err.message)}}
  baseEditor(){let m=this.state.modal;if(!m)return null;let {kind,item:x}=m;x=x||m.draft||{};let fields=[],s=this.state.data,linkedLoan=s.accounts.find(a=>loanAccount(a)&&(a.id===x.account||a.id===x.to)),loanId=m.draft?.loanId||linkedLoan?.id,acc=s.accounts.filter(a=>(!a.archived||a.id===x.account||a.id===x.to)&&(!loanAccount(a)||a.id===loanId)).map(a=>({value:a.id,label:a.name})),sourceOpts=m.draft?.loanId?acc.filter(a=>m.draft.fromLoan?a.value===loanId:a.value!==loanId):acc,destOpts=m.draft?.loanId?acc.filter(a=>m.draft.fromLoan?a.value!==loanId:a.value===loanId):acc;if(kind==='accounts')fields=[field(loanAccount(x)||m.draft?.loanNew?'Loan name':'Nickname / display name','name',{value:x.name}),...(!loanAccount(x)&&!m.draft?.loanNew?axis64IdentityExtra(x):[]),!m.draft?.loanNew&&!loanAccount(x)&&choices40(x),field('Account type','type',{value:x.type,options:types}),num('Opening cash ($) · enter the amount owed for debt','opening',x.opening??0,-1e12,1e12),field('Owner','owner',{options:[{value:'',label:'Select owner…'},...members40(s).map(m=>m.name)],value:owned40(accountOwner(x.name?x:null))?accountOwner(x):members40(s)[0]?.name||''}),field('Institution','institution',{value:x.institution,required:false}),x.group?field('Group / purpose','group',{value:x.group,required:false}):$('input',{type:'hidden',name:'group',value:''}),field('Account color','color',{type:'color',value:x.color||'#51d6a0'})];if(kind==='transactions'){let uiType=this.state.txType,type=uiType==='reimbursement'?'income':uiType,isTrade=trade(type),isTransfer=['transfer','asset_transfer'].includes(type),market=['buy','sell'].includes(type),assetAccount=m.assetAccount??x.account??sourceOpts[0]?.value??'',assetDate=m.assetDate??x.date??iso(),assetSymbol=m.assetSymbol??x.symbol??'',assetSet=patch=>this.setState({modal:{...m,...patch}});fields=[isTrade&&type!=='price'?$('label',{className:'field',key:'date'},$('span',null,'Date'),$('input',{name:'date',type:'date',value:assetDate,max:iso(),required:true,onChange:e=>assetSet({assetDate:e.target.value})})):field(type==='transfer'?'Withdrawal / source date':'Date','date',{type:'date',value:x.date||iso(),max:iso()}),type==='transfer'&&field('Receipt / destination date (optional)','destinationDate',{type:'date',value:x.destinationDate||'',max:iso(),required:false}),type==='transfer'&&$('p',{className:'fine'},'Leave receipt date blank for a same-day transfer. Use the actual posting date in each account.'),$('label',{className:'field'},$('span',null,'Type'),$('select',{name:'type',value:uiType,onChange:e=>this.setState({txType:e.target.value})},Object.entries({...labels,reimbursement:'Reimbursement'}).filter(([t])=>loanId?t==='transfer':this.state.txType==='price'?t==='price':t!=='price').map(([t,label])=>$('option',{key:t,value:t},label)))),isTrade&&type!=='price'?$('label',{className:'field',key:'account'},$('span',null,isTransfer?'From account':'Account'),$('select',{name:'account',value:assetAccount,required:true,onChange:e=>assetSet({assetAccount:e.target.value,assetSymbol:''})},...sourceOpts.map(a=>$('option',{key:a.value,value:a.value},a.label)))):field(isTransfer?'From account':'Account','account',{options:sourceOpts,value:x.account}),isTransfer&&field('To account','to',{options:destOpts,value:x.to||destOpts[1]?.value}),type==='buy'?$(Purchase55,{key:'buy55',s,account:assetAccount,date:assetDate,initial:x}):[
- isTrade&&(type==='price'?field('Ticker / asset symbol','symbol',{value:x.symbol,...(m.draft?.activePriceOnly?{options:quoteTargets(s).map(t=>t.symbol)}:{})}):axis81TradeField(s,type,assetAccount,assetDate,assetSymbol,v=>assetSet({assetSymbol:v}),m.item)),isTrade&&type!=='price'&&num('Shares / units','units',x.units??'',.000000000001,1e12),isTrade&&type!=='asset_transfer'&&num(type==='price'?'Current price per unit ($)':'Trade price per unit ($)','price',x.price??'',.000000000001,1e12),market&&num('Trading fee ($)','fee',x.fee??0,0,1e12,.01)],
+ isTrade&&(type==='price'?field('Ticker / asset symbol','symbol',{value:x.symbol,...(m.draft?.activePriceOnly?{options:quoteTargets(s).map(t=>t.symbol)}:{})}):axis81TradeField(s,type,assetAccount,assetDate,assetSymbol,v=>assetSet({assetSymbol:v}),m.item)),type==='sell'?$(Sale67,{x}):type==='asset_transfer'?num('Shares / units','units',x.units??'',.000000000001,1e12):type==='price'&&num('Current price per unit ($)','price',x.price??'',.000000000001,1e12)],
  !isTrade&&num('Amount ($)','amount',x.amount??'',.01,1e12,.01),!isTrade&&!isTransfer&&(v82Hierarchy(s)?$(V82CategoryFields,{key:'classification-'+uiType,s,type,initial:x,reimbursement:uiType==='reimbursement'}):field('Category','category',{options:categoryOptions(s,type,x.category?catName(s,{...x,type}):'').filter(c=>type!=='income'||(uiType==='reimbursement'?isRecovery(c):!isRecovery(c))),value:x.category?catName(s,{...x,type}):'',groupKind:type,data:s})),field('Detail / original description','note',{value:x.note,required:false,maxLength:Math.max(500,(x.note||'').length)}),isTrade&&$('p',{className:'fine'},'Trade prices update the last recorded market price for this symbol. Use Price update for a new valuation without moving cash.')];}
- if(kind==='holdings')fields=[field('Ticker / asset symbol','symbol',{value:x.symbol}),num('Shares or units','shares',x.shares??''),num('Current price per unit ($)','price',x.price??''),num('Average cost per unit ($)','cost',x.cost??'')];if(kind==='targets')fields=[hint18(axis13Scope(s,this.state,x.account)[0]?.name||'Select an account'),$(TargetAsset65,{key:targetKey26(x),s,z:this.state,account:x.account,symbol:x.symbol||''}),num('Target allocation (%)','weight',x.weight??'',0,100)];if(kind==='budgets')fields=[field('Category','category',{options:categoryOptions(s,'expense',x.category).filter(c=>categoryList(s).find(a=>a.name===c)?.kind!=='review'),value:x.category,groupKind:'expense',data:s}),num('Monthly limit ($)','limit',x.limit??'',.01)];if(kind==='goals')fields=[field('Goal name','name',{value:x.name}),num('Target ($)','target',x.target??'',.01),$(Conditional24,{key:x.id||'new',label:'Link to account balance',name:'linkedAccount',match:'',value:x.linkedAccount||'',options:[{value:'',label:'Manual amount'},...realAccounts(s).filter(a=>!debt(a.type)&&(a.id===x.linkedAccount||!groups29(s).some(g=>g.cash?.id===a.id))).map(a=>({value:a.id,label:groups29(s).find(g=>g.cash?.id===a.id)?.a.name||a.name}))]},num('Manually saved ($)','saved',x.saved??0))];if(kind==='plan'){let p=s.plan;fields=[field('Starting amount ($) · blank = net worth','initial',{type:'number',min:0,step:'any',value:p.initial??'',required:false}),num('Monthly contribution ($)','monthly',p.monthly,0,1e9),num('Years','years',p.years,1,60,1),num('Annual effective return (%)','rate',p.rate,-99,100,.1),num('Annual inflation (%)','inflation',p.inflation,-99,100,.1)]};let names={accounts:'account',transactions:'transaction',holdings:'holding',targets:'allocation target',budgets:'budget',goals:'goal',plan:'projection'};return $('div',{className:'overlay',onClick:e=>{if(e.target===e.currentTarget)this.close()}},$('section',{className:'modal',role:'dialog','aria-modal':'true','aria-label':names[kind]},$('div',{className:'modal-head'},$('h2',null,`${m.item||kind==='plan'?'Edit':'Add'} ${names[kind]}`),button('✕',()=>this.close(),'text',{'aria-label':'Close dialog'})),kind==='transactions'&&!m.item&&!v82Hierarchy(s)&&button('Import screenshot, PDF or CSV',()=>this.open('scan20'),'secondary'),$('form',{onSubmit:e=>this.onSubmit(e)},...fields,$('div',{className:'form-actions'},kind==='transactions'&&m.item&&button('Delete transaction',()=>this.deleteTransactions([m.item.id]),'danger',{disabled:this.state.busy}),kind==='budgets'&&m.item&&normalizedBudgets(s).some(b=>b.category===m.item.category)&&button('Remove limit',async()=>{await this.remove('budgets',m.item);if(!normalizedBudgets(this.state.data).some(b=>b.category===m.item.category))this.close()},'danger',{disabled:this.state.busy}),button('Cancel',()=>this.close()),$('button',{type:'submit',className:'btn primary'},'Save')))))}
+ if(kind==='holdings')fields=[field('Ticker / asset symbol','symbol',{value:x.symbol}),num('Shares or units','shares',x.shares??''),num('Current price per unit ($)','price',x.price??''),num('Average cost per unit ($)','cost',x.cost??'')];if(kind==='targets')fields=[hint18(axis13Scope(s,this.state,x.account)[0]?.name||'Select an account'),$(TargetAsset65,{key:targetKey26(x),s,z:this.state,account:x.account,symbol:x.symbol||''}),num('Target allocation (%)','weight',x.weight??'',0,100)];if(kind==='budgets')fields=[field('Category','category',{options:categoryOptions(s,'expense',x.category).filter(c=>categoryList(s).find(a=>a.name===c)?.kind!=='review'),value:x.category,groupKind:'expense',data:s}),num('Monthly limit ($)','limit',x.limit??'',.01)];if(kind==='goals')fields=[field('Goal name','name',{value:x.name}),num('Target ($)','target',x.target??'',.01),$(Conditional24,{key:x.id||'new',label:'Link to account balance',name:'linkedAccount',match:'',value:x.linkedAccount||'',options:[{value:'',label:'Manual amount'},...realAccounts(s).filter(a=>!debt(a.type)&&(a.id===x.linkedAccount||!groups29(s).some(g=>g.cash?.id===a.id))).map(a=>({value:a.id,label:groups29(s).find(g=>g.cash?.id===a.id)?.a.name||a.name}))]},num('Manually saved ($)','saved',x.saved??0))];if(kind==='plan'){let p=s.plan;fields=[field('Starting amount ($) · blank = net worth','initial',{type:'number',min:0,step:'any',value:p.initial??'',required:false}),num('Monthly contribution ($)','monthly',p.monthly,0,1e9),num('Years','years',p.years,1,60,1),num('Annual effective return (%)','rate',p.rate,-99,100,.1),num('Annual inflation (%)','inflation',p.inflation,-99,100,.1)]};let names={accounts:'account',transactions:'transaction',holdings:'holding',targets:'allocation target',budgets:'budget',goals:'goal',plan:'projection'};return $('div',{className:'overlay',onClick:e=>{if(e.target===e.currentTarget)this.close()}},$('section',{className:'modal',role:'dialog','aria-modal':'true','aria-label':names[kind]},$('div',{className:'modal-head'},$('h2',null,`${m.item||kind==='plan'?'Edit':'Add'} ${names[kind]}`),button('✕',()=>this.close(),'text',{'aria-label':'Close dialog'})),kind==='transactions'&&!m.item&&!v82Hierarchy(s)&&button('Import screenshot, PDF or CSV',()=>this.open('scan20'),'secondary'),$('form',{key:m.entryId,onSubmit:e=>this.onSubmit(e)},...fields,kind==='transactions'&&!m.item&&!loanId&&this.state.txType!=='price'&&$('label',{className:'fine'},$('input',{type:'checkbox',name:'again67'}),' Save and add another'),$('div',{className:'form-actions'},kind==='transactions'&&m.item&&button('Delete transaction',()=>this.deleteTransactions([m.item.id]),'danger',{disabled:this.state.busy}),kind==='budgets'&&m.item&&normalizedBudgets(s).some(b=>b.category===m.item.category)&&button('Remove limit',async()=>{await this.remove('budgets',m.item);if(!normalizedBudgets(this.state.data).some(b=>b.category===m.item.category))this.close()},'danger',{disabled:this.state.busy}),button('Cancel',()=>this.close()),$('button',{type:'submit',className:'btn primary'},'Save')))))}
 
 
  async structure(next,msg,changePrefs){
@@ -1996,7 +2024,7 @@ function axis95ChangeTemplates(s,rows,op){
  const next=rows.filter(r=>r.name!==name);
  if(op.kind==='remove')return next;
  if(op.kind!=='save')throw Error('Unknown template action.');
- const x=op.template||{},row={name,type:x.type,category:x.category,subcategory:x.subcategory,account:x.account,to:x.to||'',note:String(x.note||'').trim(),...(x.type==='Other Movement'&&['income','expense'].includes(x.direction)?{direction:x.direction}:{})};
+ const x=op.template||{},row={name,...(op.pin&&+x.favoriteAmount>0&&+x.favoriteAmount<=1e12&&money(+x.favoriteAmount)===+x.favoriteAmount?{favoriteAmount:String(x.favoriteAmount)}:{}),type:x.type,category:x.category,subcategory:x.subcategory,account:x.account,to:x.to||'',note:String(x.note||'').trim(),...(x.type==='Other Movement'&&['income','expense'].includes(x.direction)?{direction:x.direction}:{})};
  if(!axis95TemplateValid(s,{},row))throw Error('Choose valid active accounts and a supported classification.');
  if(next.length>=10)throw Error('Delete a template before saving another (maximum 10).');
  return [...next,row];
@@ -2026,13 +2054,54 @@ class Axis95Templates extends R.Component{
  constructor(p){super(p);this.state={rows:[],name:'',busy:false,error:''};}
  componentDidMount(){this.live=true;this.refresh();}componentWillUnmount(){this.live=false;}
  async refresh(){try{const rows=await window.FolioVault.transactionTemplates();if(this.live)this.setState({rows});}catch(e){if(this.live)this.setState({error:'Saved templates unavailable on this device.'});}}
- async change(kind,name){if(this.state.busy)return;this.setState({busy:true,error:''});try{const rows=await window.FolioVault.changeTransactionTemplates({kind,name,template:this.props.current});if(this.live)this.setState({rows,name:'',busy:false});}catch(e){if(this.live)this.setState({busy:false,error:e.message});}}
+ async change(kind,name){if(this.state.busy)return;this.setState({busy:true,error:''});try{const rows=await window.FolioVault.changeTransactionTemplates({kind,name,pin:this.state.pin,template:this.props.current});if(this.live)this.setState({rows,name:'',busy:false});}catch(e){if(this.live)this.setState({busy:false,error:e.message});}}
  render(){const {s,z,current,apply,draftAccount}=this.props,{rows,name,busy,error}=this.state,usable=r=>axis95TemplateValid(s,z,r,draftAccount),names=new Map(displayAccounts(s).map(a=>[a.id,a.name])),ready=axis95TemplateValid(s,z,{...current,name:name.trim()||'Template'},draftAccount);
- return $('details',{className:'axis95-recent axis101-favorites'},$('summary',null,$('span',{className:'axis101-star'},axis101Icon('star')),'Favorites & templates'+(rows.length?' · '+rows.length:'')),$('p',{className:'fine'},'Encrypted on this device only. No amounts, dates, sync or backups.'),...rows.filter(r=>usable(r)||!v6Owner(z)).map(r=>$('div',{className:'page-actions axis95-template-row',key:r.name},$('button',{type:'button',className:'axis101-template-choice',disabled:busy||!usable(r),'aria-label':r.name+' · '+(names.get(r.account)||'Unavailable')+(r.to?' → '+(names.get(r.to)||'Unavailable'):''),onClick:()=>apply(r)},$('span',{className:'axis101-field-icon'},axis101Icon(r.to?'wallet':'tag')),$('span',{className:'axis101-template-text'},$('b',null,r.name),$('small',null,(names.get(r.account)||'Unavailable')+(r.to?' → '+(names.get(r.to)||'Unavailable'):' · '+r.type))),$('span',{'aria-hidden':true},'›')),button('Remove',()=>{if(confirm('Remove template '+r.name+'? No transactions change.'))this.change('remove',r.name);},'text',{'aria-label':'Remove template '+r.name,disabled:busy}))),!rows.some(usable)&&$('small',null,'No available templates for this scope.'),$('label',{className:'field'},$('span',null,'Template name'),$('input',{value:name,maxLength:40,onChange:e=>this.setState({name:e.target.value})})),button('Save current setup',()=>{if(rows.some(r=>r.name===name.trim())&&!confirm('Replace this template?'))return;this.change('save',name);},'secondary',{disabled:busy||!ready||!name.trim()}),error&&$('p',{className:'negative',role:'alert'},error));
+ return [rows.some(r=>r.favoriteAmount&&usable(r))&&$('div',{className:'recent26'},...rows.filter(r=>r.favoriteAmount&&usable(r)).map(r=>button('★ '+r.name+' · '+usd(+r.favoriteAmount),()=>apply(r),'secondary',{key:r.name}))),
+ $('details',{className:'axis95-recent axis101-favorites'},$('summary',null,$('span',{className:'axis101-star'},axis101Icon('star')),'Favorites & templates'+(rows.length?' · '+rows.length:'')),$('p',{className:'fine'},'Encrypted on this device. A pinned amount remains editable.'),$('label',{className:'fine'},$('input',{type:'checkbox',checked:!!this.state.pin,onChange:e=>this.setState({pin:e.target.checked})}),' Pin with amount'),...rows.filter(r=>usable(r)||!v6Owner(z)).map(r=>$('div',{className:'page-actions axis95-template-row',key:r.name},$('button',{type:'button',className:'axis101-template-choice',disabled:busy||!usable(r),'aria-label':r.name+' · '+(names.get(r.account)||'Unavailable')+(r.to?' → '+(names.get(r.to)||'Unavailable'):''),onClick:()=>apply(r)},$('span',{className:'axis101-field-icon'},axis101Icon(r.to?'wallet':'tag')),$('span',{className:'axis101-template-text'},$('b',null,r.name),$('small',null,(names.get(r.account)||'Unavailable')+(r.to?' → '+(names.get(r.to)||'Unavailable'):' · '+r.type))),$('span',{'aria-hidden':true},'›')),button('Remove',()=>{if(confirm('Remove template '+r.name+'? No transactions change.'))this.change('remove',r.name);},'text',{'aria-label':'Remove template '+r.name,disabled:busy}))),!rows.some(usable)&&$('small',null,'No available templates for this scope.'),$('label',{className:'field'},$('span',null,'Template name'),$('input',{value:name,maxLength:40,onChange:e=>this.setState({name:e.target.value})})),button('Save current setup',()=>{if(rows.some(r=>r.name===name.trim())&&!confirm('Replace this template?'))return;this.change('save',name);},'secondary',{disabled:busy||!ready||!name.trim()||this.state.pin&&!(+current.favoriteAmount>0)}),error&&$('p',{className:'negative',role:'alert'},error))];
  }
 }
 function axis101Icon(name){const paths={wallet:['M4 6h15v14H4z','M4 6l12-3v3M15 12h5v4h-5z'],tag:['M3 4h8l10 10-7 7L3 10z','M7 8h.01'],calendar:['M4 5h16v16H4z','M8 3v4M16 3v4M4 10h16'],star:['M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.5l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z']};return $('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},...(paths[name]||paths.tag).map((d,i)=>$('path',{d,key:i})));}
 function axis101FieldRow(icon,field){return $('div',{className:'axis101-field-row'},$('span',{className:'axis101-field-icon'},axis101Icon(icon)),field);}
+function frequent67(s,from,options,asOf){
+ const allowed=new Map(options.flatMap(([,list])=>list.map(o=>[o.value,o.label])));
+ const counts=new Map();
+ for(const t of s.transactions){
+  if(t.type!=='transfer'||t.account!==from||t.linkedEventId||!allowed.has(t.to)||t.date>asOf||!active54(s.accounts.find(a=>a.id===t.to)))continue;
+  counts.set(t.to,(counts.get(t.to)||0)+1);
+ }
+ const [win,next]=[...counts].sort((a,b)=>b[1]-a[1]);
+ return win&&win[1]>=2&&win[1]>(next?.[1]||0)?{to:win[0],name:allowed.get(win[0])}:null;
+}
+function suggestEntry67(s,z,account){
+ if(!account||!['Expense','Income'].includes(z.type)||z.note.trim().length<3)return null;
+ const r=suggest20(s,{kind:z.type.toLowerCase(),source:account,note:z.note,category:'',sub:''});
+ if(!r.category||!r.sub||!v90Valid(s,{type:z.type,category:r.category,subcategory:r.sub}))return null;
+ return {category:r.category,subcategory:r.sub,label:r.suggestion};
+}
+function activityAgain67(app,f,a,op){
+ if(f.again67!=='on')return app.close();
+ const repeat={kind:'transactions',entryId:id(),draft:{account:f.account,date:f.date,type:op,
+  route29:{type:a.type,category:a.type==='Other Movement'?a.category:'',subcategory:a.type==='Other Movement'?a.subcategory:''}}};
+ app.setState({modal:repeat,txType:op});
+}
+function transferPreview67(s,from,to,amount,date,arrival){
+ if(!from||!to||!(Number(amount)>0))return null;
+ const name=id=>displayAccounts(s).find(a=>a.id===id)?.name||'Account';
+ return $('div',{className:'preview55',role:'status'},pair(name(from),'−'+usd(+amount)),pair(name(to),'+'+usd(+amount)),
+  pair('Net worth',usd(0)),arrival&&arrival!==date&&sub(date+' → '+arrival));
+}
+class Sale67 extends R.Component{
+ constructor(p){super(p);this.state={derive:'net',units:p.x.units??'',price:p.x.price??'',fee:p.x.fee??'',net:''}}
+ render(){
+  const z=this.state,v={...z},fee=+z.fee||0;
+  if(z.derive==='units')v.units=+z.price>0&&z.net!==''?money(+z.net+fee)/+z.price:'';
+  if(z.derive==='price')v.price=+z.units>0&&z.net!==''?money(+z.net+fee)/+z.units:'';
+  if(z.derive==='net')v.net=+z.price>0&&+z.units>0?money(money(+z.units*+z.price)-fee):'';
+  const field=(k,label)=>input20(label,'number',v[k],value=>this.setState({[k]:value}),{name:k,step:(k==='fee'||k==='net') ? .01 : 'any',min:k==='fee'||k==='net'?0:1e-12,max:1e12,required:k!=='fee',readOnly:k===z.derive,inputMode:'decimal'});
+  return $('div',{className:'purchase55'},pick20('Calculate',z.derive,[['net','Net proceeds'],['price','Price per unit'],['units','Shares / units']],derive=>this.setState({...v,derive})),
+   field('units','Shares / units'),field('price','Trade price per unit ($)'),field('fee','Trading fee ($)'),field('net','Net proceeds ($)'));
+ }
+}
 class V90TransactionEditor extends R.Component{
  constructor(p){super(p);const {s,initial:raw,existing}=p,x=existing?axis87Draft(s,raw):raw,a=existing?v90Activity(s,raw):x.route29?x.route29:x.axisDuplicateClassification&&v90Valid(s,x.axisDuplicateClassification)?x.axisDuplicateClassification:x.type&&x.type!=='expense'?v90Activity(s,{...x,category:x.category||'',id:''}):{type:'Expense',category:'',subcategory:''};this.state={type:a.type||'Expense',category:a.category||'',subcategory:a.subcategory||'',direction:x.type==='expense'?'expense':x.type==='asset_transfer'?'asset_transfer':'income',detail:v82MetaIndex(s).get(x.id)?.reimbursed_expense_subcategory||x.detail54||'',account:x.account||(existing?'':s.accounts.filter(k=>!k.archived&&!loanAccount(k)).length===1?s.accounts.find(k=>!k.archived&&!loanAccount(k))?.id:'')||'',to:x.to||'',funding:'',purpose:v82MetaIndex(s).get(x.id)?.spending_purpose||x.axisDuplicatePurpose||'',purchaseLink:v82MetaIndex(s).get(x.id)?.linked_purchase_id||'',tradeDate:x.date||iso(),tradeSymbol:x.symbol||'',note:x.note||'',amount:x.amount==null?'':x.axisDuplicateClassification&&+x.amount===money(+x.amount)?Number(x.amount).toFixed(2):String(x.amount)};}
  render(){const {app,s,initial:raw,existing}=this.props,x=existing?axis87Draft(s,raw):raw,h=v90Hierarchy(s),z=this.state,a={type:z.type,category:z.category,subcategory:z.subcategory},old=existing?raw:null,valid=v90Valid(s,a),op=v90Operation(s,a,old,z.direction),lockedLoan=existing&&v90Activity(s,x).category==='Loans',isTrade=trade(op),market=['buy','sell'].includes(op),isTransfer=['transfer','asset_transfer'].includes(op),mode=op==='transfer'?'lendingTransfer':op==='asset_transfer'?'asset':market?'investment':'all',
@@ -2043,18 +2112,29 @@ class V90TransactionEditor extends R.Component{
  destinations=v105AccountGroups(s,original?[x.to]:[],mode,account),
  target=posting331(s,z.to,mode,original?x.to:''),
  to=destinations.some(g=>g[1].some(o=>o.value===target))?target:'',fundingGroups=v105AccountGroups(s,[],'funding',account),funding=fundingGroups.some(g=>g[1].some(o=>o.value===z.funding))?z.funding:'',selection=(label,name,value,opts,change,disabled=false,required=true)=>$('label',{className:'field'},$('span',null,label),$('select',{name,value,onChange:e=>change(e.target.value),disabled,required},...opts.map(v=>$('option',{key:v.value??v,value:v.value??v},v.label??v)))),placeholder={value:'',label:'Select…'},other=a.type==='Other Movement',cash=other&&!['Loans','Investments'].includes(a.category)&&!(a.category==='Internal Transfer'&&a.subcategory==='Between Accounts'),loanNew=!existing&&a.category==='Loans',loanRoute=loanRoute54;
- const quick=!existing&&!x.axisDuplicateClassification&&!x.note&&x.amount==null&&!x.to&&!x.symbol,template={type:z.type,category:z.category,subcategory:z.subcategory,account,to:op==='transfer'?to:'',note:z.note,direction:z.direction},suggest=quick&&!z.category?axis80Memo(s,['axis95-suggest',v6Owner(app.state),z.type,account,z.note],()=>axis95DescriptionSuggestion(s,app.state,z.type,account,z.note)):null;
+ const quick=!existing&&!x.axisDuplicateClassification&&!x.note&&x.amount==null&&!x.to&&!x.symbol,template={favoriteAmount:amount68(z.amount),type:z.type,category:z.category,subcategory:z.subcategory,account,to:op==='transfer'?to:'',note:z.note,direction:z.direction},suggest=quick&&!z.category?suggestEntry67(s,z,account):null;
+ const preferred=!existing&&op==='transfer'&&account&&!to?frequent67(s,account,destinations,z.tradeDate):null;
+ const marketAccount=groups29(s).find(g=>g.cash?.id===account)?.a||s.accounts.find(v=>v.id===account);
+ const allowed67=c=>existing||!marketAccount||z.type!=='Other Movement'||c!=='Investments'||features40(marketAccount).market;
+ const choices67=Object.keys(h[z.type]||{}).filter(allowed67);
+ const openEarnings=earningKind=>app.setState({modal:{kind:'earnings106',earningKind,source:groups29(s).find(g=>g.cash?.id===z.account)?.a.id||z.account,entryDate:z.tradeDate,entryAmount:z.amount,entryNote:z.note}});
  const directEntry=!loanNew&&!(!existing&&a.type==='Income'&&a.category==='Investments'&&v107EarningKind(a.subcategory));
- const recent=!existing&&!x.axisDuplicateClassification&&!x.note&&x.amount==null&&!z.category?axis80Memo(s,['axis95-recent',v6Owner(app.state),z.type,x.account||''],()=>axis95RecentChoices(s,app.state,z.type,x.account||'')):[];
- if(!existing&&x.axisDuplicateClassification)return repeat181(this,app,s,x,{...z,account},a,op,accounts,valid);return $('form',{className:'axis100-entry axis101-entry',onSubmit:e=>app.v90SaveTransaction(e,a,op,z.detail,old)},!existing&&x.copied181&&hint18('New copy from '+x.copied181+'. Check the accounts, dates and amounts. The original stays unchanged.'),$('div',{className:'axis101-type',role:'group','aria-label':'Activity type'},...['Expense','Income','Other Movement'].filter(v=>Object.hasOwn(h,v)).map(v=>$('button',{type:'button',key:v,'aria-pressed':z.type===v,disabled:lockedLoan,onClick:()=>{if(z.type!==v)this.setState({type:v,category:'',subcategory:'',detail:'',funding:'',purpose:'',purchaseLink:''});}},v==='Other Movement'?'Other':v))),!existing&&z.type==='Other Movement'&&$('div',{className:'short40'},...shortcuts40(this,app,h)),!existing&&z.type==='Income'&&button('Register investment earnings',()=>app.setState({modal:{kind:'earnings106'}}),'text'),directEntry&&!isTrade&&$('div',{className:'axis100-amount',key:'amount-first'},amountField(z.amount,e=>this.setState({amount:e.target.value}),{max:1e12,step:.01})),quick&&!z.category&&lazy18('Repeat previous activity',()=>$(RepeatPicker54,{key:z.type,app,s,type:z.type,account:x.account||''})),quick&&$(Axis95Templates,{s,z:app.state,current:template,draftAccount:x.account||'',apply:r=>this.setState({type:r.type,category:r.category,subcategory:r.subcategory,account:r.account,to:r.to,note:r.note,direction:r.type==='Other Movement'?(r.to?'transfer':r.direction||'income'):r.type==='Income'?'income':'expense',detail:'',funding:'',purpose:'',purchaseLink:'',tradeSymbol:''})}),recent.length>0&&$('div',{className:'recent26',role:'group','aria-label':'Recent choices'},...recent.map(r=>button($('span',null,r.subcategory||r.category,$('small',{style:{display:'block'}},r.accountName)),()=>this.setState({account:r.account,category:r.category,subcategory:r.subcategory,detail:'',purpose:'',funding:'',purchaseLink:'',to:'',tradeSymbol:''}),'secondary',{key:r.key,'aria-label':r.category+' · '+r.subcategory+' · '+r.accountName,title:r.accountName}))),suggest&&$('div',{className:'v7-note'},$('small',null,'Suggested from '+suggest.count+' matching earlier descriptions'),button(suggest.category+' · '+suggest.subcategory,()=>this.setState({category:suggest.category,subcategory:suggest.subcategory,purpose:'',detail:'',purchaseLink:''}),'secondary')),directEntry&&axis101FieldRow('wallet',v105GroupedSelect(isTransfer?'From account':market?'Investment account':'Account','account',account,accounts,v=>this.setState({account:v,funding:'',to:z.to===v?'':z.to,tradeSymbol:''}),'Select account…')),axis101FieldRow('tag',selection('Category','activity_category',z.category,[placeholder,...Object.keys(h[z.type]||{})],v=>this.setState({category:v,subcategory:(h[z.type]?.[v]||[]).length===1?h[z.type][v][0]:'',detail:'',funding:'',purpose:'',purchaseLink:'',direction:v==='Reimbursements'?'income':z.direction}),lockedLoan)),axis101FieldRow('tag',selection('Subcategory','activity_subcategory',z.subcategory,[placeholder,...(h[z.type]?.[z.category]||[])],v=>this.setState({subcategory:v,detail:'',funding:'',purpose:'',purchaseLink:''}),lockedLoan)),a.category==='Reimbursements'&&selection('Original expense detail (optional)','reimbursed_expense_subcategory',z.detail,[{value:'',label:'Not specified'},...(h.Expense[z.subcategory]||[])],v=>this.setState({detail:v,purchaseLink:''}),false,false),!existing&&a.type==='Income'&&a.category==='Investments'&&v107EarningKind(a.subcategory)?$('div',{className:'stack'},$('p',{className:'fine'},'Use the earnings form to record the source, receiving account and any reinvestment without double counting.'),button('Continue to earnings',()=>app.setState({modal:{kind:'earnings106',earningKind:v107EarningKind(a.subcategory)}}),'primary'),button('Cancel',()=>app.close())):loanNew?$('div',{className:'stack'},$('p',{className:'fine'},'Loans are recorded as principal transfers and retain the counterparty internally.'),button('Continue to loan entry',()=>app.setState({modal:{kind:'v89Loan',operation:loanRoute[a.subcategory],bank:z.account}}),'primary',{disabled:!loanRoute[a.subcategory]}),button('Cancel',()=>app.close())): $('div',{className:'stack'},cash&&(!old||!v90Same(a,v90Activity(s,old)))&&selection('Cash direction','cash_direction',z.direction,[{value:'income',label:'Money in'},{value:'expense',label:'Money out'}],v=>this.setState({direction:v})),other&&a.category==='Internal Transfer'&&a.subcategory==='Between Accounts'&&!old&&selection('Transfer method','transfer_method',z.direction==='asset_transfer'?'asset_transfer':'transfer',[{value:'transfer',label:'Cash transfer'},{value:'asset_transfer',label:'Asset transfer'}],v=>this.setState({direction:v})),other&&old&&!axis87IsLending(s,old)&&v90Same(a,v90Activity(s,old))&&$('p',{className:'fine'},'Recorded ledger operation: '+(labels[op]||op)+'. Classification edits do not silently change the cash direction or create asset holdings.'),x.axisDuplicateClassification&&$('p',{className:'fine'},'New unsaved activity copied from an earlier record. Review the date, amount and classification before saving. No link or audit history was copied.'),isTrade?$('label',{className:'field',key:'date'},$('span',null,'Date'),$('input',{name:'date',type:'date',value:z.tradeDate,max:iso(),required:true,onChange:e=>this.setState({tradeDate:e.target.value})})):axis101FieldRow('calendar',field(op==='transfer'?'Withdrawal / source date':'Date','date',{type:'date',value:x.date||iso(),max:iso()})),op==='transfer'&&field('Receipt / destination date (optional)','destinationDate',{type:'date',value:x.destinationDate||'',max:iso(),required:false}),isTransfer&&axis101FieldRow('wallet',v105GroupedSelect('To account','to',to,destinations,v=>this.setState({to:v}),'Select destination…')),!existing&&op==='buy'&&v105GroupedSelect('Funding account (optional)','funding_account',funding,fundingGroups,v=>this.setState({funding:v}),'Use cash already in investment account',false),!existing&&op==='buy'&&funding&&$('p',{className:'fine'},'A transfer for the full cash debit will be recorded with this purchase. Leave funding blank if the transfer is already recorded.'),
+ const recent=!existing&&!x.axisDuplicateClassification&&!x.note&&x.amount==null&&!z.category?axis80Memo(s,['axis95-recent',v6Owner(app.state),z.type,account||''],()=>axis95RecentChoices(s,app.state,z.type,account||'')):[];
+ if(!existing&&x.axisDuplicateClassification)return repeat181(this,app,s,x,{...z,account},a,op,accounts,valid);return $('form',{className:'axis100-entry axis101-entry',onSubmit:e=>app.v90SaveTransaction(e,a,op,z.detail,old)},!existing&&x.copied181&&hint18('New copy from '+x.copied181+'. Check the accounts, dates and amounts. The original stays unchanged.'),$('div',{className:'axis101-type',role:'group','aria-label':'Activity type'},...['Expense','Income','Other Movement'].filter(v=>Object.hasOwn(h,v)).map(v=>$('button',{type:'button',key:v,'aria-pressed':z.type===v,disabled:lockedLoan,onClick:()=>{if(z.type!==v)this.setState({type:v,category:'',subcategory:'',detail:'',funding:'',purpose:'',purchaseLink:''});}},v==='Other Movement'?'Other':v))),!existing&&z.type==='Other Movement'&&$('div',{className:'short40'},...shortcuts40(this,app,h)),!existing&&z.type==='Income'&&button('Register investment earnings',()=>openEarnings(),'text'),directEntry&&axis101FieldRow('wallet',v105GroupedSelect(isTransfer?'From account':market?'Investment account':'Account','account',account,accounts,v=>this.setState({account:v,funding:'',to:z.to===v?'':z.to,tradeSymbol:''}),'Select account…')),directEntry&&!isTrade&&$('div',{className:'axis100-amount',key:'amount-first'},amountField(z.amount,e=>this.setState({amount:e.target.value}),{max:1e12,step:.01})),quick&&!isTrade&&quick68(this,s,app,z),quick&&!z.category&&lazy18('Repeat previous activity',()=>$(RepeatPicker54,{key:z.type,app,s,type:z.type,account:x.account||''})),quick&&$(Axis95Templates,{s,z:app.state,current:template,draftAccount:x.account||'',apply:r=>this.setState({amount:r.favoriteAmount||z.amount,type:r.type,category:r.category,subcategory:r.subcategory,account:r.account,to:r.to,note:r.note,direction:r.type==='Other Movement'?(r.to?'transfer':r.direction||'income'):r.type==='Income'?'income':'expense',detail:'',funding:'',purpose:'',purchaseLink:'',tradeSymbol:''})}),recent.length>0&&$('div',{className:'recent26',role:'group','aria-label':'Recent choices'},...recent.map(r=>button($('span',null,r.subcategory||r.category,$('small',{style:{display:'block'}},r.accountName)),()=>this.setState({account:r.account,category:r.category,subcategory:r.subcategory,detail:'',purpose:'',funding:'',purchaseLink:'',to:'',tradeSymbol:''}),'secondary',{key:r.key,'aria-label':r.category+' · '+r.subcategory+' · '+r.accountName,title:r.accountName}))),suggest&&$('div',{className:'v7-note'},$('small',null,suggest.label),button(suggest.category+' · '+suggest.subcategory,()=>this.setState({category:suggest.category,subcategory:suggest.subcategory,purpose:'',detail:'',purchaseLink:''}),'secondary')),axis101FieldRow('tag',selection('Category','activity_category',z.category,[placeholder,...choices67],v=>this.setState({category:v,subcategory:(h[z.type]?.[v]||[]).length===1?h[z.type][v][0]:'',detail:'',funding:'',purpose:'',purchaseLink:'',direction:v==='Reimbursements'?'income':z.direction}),lockedLoan)),axis101FieldRow('tag',selection('Subcategory','activity_subcategory',z.subcategory,[placeholder,...(h[z.type]?.[z.category]||[])],v=>this.setState({subcategory:v,detail:'',funding:'',purpose:'',purchaseLink:''}),lockedLoan)),a.category==='Reimbursements'&&selection('Original expense detail (optional)','reimbursed_expense_subcategory',z.detail,[{value:'',label:'Not specified'},...(h.Expense[z.subcategory]||[])],v=>this.setState({detail:v,purchaseLink:''}),false,false),!existing&&a.type==='Income'&&a.category==='Investments'&&v107EarningKind(a.subcategory)?$('div',{className:'stack'},$('p',{className:'fine'},'Use the earnings form to record the source, receiving account and any reinvestment without double counting.'),button('Continue to earnings',()=>openEarnings(v107EarningKind(a.subcategory)),'primary'),button('Cancel',()=>app.close())):loanNew?$('div',{className:'stack'},$('p',{className:'fine'},'Loans are recorded as principal transfers and retain the counterparty internally.'),button('Continue to loan entry',()=>app.setState({modal:{kind:'v89Loan',operation:loanRoute[a.subcategory],bank:z.account}}),'primary',{disabled:!loanRoute[a.subcategory]}),button('Cancel',()=>app.close())): $('div',{className:'stack'},cash&&(!old||!v90Same(a,v90Activity(s,old)))&&selection('Cash direction','cash_direction',z.direction,[{value:'income',label:'Money in'},{value:'expense',label:'Money out'}],v=>this.setState({direction:v})),other&&a.category==='Internal Transfer'&&a.subcategory==='Between Accounts'&&!old&&selection('Transfer method','transfer_method',z.direction==='asset_transfer'?'asset_transfer':'transfer',[{value:'transfer',label:'Cash transfer'},{value:'asset_transfer',label:'Asset transfer'}],v=>this.setState({direction:v})),other&&old&&!axis87IsLending(s,old)&&v90Same(a,v90Activity(s,old))&&$('p',{className:'fine'},'Recorded ledger operation: '+(labels[op]||op)+'. Classification edits do not silently change the cash direction or create asset holdings.'),x.axisDuplicateClassification&&$('p',{className:'fine'},'New unsaved activity copied from an earlier record. Review the date, amount and classification before saving. No link or audit history was copied.'),isTrade?$('label',{className:'field',key:'date'},$('span',null,'Date'),$('input',{name:'date',type:'date',value:z.tradeDate,max:iso(),required:true,onChange:e=>this.setState({tradeDate:e.target.value})})):axis101FieldRow('calendar',$('label',{className:'field',key:'posting-date'},$('span',null,op==='transfer'?'Withdrawal / source date':'Date'),$('input',{name:'date',type:'date',value:z.tradeDate,max:iso(),required:true,onChange:e=>this.setState({tradeDate:e.target.value})}))),op==='transfer'&&input20('Receipt / destination date (optional)','date',z.arrival??x.destinationDate??'',arrival=>this.setState({arrival}),{name:'destinationDate',max:iso()}),isTransfer&&axis101FieldRow('wallet',v105GroupedSelect('To account','to',to,destinations,v=>this.setState({to:v}),'Select destination…')),preferred&&button('Frequent transfer · '+preferred.name,()=>this.setState({to:preferred.to}),'text'),
+ op==='transfer'&&!axis87Virtual(s,account)&&!axis87Virtual(s,to)&&transferPreview67(s,account,to,z.amount,z.tradeDate,z.arrival??x.destinationDate),
+ !existing&&op==='buy'&&v105GroupedSelect('Funding account (optional)','funding_account',funding,fundingGroups,v=>this.setState({funding:v}),'Use cash already in investment account',false),!existing&&op==='buy'&&funding&&$('p',{className:'fine'},'A transfer for the full cash debit will be recorded with this purchase. Leave funding blank if the transfer is already recorded.'),
  op==='buy'?$(Purchase55,{key:'buy55',s,account,date:z.tradeDate,initial:x}):[
- isTrade&&axis81TradeField(s,op,account,z.tradeDate,z.tradeSymbol,v=>this.setState({tradeSymbol:v}),old),isTrade&&num('Shares / units','units',x.units??'',.000000000001,1e12),market&&num('Trade price per unit ($)','price',x.price??'',.000000000001,1e12),market&&num('Trading fee ($)','fee',x.fee??0,0,1e12,.01)],
- op==='transfer'&&(axis87Virtual(s,account)||axis87Virtual(s,to))&&$('details',null,$('summary',null,'Optional vault shares'),$('p',{className:'fine'},'Enter exact shares if available; otherwise use the last recorded redemption rate.'),field('Vault shares (optional)','vault_shares',{type:'number',value:'',required:false,min:0,step:'any'})),$('label',{className:'field',key:'note'},$('span',null,'Description'),$('input',{name:'note',placeholder:z.type==='Expense'?'Payee or purchase':z.type==='Income'?'Source or payment':'What was this for?',value:z.note,required:!existing,maxLength:Math.max(500,(x.note||'').length),autoComplete:'off',onChange:e=>this.setState({note:e.target.value})})),a.category==='Reimbursements'&&$('details',null,$('summary',null,'Link original expense (optional)'),$('p',{className:'fine'},'Choose a recent expense in this category, or leave unlinked. Existing links are retained.'),selection('Original expense','linked_purchase_id',z.purchaseLink,[{value:'',label:'Not linked'},...s.transactions.filter(t=>t.id===z.purchaseLink||(t.type==='expense'&&t.id!==x.id&&t.date<=(x.date||iso())&&v90Activity(s,t).type==='Expense'&&v90Activity(s,t).category===a.subcategory&&(!z.detail||v90Activity(s,t).subcategory===z.detail))).sort((l,r)=>Number(r.id===z.purchaseLink)-Number(l.id===z.purchaseLink)||r.date.localeCompare(l.date)).slice(0,100).map(t=>({value:t.id,label:t.date+' · '+usd(t.amount)+' · '+String(t.note||'').slice(0,65)})),...(z.purchaseLink&&!s.transactions.some(t=>t.id===z.purchaseLink)?[{value:z.purchaseLink,label:'Existing link (unavailable)'}]:[])],v=>this.setState({purchaseLink:v}),false,false)),$('details',null,$('summary',null,'Additional details'),travel56(s,a,z.detail)&&field('Trip label (optional)','trip_label',{value:v82MetaIndex(s).get(x.id)?.trip_label||'',required:false,maxLength:100}),a.type==='Expense'&&selection('Spending purpose','spending_purpose',z.purpose||(s.classificationMetadata.spending_purposes||[]).includes(v107Purpose(a))&&v107Purpose(a)||'Unspecified',s.classificationMetadata.spending_purposes||['Unspecified'],v=>this.setState({purpose:v}),false,false),account&&$('p',{className:'fine'},'Owner: '+accountOwner(displayAccounts(s).find(k=>k.id===account))),...['beneficiary','project','location','reimbursable','frequency','life_stage'].filter(k=>v82MetaIndex(s).get(x.id)?.[k]||k==='project'||(a.type==='Expense'&&(['beneficiary','reimbursable'].includes(k)||k==='location'&&travel56(s,a)))).map(k=>field({beneficiary:'Beneficiary',frequency:'Frequency',project:'Project',location:'Location',life_stage:'Life stage',reimbursable:'Reimbursable'}[k],k,{value:v82MetaIndex(s).get(x.id)?.[k]||'',required:false,maxLength:150}))),existing&&$('details',{className:'axis100-danger'},$('summary',null,'Manage this activity'),button('Delete transaction',()=>app.deleteTransactions([x.id]),'danger')),$('div',{className:'form-actions axis100-save axis101-save'},button('Cancel',()=>app.close()),$('button',{className:'btn primary',type:'submit','aria-label':'Save',disabled:!valid||app.saving},app.saving?'Saving…':(existing?'Save changes':'Save '+(z.type==='Other Movement'?'movement':z.type.toLowerCase()))+(!isTrade&&Number(z.amount)>0?' · '+usd(Number(z.amount)):'')))));
+ isTrade&&axis81TradeField(s,op,account,z.tradeDate,z.tradeSymbol,v=>this.setState({tradeSymbol:v}),old),op==='sell'?$(Sale67,{x}):isTrade&&num('Shares / units','units',x.units??'',.000000000001,1e12)],
+ op==='transfer'&&(axis87Virtual(s,account)||axis87Virtual(s,to))&&$('details',null,$('summary',null,'Optional vault shares'),$('p',{className:'fine'},'Enter exact shares if available; otherwise use the last recorded redemption rate.'),field('Vault shares (optional)','vault_shares',{type:'number',value:'',required:false,min:0,step:'any'})),$('label',{className:'field',key:'note'},$('span',null,'Description'),$('input',{name:'note',placeholder:z.type==='Expense'?'Payee or purchase':z.type==='Income'?'Source or payment':'What was this for?',value:z.note,required:!existing,maxLength:Math.max(500,(x.note||'').length),autoComplete:'off',onChange:e=>this.setState({note:e.target.value})})),a.category==='Reimbursements'&&$('details',null,$('summary',null,'Link original expense (optional)'),$('p',{className:'fine'},'Choose a recent expense in this category, or leave unlinked. Existing links are retained.'),selection('Original expense','linked_purchase_id',z.purchaseLink,[{value:'',label:'Not linked'},...s.transactions.filter(t=>t.id===z.purchaseLink||(t.type==='expense'&&t.id!==x.id&&t.date<=(x.date||iso())&&v90Activity(s,t).type==='Expense'&&v90Activity(s,t).category===a.subcategory&&(!z.detail||v90Activity(s,t).subcategory===z.detail))).sort((l,r)=>Number(r.id===z.purchaseLink)-Number(l.id===z.purchaseLink)||r.date.localeCompare(l.date)).slice(0,100).map(t=>({value:t.id,label:t.date+' · '+usd(t.amount)+' · '+String(t.note||'').slice(0,65)})),...(z.purchaseLink&&!s.transactions.some(t=>t.id===z.purchaseLink)?[{value:z.purchaseLink,label:'Existing link (unavailable)'}]:[])],v=>this.setState({purchaseLink:v}),false,false)),$('details',null,$('summary',null,'Additional details'),travel56(s,a,z.detail)&&field('Trip label (optional)','trip_label',{value:v82MetaIndex(s).get(x.id)?.trip_label||'',required:false,maxLength:100}),a.type==='Expense'&&selection('Spending purpose','spending_purpose',z.purpose||(s.classificationMetadata.spending_purposes||[]).includes(v107Purpose(a))&&v107Purpose(a)||'Unspecified',s.classificationMetadata.spending_purposes||['Unspecified'],v=>this.setState({purpose:v}),false,false),account&&$('p',{className:'fine'},'Owner: '+accountOwner(displayAccounts(s).find(k=>k.id===account))),...['beneficiary','project','location','reimbursable','frequency','life_stage'].filter(k=>v82MetaIndex(s).get(x.id)?.[k]||k==='project'||(a.type==='Expense'&&(['beneficiary','reimbursable'].includes(k)||k==='location'&&travel56(s,a)))).map(k=>field({beneficiary:'Beneficiary',frequency:'Frequency',project:'Project',location:'Location',life_stage:'Life stage',reimbursable:'Reimbursable'}[k],k,{value:v82MetaIndex(s).get(x.id)?.[k]||'',required:false,maxLength:150}))),!existing&&$('label',{className:'fine'},$('input',{type:'checkbox',name:'again67'}),' Save and add another'),existing&&$('details',{className:'axis100-danger'},$('summary',null,'Manage this activity'),button('Delete transaction',()=>app.deleteTransactions([x.id]),'danger')),$('div',{className:'form-actions axis100-save axis101-save'},button('Cancel',()=>app.close()),$('button',{className:'btn primary',type:'submit','aria-label':'Save',disabled:!valid||app.saving},app.saving?'Saving…':(existing?'Save changes':'Save '+(z.type==='Other Movement'?'movement':z.type.toLowerCase()))+(!isTrade&&Number(z.amount)>0?' · '+usd(Number(z.amount)):'')))));
  }
 }
-App.prototype.v90SaveTransaction=async function(e,a,op,detail,old,receipt=null){e.preventDefault();if(this.saving)return;const s=this.state.data,f=Object.fromEntries(new FormData(e.currentTarget));try{if(receipt&&(!receipt.size||receipt.size>2097152||!['application/pdf','image/jpeg','image/png'].includes(receipt.type)))throw Error('Choose a PDF, PNG or JPEG up to 2 MB.');if(axis87IsLending(s,old)||axis87Virtual(s,f.account)||axis87Virtual(s,f.to)){if(op!=='transfer'||!v90Valid(s,a)||a.category!=='Internal Transfer'||a.subcategory!=='Between Accounts')throw Error('Lending movements must be cash transfers between accounts.');const next=axis87SaveLending(s,f,old,old?.id||id());if(!confirm('Save lending transfer? Vault shares are estimated from the last recorded rate unless supplied or retained from an unchanged withdrawal/deposit.'))return;if(this.state.data!==s)throw Error('Ledger changed. Try again.');await this.save(next);this.structuralUndo={before:s,after:this.state.data};this.close();this.notify('Lending transfer saved. Undo available.');return;}if(!v90Valid(s,a))throw Error('Choose a valid type, category and subcategory.');if(!validPostingDate(f.date)||f.date>iso())throw Error('Enter a valid posting date.');if(old&&['buy','sell','asset_transfer','transfer'].includes(old.type)&&op!==old.type)throw Error('Changing the ledger operation of a trade or transfer requires individual reconciliation.');if(old&&v90Activity(s,old).category==='Loans'&&!v90Same(a,v90Activity(s,old)))throw Error('Use the loan history to change loan principal movements.');if(!s.accounts.some(x=>x.id===f.account&&owned40(accountOwner(x))))throw Error('Select an account with an assigned owner.');if(!old&&!String(f.note||'').trim())throw Error('Enter a description.');const isTransfer=['transfer','asset_transfer'].includes(op),market=['buy','sell'].includes(op),isTrade=trade(op),obj={...old,id:old?.id||id(),type:op,date:f.date,account:f.account,note:String(f.note||'').trim()};for(const k of ['to','destinationDate','symbol','units','price','fee'])delete obj[k];if(op!=='income')for(const k of [...v102Fields,"earningsSourceAsset"])delete obj[k];if(isTransfer){if(!s.accounts.some(x=>x.id===f.to&&owned40(accountOwner(x)))||f.to===f.account)throw Error('Choose two different owned accounts.');obj.to=f.to;if(op==='transfer'&&f.destinationDate){if(!validPostingDate(f.destinationDate)||f.destinationDate>iso())throw Error('Enter a valid receipt date.');if(f.destinationDate!==f.date)obj.destinationDate=f.destinationDate;}}if(op==='buy')Object.assign(obj,purchase55(s,f,old||this.state.modal.draft));else if(isTrade){obj.symbol=String(f.symbol||'').trim().toUpperCase();axis81RequireExisting(s,op,obj.account,obj.symbol,obj.date,old);obj.units=n(f.units);obj.price=market?n(f.price):0;obj.fee=market?money(n(f.fee)):0;obj.amount=market?(old&&old.type===op&&old.units===obj.units&&old.price===obj.price?old.amount:money(obj.units*obj.price)):0;}else obj.amount=money(n(f.amount));obj.category=v90LedgerCategory(s,a,op,obj,old);let next={...s,transactions:old?s.transactions.map(t=>t.id===old.id?obj:t):[...s.transactions,obj]};next=v90Record(next,obj,a,old,detail);next=v107RecordOptions(next,obj,a,f);if(Object.prototype.hasOwnProperty.call(f,'trip_label')){const trip=String(f.trip_label||'').trim().slice(0,100);next={...next,classificationMetadata:{...next.classificationMetadata,records:next.classificationMetadata.records.map(r=>r.transaction_id===obj.id?{...r,trip_label:trip}:r)}};}const funding=!old&&op==='buy'?String(f.funding_account||''):'';if(funding){next=v105FundPurchase(next,obj,funding,id());const src=displayAccounts(s).find(a=>a.id===funding),dst=displayAccounts(s).find(a=>a.id===obj.account),amount=money(obj.amount+obj.fee),available=ledger(s,obj.date).cash[funding]||0;if(!confirm('Record '+usd(amount)+' transfer from '+src.name+' to '+dst.name+' and the '+obj.symbol+' purchase together?\n\nOnly proceed if this funding transfer has not already been recorded.'+(available<amount?'\n\nWarning: recorded cash on that date is '+usd(available)+'. This transfer would make that account negative.':'')+'\n\nThe two records can be edited or deleted separately after saving.'))return;}validate(next);if(!old&&(['Income','Expense'].includes(a.type)?axis95Duplicate(s,obj):F6.duplicates([...s.transactions.filter(t=>t.date===obj.date&&t.type===obj.type),obj]).some(g=>g.includes(obj)))&&!confirm('Possible duplicate: an activity with the same date, account, amount and description already exists. Save another activity anyway?'))return;if(!old&&this.state.modal?.draft?.axisDuplicateClassification&&!axis95Duplicate(s,obj)&&axis95Duplicate(s,{...obj,date:dayShift(obj.date,-1)})&&!confirm('This matches a purchase or receipt from the previous day. Record another?'))return;if(old&&!confirm('Save changes to this activity? This may change financial reports or account balances.'))return;if(this.state.data!==s)throw Error('Ledger changed. Try again.');await this.save(next);this.structuralUndo={before:s,after:this.state.data};this.close();if(receipt)try{await window.FolioVault.receipt18(obj.id,receipt)}catch(err){this.notify('Activity saved. Receipt failed. Reattach from transaction details.');return}this.notify(funding?'Purchase and funding transfer saved together. Undo available.':'Activity saved. Undo available.');}catch(err){this.notify(err.message);}};
+App.prototype.v90SaveTransaction=async function(e,a,op,detail,old,receipt=null){e.preventDefault();if(this.saving)return;const s=this.state.data,f=Object.fromEntries(new FormData(e.currentTarget));try{
+ if(f.amount!==undefined){f.amount=amount68(f.amount);if(!(+f.amount>0)||+f.amount>1e12||money(+f.amount)!==+f.amount)throw Error('Enter a positive dollar amount or calculation.')}
+ if(receipt&&(!receipt.size||receipt.size>2097152||!['application/pdf','image/jpeg','image/png'].includes(receipt.type)))throw Error('Choose a PDF, PNG or JPEG up to 2 MB.');if(axis87IsLending(s,old)||axis87Virtual(s,f.account)||axis87Virtual(s,f.to)){if(op!=='transfer'||!v90Valid(s,a)||a.category!=='Internal Transfer'||a.subcategory!=='Between Accounts')throw Error('Lending movements must be cash transfers between accounts.');const next=axis87SaveLending(s,f,old,old?.id||id());if(!confirm('Save lending transfer? Vault shares are estimated from the last recorded rate unless supplied or retained from an unchanged withdrawal/deposit.'))return;if(this.state.data!==s)throw Error('Ledger changed. Try again.');await this.save(next);this.structuralUndo={before:s,after:this.state.data};activityAgain67(this,f,a,op);this.notify('Lending transfer saved. Undo available.');return;}if(!v90Valid(s,a))throw Error('Choose a valid type, category and subcategory.');if(!validPostingDate(f.date)||f.date>iso())throw Error('Enter a valid posting date.');if(old&&['buy','sell','asset_transfer','transfer'].includes(old.type)&&op!==old.type)throw Error('Changing the ledger operation of a trade or transfer requires individual reconciliation.');if(old&&v90Activity(s,old).category==='Loans'&&!v90Same(a,v90Activity(s,old)))throw Error('Use the loan history to change loan principal movements.');if(!s.accounts.some(x=>x.id===f.account&&owned40(accountOwner(x))))throw Error('Select an account with an assigned owner.');if(!old&&!String(f.note||'').trim())throw Error('Enter a description.');const isTransfer=['transfer','asset_transfer'].includes(op),market=['buy','sell'].includes(op),isTrade=trade(op),obj={...old,id:old?.id||id(),type:op,date:f.date,account:f.account,note:String(f.note||'').trim()};for(const k of ['to','destinationDate','symbol','units','price','fee'])delete obj[k];if(op!=='income')for(const k of [...v102Fields,"earningsSourceAsset"])delete obj[k];if(isTransfer){if(!s.accounts.some(x=>x.id===f.to&&owned40(accountOwner(x)))||f.to===f.account)throw Error('Choose two different owned accounts.');obj.to=f.to;if(op==='transfer'&&f.destinationDate){if(!validPostingDate(f.destinationDate)||f.destinationDate>iso())throw Error('Enter a valid receipt date.');if(f.destinationDate!==f.date)obj.destinationDate=f.destinationDate;}}if(op==='buy')Object.assign(obj,purchase55(s,f,old||this.state.modal.draft));else if(isTrade){obj.symbol=String(f.symbol||'').trim().toUpperCase();axis81RequireExisting(s,op,obj.account,obj.symbol,obj.date,old);obj.units=n(f.units);obj.price=market?n(f.price):0;obj.fee=market?money(n(f.fee)):0;obj.amount=market?(old&&old.type===op&&old.units===obj.units&&old.price===obj.price?old.amount:money(obj.units*obj.price)):0;if(op==='sell'&&f.net!==undefined&&(!(obj.price>0)||!(obj.units>0)||money(obj.amount-obj.fee)!==Number(f.net)||Number(f.net)<0))throw Error('Check the shares, price, fee and sale proceeds.');}else obj.amount=money(n(f.amount));obj.category=v90LedgerCategory(s,a,op,obj,old);let next={...s,transactions:old?s.transactions.map(t=>t.id===old.id?obj:t):[...s.transactions,obj]};next=v90Record(next,obj,a,old,detail);next=v107RecordOptions(next,obj,a,f);if(Object.prototype.hasOwnProperty.call(f,'trip_label')){const trip=String(f.trip_label||'').trim().slice(0,100);next={...next,classificationMetadata:{...next.classificationMetadata,records:next.classificationMetadata.records.map(r=>r.transaction_id===obj.id?{...r,trip_label:trip}:r)}};}const funding=!old&&op==='buy'?String(f.funding_account||''):'';if(funding){next=v105FundPurchase(next,obj,funding,id());const src=displayAccounts(s).find(a=>a.id===funding),dst=displayAccounts(s).find(a=>a.id===obj.account),amount=money(obj.amount+obj.fee),available=ledger(s,obj.date).cash[funding]||0;if(!confirm('Record '+usd(amount)+' transfer from '+src.name+' to '+dst.name+' and the '+obj.symbol+' purchase together?\n\nOnly proceed if this funding transfer has not already been recorded.'+(available<amount?'\n\nWarning: recorded cash on that date is '+usd(available)+'. This transfer would make that account negative.':'')+'\n\nThe two records can be edited or deleted separately after saving.'))return;}validate(next);const similar68=!old&&near68(s,obj);
+ if(similar68&&!confirm('Similar entry on '+similar68.date+' · '+usd(similar68.amount)+' · '+similar68.note+'. Save another?'))return;
+ if(!similar68&&!old&&(['Income','Expense'].includes(a.type)?axis95Duplicate(s,obj):F6.duplicates([...s.transactions.filter(t=>t.date===obj.date&&t.type===obj.type),obj]).some(g=>g.includes(obj)))&&!confirm('Possible duplicate: an activity with the same date, account, amount and description already exists. Save another activity anyway?'))return;if(!similar68&&!old&&this.state.modal?.draft?.axisDuplicateClassification&&!axis95Duplicate(s,obj)&&axis95Duplicate(s,{...obj,date:dayShift(obj.date,-1)})&&!confirm('This matches a purchase or receipt from the previous day. Record another?'))return;if(old&&!confirm('Save changes to this activity? This may change financial reports or account balances.'))return;if(this.state.data!==s)throw Error('Ledger changed. Try again.');await this.save(next);this.structuralUndo={before:s,after:this.state.data};activityAgain67(this,f,a,op);if(receipt)try{await window.FolioVault.receipt18(obj.id,receipt)}catch(err){this.notify('Activity saved. Receipt failed. Reattach from transaction details.');return}this.notify(funding?'Purchase and funding transfer saved together. Undo available.':'Activity saved. Undo available.');}catch(err){this.notify(err.message);}};
 
-App.prototype.classifiedActivityEditor=function(){const m=this.state.modal,s=this.state.data;if(!v90Hierarchy(s)||m?.kind!=='transactions'||this.state.txType==='price'||m.item?.type==='price'||m.draft?.activePriceOnly)return this.loanAndActivityEditor();const x=axis87RouteTrade(s,m.item)||m.item||m.draft||{type:this.state.txType==='reimbursement'?'income':this.state.txType};return $('div',{className:'overlay',onClick:e=>{if(e.target===e.currentTarget)this.close()}},$('section',{className:x.axisDuplicateClassification?'modal sort181':'modal axis100-editor',role:'dialog','aria-modal':'true','aria-label':'transaction'},$('div',{className:'modal-head'},$('h2',null,m.item?'Edit activity':x.copied181||x.axisDuplicateClassification?'Repeat activity':'New activity'),!m.item&&!x.axisDuplicateClassification&&button('Import…',()=>this.open('scan20'),'text',{'className':'btn text launch20','aria-label':'Import screenshot, PDF or CSV'}),button('✕',()=>this.close(),'text',{'aria-label':'Close dialog'})),$(V90TransactionEditor,{key:x.id||(x.copied181?'copy54':'new-activity'),app:this,s,initial:x,existing:!!m.item})));};
+App.prototype.classifiedActivityEditor=function(){const m=this.state.modal,s=this.state.data;if(!v90Hierarchy(s)||m?.kind!=='transactions'||this.state.txType==='price'||m.item?.type==='price'||m.draft?.activePriceOnly)return this.loanAndActivityEditor();const x=axis87RouteTrade(s,m.item)||m.item||m.draft||{type:this.state.txType==='reimbursement'?'income':this.state.txType};return $('div',{className:'overlay',onClick:e=>{if(e.target===e.currentTarget)this.close()}},$('section',{className:x.axisDuplicateClassification?'modal sort181':'modal axis100-editor',role:'dialog','aria-modal':'true','aria-label':'transaction'},$('div',{className:'modal-head'},$('h2',null,m.item?'Edit activity':x.copied181||x.axisDuplicateClassification?'Repeat activity':'New activity'),!m.item&&!x.axisDuplicateClassification&&button('Import…',()=>this.open('scan20'),'text',{'className':'btn text launch20','aria-label':'Import screenshot, PDF or CSV'}),button('✕',()=>this.close(),'text',{'aria-label':'Close dialog'})),$(V90TransactionEditor,{key:x.id||m.entryId||(x.copied181?'copy54':'new-activity'),app:this,s,initial:x,existing:!!m.item})));};
 
 App.prototype.categoryAdmin=function(){const s=this.state.data;return v90Hierarchy(s)?$(Axis63CategoryAdmin,{app:this,s}):this.basicCategoryAdmin();};
 
@@ -2399,6 +2479,13 @@ function axis81TargetAssets(s,account,old=null){const symbols=new Set(axis62Earn
 // Purchases accept either statement cash (fee included) or an execution price.
 // Only the existing units, price, net trade amount and fee go into the ledger.
 function purchaseNumbers55(f){
+ if(f.buyMode==='units'){
+  if(!(Number(f.price)>0))throw Error('Enter a positive price per share.');
+  const units=money(Number(f.totalPaid)-Number(f.fee||0))/Number(f.price);
+  const trade=purchaseNumbers55({...f,units,buyMode:'total'});
+  if(money(trade.units*Number(f.price))!==trade.amount)throw Error('Check the calculated shares.');
+  return {...trade,price:Number(f.price)};
+ }
  const units=Number(f.units),fee=Number(f.fee??0);
  const positive=n=>Number.isFinite(n)&&n>=1e-12&&n<=1e12;
  if(!positive(units))throw Error('Enter a positive number of shares or units.');
@@ -2477,12 +2564,15 @@ class Purchase55 extends R.Component{
   const {s,account,date,initial}=this.props,z=this.state,total=z.buyMode==='total',amountKey=total?'totalPaid':'price';
   const original=initial?.type==='buy'&&initial.account===account?initial.symbol:'';
   let trade,problem;
-  if(z.units!==''&&z[amountKey]!==''){
+  if(z.buyMode==='units'?z.totalPaid!==''&&z.price!=='':z.units!==''&&z[amountKey]!==''){
    try{trade=purchaseNumbers55(z)}catch(e){problem=e.message}
   }
   const toggle=mode=>{
    if(mode===z.buyMode)return;
    // Preserve the exact entered execution price across a round trip through cash.
+   if(mode==='units'||z.buyMode==='units'){
+    this.setState({buyMode:mode,...(trade?{units:String(trade.units),price:String(trade.price),totalPaid:String(money(trade.amount+trade.fee))}:{})});return;
+   }
    if(total){
     const same=trade&&Number(z.price)>0&&money(trade.units*Number(z.price))===trade.amount;
     this.setState({buyMode:mode,price:trade?String(same?z.price:trade.price):''});
@@ -2493,19 +2583,20 @@ class Purchase55 extends R.Component{
     value:z[key],onChange:e=>this.setState({[key]:e.target.value})}));
   return $('div',{className:'purchase55'},
    $(PurchaseAsset55,{key:account,s,account,date,original}),
-   $('div',{className:'axis101-type method55',role:'group','aria-label':'Purchase entry'},
-    ...[['total','Total paid'],['price','Price per share']].map(([mode,label])=>$('button',{type:'button',key:mode,'aria-pressed':mode===z.buyMode,onClick:()=>toggle(mode)},label))),
+   $('div',{className:'axis101-type method55',style:{gridTemplateColumns:'repeat(3,minmax(0,1fr))'},role:'group','aria-label':'Purchase entry'},
+    ...[['total','Total paid'],['price','Price per share'],['units','Find units']].map(([mode,label])=>$('button',{type:'button',key:mode,'aria-pressed':mode===z.buyMode,onClick:()=>toggle(mode)},label))),
    $('input',{type:'hidden',name:'buyMode',value:z.buyMode}),
    $('div',{className:'values55'},
     total?input('totalPaid','Total paid ($)',.01,.01,'0.00'):input('price','Price per share ($)',1e-12,'any','0.00'),
-    input('units','Shares / units',1e-12,'any','0')),
-   input('fee',total?'Fee included in total ($)':'Trading fee ($)',0,.01,'0.00'),
+    z.buyMode==='units'?input('totalPaid','Total paid ($)',.01,.01,'0.00'):input('units','Shares / units',1e-12,'any','0')),
+   input('fee',z.buyMode!=='price'?'Fee included in total ($)':'Trading fee ($)',0,.01,'0.00'),
    $('div',{className:'preview55',role:'status','aria-live':'polite','aria-atomic':true},
     problem?$('span',{className:'negative'},problem):trade?[
+     z.buyMode==='units'&&pair('Shares / units',axis80Format({maximumSignificantDigits:12}).format(trade.units)),
      total&&pair('Price per share','$'+axis80Format({maximumSignificantDigits:10}).format(trade.price)),
      trade.fee>0&&pair('Trade value',usd(trade.amount)),
      pair('Cash out',usd(money(trade.amount+trade.fee)))
-    ]:total?'Enter the full debit and shares bought. Include any fee in the total.':'Enter the execution price and shares. Any fee is added to the cost.'));
+    ]:z.buyMode==='units'?'Enter the total debit and execution price.':total?'Enter the full debit and shares bought. Include any fee in the total.':'Enter the execution price and shares. Any fee is added to the cost.'));
  }
 }
 function axis81TradeField(s,op,account,date,value,change,old=null){
@@ -2615,11 +2706,136 @@ function source412(rows,source='',product=''){
  return {source:row?.id||'',product:p?.id||'',receive:p?.receive==='product'?'product':['asset','reinvest'].includes(p?.receive)?'asset':'cash',
   sourceAsset:'',targetAsset:'',buyUnits:'',shares:''};
 }
+// Keep the earning at its original settlement account. All subsequent legs
+// belong to the same event, including partial distributions and deductions.
+function destinations67(s,source,scope={}){
+ const settlement=posting331(s,source,'funding');
+ const allowed=new Set(v105AccountGroups(s,[],'funding',settlement).flatMap(([,opts])=>opts.map(x=>x.value)));
+ return s.accounts.filter(a=>a.id!==source&&a.id!==settlement&&allowed.has(a.id)&&active54(a)&&v6OwnerMatch(a,scope));
+}
+function payout67(s,z,scope={}){
+ const cents=(v,label)=>{
+  const n=Number(v||0);
+  if(!Number.isFinite(n)||n<0||n>1e12||money(n)!==n)throw Error('Check '+label+' in dollars and cents.');
+  return Math.round(n*100);
+ };
+ const gross=cents(z.amount,'gross earnings'),tax=cents(z.withheld,'tax withheld'),fee=cents(z.charge,'fees');
+ const available=gross-tax-fee;
+ if(!gross||available<0)throw Error('Deductions cannot exceed the gross payment.');
+ const buy=z.receive==='reinvest',move=z.receive==='transfer';
+ const used=buy||move?(z.portion===''||z.portion==null?available:cents(z.portion,'partial amount')):0;
+ if((buy||move)&&(!used||used>available))throw Error('Use a positive amount up to '+usd(available/100)+'.');
+ const sent=z.sent||z.date,arrival=z.arrival||sent;
+ if(move){
+  if(!destinations67(s,z.source,scope).some(a=>a.id===z.moveTo))throw Error('Choose a different active cash account.');
+  if(!validPostingDate(sent)||!validPostingDate(arrival)||sent<z.date||arrival<sent)throw Error('Check the earnings, withdrawal and arrival dates in order.');
+ }
+ const settlement=posting331(s,z.source,'funding');
+ const changes=new Map([[settlement,(available-used)/100]]);
+ if(move)changes.set(z.moveTo,used/100);
+ if(buy)changes.set(z.source,money((changes.get(z.source)||0)+used/100));
+ const name=k=>s.accounts.find(a=>a.id===k)?.name||k;
+ const lines=[...changes].map(([k,v])=>[name(k),usd(v)]);
+ if(tax)lines.push(['Tax withheld',usd(tax/100)]);
+ if(fee)lines.push(['Fees',usd(fee/100)]);
+ if(buy){
+  lines.push(['Reinvested',usd(used/100)],['Cash remaining',usd((available-used)/100)]);
+  if(Number(z.buyUnits)>0)lines.push(['Price per unit','$'+axis80Format({maximumSignificantDigits:10}).format(used/100/Number(z.buyUnits))]);
+ }
+ if(move)lines.push(['Transfer dates',sent+(arrival!==sent?' → '+arrival:'')]);
+ lines.push(['Net worth at receipt prices',usd(available/100)]);
+ return {settlement,sent,arrival,used:used/100,leftover:(available-used)/100,tax:tax/100,fee:fee/100,lines,
+  count:1+Number(buy)+Number(move)+Number(buy&&settlement!==z.source)+Number(!!fee)+Number(!!tax)};
+}
+function expensePath67(s,role,selection){
+ const h=v90Hierarchy(s)?.Expense;
+ if(!h)return {type:'Expense',category:role==='withholding'?'Taxes & Fees':'Financial Fees',subcategory:''};
+ const paths=Object.entries(h).flatMap(([category,subs])=>subs.map(subcategory=>({type:'Expense',category,subcategory})));
+ const test=role==='withholding'?/tax|withhold/i:/fee|commission/i;
+ return paths.find(a=>JSON.stringify([a.category,a.subcategory])===selection)||
+  paths.find(a=>test.test(a.subcategory))||paths.find(a=>test.test(a.category)&&!(/fee/i.test(a.subcategory)&&role==='withholding'))||
+  paths.find(a=>a.category==='Other'&&a.subcategory==='General');
+}
+function append67(s,event,key,z,plan){
+ const {settlement,sent,arrival,used,tax,fee,leftover}=plan;
+ let next=event.next;
+ const records=event.records.slice();
+ function add(role,t,a){
+  const item={...t,id:key+':'+role,account:settlement,linkedEventId:key,earningsEventMode:records[0].earningsEventMode,earningsEventRole:role};
+  if(next.transactions.some(x=>x.id===item.id))throw Error('This payment already exists.');
+  next={...next,transactions:[...next.transactions,item]};
+  if(v90Hierarchy(s))next=v90Record(next,item,a,null);
+  records.push(item);
+ }
+ for(const [role,value,label] of [['withholding',tax,'Tax withheld'],['charge',fee,'Investment fee']]){
+  if(!value)continue;
+  const a=expensePath67(s,role,z[role+'Path']);
+  if(!a||z[role+'Path']&&v90Hierarchy(s)&&JSON.stringify([a.category,a.subcategory])!==z[role+'Path'])throw Error('Choose an expense category for '+label.toLowerCase()+'.');
+  add(role,{type:'expense',category:a.category,date:z.date,amount:value,note:label+' · '+z.sourceAsset},a);
+ }
+ if(z.receive==='transfer')add('payout',{type:'transfer',date:sent,to:z.moveTo,...(sent===arrival?{}:{destinationDate:arrival}),
+  amount:used,category:'Internal transfers',note:(z.kind==='staking'?'Staking':'Dividend')+' transfer · '+z.sourceAsset},
+  {type:'Other Movement',category:'Internal Transfer',subcategory:'Between Accounts'});
+ if(records.length!==event.records.length)validate(next);
+ return {...event,next,records,leftover};
+}
+const clearMove67={moveTo:'',portion:'',sent:'',arrival:''};
+const clearCosts67={withheld:'',charge:'',chargePath:'',withholdingPath:''};
+function method67(s,z,scope={}){
+ if(!earning67(z.kind)||!z.sourceAsset||!z.source)return null;
+ const history=axis80Memo(s,['receiptMethods67'],()=>{
+  const byAsset=new Map(),payouts=new Map();
+  for(const t of s.transactions){
+   if(!t.linkedEventId)continue;
+   if(t.earningsEventRole==='payout')payouts.set(t.linkedEventId,t);
+   if(t.type!=='income'||!earning67(t.earningsKind)||!['cash','reinvest'].includes(t.earningsEventMode))continue;
+   const k=JSON.stringify([t.earningsSourceAccount,t.earningsSourceAsset,t.earningsKind]);
+   if(!byAsset.has(k))byAsset.set(k,[]);
+   byAsset.get(k).push(t);
+  }
+  for(const list of byAsset.values())list.reverse().sort((a,b)=>b.date.localeCompare(a.date));
+  return {byAsset,payouts};
+ });
+ const last=history.byAsset.get(JSON.stringify([z.source,z.sourceAsset,z.kind]))?.find(t=>t.date<=z.date);
+ if(!last)return null;
+ const move=history.payouts.get(last.linkedEventId);
+ const dest=move&&destinations67(s,z.source,scope).find(a=>a.id===move.to);
+ if(move&&!dest)return null;
+ const receive=dest?'transfer':last.earningsEventMode;
+ return {receive,moveTo:dest?.id||'',label:dest?'Transfer to '+dest.name:receive==='cash'?'Cash':'Reinvest'};
+}
+function extras67(s,z,change,scope={},note=null){
+ const move=z.receive==='transfer',buy=z.receive==='reinvest',to=move?destinations67(s,z.source,scope):[];
+ const number=(label,k,placeholder='0.00')=>input20(label,'number',z[k]??'',v=>change({[k]:v}),{min:0,step:.01,inputMode:'decimal',placeholder});
+ const path=(role,amount)=>{
+  const h=v90Hierarchy(s)?.Expense;
+  if(!h||!(+amount>0))return null;
+  const selected=expensePath67(s,role,z[role+'Path']);
+  return pick20(role==='charge'?'Fee category':'Tax category',selected?JSON.stringify([selected.category,selected.subcategory]):'',
+   [['','Choose category'],...Object.entries(h).flatMap(([c,subs])=>subs.map(v=>[JSON.stringify([c,v]),c+' / '+v]))],v=>change({[role+'Path']:v}));
+ };
+ const hint=method67(s,z,scope);
+ let preview;
+ if(z.source&&z.sourceAsset&&z.receive&&+z.amount>0)try{
+  const p=payout67(s,z,scope);
+  preview=$('div',{className:'preview55',role:'status'},...p.lines.map(([k,v])=>pair(k,v)),sub(p.count+' record'+(p.count===1?'':'s')+' · 1 income event'));
+ }catch(e){preview=sub(e.message)}
+ return [
+  hint&&(hint.receive!==z.receive||move&&hint.moveTo!==z.moveTo)&&button('Use last method · '+hint.label,()=>change({...clearMove67,receive:hint.receive,moveTo:hint.moveTo,buyUnits:''}),'text'),
+  move&&pick20('Transfer to',z.moveTo||'',[['','Choose destination'],...to.map(a=>[a.id,a.name])],moveTo=>change({moveTo})),
+  $('details',null,$('summary',null,'Additional details'),note,
+   (move||buy)&&number(move?'Transfer amount ($)':'Reinvest amount ($)','portion','All after deductions'),
+   move&&input20('Withdrawal date','date',z.sent||z.date,sent=>change({sent}),{min:z.date,max:iso()}),
+   move&&input20('Arrival date','date',z.arrival||z.sent||z.date,arrival=>change({arrival}),{min:z.sent||z.date,max:iso()}),
+   sub('Enter gross earnings above. Deductions reduce the cash available. Any unused amount stays in cash.'),
+   number('Tax withheld ($)','withheld'),path('withholding',z.withheld),number('Fees ($)','charge'),path('charge',z.charge)),
+  preview];
+}
 function earnings412(s,z,key,scope={},previous=null){
  const {kind,source,date,receive}=z,lending=kind==='lending',amount=money(Number(z.amount));
  const row=sources412(s,kind,scope).find(a=>a.id===source),product=row?.routes.find(p=>p.id===z.product);
  if(!row||lending&&!product)throw Error('Choose an active account and its lending product.');
- if(!(lending?['cash','asset','product']:['cash','reinvest']).includes(receive))throw Error('Choose a receiving method.');
+ if(!(lending?['cash','asset','product']:earning67(kind)?['cash','reinvest','transfer']:['cash','reinvest']).includes(receive))throw Error('Choose a receiving method.');
  if(!Number.isFinite(amount)||amount<=0||!validPostingDate(date)||date>iso())throw Error('Enter a positive amount and a valid earnings date.');
  if(s.transactions.some(t=>t.linkedEventId===key))throw Error('This earnings event already exists.');
  if(!['dividend','staking','interest','lending'].includes(kind))throw Error('Choose an earnings type.');
@@ -2633,16 +2849,21 @@ function earnings412(s,z,key,scope={},previous=null){
   const next=post40(s,product.id,{op:'reward',date,amount,note:z.note,receive:buy?'reinvest':receive,ticker:symbol,units:buy?units:z.shares},key);
   return {next,records:v106EventRows(next,key),amount};
  }
+ const plan=earning67(kind)?payout67(s,z,scope):null;
  const fields={kind,date,amount:z.amount,note:z.note,sourceAsset,source:lending?product.id:source,
   destination:posting331(s,source,'funding'),target:source,targetAsset:receive==='product'?lendingSymbol:symbol,
-  method:buy||receive==='product'?'reinvest':'cash',buyUnits:buy?units:0,buyPrice:buy?amount/units:0,purchaseDate:date,fee:0};
+  method:buy||receive==='product'?'reinvest':'cash',buyUnits:buy?units:0,buyPrice:buy?(plan?plan.used:amount)/units:0,purchaseDate:date,fee:0};
  if(lending)return reward332(s,{...fields,shares:z.shares,rewardSource:z.rewardSource||'',vault34:z.vault34},key,previous);
  // Account interest compounds in cash. A second posting would double the balance.
- return v106Event(s,{...fields,compound:kind==='interest'&&receive==='reinvest'},key,previous);
+ const event=v106Event(s,{...fields,compound:kind==='interest'&&receive==='reinvest'},key,previous);
+ return plan?append67(s,event,key,z,plan):event;
 }
 function draft412(s,event){
  const rows=v106EventRows(s,event),i=rows.find(t=>t.earningsEventRole==='income'),b=rows.find(t=>t.earningsEventRole==='acquisition');
- if(!i||!['cash','reinvest'].includes(i.earningsEventMode)||b&&(b.fee||b.date!==i.date||b.amount!==i.amount))return null;
+ if(!i||!['cash','reinvest'].includes(i.earningsEventMode)||b&&(b.fee||b.date!==i.date||b.amount!==i.amount&&!earning67(i.earningsKind)))return null;
+ const leg=k=>rows.find(t=>t.earningsEventRole===k),move=leg('payout'),tax=leg('withholding'),fee=leg('charge');
+ const path=t=>{if(!t)return '';const a=v90Activity(s,t);return JSON.stringify([a.category,a.subcategory])};
+ const net=money(i.amount-(tax?.amount||0)-(fee?.amount||0)),used=move?.amount??b?.amount;
  const kind=i.earningsKind,lending=kind==='lending',source=v102Parent(i.earningsSourceAccount);
  const product=lending?i.product40||i.earningsSourceAccount:'';
  // Keep original cross-account, partial, deferred and direct receipts editable
@@ -2655,7 +2876,9 @@ function draft412(s,event){
  const receive=lend?'product':lending&&b?'asset':i.earningsEventMode;
  if(b&&!lend&&!assets412({...s,transactions:s.transactions.filter(t=>t.linkedEventId!==event)},row,i.date).includes(b.symbol))return null;
  const legacy=route?.vault?v106EventDraft(s,event):null;
- return {kind,source,product,receive,date:i.date,amount:legacy?.amount??i.amount,note:i.note,
+ return {kind,source,product,receive:move?'transfer':receive,date:i.date,amount:legacy?.amount??i.amount,note:i.note,
+  ...(earning67(kind)?{moveTo:move?.to||'',sent:move?.date||'',arrival:move?receiptDate(move):'',portion:used&&used!==net?used:'',
+   withheld:tax?.amount||'',charge:fee?.amount||'',withholdingPath:path(tax),chargePath:path(fee)}:{}),
   sourceAsset:lending?'':i.earningsSourceAsset||'',targetAsset:receive==='asset'?b.symbol:'',
   buyUnits:b&&!lend?b.units:'',shares:legacy?.shares??(lend?b.units:''),rewardSource:legacy?.rewardSource,vault34:legacy?.vault34};
 }
@@ -2664,7 +2887,7 @@ class Earnings412 extends R.Component{
   super(props);
   const {app,s,kind,source,product,symbol,draft}=props,kinds=earningKinds40(s);
   const first=kinds.find(([k])=>k===kind)?.[0]||kinds[0]?.[0]||'interest';
-  this.state=draft||{kind:first,amount:'',date:iso(),note:'',...source412(sources412(s,first,app.state),source,product),sourceAsset:symbol||''};
+  this.state=draft||{kind:first,amount:props.entryAmount||'',date:props.entryDate||iso(),note:props.entryNote||'',...source412(sources412(s,first,app.state),source,product),sourceAsset:symbol||''};
  }
  async submit(e){
   e.preventDefault();
@@ -2673,11 +2896,18 @@ class Earnings412 extends R.Component{
   this.pending=true;
   try{
    if(app.state.data!==s)throw Error('Records changed. Reopen this form.');
+   const another=!event&&this.state.again;
    const old=event?v106EventRows(s,event):[],base=event?deleteTransactionRecords(s,old.map(t=>t.id)):s;
-   const {next}=earnings412(base,this.state,event||'earnings:'+id(),event?{}:app.state,old.find(t=>t.type==='buy'));
+   const {next,records}=earnings412(base,{...this.state,amount:amount68(String(this.state.amount))},event||'earnings:'+id(),event?{}:app.state,old.find(t=>t.type==='buy'));
+   if(!event&&earning67(this.state.kind)&&records.some(x=>s.transactions.some(t=>t.date===x.date&&t.account===x.account&&t.amount===x.amount&&t.type===x.type&&(x.type!=='transfer'||x.to===t.to)))&&!confirm('A matching amount and date already exist. Save a separate payment?'))return;
    if(event&&!confirm('Replace this linked earnings event?'))return;
    if(!event&&this.props.draft&&!confirm('Save a new earnings event for '+usd(this.state.amount)+' on '+this.state.date+'? Check the receiving method and any reinvestment.'))return;
-   await app.save(next);app.structuralUndo={before:s,after:app.state.data};app.close();app.notify('Earnings saved. Undo available.');
+   await app.save(next);app.structuralUndo={before:s,after:app.state.data};
+   if(another){
+    const {source,kind,product,date}=this.state;
+    app.setState({modal:{kind:'earnings106',earningKind:kind,source,pid:product,entryDate:date,entryId:id()}});
+   }else app.close();
+   app.notify('Earnings saved. Undo available.');
   }catch(err){app.notify(err.message)}finally{this.pending=false}
  }
  render(){
@@ -2697,30 +2927,33 @@ class Earnings412 extends R.Component{
      const listed=assets412(s,row,value);
      this.setState({date:value,...(!listed.includes(z.sourceAsset)?{sourceAsset:''}:{}),...(!listed.includes(z.targetAsset)?{targetAsset:''}:{})});
     }else set(key,value)}}));
-  const choose=(source,product='')=>this.setState({...source412(rows,source,product),rewardSource:'',vault34:null});
-  const types=segments('Earnings type',kinds,kind,k=>this.setState({kind:k,...source412(sources412(s,k,scope)),rewardSource:'',vault34:null}));
-  const methods=lending?[['cash','Receive as cash'],['product','Reinvest in lending'],['asset','Receive as asset']]:[['cash','Cash'],['reinvest','Reinvest']];
+  const choose=(source,product='')=>this.setState({...clearMove67,...clearCosts67,...source412(rows,source,product),rewardSource:'',vault34:null});
+  const types=segments('Earnings type',kinds,kind,k=>this.setState({...clearMove67,...clearCosts67,kind:k,...source412(sources412(s,k,scope)),rewardSource:'',vault34:null}));
+  const methods=lending?[['cash','Receive as cash'],['product','Reinvest in lending'],['asset','Receive as asset']]:[['cash','Cash'],['reinvest','Reinvest'],...(earning67(kind)?[['transfer','Transfer']]:[])];
   const assetKey=lending?'targetAsset':'sourceAsset',needAsset=lending?buy:kind!=='interest';
   const symbol=z[assetKey],ready=!!row&&(!lending||!!p)&&(!needAsset||assets.includes(symbol));
   if(!rows.length)return $('div',{className:'axis102-earnings stack'},kinds.length>0&&types,sub(lending?'No active lending products for this selection.':'No eligible accounts for this selection.'),button(lending?'Manage lending products':'View accounts',()=>lending?app.setState({modal:{kind:'catalog40'}}):(app.close(),app.go('accounts')),'secondary'));
   return $('form',{className:'axis100-entry axis101-entry axis102-earnings earnings412',onSubmit:e=>this.submit(e)},
-   types,$('div',{className:'axis100-amount'},amountField(z.amount,e=>set('amount',e.target.value),{step:lending?'any':.01})),
-   select('Account','source',rows,v=>choose(v),'Choose account…'),
+   types,select('Account','source',rows,v=>choose(v),'Choose account…'),
+   $('div',{className:'axis100-amount'},amountField(z.amount,e=>set('amount',e.target.value),{step:lending?'any':.01})),
    lending&&row?.routes.length>1&&select('Lending product','product',row.routes,v=>choose(row.id,v),'Choose product…'),
-   $('div',{className:'axis102-method'},$('small',null,'Receiving method'),segments('Receiving method',methods,z.receive,v=>this.setState({receive:v,buyUnits:'',targetAsset:'',shares:''}))),
-   row&&needAsset&&(assets.length?select(lending?'Asset to buy':'Source asset',assetKey,assets.map(id=>({id,name:id})),v=>this.setState({[assetKey]:v,buyUnits:''}),'Choose asset…'):sub('No recorded market assets in this account on this date.')),
+   $('div',{className:'axis102-method'},$('small',null,'Receiving method'),segments('Receiving method',methods,z.receive,v=>this.setState({...clearMove67,receive:v,buyUnits:'',targetAsset:'',shares:''}))),
+   row&&needAsset&&(assets.length?select(lending?'Asset to buy':'Source asset',assetKey,assets.map(id=>({id,name:id})),v=>this.setState({...clearMove67,[assetKey]:v,buyUnits:''}),'Choose asset…'):sub('No recorded market assets in this account on this date.')),
    buy&&ready&&input('Units received · '+symbol,'buyUnits'),
    lend&&p?.vault&&$('details',null,$('summary',null,'Vault shares · optional'),input('Shares received','shares','number',false),sub('Leave blank to estimate shares from the last recorded rate.')),
    lend&&p&&!p.vault&&p.method!=='balance'&&input(p.method==='token'?'Tokens received':'Shares received','shares'),
    kind==='interest'&&z.receive==='reinvest'&&sub('Interest stays in this account to compound.'),
    axis101FieldRow('calendar',input('Earnings date','date','date')),
-   $('details',null,$('summary',null,'Additional details'),input('Description (optional)','note','text',false)),
-   $('div',{className:'form-actions axis100-save axis101-save'},button('Cancel',()=>app.close()),$('button',{className:'btn primary',type:'submit',disabled:app.saving||!ready},'Save earnings'+(+z.amount>0?' · '+usd(+z.amount):''))));
+   earning67(kind)?extras67(s,z,p=>this.setState(p),scope,input('Description (optional)','note','text',false)):
+    $('details',null,$('summary',null,'Additional details'),input('Description (optional)','note','text',false)),
+   !event&&$('label',{className:'fine'},$('input',{type:'checkbox',checked:!!z.again,onChange:e=>set('again',e.target.checked)}),' Save and add another'),
+   $('div',{className:'form-actions axis100-save axis101-save'},button('Cancel',()=>app.close()),$('button',{className:'btn primary',type:'submit',value:z.again?'another':'save',disabled:app.saving||!ready},'Save earnings'+(+z.amount>0?' · '+usd(+z.amount):''))));
  }
 }
 function earningsForm412(app,props){
  const s=app.state.data,event=props.event,draft=event?draft412(s,event):props.draft||null;
- return $(event&&!draft?V106EarningsEditor:Earnings412,{...props,app,s,draft,key:event||'new'});
+ if(event&&!draft&&v106EventRows(s,event).some(t=>['payout','withholding','charge'].includes(t.earningsEventRole)))return sub('This payment has a linked transfer or deduction. Restore its original account and asset before editing.');
+ return $(event&&!draft?V106EarningsEditor:Earnings412,{...props,app,s,draft,key:event||props.entryId||'new'});
 }
 // Compatibility editor for older cross-account, partial and in-kind receipts.
 class V106EarningsEditor extends R.Component{
@@ -2759,7 +2992,7 @@ App.prototype.earningsAndActivityEditor=function(){const m=this.state.modal,s=th
  if(m.kind==='manage183')return dialog('Manage activity',$(Manage183,{app:this,s}));
  if(m.kind==='attribution106'){const t=s.transactions.find(x=>x.id===m.item.id);return t?dialog('Edit earnings source',$(V106AttributionEditor,{app:this,s,t})):null;}
  if(m.kind==='post40'&&m.op==='reward')return dialog('Register earnings',earningsForm412(this,{kind:'lending',product:m.pid}));
- if(m.kind==='earnings106')return dialog(m.event?'Edit earnings event':m.draft?'Repeat earnings':'Register earnings',earningsForm412(this,{event:m.event,draft:m.draft,kind:m.earningKind,source:m.source,symbol:m.symbol,product:m.pid}));
+ if(m.kind==='earnings106')return dialog(m.event?'Edit earnings event':m.draft?'Repeat earnings':'Register earnings',earningsForm412(this,{event:m.event,draft:m.draft,kind:m.earningKind,source:m.source,symbol:m.symbol,product:m.pid,entryDate:m.entryDate,entryId:m.entryId,entryAmount:m.entryAmount,entryNote:m.entryNote}));
  if(m.kind==='transactions'&&m.item?.linkedEventId&&m.item.earningsEventMode!=='historical')return dialog('Edit linked earnings event',earningsForm412(this,{event:m.item.linkedEventId}));
  if(m.kind==='transactions'&&m.item?.linkedEventId&&m.item.earningsEventMode==='historical')return dialog('Historical earnings event',$('div',{className:'stack'},$('p',null,'This verified historical receipt and acquisition are linked. Individual edits could break the cost basis. Use a separate reconciliation for historical corrections.'),button('Close',()=>this.close())));
  const original=this.classifiedActivityEditor();if(!original||!v90Hierarchy(s))return original;
@@ -3598,7 +3831,7 @@ function axis14CashFlow(app){
  const recent=overdue27(s,z,iso()).filter(x=>!p.account||x.account===p.account);
  const pending=recent.filter(x=>x.status!=='candidate'),possible=recent.filter(x=>x.status==='candidate');
  const plans=scheduleList26(p.schedules,p.from,p.account).map(x=>pending.some(e=>e.id===x.r.id)?{...x,status:'Payment unresolved'+(x.next?' · Next '+x.next:'')}:x);
- const candidates=v7Cached(s,'axis14-candidates-'+v6Owner(z),()=>axis14Candidates(s,z));
+ const candidates=derived341(s,['patterns72',v6Owner(z)],()=>patterns72(s,z)).filter(r=>!p.account||r.account===p.account||r.to===p.account);
  const title=r=>r.kind==='transfer'?(names.get(r.account)||'Missing account')+' → '+(names.get(r.to)||'Missing account'):names.get(r.account)||'Missing account';
  const skip=e=>{if(confirm('Skip '+e.name+' on '+e.date+' only? Recorded transactions stay unchanged.'))update(e.id,r=>[{...r,skip:[...new Set([...(r.skip||[]),e.date])]}],'Planned occurrence skipped.');};
  if(z.flow181==='scenario'&&p.eligible.length)return deck(cashTabs181(app),flow181(app,p));return $('div',{className:'stack'},p.eligible.length>0&&cashTabs181(app),
@@ -3616,13 +3849,14 @@ function axis14CashFlow(app){
  v7Line('Expected inflows',v6Sign(p.inflow)),v7Line('Expected outflows',v6Sign(-p.outflow)),v7Line('Lowest projected cash',usd(p.low)+' · '+p.lowDate),
  p.firstShortfall&&$('p',{className:'negative',role:'alert'},'Projected cash shortfall: '+p.firstShortfall),!p.account&&p.accountShortfalls.length>0&&$('div',{'data-action':'shortfalls32'},fold('Individual account shortfalls · '+p.accountShortfalls.length,$('p',{className:'fine'},'A positive combined balance can hide an individual account shortfall. Confirm scheduled payments and transfers.'),...p.accountShortfalls.map(x=>v6Row(names.get(x.account)||x.account,x.firstShortfall,usd(x.low),()=>app.setState({cashflowAccount:x.account}))))),
  p.eligible.length>0&&axis91ForecastPanel(app,p),
+ p.eligible.length>0&&lazy18('Daily balances by account',()=>dailyPanel73(app,p)),
  $('p',{className:'fine'},'Scenario, not a bank balance forecast: starts with recorded cash after today, includes only confirmed schedules from tomorrow, and excludes unscheduled spending, interest and market changes. Internal cash transfers net to zero for the combined scope. Credit card balances are not deducted upfront; schedule payments on their due dates.'),
  p.invalid.length>0&&$('p',{className:'negative'},p.invalid.length+' schedule(s) use unavailable or restricted accounts. Review them in Manage schedules.')),
  axis15Calendar(app,p,draft,title,skip),axis14ScheduleForm(app,p),
  $('div',{'data-action':'schedules32'},fold('Manage schedules · '+plans.length,...plans.map(({r,next,status})=>$('div',{className:'v7-note',key:r.id},v7Line(r.name,usd(r.amount)), $('small',null,title(r)+' · '+r.frequency+' · '+status),invalid.has(r.id)&&$('p',{className:'negative'},'Account unavailable or restricted. Excluded from the forecast.'),
  $('div',{className:'page-actions'},button('Edit',()=>draft(r),'text'),next&&r.frequency!=='once'&&button('Skip next',()=>skip({...r,date:next}),'text'),button(r.paused?'Resume':'Pause',()=>update(r.id,x=>[{...x,paused:!x.paused}],'Schedule status updated.'),'text'),button('Delete',()=>{if(confirm('Delete this planned schedule? Actual transactions will not be affected.'))update(r.id,()=>[],'Schedule deleted.');},'danger text')))),!plans.length&&$('p',{className:'fine'},'No saved schedules for this selection.'))),
- fold('Recurring expense candidates & income · '+candidates.length,$('p',{className:'fine'},'Suggestions from repeated descriptions or card payments in the last six months. Amounts and dates are estimates, not verified due dates. Nothing is scheduled until you review and save.'),
- ...candidates.map(r=>$('div',{className:'v7-note',key:JSON.stringify([r.name,r.account,r.to,r.kind])},v7Line(r.name,usd(r.amount)), $('small',null,title(r)+' · '+r.frequency+' · '+r.count+' observations · suggested '+r.start),button('Review & schedule',()=>draft(r),'secondary'))),!candidates.length&&$('p',{className:'fine'},'No new candidates found. You can add schedules manually.')),
+ fold('Recurring expense candidates & income · '+candidates.length,$('p',{className:'fine'},'Estimated from repeated activity. Investment purchases appear as planned cash outflows only. Review and save to schedule.'),
+ ...candidates.map(r=>$('div',{className:'v7-note',key:JSON.stringify([r.name,r.account,r.to,r.kind])},v7Line(r.name,usd(r.amount)), $('small',null,title(r)+' · '+(r.pattern||r.frequency)+' · '+r.count+' observations · suggested '+r.start+(r.frequency==='once'?' · One occurrence only':'')),r.change&&$('p',{className:'fine'},'Amount changed · '+r.change),button(r.saved?'Review existing schedule':'Review & schedule',()=>draft(r.saved||r),'secondary'))),!candidates.length&&$('p',{className:'fine'},'No new candidates found. You can add schedules manually.')),
  $('div',{className:'page-actions'},button('Open budget',()=>app.go('budget'),'text'),button('Open financial health',()=>app.go('health'),'text')));
 }
 
@@ -5185,7 +5419,7 @@ function axis65Tabs(app,key,options,content){
 }
 function axis78AuditPanel(s,transactionId=null,app=null){const all=s.activityAudit||[],rows=(transactionId?all.filter(r=>r.transactionId===transactionId):all).slice().reverse(),page=transactionId?0:Math.max(0,Math.min(app.state.axis78AuditPage||0,Math.ceil(rows.length/30)-1)),visible=rows.slice(page*30,page*30+30),show=v=>v===null?'Not present':JSON.stringify(v,null,2),entry=r=>fold(r.at.slice(0,16).replace('T',' ')+' UTC · '+r.kind+' · '+(r.after?.transaction?.note||r.before?.transaction?.note||r.transactionId),v7Line('Source',r.source),fold('Before',$('pre',{style:{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}},show(r.before))),fold('After',$('pre',{style:{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}},show(r.after))));if(transactionId)return rows.length?fold('Last edit',entry(rows[0])):null;return card('Activity change history',rows.length+' edited activities',$('p',{className:'fine'},'Each activity keeps only its latest edit. Expand it to compare the previous and current values. New activities and price updates have no edit history.'),...visible.map(entry),!rows.length&&$('p',{className:'fine'},'No edits recorded.'),rows.length>30&&$('div',{className:'page-actions'},button('Newer',()=>app.setState({axis78AuditPage:page-1}),'secondary',{disabled:page===0}),v7Line('Page',String(page+1)+' / '+Math.ceil(rows.length/30)),button('Older',()=>app.setState({axis78AuditPage:page+1}),'secondary',{disabled:(page+1)*30>=rows.length})));}
 
-App.prototype.dataHealth=function(){return axis65Tabs(this,'axis65HealthTab',[['checks','Checks'],['integrity','Integrity'],['reports','Reports'],['history','History']],tab=>{if(tab==='history')return [axis78AuditPanel(this.state.data,null,this)];const c=axis65Children(this.dataHealthSections());return tab==='checks'?c.slice(0,2):tab==='integrity'?[c[2],c[4]]:[c[3]];});};
+App.prototype.dataHealth=function(){return axis65Tabs(this,'axis65HealthTab',[['checks','Checks'],['integrity','Integrity'],['reports','Reports'],['history','History']],tab=>{if(tab==='history')return [axis78AuditPanel(this.state.data,null,this)];const c=axis65Children(this.dataHealthSections());return tab==='checks'?[lazy18('Data quality review',()=>panel71(this)),...c.slice(0,2)]:tab==='integrity'?[c[2],c[4]]:[c[3]];});};
 const axis66BackupLimit=100000000;
 App.prototype.backupTools=function(){const app=this,z=this.state,linked=window.FolioVault.linked(),busy=!!(z.busy||z.axis66Restoring);return axis65Tabs(this,'axis65BackupTab',[['backup','Backup'],['restore','Recovery'],['advanced','Security']],tab=>{
  if(tab==='backup')return [card('Encrypted backup','Save a portable copy of your current ledger.',v7Line('Local vault','Unlocked · encrypted storage'),v7Line('Cloud sync',linked?'Connected':'Not connected'),button('Export encrypted backup',()=>app.export(),'primary',{disabled:busy}),$('p',{className:'fine'},'Keep the encrypted file outside this browser. You will need its original vault password; sync credentials and market API keys are not included.')), $(AxisRecoveryPanel,{key:'recovery-points'})];
@@ -6086,7 +6320,8 @@ function income65(app,w){
   pick18('Income scope',scope.source,[['all','All passive income'],['investments','Investments only'],['savings','Savings only']],intelSource65=>
    app.setState({intelSource65,intelIncomeAccount65:undefined,incomePick182:''})),
   pick18('Account',scope.account,[['','All accounts'],...scope.options.map(a=>[a.id,a.name])],setAccount)),
-  periodBar41(app,w,'income'),passive18(app,scope,w));
+  periodBar41(app,w,'income'),passive18(app,scope,w),
+   sourceTools70(app,scope));
 }
 
 function passive18(app,scope,r){
@@ -6470,10 +6705,12 @@ function health181(app,h,e,top,goal,amount,months,run){
 function rebal181(app,account){
  if(!account)return box('Rebalance',hint18('Select one investment account to preview a contribution.'));
  const z=app.state,s=z.data,accounts=market33(axis13Scope(s,z,account)),r=axis80Memo(s,['rebalance181',v6Owner(z),account,iso()],()=>axis23Risk(marketSnapshot34(s,z,iso(),account),targetsFor26(s,account),{showTargets:true}));
- const amount=z.axis60Contribution??0,sales=!!z.sales18,rows=A18.trades(r,amount,sales,axis60Rebalance(r,amount)),view=z.preview181;
+ const freeCash=cash33(s,accounts,ledger(s,iso()).cash);
+ const amount=z.cashSource70&&z.cashSource70!==account?0:z.axis60Contribution??0,sales=!!z.sales18,rows=A18.trades(r,amount,sales,axis60Rebalance(r,amount)),view=z.preview181;
  const table=(rows||r.drift).slice().sort((a,b)=>b.actual-a.actual);
  const total=table.reduce((a,x)=>a+(x.change||0),0);
- return deck(hero($('div',{className:'big181'},$('span',null,'New contribution'),$('label',{className:'money181'},'$', $('input',{'aria-label':'Additional contribution ($)',value:amount,type:'number',inputMode:'decimal',min:0,max:1e9,step:.01,onChange:e=>app.setState({axis60Contribution:e.target.value===''?'':+e.target.value,preview181:false})})),sub('Portfolio after deposit · '+(Number.isFinite(amount)&&amount>=0?usd(r.invested+amount):'—'))),
+ return deck(hero($('div',{className:'big181'},$('span',null,'New contribution'),$('label',{className:'money181'},'$', $('input',{'aria-label':'Additional contribution ($)',value:amount,type:'number',inputMode:'decimal',min:0,max:1e9,step:.01,onChange:e=>app.setState({cashSource70:account,axis60Contribution:e.target.value===''?'':+e.target.value,preview181:false})})),sub('Market assets after allocation · '+(Number.isFinite(amount)&&amount>=0?usd(r.invested+amount):'—'))),
+ freeCash>0&&button('Use recorded cash · '+usd(freeCash),()=>app.setState({cashSource70:account,axis60Contribution:freeCash,sales18:false,preview181:false}),'secondary'),
  tabs181('Preview method',[['add','Add cash only'],['sell','Allow sales']],sales?'sell':'add',v=>app.setState({sales18:v==='sell',preview181:false})),sub(sales?'Model trades to reach target weights.':'Split cash in proportion to target shortfalls.')),
  box(view?'Projected allocation':sales?'Suggested trades':'Suggested purchases',
  rows&&table.length>0&&$('table',{className:'table181'},$('thead',null,$('tr',null,...['Asset','Now','Target',view?'After':sales?'Change':'Buy'].map(x=>$('th',{key:x},x)))),$('tbody',null,...table.map(x=>$('tr',{key:x.symbol},$('th',null,x.symbol),$('td',null,pct(x.actual)),$('td',null,x.target==null?'—':pct(x.target)),$('td',{className:x.change<0?'negative':'accent181'},view&&rows?pct(x.after):x.change?usd(x.change):'—'))))),
@@ -6542,7 +6779,8 @@ function repeat54(s,t,today=iso()){
   const draft=draft412(s,t.linkedEventId);
   if(!draft)return null;
   const {kind,source,product,receive,amount,note,sourceAsset,targetAsset,buyUnits}=draft;
-  return {kind:'earnings106',draft:{kind,source,product,receive,date:today,amount,note:note||'',sourceAsset,targetAsset,buyUnits,shares:''}};
+  return {kind:'earnings106',draft:{kind,source,product,receive,date:today,amount,note:note||'',sourceAsset,targetAsset,buyUnits,shares:'',
+   ...(earning67(kind)?{moveTo:draft.moveTo,portion:draft.portion,withheld:draft.withheld,charge:draft.charge,chargePath:draft.chargePath,withholdingPath:draft.withholdingPath}:{})}};
  }
  if(t.type==='income'&&(t.earningsSourceAccount||a.type==='Income'&&a.category==='Investments'&&v107EarningKind(a.subcategory))){
   const kind=t.earningsKind||v107EarningKind(a.subcategory),source=t.earningsSourceAccount||t.account;
@@ -6825,7 +7063,63 @@ class Manage183 extends R.Component{
 }
 
 // Screenshot import. Images and extracted text live only in the open review.
-const shotKinds20=[['expense','Expense'],['income','Income'],['refund','Reimbursement'],['out','Transfer out'],['in','Transfer in']];
+// Import drafts are local. Resolve assets against the selected investment account only.
+const earning67=k=>k==='dividend'||k==='staking';
+function detect67(text,action=''){
+ if(/\b(?:tax|withholding|withheld|fee|reversal|reversed|adjustment|sold|buy|sell|bought|unstaking|transfer|payment in lieu|yield projection)\b/i.test(text))return '';
+ if(/^(staking|stacking)$/i.test(action))return 'staking';
+ if(/\b(?:dividends?|cash div|qualified div|div paid|drip)\b/i.test(text))return 'dividend';
+ if(/\b(?:staking|stacking|staked)\s+(?:income|rewards?|payouts?|earnings?)\b|\b(?:rewards? for staking|staking reward|staking payout)\b/i.test(text)||/^(?:staking|stacking)$/i.test(text.trim()))return 'staking';
+ return '';
+}
+function reward67(r,text,asset='',units='',kind=detect67(text)){
+ if(!kind||['in','out','refund'].includes(r.kind)||r.kind==='expense'&&!r.unsigned)return r;
+ const reinvest=/\b(?:reinvest(?:ed|ment)?|drip)\b/i.test(text);
+ return {...r,kind,special:true,assetHint:asset.trim().toUpperCase(),sourceAsset:'',
+  receive:reinvest||kind==='staking'&&units?'reinvest':kind==='staking'?'':'cash',buyUnits:units};
+}
+function rewardOptions67(s,r){
+ const accounts=sources412(s,r.kind),row=accounts.find(a=>a.id===r.source);
+ return {accounts,assets:assets412(s,row,r.date)};
+}
+function rewardSuggestion67(s,r){
+ const parent=groups29(s).find(g=>g.cash?.id===r.source)?.a.id;
+ const draft=parent?{...r,source:parent}:r;
+ const {assets}=rewardOptions67(s,draft),words=draft.note.toUpperCase().match(/[A-Z0-9]+(?:[.-][A-Z0-9]+)*/g)||[];
+ const candidates=assets.filter(a=>draft.assetHint?a===draft.assetHint:words.includes(a)&&a.length>1&&!['DIV','CASH','PAID','IN','ON','FOR','USD','DRIP'].includes(a));
+ return {...draft,sourceAsset:candidates.length===1?candidates[0]:'',suggestion:candidates.length===1?'Matched account asset':'Choose the earning asset'};
+}
+// Use only paths in this ledger. Avoid guessing between similarly named categories.
+function category67(s,r){
+ if(!['expense','income'].includes(r.kind)||r.special)return r;
+ const paths=Object.entries(options20(s,r.kind)).flatMap(([category,subs])=>
+  (subs.length?subs:['']).map(sub=>({category,sub})));
+ const pick=(matches,label)=>{
+  if(!matches.length||new Set(matches.map(x=>x.category)).size!==1)return null;
+  return {...r,category:matches[0].category,sub:matches.length===1?matches[0].sub:'',suggestion:label};
+ };
+ if(r.categoryHint){
+  const match=pick(paths.filter(x=>(norm20(x.category)===norm20(r.categoryHint)||norm20(x.sub)===norm20(r.categoryHint))&&(!r.subHint||norm20(x.sub)===norm20(r.subHint))),'CSV category');
+  if(match)return match;
+ }
+ const note=norm20(r.note),rules=r.kind==='income'?[
+  [/\b(payroll|salary|paycheck|direct deposit)\b/,/^(main employment|salary|paycheck|payroll|wages)$/]
+ ]:[
+  [/\b(grocer(?:y|ies)|supermarket|aldi|trader joe s|whole foods|kroger|safeway)\b/,/\bgroceries\b/],
+  [/\b(restaurant|cafe|starbucks|doordash|uber eats|grubhub|chipotle)\b/,/^(dining out|restaurants?|eating out|dining|food delivery)$/],
+  [/\b(netflix|spotify|hulu|disney plus)\b/,/\b(streaming|subscriptions)\b/],
+  [/\b(gas station|fuel|exxon|chevron)\b/,/^(gas|gasoline|fuel)$/],
+  [/\b(rent payment|monthly rent|apartment rent)\b/,/^rent$/],
+  [/\b(pharmacy|prescription)\b/,/^(pharmacy|medication|medications|prescriptions)$/],
+  [/\b(uber|lyft)\b(?! eats)/,/^(rideshare|ride sharing|taxi|uber lyft)$/]
+ ];
+ const hints=rules.filter(([pattern])=>pattern.test(note)).map(([,match])=>match);
+ const relevant=label=>hints.some(re=>re.test(norm20(label)));
+ const exact=label=>norm20(label).length>=4&&(' '+note+' ').includes(' '+norm20(label)+' ');
+ const sub=paths.filter(x=>relevant(x.sub)||!hints.length&&exact(x.sub));
+ return pick(sub.length?sub:paths.filter(x=>relevant(x.category)||!hints.length&&exact(x.category)),'Suggested from description')||r;
+}
+const shotKinds20=[['buy','Buy'],['sell','Sell'],['dividend','Dividend'],['staking','Staking reward'],['expense','Expense'],['income','Income'],['refund','Reimbursement'],['out','Transfer out'],['in','Transfer in']];
 const norm20=x=>String(x||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function date20(line,ref){
  const m=line.match(/\b(today|yesterday|\d{4}-\d\d-\d\d|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:,?\s+\d{4})?)\b/i);
@@ -6858,6 +7152,11 @@ function lines21(lines){
  return out;
 }
 const unposted48=text=>/\b(?:pending|processing|declined|void(?:ed)?|cancell?ed|reversed)\b/i.test(text);
+function quantity67(text){
+ const m=text.match(/(?:^|\s)\+?(\d+(?:\.\d+)?)\s+(shares?|units?|[A-Z][A-Z0-9.-]{1,11})\b/);
+ if(!m||/^(USD|DR|CR|AM|PM|DIVIDEND|STAKING|REWARD|REWARDS)$/.test(m[2])||!(Number(m[1])>0))return null;
+ return {units:m[1],asset:/^(shares?|units?)$/i.test(m[2])?'':m[2],token:m[0]};
+}
 function parse20(lines,ref,source,file){
  const rows=[];let date='',carry='',pending=null,trailing=false,onHold=false;
  for(const l of lines){
@@ -6874,8 +7173,22 @@ function parse20(lines,ref,source,file){
    if(pending&&(pending.fallback||trailing)&&(!line||/^[+\-]?\s*[\d.]+ (USDC|USD|BTC|ETH|MORPHO|SOL|ATOM)\b/i.test(line))){trailing=true;pending.date=date;pending.fallback=false}
    pending=null;
    if(!line){carry='';if(trailing)date='';continue}
+   carry='';
   }
   if(/^(?:available |current |opening |closing |statement |ending |total )?balance\b|^total\b|^transactions?$|^posted$|^activity$|^pending$|^this month$|^account summary/i.test(line))continue;
+  const quantity=quantity67(line);
+  if(quantity&&quantity.token.trim()===line&&pending&&earning67(pending.kind)){
+   pending.buyUnits=quantity.units;pending.assetHint=quantity.asset||pending.assetHint;
+   pending.receive='reinvest';pending.raw+=' · '+line;
+   pending.confidence=Math.min(pending.confidence,l.confidence);continue;
+  }
+  const hasReward=detect67(carry+' '+line);
+  if(quantity&&(hasReward||/\b(?:sell|sold|buy|bought|reinvest(?:ed|ment)?)\b/i.test(line)&&/\$/.test(line))){
+   if(!/\$|\bUSD\b/i.test(line)&&line.replace(quantity.token,' ').match(/\d\.\d\d\b/)===null){
+    carry=(carry+' '+line).trim();continue;
+   }
+   line=line.replace(quantity.token,' ').trim();
+  }
   if(/^[+\-]?\s*[\d,.]+\s*(?:USDC|BTC|ETH|MORPHO|SOL|ATOM|shares?)\b/i.test(line))continue;
   // Preserve a warning whenever a character repair changes the parsed number.
   const corrected=line.replace(/(\$\s*[-+]?\s*)([\dOo,]+\.([\dOo]{2}))(?!\w)/g,(_,prefix,value)=>prefix+value.replace(/[oO]/g,'0'));
@@ -6883,17 +7196,32 @@ function parse20(lines,ref,source,file){
   line=corrected;
   const amounts=[...line.matchAll(/(?:\(\s*)?[+\-]?\s*\$?\s*[+\-]?\s*(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?!\d)\s*\)?/g)];
   if(!amounts.length){
-   if(line.length>2&&!/^\d{1,2}:\d{2}/.test(line))carry=line;
+   if(line.length>2&&!/^\d{1,2}:\d{2}/.test(line)){
+    carry=detect67(carry)&&/^[A-Z][A-Z.-]{1,10}$/.test(line)?carry+' '+line:line;
+    pending=null;
+   }
    continue;
   }
-  const raw=amounts[0][0],amount=raw.replace(/[^\d.]/g,''),note=line.slice(0,amounts[0].index).trim()||carry||line.slice(amounts[0].index+raw.length).trim();
-  const suffix=line.slice(amounts[0].index+raw.length).trim();
+  const explicit=amounts.filter(m=>m[0].includes('$'));
+  // Avoid treating a per-share price as the payout or a balance as a debit.
+  const chosen=explicit.find(m=>!/^(?:per |\/)(?:share|unit)\b/i.test(line.slice(m.index+m[0].length).trim())&&!/(?:\bat|@|price)\s*$/i.test(line.slice(0,m.index)))||explicit[0]||amounts[0];
+  const raw=chosen[0],amount=raw.replace(/[^\d.]/g,''),suffix=line.slice(chosen.index+raw.length).trim();
+  const prefix=line.slice(0,chosen.index).trim();
+  const note=carry&&detect67(carry)&&!detect67(prefix)?(carry+' '+prefix).trim():prefix||carry||suffix;
   const plus=raw.includes('+')||/^(?:(?:CR|credit)\b|\+)/i.test(suffix),minus=/[-(]/.test(raw)||/^(?:(?:DR|debit)\b|-)/i.test(suffix);
   const incoming=plus||(!minus&&/payroll|direct deposit|refund|lending withdrawal|reward|interest paid|received|(?:transfer|xfer) from/i.test(note));
-  const transfer=/\b(?:transfer|xfer|lent usdc|lending withdrawal|card payment|payment thank you)\b/i.test(note);
+  const transfer=/\b(?:transfer|xfer|lent usdc|lending withdrawal|card payment|payment thank you|payment received thank you)\b/i.test(note);
   const kind=transfer?(incoming?'in':'out'):/refund|reimbursement/i.test(note)&&!minus?'refund':incoming?'income':'expense';
-  const special=/\b(?:bought|sold|staking|buy|sell|conversion|morpho|trade)\b/i.test(note);
+  const special=/\b(?:bought|sold|staking|dividends?|reinvestment|reinvest|buy|sell|conversion|morpho|trade)\b/i.test(note);
   pending={id:id(),source,file,date:date||ref,fallback:!date,note,amount,kind,category:'',sub:'',other:'',confidence:l.confidence,onHold:onHold||unposted48(line+' '+note),repaired,ambiguous:repaired||amounts.length>1||plus&&minus||!/[$]/.test(raw),unsigned:!plus&&!minus,special,checked:false};
+  if(kind==='expense'&&quantity){pending.tradeAsset=quantity.asset;pending.tradeUnits=quantity.units}
+  pending.raw=[carry,l.text].filter(Boolean).join(' · ');
+  if(detect67(note)&&!minus){
+   const received=quantity||quantity67(carry);
+   pending=reward67(pending,note,received?.asset,received?.units);
+   if(earning67(pending.kind)&&received)pending.receive='reinvest';
+  }
+  pending=inferTrade69(pending,note,quantity?.asset||'',quantity?.units||'');
   rows.push(pending);carry='';
  }
  return rows;
@@ -6924,26 +7252,34 @@ function merchant26(text){
  // Strip only explicit reference suffixes. Keep store numbers and account names.
  return norm20(text).replace(/ (?:ref|reference|auth|authorization|trace|confirmation) (?:no |number )?[a-z0-9]{5,}$/,'')
 }
+// Strip payment processor text and long authorization IDs, preserving store numbers.
+function merchant67(text){
+ const name=merchant26(text).replace(/^(?:(?:pos|debit card|visa|mastercard|recurring|online|card|checkcard|purchase|tst|sq|paypal) )+/,'')
+  .replace(/ (?:[a-z]{0,3}\d{7,}|x{2,}\d{4})$/,'').trim();
+ return name.length>=5&&!/^(?:payment|transfer|purchase|deposit|withdrawal|online|debit|credit|refund)$/.test(name)?name:'';
+}
 function history21(s){
  const rev=axis140ViewRevision(s);
  if(rev?.reviewIndex)return rev.reviewIndex;
- const notes=new Map(),postings=new Map(),merchants=new Map();
+ const notes=new Map(),postings=new Map(),merchants=new Map(),stores=new Map();
  function add(map,key,t){if(!map.has(key))map.set(key,[]);map.get(key).push(t)}
  for(const t of s.transactions){
   if(t.type==='price')continue;
   const key=norm20(t.note);
-  if(key.length>=3){add(notes,key,t);add(merchants,merchant26(t.note),t)}
+  if(key.length>=3){add(notes,key,t);add(merchants,merchant26(t.note),t);const store=merchant67(t.note);if(store)add(stores,store,t)}
   const x=axis87Draft(s,t);
   add(postings,x.date,x);
   if(x.type==='transfer'&&receiptDate(x)!==x.date)add(postings,receiptDate(x),x);
  }
- const index={notes,postings,merchants};
+ const index={notes,postings,merchants,stores};
  if(rev)rev.reviewIndex=index;
  return index;
 }
 function suggest20(s,r){
+ if(trade69(r.kind))return {...r,source:posting331(s,r.source,'investment')};
+ if(earning67(r.kind))return rewardSuggestion67(s,r);
  const note=norm20(r.note),index=history21(s),history=index.notes.get(note)||[];
- if(!history.length&&v90Hierarchy(s)&&['expense','income'].includes(r.kind)){
+ if(!history.length&&!r.special&&v90Hierarchy(s)&&['expense','income'].includes(r.kind)){
   const choice=axis95DescriptionSuggestion(s,{},r.kind==='income'?'Income':'Expense',r.source,r.note);
   if(choice)return {...r,category:choice.category,sub:choice.subcategory,suggestion:'From '+choice.count+' matching descriptions'};
  }
@@ -6956,17 +7292,39 @@ function suggest20(s,r){
    const key=norm20(label);return key.length>=4&&(' '+note+' ').includes(' '+key+' ');
   }));
   const other=ids.size===1?accounts.find(a=>ids.has(a.id)&&(!named.length||named.includes(a))):!ids.size&&named.length===1?named[0]:null;
-  return other&&posting331(s,other.id,'all')===other.id?{...r,other:other.id,suggestion:'Suggested transfer'}:r;
+  if(other&&posting331(s,other.id,'all')===other.id)return {...r,other:other.id,suggestion:'Suggested transfer'};
+  if(!named.length&&!ids.size&&from){
+   const pick=frequent67(s,r.source,[['',accounts.map(a=>({value:a.id,label:a.name}))]],r.date);
+   if(pick)return {...r,routeHint:pick};
+  }
+  return r;
  }
- const categories=options20(s,r.kind),matches=new Map(),loans=loanIds(s);
- for(const t of history){
-  if(t.account!==r.source||reviewed(t)||t.date>iso()||t.type!==(r.kind==='refund'?'income':r.kind))continue;
+ const categories=options20(s,r.kind),matches=new Map(),recent69=[],loans=loanIds(s);
+ const merchant=merchant26(r.note);
+ const related=merchant.length>=3?index.merchants.get(merchant)||[]:[];
+ const eligible=t=>t.account===r.source&&t.type===(r.kind==='refund'?'income':r.kind)&&!reviewed(t)&&t.date<=iso()&&!t.linkedEventId&&!t.earningsKind;
+ const exact=history.some(eligible),reference=related.some(eligible);
+ const pool=exact?history:reference?related:index.stores.get(merchant67(r.note))||[];
+ let votes=0;
+ for(const t of pool){
+  if(!eligible(t))continue;
   const a=v90Hierarchy(s)?v90Activity(s,t,loans):{category:t.category,subcategory:''};
   if(a.excluded||v90Hierarchy(s)&&(r.kind==='refund'?a.category!=='Reimbursements':a.type!==(r.kind==='expense'?'Expense':'Income')))continue;
   const category=r.kind==='refund'?a.subcategory:a.category,sub=r.kind==='refund'?'':a.subcategory||'';
-  if(Object.hasOwn(categories,category)&&(!categories[category].length||categories[category].includes(sub)))matches.set(JSON.stringify([category,sub]),{category,sub});
+  if(Object.hasOwn(categories,category)&&(!categories[category].length||categories[category].includes(sub))){
+   matches.set(JSON.stringify([category,sub]),{category,sub});votes++;
+   recent69.push({date:t.date,category,sub});
+  }
  }
- return matches.size===1?{...r,...matches.values().next().value,suggestion:'From history'}:r;
+ if(matches.size>1){
+  recent69.sort((a,b)=>b.date.localeCompare(a.date));
+  const {category,sub}=recent69[0];
+  if(exact&&recent69.length>=3&&recent69.slice(0,3).every(x=>x.category===category&&x.sub===sub))
+   return {...r,category,sub,suggestion:'Last three matching entries · older categories differ',ambiguous:true,checked:false};
+  return {...r,suggestion:'Past categories differ · choose one'};
+ }
+ if(matches.size===1&&(exact||reference||votes>=2))return {...r,...matches.values().next().value,suggestion:exact?'From history':'Matching merchant · '+votes};
+ return category67(s,r);
 }
 function route20(r){
  return r.kind==='in'?[r.other,r.source]:[r.source,r.other];
@@ -6982,7 +7340,7 @@ function duplicates20(s,rows){
  if(!rows.length)return flags;
  const {postings}=history21(s),names=new Map(s.accounts.map(a=>[a.id,a.name]));
  const name=k=>names.get(k)||k||'Unknown account';
- const incoming=k=>['in','income','refund','sell'].includes(k);
+ const incoming=k=>earning67(k)||['in','income','refund','sell'].includes(k);
  for(const [i,r] of rows.entries()){
   const amount=Math.round(Number(r.amount)*100);
   if(!(amount>0)||!validPostingDate(r.date))continue;
@@ -7019,6 +7377,10 @@ function duplicates20(s,rows){
   const entry={r,n:i+1,amount};
   candidates.push(entry);batch.set(amount,candidates);
   if(merchant.length>=3){related.push(entry);byMerchant.set(merchant,related)}
+  if(r.group67){
+   const b=r.group67.b,other=duplicates20(s,[b]);
+   for(const text of other.details.get(b.id)||[])hits.push({rank:0,text:'Paired row · '+text});
+  }
   if(hits.length){
    const matches=hits.sort((a,b)=>a.rank-b.rank).map(h=>h.text);
    flags.set(r.id,matches[0]);details.set(r.id,matches);
@@ -7027,17 +7389,25 @@ function duplicates20(s,rows){
  return flags;
 }
 // Convert common USD bank CSV layouts to editable drafts. Never trust supplied account IDs.
-function csv28(text,ref,source,invert=false){
+function csv28(text,ref,source,invert=false,columns=null){
  const table=csvCells28(text.replace(/^\uFEFF/,'')),rows=[],issues=[];
- const dateKeys=['transaction date','date','posting date','posted date','post date','trans date','effective date'];
+ if(columns){
+  const header=table.findIndex(x=>x.length>1);
+  if(header<0||columns.length!==table[header].length||!columns.includes('Date')||new Set(columns.filter(Boolean)).size!==columns.filter(Boolean).length)throw Error('Map Date and use each field only once.');
+  table[header]=columns;
+ }
+ const dateKeys=['run date','timestamp','trade date','transaction date','date','posting date','posted date','post date','trans date','effective date'];
  const start=table.findIndex(row=>row.some(x=>dateKeys.includes(norm20(x))));
  if(start<0)throw Error('CSV needs a Date or Transaction Date column.');
  const header=table[start].map(norm20);
  const col=keys=>keys.map(k=>header.indexOf(k)).find(i=>i>=0)??-1;
- const date=col(dateKeys),desc=col(['description','transaction description','details','merchant','payee','name','memo','transaction']),value=col(['amount','transaction amount','amount usd','signed amount','usd amount']),debit=col(['debit','debits','withdrawal','withdrawals','debit amount','money out']),credit=col(['credit','credits','deposit','deposits','credit amount','money in']),status=col(['status','transaction status']),type=col(['type','transaction type','debit credit','credit debit']);
+ const date=col(dateKeys),desc=col(['description','transaction description','details','merchant','payee','name','memo','transaction','notes','action','transaction type']),value=col(['amount usd','usd amount','net amount usd','total inclusive of fees and or spread','total inclusive of fees and or spread usd','total usd','net amount','amount','transaction amount','signed amount','subtotal']),debit=col(['debit','debits','withdrawal','withdrawals','debit amount','money out']),credit=col(['credit','credits','deposit','deposits','credit amount','money in']),status=col(['status','transaction status']),type=col(['action','transaction type','type','debit credit','credit debit']);
+ const asset=col(['symbol','ticker','asset','instrument']),qty=col(['quantity transacted','quantity','shares','units','quantity shares']),
+ currency=col(['price currency','spot price currency','currency']),category=col(['category','transaction category']),sub=col(['subcategory','sub category']);
+ const fees=col(['fees','fee','fees usd','commission','commission usd','fees and or spread']),price=col(['price at transaction','spot price at transaction','price usd','unit price usd']);
  const split=debit>=0&&credit>=0;
- if(desc<0||!split&&value<0)throw Error('CSV needs Description and either Amount or both Debit and Credit.');
- if([date,desc,...(split?[debit,credit]:[value])].some(i=>header.lastIndexOf(header[i])!==i))throw Error('Remove duplicate CSV column names first.');
+ if(desc<0||!split&&value<0&&(price<0||qty<0))throw Error('CSV needs Description and either Amount or both Debit and Credit.');
+ if([date,desc,type,asset,qty,currency,price,...(split?[debit,credit]:[value])].some(i=>i>=0&&header.lastIndexOf(header[i])!==i))throw Error('Remove duplicate CSV column names first.');
  const number=raw=>{
   const v=raw.trim().replace(/\s/g,'').replace(/−/g,'-');
   if(!v)return 0;
@@ -7048,7 +7418,12 @@ function csv28(text,ref,source,invert=false){
   const cells=table[n].map(x=>x.trim());
   const bad=()=>issues.push(n+1);
   if(cells.length!==header.length){bad();continue}
-  const stamp=date20(cells[date],ref),note=cells[desc];
+  const stamp=date20(cells[date].replace(/(?:T|\s+)\d\d?:\d\d(?::\d\d(?:\.\d+)?)?(?:\s*(?:UTC|Z|[+-]\d\d:?\d\d))?$/i,''),ref);
+  const action=cells[type]||'',symbol=cells[asset]||'',rawQty=(cells[qty]||'').replace(/^\+/,'');
+  const units=/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(rawQty)&&Number(rawQty.replace(/,/g,''))>0?rawQty.replace(/,/g,''):'';
+  const note=cells[desc]||action,context=[action,note].join(' ').trim();
+  const reward=detect67(context,action);
+  if(cells[currency]&&!/^usd$/i.test(cells[currency])&&!header[value]?.includes('usd')){bad();continue}
   if(!stamp||stamp.line||!validPostingDate(stamp.date)||!note){bad();continue}
   let amount;
   const mode=norm20(cells[type]);
@@ -7057,16 +7432,27 @@ function csv28(text,ref,source,invert=false){
    if(!Number.isFinite(a+b)||!!a===!!b){bad();continue}
    amount=b?Math.abs(b):-Math.abs(a);
   }else{
-   amount=number(cells[value]);
-   if(invert)amount=-amount;
+   const raw=cells[value]||'';
+   amount=number(raw);
+   if(reward&&/^\+?\$?\d+\.\d{3,}$/.test(raw))amount=money(Number(raw.replace('$','')));
+   if(reward&&!raw&&units&&/^\$?\d+(?:\.\d+)?$/.test(cells[price]||''))amount=money(Number(units)*Number(cells[price].replace('$','')));
+   if(!reward&&(!raw||qty>=0&&header[value]==='subtotal'&&type>=0)){bad();continue}
+   if(invert&&!reward)amount=-amount;
    if(/^(?:debit|dr|withdrawal|purchase|sale|expense)$/.test(mode))amount=-Math.abs(amount);
    if(/^(?:credit|cr|deposit|refund|income)$/.test(mode))amount=Math.abs(amount);
   }
   if(!Number.isFinite(amount)||!amount){bad();continue}
-  const transfer=/\b(transfer|xfer|card payment|payment thank you)\b/i.test(note+' '+mode);
+  const transfer=/\b(transfer|xfer|(?:credit )?card payment|payment thank you|payment received thank you)\b/i.test(note+' '+mode);
   const kind=transfer?(amount<0?'out':'in'):amount<0?'expense':/refund|reimburse/i.test(note+' '+mode)?'refund':'income';
-  rows.push({id:id(),source,date:stamp.date,note,amount:Math.abs(amount).toFixed(2),kind,category:'',sub:'',other:'',origin:'CSV row '+(n+1),confidence:100,
-   onHold:unposted48([cells[status],mode,note].join(' ')),special:/\b(buy|sell|trade|conversion)\b/i.test(mode+' '+note)});
+  const draft={id:id(),source,date:stamp.date,note,categoryHint:cells[category],subHint:cells[sub],amount:Math.abs(amount).toFixed(2),kind,category:'',sub:'',other:'',origin:'CSV row '+(n+1),confidence:100,
+   onHold:unposted48([cells[status],mode,note].join(' ')),special:/\b(buy|sell|sold|bought|trade|conversion|convert|reinvestment|reinvest|staking|dividends?)\b/i.test(context)};
+  const fee=number(cells[fees]||'');
+  if(!Number.isFinite(fee)){bad();continue}
+  const row=reward?reward67(draft,context,symbol,units,reward):inferTrade69(draft,context,symbol,units||(/^-[\d.]+$/.test(rawQty)?rawQty.slice(1):''),Math.abs(fee));
+  if(earning67(row.kind)&&row.receive==='cash'&&units)row.receive='';
+  if(row.kind==='expense'){row.tradeAsset=symbol.toUpperCase();row.tradeUnits=units}
+  row.raw=[cells[date],action!==note?action:'',note,symbol,rawQty,split?cells[debit]||cells[credit]:cells[value]||cells[price]].filter(Boolean).join(' · ');
+  rows.push(row);
  }
  return {rows,issues};
 }
@@ -7081,22 +7467,85 @@ function pdfLines28(items){
 }
 function pdfRows28(lines,ref,source,page){
  const result=[];
- for(const line of lines){
+ for(let i=0;i<lines.length;i++){
+  let line=lines[i];
   const stamp=date20(line.text,ref);
   if(!stamp||!validPostingDate(stamp.date)||!/^\s*(?:\d|[a-z]{3,9}\.?\s+\d)/i.test(line.text))continue;
-  const text=stamp.line.replace(/^\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+/,'');
+  let text=stamp.line.replace(/^\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+/,'');
   if(/^(?:(?:beginning|opening|previous|ending|closing|new|available|daily) )?(?:balance|total|summary)\b/i.test(text))continue;
+  // Join a wrapped row only up to its first amount and never past the next date.
+  let wrapped=false;
+  for(let j=i+1;j<=i+2&&j<lines.length&&!/\d\.\d\d\b/.test(text);j++){
+   const part=lines[j];
+   if(date20(part.text,ref)||/^(?:balance|total|summary|page|ending|opening|closing|available|daily)\b/i.test(part.text.trim()))break;
+   text=(text+' '+part.text).trim();wrapped=true;
+   line={...line,confidence:Math.min(line.confidence,part.confidence)};
+  }
   const [r]=parse20([{...line,text:stamp.date+' '+text}],ref,source,page);
   if(r&&r.note&&Number(r.amount)>0){
    r.origin='PDF page '+page;
    if(!/\$/.test(text)&&!r.unsigned&&!r.repaired&&(text.match(/\.\d{2}\b/g)||[]).length===1)r.ambiguous=false;
+   if(wrapped)r.ambiguous=true;
    result.push(r);
   }
  }
  return result;
 }
+// Propose pairs only. Review remains explicit, including both source lines.
+function matches67(s,rows){
+ const candidates=[],freq=new Map(),names=new Map(s.accounts.map(a=>[a.id,a.name]));
+ function offer(a,b,label,patch){
+  candidates.push({a,b,label,patch});
+  for(const row of [a,b])freq.set(row,(freq.get(row)||0)+1);
+ }
+ const pool=rows.filter(r=>!r.group67&&!r.onHold&&!r.refundFor&&!r.refundBy&&validPostingDate(r.date)&&+r.amount>0);
+ const payment=r=>/\b(?:withdrawal|deposit|payment thank you|card payment|autopay|credit card|transfer|xfer|ach credit|ach debit)\b/i.test(r.raw||r.note);
+ const merchant=r=>merchant67(r.note.replace(/\b(?:refund|returned|reimbursement|credit|purchase|refund issued)\b/ig,' '));
+ for(const a of pool){
+  const source=posting331(s,a.source,'funding');
+  for(const b of pool){
+   if(a===b||b.date<a.date||+a.amount!==+b.amount)continue;
+   const days=Math.abs(days21(a.date,b.date));
+   if(a.kind==='expense'&&b.kind==='refund'&&a.source===b.source&&days<=60&&merchant(a)&&merchant(a)===merchant(b)){
+    offer(a,b,'Link purchase and reimbursement',{refund:true});continue;
+   }
+   if(days>7)continue;
+   if(earning67(a.kind)&&[a.source,source].includes(b.source)){
+    if(b.kind==='out'&&b.other!==source){
+     offer(a,b,'Transfer earnings'+(b.other?' to '+names.get(b.other):''),{receive:'transfer',moveTo:b.other||'',sent:b.date,arrival:b.arrival||b.date});
+    }else if(!days&&['buy','expense'].includes(b.kind)&&/\b(?:bought|buy|purchase|reinvest(?:ed|ment)?|drip)\b/i.test(b.raw||b.note)){
+     const symbol=b.tradeAsset||a.sourceAsset;
+     if(!symbol||a.sourceAsset&&a.sourceAsset!==symbol||!b.tradeAsset&&!b.note.toUpperCase().split(/\s+/).includes(symbol))continue;
+     offer(a,b,'Reinvest in '+symbol,{receive:'reinvest',sourceAsset:symbol,buyUnits:b.tradeUnits||a.buyUnits||''});
+    }
+   }
+   if(a.source===b.source||!names.has(a.source)||!names.has(b.source)||a.other&&a.other!==b.source||b.other&&b.other!==a.source)continue;
+   if((a.kind==='out'||a.kind==='expense'&&payment(a))&&(b.kind==='in'||b.kind==='income'&&payment(b))){
+    offer(a,b,'Transfer · '+names.get(a.source)+' → '+names.get(b.source),{kind:'out',other:b.source,arrival:b.date,category:'',sub:''});
+   }
+  }
+ }
+ return candidates.filter(({a,b})=>freq.get(a)===1&&freq.get(b)===1);
+}
+function group67(rows,{a,b,label,patch}){
+ const review={checked:false,override:false,reviewed27:false,suggestion:label};
+ if(patch.refund)return rows.map(r=>r===a?{...a,...review,refundBy:b.id}:r===b?{...b,...review,refundFor:a.id,category:a.category}:r);
+ return rows.filter(r=>r!==b).map(r=>r===a?{...a,...clearMove67,...patch,...review,group67:{a,b,label,patch}}:r);
+}
+function ungroup67(rows,r){
+ const original=x=>({...x,checked:false,override:false,reviewed27:false,refundBy:'',refundFor:'',suggestion:''});
+ if(r.group67)return rows.flatMap(x=>x===r?[original(r.group67.a),original(r.group67.b)]:x);
+ return rows.map(x=>[r.id,r.refundBy,r.refundFor].includes(x.id)?original(x):x);
+}
+function refundTarget67(s,r){
+ if(r.kind!=='refund'||r.refundFor)return null;
+ const key=merchant67(r.note.replace(/\b(?:refund|returned|reimbursement|credit)\b/ig,' '));
+ if(!key)return null;
+ const hits=s.transactions.filter(t=>t.account===r.source&&t.type==='expense'&&!t.linkedEventId&&t.amount===+r.amount&&t.date<=r.date&&Math.abs(days21(t.date,r.date))<=60&&merchant67(t.note)===key&&v90Activity(s,t).type==='Expense');
+ return hits.length===1?hits[0]:null;
+}
 function flagged27(r){
- return !!(r.onHold||r.special||r.unsigned||r.fallback||r.ambiguous||r.repaired||r.confidence<80);
+ return !!(trade69(r.kind)||r.group67||r.refundBy||r.refundFor||r.purchaseId||earning67(r.kind)||r.onHold||r.special||r.unsigned||r.fallback||r.ambiguous||r.repaired||r.confidence<80);
 }
 function classify27(rows,batch){
  return rows.map(r=>r.checked&&r.kind===batch.kind&&!flagged27(r)?{...r,...batch,override:false,suggestion:''}:r);
@@ -7104,30 +7553,67 @@ function classify27(rows,batch){
 function prepare20(s,rows,makeId=id){
  const chosen=rows.filter(r=>r.checked),acc=accounts20(s),allowed=new Set(acc.map(a=>a.id)),names=new Map(acc.map(a=>[a.id,a.name])),flags=duplicates20(s,rows);
  if(!chosen.length||chosen.length>100)throw Error('Choose between 1 and 100 transactions.');
- let next=s;const summary=[];
- for(const [i,r] of chosen.entries()){
+ let next=s;const summary=[],posted=new Map();
+ const ordered=chosen.slice().sort((a,b)=>Number(!!a.refundFor)-Number(!!b.refundFor));
+ for(const [i,r] of ordered.entries()){
   const fail=message=>{throw Error((r.note||'Selected row '+(i+1)).slice(0,50)+' · '+message)};
+  if(r.group67){
+   const {a,b,patch}=r.group67;
+   if(r.kind!==(patch.kind||a.kind)||r.source!==a.source||r.date!==a.date||+r.amount!==+a.amount||patch.receive&&r.receive!==patch.receive||
+      patch.other&&r.other!==patch.other||patch.sourceAsset&&r.sourceAsset!==patch.sourceAsset||patch.moveTo&&r.moveTo!==patch.moveTo)
+    fail('Undo grouping before changing the matched transaction.');
+   if(earning67(r.kind)&&payout67(s,r).used!==+b.amount)fail('The amount no longer matches the paired row. Undo grouping first.');
+  }
+  if(r.refundBy&&!chosen.some(x=>x.id===r.refundBy&&x.refundFor===r.id&&x.kind==='refund'&&r.kind==='expense'&&x.source===r.source&&Number(x.amount)===Number(r.amount)))fail('Select the linked reimbursement too, or unlink the pair.');
+  if(r.refundFor&&(!posted.has(r.refundFor)||r.kind!=='refund'))fail('Select the original expense too, or unlink the pair.');
   if(flagged27(r)&&!r.reviewed27)fail('Confirm the warning on this row before importing.');
   if(flags.has(r.id)&&!r.override)fail('Review the possible duplicate before including it.');
   const amount=Number(r.amount),note=r.note.trim(),date=r.date,kind=r.kind;
-  if(!validPostingDate(date)||!note||note.length>500||!Number.isFinite(amount)||amount<=0||amount>1e12||money(amount)!==amount||!allowed.has(r.source))fail('Check account, date, description and positive dollar amount.');
+  if(!validPostingDate(date)||!note||note.length>500||!Number.isFinite(amount)||amount<=0||amount>1e12||money(amount)!==amount||(!earning67(kind)&&!trade69(kind)&&!allowed.has(r.source)))fail('Check account, date, description and positive dollar amount.');
+  if(trade69(kind)){
+   try{next=postTrade69(next,r,makeId())}catch(e){fail(e.message)}
+   summary.push({id:r.id,date,note,amount,type:kind,warning:flags.get(r.id),review27:'Trade reviewed',detail:[names.get(r.source),r.tradeAsset,r.tradeUnits+' units','Fees '+usd(+r.tradeFee||0)].join(' · ')});
+   continue;
+  }
+  if(earning67(kind)){
+   if(!r.receive||!r.sourceAsset)fail('Choose an asset and how you received the earnings.');
+   if(note.length>380)fail('Shorten the earnings description to 380 characters.');
+   try{
+    const event=earnings412(next,{...r,amount,note},'earnings:'+makeId());
+    const plan=payout67(next,r);
+    next=event.next;
+    const account=s.accounts.find(a=>a.id===r.source);
+    summary.push({id:r.id,date,note,amount,type:'income',warning:flags.get(r.id),review27:'Earnings reviewed',
+     lines:plan.lines,detail:[account.name,kind==='staking'?'Staking':'Dividend',r.sourceAsset,r.receive==='cash'?'Cash':r.receive==='transfer'?'Transfer to '+names.get(r.moveTo):'Reinvested · '+r.buyUnits+' units'].join(' · ')});
+   }catch(e){fail(e.message)}
+   continue;
+  }
   const [from,to]=route20(r),transfer=kind==='out'||kind==='in',vault=axis87Virtual(s,from)||axis87Virtual(s,to);
   if(transfer&&(!allowed.has(to)||!allowed.has(from)||from===to))fail('Choose two different accounts.');
   if(!transfer&&(vault||!['expense','income','refund'].includes(kind)))fail('Use transfers for lending principal. Record rewards in the receiving account.');
   const a=transfer?{type:'Other Movement',category:'Internal Transfer',subcategory:'Between Accounts'}:kind==='refund'?{type:'Other Movement',category:'Reimbursements',subcategory:r.category}:{type:kind==='expense'?'Expense':'Income',category:r.category,subcategory:r.sub};
   if(!transfer&&!Object.hasOwn(options20(s,kind),r.category)||v90Hierarchy(s)&&!v90Valid(s,a))fail('Choose a category and subcategory.');
   const type=transfer?'transfer':kind==='expense'?'expense':'income',t={id:makeId(),account:from,date,type,amount,note,...(transfer?{to}:{})};
+  if(transfer&&r.arrival&&r.arrival!==date){
+   if(vault||!validPostingDate(r.arrival)||r.arrival<date)fail('Check the transfer arrival date.');
+   t.destinationDate=r.arrival;
+  }
+  posted.set(r.id,t.id);
   t.category=v90LedgerCategory(s,a,type,t,null);
   if(vault)next=axis87SaveLending(next,t,null,t.id);
   else{
    next={...next,transactions:[...next.transactions,t]};
-   if(v90Hierarchy(s))next=v90Record(next,t,a,null);
+   if(v90Hierarchy(s)){
+    next=v90Record(next,t,a,null);
+    const purchase=posted.get(r.refundFor)||r.purchaseId;
+    if(kind==='refund'&&purchase)next=v107RecordOptions(next,t,a,{linked_purchase_id:purchase});
+   }
   }
   summary.push({review27:flagged27(r)?(r.onHold?'Posting status reviewed':'Manually reviewed'):null,warning:flags.get(r.id),id:r.id,date,note,amount,type,detail:names.get(from)+(transfer?' → '+names.get(to):' · '+[r.category,r.sub].filter(Boolean).join(' / ')),vault:!!vault});
  }
  next=v106Migrate(next);validate(next);ledger(next);
  const added=next.transactions.slice(s.transactions.length);
- return {next:{...next,lastImport:added.map(t=>({id:t.id,fingerprint:fingerprint(t)}))},summary};
+ return {next:{...next,lastImport:added.map(t=>({id:t.id,fingerprint:fingerprint(t)}))},summary,added};
 }
 async function worker20(progress){
  const local=path=>new URL(path,location.href).href;
@@ -7161,17 +7647,38 @@ function similar21(rows,r){
 class Screenshot20 extends R.Component{
  constructor(p){super(p);this.base=p.s;this.state={source:'',date:iso(),rows:[],files:[],texts:[],busy:false,status:'',error:'',batch:{kind:'expense',category:'',sub:''}}}
  componentWillUnmount(){this.gone=true;this.worker?.terminate();this.pdfTask?.destroy().catch(()=>{});this.pdfTask=null}
- async document28(file){
+ combine67(rows,doc){
+  const prior=this.state.rows,docs=this.state.docs||[];
+  if(prior.length+rows.length>300){this.setState({error:'Keep the combined review under 301 rows.',busy:false,status:''});return}
+  const info=statement69(this.base,[doc.name,...doc.texts].join(' '));
+  doc={...doc,...info};
+  if(!this.state.source&&info.account)rows=rows.map(r=>suggest20(this.base,{...r,source:info.account,ambiguous:true,checked:false}));
+  const merged=prior.concat(rows.map(r=>({...r,file69:docs.length,checked:r.source&&r.checked||false,origin:'File '+(docs.length+1)+' · '+(r.origin||'Image '+r.file)})));
+  const flags=duplicates20(this.base,merged);
+  for(const r of merged.slice(prior.length))if(flags.has(r.id))r.checked=false;
+  this.setState({mapping69:null,custom69:false,rows:merged,docs:[...docs,doc],review:true,focus:null,busy:false,status:'',error:''});
+ }
+ async document28(file,mapped=null){
   const {source,date,invert}=this.state;
   if(!file||this.state.busy)return;
-  if(!source||!validPostingDate(date)||file.size>25000000)return this.setState({error:'Select an account, a valid date and a file up to 25 MB.'});
+  if(!validPostingDate(date)||file.size>25000000)return this.setState({error:'Select an account, a valid date and a file up to 25 MB.'});
   const pdf=/\.pdf$/i.test(file.name)||file.type==='application/pdf';
   this.setState({busy:true,error:'',status:'Reading on this device…'});
   let task,rows=[],texts=[],notice='';
   try{
    if(!pdf){
     if(file.size>2000000)throw Error('Choose a CSV under 2 MB.');
-    const text=await file.text(),out=csv28(text,date,source,invert);
+    const text=await file.text(),meta=csvTable69(text),vault=window.FolioVault;
+    const remembered=await vault.csvMaps69?.(),saved=remembered?.find(m=>m.signature===meta.signature);
+    const columns=mapped||saved?.columns;
+    let out;
+    try{
+     if(!mapped&&this.state.custom69)throw Error('Select the columns for this export.');
+     out=csv28(text,date,source,invert,columns);
+    }catch(e){
+     this.setState({mapping69:{file,header:meta.header,columns:columns||meta.header.map(h=>headers69.find(x=>norm20(h)===norm20(x))||'')},error:e.message});return;
+    }
+    if(mapped&&out.rows.length)await vault.saveCsvMap69?.({signature:meta.signature,columns:mapped});
     rows=out.rows;texts=[text];
     if(out.issues.length)notice=out.issues.length+' CSV rows skipped. Check dates, amounts and columns on rows '+out.issues.slice(0,12).join(', ')+(out.issues.length>12?'…':'.');
    }else{
@@ -7221,7 +7728,7 @@ class Screenshot20 extends R.Component{
    rows=rows.map(r=>suggest20(this.base,r));
    const flags=duplicates20(this.base,rows);
    for(const r of rows)r.checked=!flags.has(r.id)&&!flagged27(r);
-   this.setState({rows,texts,docName:file.name,notice,review:true,focus:null});
+   this.combine67(rows,{texts,name:file.name,notice});
   }catch(e){
    if(!this.gone)this.setState({error:e.name==='PasswordException'?'Choose an unlocked PDF or use screenshots.':pdf&&!/^(Choose|No activity|Split this)/.test(e.message)?'Cannot read PDF. Connect once for the reader, or try screenshots.':e.message});
   }finally{
@@ -7234,7 +7741,7 @@ class Screenshot20 extends R.Component{
  async scan(files){
   const {source,date}=this.state;
   if(!files.length)return;
-  if(!source||!validPostingDate(date)||files.length>10)return this.setState({error:'Select an account, a valid screenshot date and up to ten images.'});
+  if(!validPostingDate(date)||files.length>10)return this.setState({error:'Select an account, a valid screenshot date and up to ten images.'});
   this.setState({busy:true,error:'',status:'Preparing on-device reader…'});
   const results=[],texts=[],issues=[];
   let index=0,timer;
@@ -7262,27 +7769,53 @@ class Screenshot20 extends R.Component{
   if(this.gone)return;
   const rows=results.map(r=>suggest20(this.base,r)),flags=duplicates20(this.base,rows);
   for(const r of rows)r.checked=!flags.has(r.id)&&!flagged27(r);
-  this.setState({rows,texts,files,busy:false,status:'',error:issues.join(' '),review:true});
+  this.combine67(rows,{texts,files,notice:issues.join(' ')});
  }
  edit(i,patch){
   const rows=this.state.rows.slice(),r=rows[i];
   if(patch.kind&&patch.kind!==r.kind&&!confirm('Change '+r.note+' from '+r.kind+' to '+patch.kind+'? This can change the direction of the payment.'))return;
   let next={...r,...patch,override:patch.override===true||('reviewed27' in patch&&r.override),reviewed27:patch.reviewed27===true||('override' in patch&&r.reviewed27)};
+  if('kind' in patch){
+   next={...next,...clearMove67,...clearCosts67,purchaseId:'',sourceAsset:'',assetHint:'',receive:'',buyUnits:'',special:earning67(next.kind)||r.special};
+  }
+  if('source' in patch||'date' in patch||'note' in patch||'amount' in patch)next.purchaseId='';
+  if('source' in patch||'kind' in patch)next={...next,...clearMove67,routeHint:null};
   if(r.suggestion&&('note' in patch||'source' in patch))next={...next,category:'',sub:'',other:'',suggestion:''};
-  if('source' in patch||'kind' in patch)next=suggest20(this.base,next);
+  if('source' in patch||'kind' in patch||earning67(next.kind)&&'date' in patch||'note' in patch&&!next.category&&!next.other&&!next.sourceAsset)next=suggest20(this.base,next);
   rows[i]=next;
+  if(r.refundBy&&'category' in patch){
+   const k=rows.findIndex(x=>x.id===r.refundBy);
+   if(k>=0)rows[k]={...rows[k],category:patch.category,reviewed27:false,override:false};
+  }
   if(!('checked' in patch)&&!('override' in patch)&&!('reviewed27' in patch)&&duplicates20(this.base,rows).has(next.id))next.checked=false;
   this.setState({rows,error:''})
  }
  fields(r,change){
   const h=options20(this.base,r.kind),subs=h[r.category]||[];
-  return [pick20('Type',r.kind,shotKinds20.filter(([k])=>v90Hierarchy(this.base)||k!=='refund'),kind=>change({kind,category:'',sub:'',other:'',unsigned:false,suggestion:''})),
+  const type=pick20('Type',r.kind,shotKinds20.filter(([k])=>(earning67(k)||trade69(k))?!!r.id:v90Hierarchy(this.base)||k!=='refund'),kind=>change({kind,category:'',sub:'',other:'',unsigned:false,suggestion:''}));
+  if(trade69(r.kind))return [type,pick20('Investment account',r.source,[['','Select account'],...sources412(this.base,'dividend').map(a=>[a.id,a.name])],source=>change({source})),
+   input20('Ticker','text',r.tradeAsset||'',tradeAsset=>change({tradeAsset:tradeAsset.toUpperCase()})),
+   input20('Shares / units','number',r.tradeUnits||'',tradeUnits=>change({tradeUnits}),{step:'any'}),
+   input20('Fees ($)','number',r.tradeFee??'',tradeFee=>change({tradeFee}),{step:.01,min:0}),sub('Amount is net cash paid or received, including fees. Check the trading account and units.')];
+  if(earning67(r.kind)){
+   const {accounts,assets}=rewardOptions67(this.base,r);
+   return [type,
+    pick20('Earning account',accounts.some(a=>a.id===r.source)?r.source:'',[['','Choose account'],...accounts.map(a=>[a.id,a.name])],source=>change({source})),
+    pick20('Asset',r.sourceAsset||'',[['','Choose asset'],...assets.map(x=>[x,x])],sourceAsset=>change({sourceAsset,suggestion:''})),
+    !assets.length&&$('small',null,'Choose an eligible account with this asset recorded by the payment date.'),
+    pick20('Received as',r.receive||'',[['','Choose method'],['cash','Cash'],['reinvest','Reinvested or paid in units'],['transfer','Transfer to account']],receive=>change({...clearMove67,receive})),
+    r.receive==='reinvest'&&input20('Units received','number',r.buyUnits||'',buyUnits=>change({buyUnits}),{step:'any',min:0,inputMode:'decimal'}),
+    ...extras67(this.base,r,change),
+    r.receive==='reinvest'&&$('small',null,'Creates a linked purchase. Skip any separate reinvestment row for this payment.')];
+  }
+  return [type,
    ['in','out'].includes(r.kind)?pick20(r.kind==='out'?'To account':'From account',r.other||'',[['','Choose account'],...this.accounts.filter(([k])=>k!==r.source)],other=>change({other,suggestion:''})):
    [pick20(r.kind==='refund'?'Reimbursed category':'Category',r.category,[['','Select category'],...Object.keys(h).map(k=>[k,k])],category=>change({category,sub:h[category]?.length===1?h[category][0]:'',suggestion:''})),
     subs.length>0&&pick20('Subcategory',r.sub,[['','Select subcategory'],...subs.map(k=>[k,k])],sub=>change({sub,suggestion:''}))]]
  }
  removeDrafts28(items){
   const ids=new Set(items.map(r=>r.id)),z=this.state,removed=[];
+  for(const r of items)if(r.refundBy||r.refundFor)ids.add(r.refundBy||r.refundFor);
   const rows=z.rows.filter((r,i)=>{
    if(!ids.has(r.id))return true;
    removed.push({r,i});return false;
@@ -7298,26 +7831,37 @@ class Screenshot20 extends R.Component{
  }
  row(r,i,flag,matches){
   const change=p=>this.edit(i,p),account=this.accounts.find(([k])=>k===r.source)?.[1],other=this.accounts.find(([k])=>k===r.other)?.[1];
+  const refund=refundTarget67(this.base,r);
   const peers=!r.sub&&options20(this.base,r.kind)[r.category]?.length?[]:similar21(this.state.rows,r);
-  const issues=[r.repaired&&'Check corrected digits',r.onHold&&'Check posting status',r.special&&'Check asset activity in Investments',r.fallback&&'Check date',r.unsigned&&'Check direction',r.ambiguous&&'Check currency or amount',r.confidence<80&&'Low text confidence'].filter(Boolean);
+  const issues=[(r.group67||r.refundBy||r.refundFor||r.purchaseId)&&'Check linked records',r.repaired&&'Check corrected digits',r.onHold&&'Check posting status',earning67(r.kind)?'Confirm asset, amount and receipt method':r.special&&'Review asset activity before importing',r.fallback&&'Check date',r.unsigned&&'Check direction',r.ambiguous&&'Check currency or amount',r.confidence<80&&'Low text confidence'].filter(Boolean);
   return $('article',{className:'row20',key:r.id},
    $('div',{className:'head20'},$('input',{type:'checkbox','aria-label':'Include row '+(i+1),checked:r.checked,onChange:e=>change({checked:e.target.checked})}),
-   $('b',null,r.note||'Missing description'),$('strong',{className:r.kind==='expense'?'negative':['income','refund'].includes(r.kind)?'positive':''},(r.unsigned?'':(['expense','out'].includes(r.kind)?'−':'+'))+usd(Number(r.amount)||0))),
+   $('b',null,r.note||'Missing description'),$('strong',{className:r.kind==='expense'?'negative':earning67(r.kind)||['income','refund'].includes(r.kind)?'positive':''},(r.unsigned?'':(['expense','out','buy'].includes(r.kind)?'−':'+'))+usd(Number(r.amount)||0))),
    $('div',{className:'draft28'},$('small',null,(r.origin?r.origin+' · ':r.file?'Image '+r.file+' · ':'')+r.date+' · '+account),
     button('Remove',()=>this.removeDrafts28([r]),'text',{'aria-label':'Remove row '+(i+1),title:'Remove from this import'})),
-   $('small',null,[shotKinds20.find(x=>x[0]===r.kind)[1],other||r.category,r.sub,r.suggestion].filter(Boolean).join(' · ')),
+   $('small',null,[shotKinds20.find(x=>x[0]===r.kind)[1],other||r.category,r.sub,earning67(r.kind)&&r.sourceAsset,earning67(r.kind)&&(r.receive==='cash'?'Cash':r.receive==='transfer'?'Transfer · '+(this.accounts.find(([k])=>k===r.moveTo)?.[1]||'Choose destination'):r.receive==='reinvest'?'Reinvested · '+(r.buyUnits||'?')+' units':'Choose method'),r.suggestion].filter(Boolean).join(' · ')),
+   $('small',null,flag?'Possible duplicate':issues.length||!r.source?'Needs confirmation':r.suggestion?'Suggested · check classification':'Clear extraction'),
    issues.length>0&&$('b',{className:'negative'},issues.join(' · ')),
+   r.group67&&$('small',null,'Paired with '+r.group67.b.date+' · '+r.group67.b.note+' · '+usd(+r.group67.b.amount)),
+   (r.group67||r.refundBy||r.refundFor)&&button('Undo grouping',()=>this.setState({rows:ungroup67(this.state.rows,r),focus:null,error:''}),'text'),
+   r.purchaseId?button('Unlink original expense',()=>change({purchaseId:'',suggestion:''}),'text'):refund&&button('Link original expense · '+refund.date+' · '+refund.note,()=>change({purchaseId:refund.id,category:v90Activity(this.base,refund).category,suggestion:'Linked to '+refund.date}),'secondary'),
    flag&&$('div',{className:'match28'},$('b',null,flag.split(' · ')[0]),$('span',null,flag.slice(flag.indexOf(' · ')+3)),
     matches?.length>1&&fold('Show '+(matches.length-1)+' more '+(matches.length===2?'match':'matches'),...matches.slice(1).map((m,k)=>$('small',{key:k},m)))),
    flagged27(r)&&r.checked&&$('label',null,$('input',{type:'checkbox',checked:!!r.reviewed27,onChange:e=>change({reviewed27:e.target.checked})}),' I checked the warning and want to include this row'),
    flag&&r.checked&&$('label',null,$('input',{type:'checkbox',checked:!!r.override,onChange:e=>change({override:e.target.checked})}),' Include as a separate transaction'),
-   fold('Edit & classify',input20('Description','text',r.note,note=>change({note}),{maxLength:500}),
+   fold('Edit & classify',r.raw&&$('small',{style:{overflowWrap:'anywhere'}},'Source · '+r.raw),input20('Description','text',r.note,note=>change({note}),{maxLength:500}),
     input20('Date','date',r.date,date=>change({date,fallback:false}),{max:iso()}),
     input20('Amount (USD)','number',r.amount,amount=>change({amount,ambiguous:false,repaired:false}),{step:.01,min:.01,inputMode:'decimal'}),
-    pick20('Account',r.source,this.accounts,source=>change({source,other:'',suggestion:''})),
+    !earning67(r.kind)&&!trade69(r.kind)&&pick20('Account',r.source,[['','Choose account'],...this.accounts],source=>change({source,other:'',suggestion:''})),
     ...this.fields(r,change),
+    r.kind==='out'&&!r.other&&r.routeHint&&button('Frequent transfer · '+r.routeHint.name,()=>change({other:r.routeHint.to,suggestion:'Frequent transfer'}),'text'),
+    ['in','out'].includes(r.kind)&&input20('Transfer arrival','date',r.arrival||r.date,arrival=>change({arrival}),{min:r.date,max:iso()}),
     peers.length>0&&button('Copy category to '+peers.length+' similar selected '+(peers.length===1?'row':'rows'),()=>this.setState({rows:this.state.rows.map(x=>peers.includes(x)?{...x,category:r.category,sub:r.sub,suggestion:'Copied from row '+(i+1),override:false}:x)}),'secondary'),
-    button('Suggest from history',()=>change({...suggest20(this.base,r),override:false}),'text')))
+    !earning67(r.kind)&&!trade69(r.kind)&&button('Suggest from history',()=>{
+     const hint=suggest20(this.base,{...r,category:'',sub:'',other:'',suggestion:''});
+     if(hint.category||hint.other)change({category:hint.category,sub:hint.sub,other:hint.other,suggestion:hint.suggestion});
+     else this.setState({error:'No clear category or transfer match for this description.'});
+    },'text')))
  }
  async commit(){
   const {app}=this.props,{preview}=this.state;
@@ -7333,18 +7877,19 @@ class Screenshot20 extends R.Component{
   const {app}=this.props,s=this.base,z=this.state,chosen=z.rows.filter(r=>r.checked),flags=duplicates20(s,z.rows);
   this.accounts=importAccounts34(s,z.components34,[z.source,...z.rows.flatMap(r=>[r.source,r.other])]);
   const close=()=>{if(!z.rows.length||confirm('Discard this activity review?'))app.close()};
-  const start=()=>this.setState({focus:false,rows:[],undo28:[],review:false,files:[],texts:[],notice:'',docName:'',invert:false,error:'',preview:null});
+  const start=()=>this.setState({focus:false,rows:[],undo28:[],review:false,docs:[],files:[],texts:[],notice:'',docName:'',invert:false,error:'',preview:null});
   const change=e=>{const files=Array.from(e.target.files);e.target.value='';this.scan(files)};
   const sourcePick=pick20('Activity account',z.source,[['','Choose account'],...this.accounts],source=>this.setState({source,error:''}));
   const manual=()=>this.setState({focus:null,rows:[...z.rows,{id:id(),source:z.source,date:z.date,note:'',amount:'',kind:'expense',category:'',sub:'',other:'',checked:true}],review:true});
   const components=groups29(s).length>0&&$('label',{className:'fine'},$('input',{type:'checkbox',checked:!!z.components34,onChange:e=>this.setState({components34:e.target.checked,source:z.review?z.source:''})}),' Show brokerage components for transfers');
-  const setup=[sourcePick,components,input20('Capture or statement end date','date',z.date,date=>this.setState({date}),{max:iso()}),
-   $('small',null,'Used for relative dates and missing years. Choose one account at a time.'),
-   ...['Choose screenshots','Take a photo'].map((label,i)=>$('label',{className:'file20 btn '+(i?'secondary':'primary'),key:i},label,$('input',{type:'file',accept:'image/*',multiple:!i,capture:i?'environment':undefined,disabled:!z.source,onChange:change}))),
+  const setup=z.mapping69?[mapping69(this)]:[z.rows.length>0&&button('Return to '+z.rows.length+' drafts',()=>this.setState({review:true,source:z.rows[0].source,error:''}),'text'),sourcePick,components,input20('Capture or statement end date','date',z.date,date=>this.setState({date}),{max:iso()}),
+   $('small',null,'Account optional for files. Check the suggested account or assign it in Check balances. Dates use the selected statement end.'),
+   ...['Choose screenshots','Take a photo'].map((label,i)=>$('label',{className:'file20 btn '+(i?'secondary':'primary'),key:i},label,$('input',{type:'file',accept:'image/*',multiple:!i,capture:i?'environment':undefined,onChange:change}))),
    $('small',null,'Up to 10 images · English · USD. Photos stay on this device. The first scan downloads the reader.'),
-   $('label',{className:'file20 btn secondary'},'Choose PDF or CSV',$('input',{type:'file',accept:'.pdf,.csv,application/pdf,text/csv',disabled:!z.source,onChange:e=>{const file=e.target.files[0];e.target.value='';this.document28(file)}})),
-   $('small',null,'PDF up to 30 pages · CSV with date, description and amount or debit/credit. US dates and USD. Files stay on this device.'),
+   $('label',{className:'file20 btn secondary'},'Choose PDF or CSV',$('input',{type:'file',accept:'.pdf,.csv,application/pdf,text/csv',onChange:e=>{const file=e.target.files[0];e.target.value='';this.document28(file)}})),
+   $('small',null,'PDF up to 30 pages · CSV with date, description or action and USD amounts. Supports dividends and staking. US or ISO dates. Files stay on this device.'),
    $('label',{className:'fine'},$('input',{type:'checkbox',checked:!!z.invert,onChange:e=>this.setState({invert:e.target.checked})}),' My CSV uses positive amounts for purchases (reverse Amount signs)'),
+   $('label',{className:'fine'},$('input',{type:'checkbox',checked:!!z.custom69,onChange:e=>this.setState({custom69:e.target.checked})}),' Map CSV columns manually'),
    button('Enter rows manually',manual,'text',{disabled:!z.source})];
   const preview=()=>{
    try{this.setState({preview:prepare20(s,z.rows),error:''})}catch(e){this.setState({focus:null,error:e.message})}
@@ -7353,16 +7898,24 @@ class Screenshot20 extends R.Component{
   const attention=z.rows.filter(needs),focus=z.focus;
   const focusRows=focus&&new Set(focus);
   const selected=chosen.filter(r=>!focusRows||focusRows.has(r.id)),last=z.undo28?.at(-1);
+  const groups=focus||!z.review||z.preview?[]:matches67(s,z.rows);
   const review=()=>[components,
+   !focus&&$('div',{className:'page-actions'},...Object.entries(review69(z.rows,flags,this.base)).filter(([,ids])=>ids.length).map(([name,ids])=>button(name+' · '+ids.length,()=>this.setState({focus:ids}),'secondary',{key:name}))),
+   groups.length>0&&fold('Suggested pairs ('+groups.length+')',sub('Check both lines. Grouping changes only this review. Select and confirm the grouped entries before saving.'),...groups.map(g=>$('div',{className:'row20',key:g.a.id},
+    $('b',null,g.label+' · '+usd(+g.a.amount)),...[g.a,g.b].map(x=>$('small',{key:x.id},'Row '+(z.rows.indexOf(x)+1)+' · '+x.date+' · '+x.note)),
+    button('Group these rows',()=>this.setState({rows:group67(z.rows,g),error:''}),'secondary')))),
    $('b',null,chosen.length+' of '+z.rows.length+' selected · '+flags.size+' possible duplicate'+(flags.size===1?'':'s')),
    $('small',null,'All accounts checked · 7 days before and after each date. Leave matches unchecked to skip them.'),
    flags.size>0&&!focus&&button('Review matches ('+flags.size+')',()=>this.setState({focus:[...flags.keys()]}),'secondary'),
-   z.notice&&$('small',{className:'warning'},z.notice),
-   z.docName&&fold('Extracted text · '+z.docName,...z.texts.map((t,i)=>$('pre',{key:i},(z.texts.length>1?'Page '+(i+1)+'\n':'')+t))),
+   ...(z.docs||[]).map((d,i)=>$('div',{key:i},
+    statementPanel69(this,d,i),d.notice&&$('small',{className:'warning'},d.notice),
+    fold('File '+(i+1)+' · '+(d.name||'Compare with originals'),...d.texts.map((text,j)=>$('div',{key:j},
+     d.files?.[j]&&$('details',null,$('summary',null,'View image '+(j+1)),$(Original20,{file:d.files[j]})),
+     $('pre',null,(d.name&&d.texts.length>1?'Page '+(j+1)+' · ':'')+(text||'No text recognized'))))))),
+   !focus&&button('Add another statement',()=>this.setState({review:false,source:'',invert:false,error:''}),'text'),
    (focus||attention.length>0&&attention.length<z.rows.length)&&button(focus?'Show all rows':'Needs review ('+attention.length+')',()=>this.setState({focus:focus?null:attention.map(r=>r.id)}),'secondary'),
    focus&&$('small',null,'Remove selected affects visible rows only. Hidden rows keep their selection.'),
-   $('small',null,'Check amounts, signs and dates against the originals. Use Investments for trades and token conversions.'),
-   z.files.length>0&&fold('Compare with originals',...z.files.map((f,i)=>$('div',{key:i},$('b',null,'Image '+(i+1)),$('details',null,$('summary',null,'View image'),$(Original20,{file:f})),$('pre',null,z.texts[i]||'No text recognized')))),
+   $('small',null,'Check signs, units, dates and amounts under Edit & classify. Enter conversions separately.'),
    !focus&&$('div',{className:'tools20'},button('Select ready rows',()=>this.setState({rows:z.rows.map(r=>({...r,checked:r.checked||(!flags.has(r.id)&&!flagged27(r))}))}),'text'),button('Clear selection',()=>this.setState({rows:z.rows.map(r=>({...r,checked:false,override:false}))}),'text')),
    !focus&&fold('Batch classify',sub('Applies only to selected rows of the same type without recognition warnings. Edit direction individually.'),...this.fields(z.batch,p=>this.setState({batch:{...z.batch,...p}})),button('Apply to '+chosen.filter(r=>r.kind===z.batch.kind&&!flagged27(r)).length+' matching rows',()=>this.setState({rows:classify27(z.rows,z.batch),error:''}),'secondary',{disabled:!chosen.some(r=>r.kind===z.batch.kind&&!flagged27(r))})),
    $('div',{className:'removeBar28'},
@@ -7371,10 +7924,10 @@ class Screenshot20 extends R.Component{
    !z.rows.length&&last&&$('small',{role:'status'},'All rows removed from this review. Undo to restore them.'),
    ...z.rows.map((r,i)=>!focus||focusRows.has(r.id)?this.row(r,i,flags.get(r.id),flags.details.get(r.id)):null),button('Add missing row',manual,'text'),button('Start over',()=>{if(!z.rows.length||confirm('Discard current rows?'))start()},'text')];
   const final=()=>{
-   const rows=z.preview.summary,sum=t=>usd(money(rows.filter(x=>x.type===t).reduce((n,x)=>n+x.amount,0)));
+   const rows=z.preview.summary,sum=t=>usd(money(z.preview.added.filter(x=>x.type===t).reduce((n,x)=>n+x.amount,0)));
    return [$('h3',null,'Review before saving'),v7Line('Incoming incl. refunds',sum('income')),v7Line('Expenses',sum('expense')),v7Line('Internal transfers',sum('transfer')),
     rows.some(x=>x.vault)&&$('small',null,'Lending shares will be estimated using the last recorded conversion rate.'),
-    ...rows.map(x=>$('div',{key:x.id,className:'row20'},$('b',null,x.note),$('small',null,x.date+' · '+x.detail),v7Line(x.type,usd(x.amount)),x.review27&&$('b',{className:'warning'},x.review27),x.warning&&$('small',{className:'negative'},x.warning+' · override'))),
+    ...rows.map(x=>$('div',{key:x.id,className:'row20'},$('b',null,x.note),$('small',null,x.date+' · '+x.detail),v7Line(x.type,usd(x.amount)),x.lines?.map(([k,v])=>v7Line(k,v)),x.review27&&$('b',{className:'warning'},x.review27),x.warning&&$('small',{className:'negative'},x.warning+' · override'))),
     button('Back to edits',()=>this.setState({preview:null,error:''}),'secondary')];
   };
   return $('div',{className:'overlay'},$('section',{className:'modal scan20',role:'dialog','aria-modal':true,'aria-label':'Import screenshot, PDF or CSV'},
@@ -7636,7 +8189,7 @@ function shortcuts40(editor,app,h){
  const set=(category,subcategory)=>editor.setState({category,subcategory,direction:category==='Internal Transfer'?'transfer':'expense',detail:'',funding:'',purchaseLink:'',tradeSymbol:'',to:''});
  const list=h['Other Movement']||{};
  return [list['Internal Transfer']?.includes('Between Accounts')&&button('Transfer',()=>set('Internal Transfer','Between Accounts'),'text'),
- app.state.data.accounts.some(a=>!a.archived&&!a.closed&&features40(a).market)&&['Buy','Sell'].map(v=>list.Investments?.includes(v)&&button(v,()=>set('Investments',v),'text')),
+ app.state.data.accounts.some(a=>!a.archived&&!a.closed&&features40(a).market&&(!editor.state.account||posting331(app.state.data,editor.state.account,'investment')===a.id))&&['Buy','Sell'].map(v=>list.Investments?.includes(v)&&button(v,()=>set('Investments',v),'text')),
  products40(app.state.data).length>0&&button('Lending',()=>app.open('catalog40'),'text'),
  list.Loans&&button('Loan payment',()=>app.setState({modal:{kind:'v89Loan',operation:'repay',bank:editor.state.account}}),'text'),
  list['Internal Transfer']?.includes('Between Accounts')&&button('Credit Builder',()=>app.setState({modal:{kind:'v89Loan',operation:'builder',bank:editor.state.account}}),'text')];
@@ -8164,7 +8717,12 @@ function incomeDetail41(s,detail,account,z,options){
  const add=(map,k,v)=>map.set(k,money((map.get(k)||0)+v));
  for(const t of s.transactions)if(t.linkedEventId&&t.earningsEventRole==='acquisition')events.set(t.linkedEventId,t);
  const products=new Map(products40(s).map(p=>[p.id,p.name]));
- let cash=0,asset=0,reinvest=0,unknown=0;
+ let cash=0,asset=0,reinvest=0,unknown=0,moved=0,deductions=0;
+ const seen=new Set(detail.records.map(x=>byId.get(x.id)?.linkedEventId).filter(Boolean));
+ for(const t of s.transactions)if(seen.has(t.linkedEventId)){
+  if(t.earningsEventRole==='payout')moved+=t.amount;
+  if(['withholding','charge'].includes(t.earningsEventRole))deductions+=t.amount;
+ }
  for(const x of detail.records){
   const t=byId.get(x.id),b=events.get(t?.linkedEventId);
   add(byAccount,x.account,x.amount);
@@ -8178,7 +8736,7 @@ function incomeDetail41(s,detail,account,z,options){
  }
  const lines=map=>[...map].sort((a,b)=>b[1]-a[1]).map(([k,v])=>pair(k,usd(v)));
  return deck(fold('By account',...lines(byAccount)),fold('By asset or product',...lines(byAsset)),
- fold('Received and reinvested',pair('Cash retained',usd(cash)),asset>0&&pair('Received in kind',usd(asset)),pair('Reinvested',usd(reinvest)),unknown>0&&pair('Method unrecorded',usd(unknown)),sub('Based on linked receipts and purchases.')),
+ fold('Received and reinvested',pair('Cash retained',usd(money(cash-moved-deductions))),moved>0&&pair('Transferred',usd(moved)),deductions>0&&pair('Tax and fees',usd(deductions)),asset>0&&pair('Received in kind',usd(asset)),pair('Reinvested',usd(reinvest)),unknown>0&&pair('Method unrecorded',usd(unknown)),sub('Based on linked receipts and purchases.')),
  lazy18('Effective yield',()=>{
   const savings=options.filter(a=>!a.archived&&v6OwnerMatch(a,z)&&(!account||a.id===account)&&['HYSA','Savings','CD'].includes(a.type));
   const vaults=lendingAccounts(s).filter(a=>options.some(o=>o.id===a.parent)&&!a.archived&&v6OwnerMatch(a,z)&&(!account||a.parent===account));
@@ -8248,5 +8806,393 @@ function workspace41(app,forced){
   section!=='income'&&accounts.length>0&&scopeBar41(app,account),$('div',{key:section,className:'stack'},main()));
 }
 
-window.FolioLedgerTest={fetchQuote,matched65,targetAssets65,window65,report65,assetBook65,assetReport65,performancePath65,comparison65,risk65,incomeScope65,axis79AllocationView,v103AccountAnalysis,travelMap27,chartGroups59,chartDates59,chartPeriod59,v111Pref,v111SetPref,editCategory56,preferences56,travel56,purchase55,purchaseAssets55,purchaseNumbers55,principal54,duplicateGroups54,changeDuplicate54,repeat54,trendModel47,sources412,earnings412,draft412,assets412,result41,timeline41,section41,productYield41,earningKinds40,household40,post40,balance40,products40,addProduct40,features40,configure40,forecastHistory35,duration35,investmentView35,budgetPct341,rate341,priceChange341,date341,liquidity341,combinedBalances341,v7API,importAccounts34,budgetStatus34,marketSnapshot34,coverage27,planningCash34,reward332,holdings33,growth33,defaults183,posting331,v105AccountGroups,indicators32,spendingIssue32,tileBox22,budgetGuide31,savingsChange31,history295,coinbase29,slide181,managed294,groups29,totals29,trading27,overdue27,flagged27,classify27,targetKey26,targetsFor26,analysisDates26,scheduleList26,merchant26,cashRows25,visibleCards24,unpaidCards23,safeCash23,spending24,homeLayout23,accountOverlap23,yield23,savingsYield23,orderedAccounts22,monthlyCash22,similar21,lines21,statementReview21,csv28,pdfRows28,pdfLines28,parse20,prepare20,suggest20,duplicates20,balanceDot192,accountViews192,savings191,lending19,preview19,batch183,lend183,slot183,incomeRecords182,incomeRange182,incomeSeries182,budgetSeries182,statusKind182,axis164PieLines,axis164PieName,axis164PieCaption,v110Chart,axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis163SortAssets,axis163DailyPct,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
+// Local, deterministic parsing. No evaluation of user-supplied JavaScript.
+function calculate68(input){
+ const text=String(input).replace(/[$\s]/g,'');
+ if(!text||text.length>90||/[^\d.+*/()-]/.test(text))return null;
+ let i=0;
+ function term(){
+  if(text[i]==='('){i++;const x=sum();if(text[i++]!==')')return NaN;return x}
+  const m=text.slice(i).match(/^(?:\d+\.?\d*|\.\d+)/);
+  if(!m)return NaN;
+  i+=m[0].length;return +m[0];
+ }
+ function product(){
+  let n=term();
+  while(text[i]==='*'||text[i]==='/'){const op=text[i++],b=term();n=op==='*'?n*b:n/b}
+  return n;
+ }
+ function sum(){
+  let n=product();
+  while(text[i]==='+'||text[i]==='-'){const op=text[i++],b=product();n=op==='+'?n+b:n-b}
+  return n;
+ }
+ const value=sum();
+ return i===text.length&&Number.isFinite(value)&&value>=.005&&value<=1e12?money(value):null;
+}
+function amount68(raw){
+ if(/^\d*\.?\d*$/.test(raw))return raw;
+ const n=calculate68(raw);return n==null?'':String(n);
+}
+function history68(s,scope){
+ return axis80Memo(s,['merchants68',v6Owner(scope)],()=>{
+  const accounts=new Map(s.accounts.filter(a=>active54(a)&&!loanAccount(a)&&v6OwnerMatch(a,scope)).map(a=>[a.id,a.name]));
+  const map=new Map(),loans=loanIds(s);
+  for(const t of s.transactions){
+   if(!accounts.has(t.account)||!t.note||!['expense','income'].includes(t.type)||t.date>iso()||t.linkedEventId||t.earningsKind||reviewed(t))continue;
+   const a=v90Activity(s,t,loans);
+   if(a.excluded||a.type!==(t.type==='income'?'Income':'Expense')||!v90Valid(s,a)||a.category==='Investments')continue;
+   const name=merchant26(t.note),key=JSON.stringify([name,t.account,a.type,a.category,a.subcategory]);
+   const prior=map.get(key);
+   map.set(key,{...a,name,account:t.account,label:accounts.get(t.account),count:(prior?.count||0)+1,
+    note:prior&&prior.date>t.date?prior.note:t.note,date:prior&&prior.date>t.date?prior.date:t.date});
+  }
+  return [...map.values()].sort((a,b)=>b.count-a.count||b.date.localeCompare(a.date));
+ });
+}
+function phrase68(s,scope,line,today=iso()){
+ const prefix=/^\s*(?:today|yesterday|\d{4}-\d\d-\d\d|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2})\b/i.test(line)?date20(line,today):null;
+ if(prefix)line=prefix.line;
+ const match=line.match(/(?:^|\s)\$?(\d[\d,]*(?:\.\d+)?(?:\s*[+*/-]\s*\d+(?:\.\d+)?)*)\b/);
+ if(!match)return null;
+ const value=calculate68(match[1].replace(/,/g,''));
+ if(!value)return null;
+ const text=line.replace(match[0],' ').trim(),when=prefix?{date:prefix.date,line:text}:date20(text,today);
+ const body=when?when.line:text,parts=body.split(/\s+(?:using|with|on my|paid from|into)\s+/i);
+ const hint=norm20(parts[1]),eligible=s.accounts.filter(a=>active54(a)&&!loanAccount(a)&&v6OwnerMatch(a,scope));
+ const named=hint?eligible.filter(a=>[a.name,a.statementName,...(a.aliases||[])].some(x=>(' '+norm20(x)+' ').includes(' '+hint+' '))):[];
+ const type=/\b(?:income|salary|payroll|received|paycheck|earned)\b/i.test(body)?'Income':'Expense';
+ const note=parts[0].split(/\s+at\s+/i).at(-1).replace(/^(?:spent|paid|received|earned)\s+/i,'').trim();
+ const recent=history68(s,scope).filter(x=>x.type===type&&x.name===merchant26(note)&&(!hint||named.some(a=>a.id===x.account)));
+ const account=named.length===1?named[0].id:recent.length&&recent[0].count>(recent[1]?.count||0)?recent[0].account:'';
+ const guess=category67(s,{kind:type.toLowerCase(),note:parts[0]});
+ const prior=recent.find(x=>x.account===account);
+ return {amount:String(value),note,type,account,category:guess.category||prior?.category||'',subcategory:guess.category?guess.sub||'':prior?.subcategory||'',
+  tradeDate:when?.date||today,direction:type.toLowerCase(),to:'',purchaseLink:'',detail:'',purpose:'',funding:''};
+}
+function quick68(editor,s,app,z){
+ const line=z.quick68||'',parsed=line&&phrase68(s,app.state,line),key=norm20(z.note);
+ const matches=key.length>=2?history68(s,app.state).filter(x=>x.type===z.type&&(!z.account||z.account===x.account)&&x.name.includes(key)).slice(0,3):[];
+ return [fold('Quick entry',input20('Describe an expense or income','text',line,quick68=>editor.setState({quick68}),{placeholder:'$45 groceries at Walmart using Chase',maxLength:180,onKeyDown:e=>{if(e.key==='Enter')e.preventDefault()}}),
+  parsed&&sub([usd(+parsed.amount),parsed.note,parsed.category,parsed.subcategory,s.accounts.find(a=>a.id===parsed.account)?.name||'Choose account',parsed.tradeDate].filter(Boolean).join(' · ')),
+  button('Fill draft',()=>editor.setState({...parsed,quick68:''}),'secondary',{disabled:!parsed||!validPostingDate(parsed.tradeDate)})),
+  matches.length>0&&$('div',{className:'recent26'},...matches.map((x,i)=>button(x.note+' · '+x.label+' · '+x.subcategory,
+   ()=>editor.setState({note:x.note,category:x.category,subcategory:x.subcategory,account:x.account,detail:'',purpose:'',purchaseLink:''}),'text',{key:i})))];
+}
+function near68(s,t){
+ return s.transactions.find(x=>x.account===t.account&&x.type===t.type&&x.to===t.to&&x.symbol===t.symbol&&Math.abs(days21(x.date,t.date))<=7&&
+  (t.type==='transfer'||trade(t)||merchant26(t.note).length>=3&&merchant26(t.note)===merchant26(x.note))&&t.amount>0&&closeAmount48(Math.round(t.amount*100),Math.round(x.amount*100)));
+}
+
+const trade69=k=>k==='buy'||k==='sell';
+function inferTrade69(r,text,asset='',units='',fee=0){
+ if(earning67(r.kind)||/\b(?:dividend|conversion|convert|refund|transfer|buying power|sell order pending)\b/i.test(text))return r;
+ const sale=/\b(?:sell|sold)\b/i.test(text)||!!(asset&&units&&/\bsale\b/i.test(text)),buy=/\b(?:buy|bought|reinvestment|reinvested)\b/i.test(text)||!!(asset&&units&&/\bpurchase\b/i.test(text));
+ if(sale===buy)return r;
+ return {...r,kind:sale?'sell':'buy',tradeAsset:asset.toUpperCase(),tradeUnits:units,tradeFee:fee,special:true,checked:false};
+}
+function postTrade69(s,r,key){
+ const symbol=(r.tradeAsset||'').trim().toUpperCase(),units=Number(r.tradeUnits),fee=Number(r.tradeFee||0),sale=r.kind==='sell';
+ const account=posting331(s,r.source,'investment'),net=+r.amount;
+ if(!sources412(s,'dividend').some(a=>a.id===account)||!symbol||symbol.length>100||isYield40(symbol)||symbol==='CASH')throw Error('Check the investment account and market symbol.');
+ if(!Number.isFinite(units)||units<1e-12||units>1e12||!Number.isFinite(fee)||fee<0||money(fee)!==fee)throw Error('Check units and fees.');
+ const amount=money(net+(sale?fee:-fee)),price=amount/units;
+ if(!(amount>0)||price>1e12||price<1e-12||money(price*units)!==amount)throw Error('Check net cash, shares and fee.');
+ if(sale)axis81RequireExisting(s,'sell',account,symbol,r.date,null);
+ const t={id:key,account,type:r.kind,symbol,amount,price,units,fee,date:r.date,note:r.note.trim(),category:sale?'Investment sales':'Investment purchases'};
+ let next={...s,transactions:[...s.transactions,t]};
+ if(v90Hierarchy(s))next=v90Record(next,t,{type:'Other Movement',category:'Investments',subcategory:sale?'Sell':'Buy'},null);
+ return next;
+}
+function statement69(s,text){
+ const institution=text.match(/\b(?:chase|jpmorgan|fidelity|coinbase|onepay|interactive brokers|ibkr|discover|openbank|bask bank|bank of america|wells fargo|capital one)\b/i)?.[0]||'';
+ const digits=[...text.matchAll(/(?:ending(?: in)?|account(?: number)?|acct|[*•x]{2,})\s*[:#-]?\s*[*•x-]*\s*(\d{4})\b/ig)].map(x=>x[1]);
+ const hits=accounts20(s).filter(a=>{
+  const labels=[a.name,a.statementName,...(a.aliases||[])].filter(Boolean).map(norm20);
+  if(digits.length)return digits.includes(String(a.accountLast4||''));
+  return institution&&labels.some(l=>l.includes(norm20(institution)));
+ });
+ const balance=k=>{
+  const m=text.match(new RegExp('(?:'+k+')\\s+balance\\s*[:,]?\\s*([-($\\d.,)]+)','i'));
+  if(!m)return '';
+  const n=Number(m[1].replace(/[,$()]/g,''));
+  return Number.isFinite(n)?String(m[1].includes('(')?-Math.abs(n):n):'';
+ };
+ return {institution,account:hits.length===1?hits[0].id:'',opening:balance('opening|beginning|previous'),closing:balance('closing|ending|new')};
+}
+function reconcile69(rows,doc){
+ let net=0;
+ for(const r of rows){
+  if(r.onHold)continue;
+  if(earning67(r.kind)){
+   const available=money(+r.amount-Number(r.charge||0)-Number(r.withheld||0));
+   net+=available-(r.receive==='cash'?0:Number(r.portion||available));
+  }else net+=['buy','expense','out'].includes(r.kind)?-Number(r.amount):Number(r.amount);
+ }
+ net=money(net);
+ const expected=doc.opening===''?null:money(+doc.opening+net);
+ return {net,expected,difference:expected==null||doc.closing===''?null:money(+doc.closing-expected)};
+}
+function statementPanel69(editor,d,i){
+ const z=editor.state,s=editor.base,rows=z.rows.flatMap(x=>x.group67?[x.group67.a,x.group67.b]:x).filter(x=>x.file69===i);
+ function update(patch){editor.setState({docs:z.docs.map((x,j)=>i===j?{...x,...patch}:x)})}
+ const info=reconcile69(rows,d),account=accounts20(s).find(a=>a.id===d.account);
+ return fold('File '+(i+1)+' · '+(d.institution||'Statement')+' · Check balances',
+  account&&sub('Possible account · '+axis64StatementLabel(account)),
+  pick20('Assign file to account','',[['','Keep current assignments'],...editor.accounts],source=>{
+   if(!source||!confirm('Reassign this file and review its suggestions again?'))return;
+   if(z.rows.some(r=>r.group67&&[r.group67.a,r.group67.b].some(x=>x.file69===i))||rows.some(r=>r.refundFor||r.refundBy))return editor.setState({error:'Undo grouping before reassigning a file.'});
+   editor.setState({rows:z.rows.map(r=>r.file69===i?suggest20(s,{...r,source,other:'',purchaseId:'',moveTo:'',category:'',sub:'',suggestion:'',checked:false,reviewed27:false,override:false}):r),error:''});
+  }),
+  input20('Opening cash ($)','number',d.opening,opening=>update({opening}),{step:.01}),
+  input20('Closing cash ($)','number',d.closing,closing=>update({closing}),{step:.01}),
+  pair('Statement cash movement',usd(info.net)),info.expected!=null&&pair('Calculated close',usd(info.expected)),
+  info.difference!=null&&$('b',{className:info.difference?'negative':'positive'},info.difference?'Difference · '+usd(info.difference):'Cash reconciles'),
+  sub('Includes every remaining statement row, even duplicates, except pending rows. Uses the original lines for grouped entries. Compare with signed cash balances. Credit card debt is negative.'));
+}
+const headers69=['Date','Description','Amount','Debit','Credit','Transaction Type','Symbol','Quantity','Fees','Currency','Status','Category','Subcategory'];
+function csvTable69(text,columns){
+ const table=csvCells28(text.replace(/^\uFEFF/,''));
+ const row=table.findIndex(x=>x.length>1);
+ if(row<0)throw Error('No CSV header found.');
+ return {table,row,header:table[row],signature:JSON.stringify(table[row].map(norm20)),columns};
+}
+function mapping69(editor){
+ const m=editor.state.mapping69;
+ if(!m)return null;
+ return $('div',{className:'stack'},sub('Match the CSV columns. Choose Amount or both Debit and Credit. Unused columns stay off.'),
+  ...m.header.map((v,i)=>pick20(v||'Column '+(i+1),m.columns[i]||'',[['','Ignore'],...headers69.map(h=>[h,h])],h=>editor.setState({mapping69:{...m,columns:m.columns.map((c,j)=>j===i?h:c)}}))),
+  button('Read and remember columns',()=>editor.document28(m.file,m.columns),'primary'),
+  button('Cancel mapping',()=>editor.setState({mapping69:null,error:''}),'text'));
+}
+function review69(rows,flags,s){
+ const lists={Ready:[],Suggested:[],Duplicates:[],Uncertain:[],Linked:[]};
+ for(const r of rows){
+  const incomplete=earning67(r.kind)?!r.sourceAsset||!r.receive:trade69(r.kind)?!r.tradeUnits||!r.tradeAsset:['out','in'].includes(r.kind)? !r.other:!r.category||!!(s&&!r.sub&&options20(s,r.kind)[r.category]?.length);
+  const key=flags.has(r.id)?'Duplicates':r.group67||r.refundFor||r.refundBy?'Linked':flagged27(r)||incomplete||!r.source||!r.note||!(+r.amount>0)?'Uncertain':r.suggestion?'Suggested':'Ready';
+  lists[key].push(r.id);
+ }
+ return lists;
+}
+
+function median70(list){
+ const sorted=list.slice().sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
+ return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+}
+function cadence70(dates){
+ const sample=[...new Set(dates)].sort().slice(-7);
+ if(sample.length<3)return null;
+ const gaps=sample.slice(1).map((d,i)=>Math.abs(days21(sample[i],d))),mid=median70(gaps);
+ const choice=[[1,0,'daily'],[7,2,'weekly'],[14,2,'biweekly'],[30,5,'monthly'],[91,10,'quarterly'],[182,14,'semiannual'],[365,18,'yearly']]
+  .find(([days,tolerance])=>Math.abs(days-mid)<=tolerance&&gaps.filter(g=>Math.abs(g-days)<=tolerance).length>=Math.ceil(gaps.length*.75));
+ if(!choice)return null;
+ const [days,tolerance,frequency]=choice,start=sample.at(-1),months={monthly:1,quarterly:3,semiannual:6,yearly:12}[frequency];
+ const date=n=>months?window.AxisCashFlow.occurrence({frequency:'monthly',start},n*months):dayShift(start,n*days);
+ return {days,tolerance,frequency,start,date};
+}
+function outlook70(s,scope,today=iso()){
+ const held=ledger(s,today).holdings.filter(h=>h.shares>0&&!isYield40(h.symbol)),groups=new Map(),upcoming=[],missed=[],comparison=[];
+ const key=(id,ticker)=>JSON.stringify([id,ticker]);
+ const active=new Set(held.map(h=>key(h.account,h.symbol)));
+ for(const r of scope.rows){
+  if(!['staking','dividend'].includes(r.kind)||!r.symbol||r.date>today||!active.has(key(r.sourceId,r.symbol)))continue;
+  const k=JSON.stringify([r.sourceId,r.symbol,r.kind]);
+  if(!groups.has(k))groups.set(k,new Map());
+  const byDate=groups.get(k);
+  byDate.set(r.date,{...r,amount:money((byDate.get(r.date)?.amount||0)+r.amount)});
+ }
+ let annual=0;
+ for(const map of groups.values()){
+  const rows=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date)),latest=rows.at(-1);
+  const prior=rows.slice(0,-1),before=cadence70(prior.map(x=>x.date));
+  if(before)comparison.push({...latest,expectedDate:before.date(1),expected:money(median70(prior.slice(-4).map(x=>x.amount)))});
+  const pattern=cadence70(rows.map(x=>x.date));
+  if(!pattern)continue;
+  const amount=money(median70(rows.slice(-4).map(x=>x.amount)));
+  if(pattern.date(1)<dayShift(today,-Math.max(2,pattern.tolerance)))missed.push({...latest,amount,date:pattern.date(1)});
+  if(pattern.date(3)<today)continue;
+  for(let i=1;i<=370;i++){
+   const date=pattern.date(i);
+   if(date>dayShift(today,365))break;
+   if(date<=today)continue;
+   annual+=amount;
+   if(date<=dayShift(today,100))upcoming.push({...latest,date,amount});
+  }
+ }
+ const dates=Array.from({length:90},(_,i)=>dayShift(today,i-90));
+ const stake=scope.rows.filter(x=>x.kind==='staking'&&x.date>dates[0]&&x.date<=today&&x.symbol);
+ const basis=new Map();
+ if(stake.length){
+  const symbols=new Set(stake.map(x=>key(x.sourceId,x.symbol)));
+  for(const snapshot of axis96LedgerSeries(s,dates))for(const h of snapshot.holdings){
+   const k=key(h.account,h.symbol);
+   if(symbols.has(k)&&h.value>0)basis.set(k,(basis.get(k)||0)+h.value);
+  }
+ }
+ const yields=[];
+ for(const [k,capitalDays] of basis){
+  const rows=stake.filter(r=>key(r.sourceId,r.symbol)===k),paid=money(rows.reduce((v,t)=>v+t.amount,0));
+  const rate=100*Math.expm1(365*Math.log1p(paid/capitalDays));
+  yields.push({...rows[0],paid,rate:Number.isFinite(rate)?rate:null});
+ }
+ return {annual:money(annual),upcoming:upcoming.sort((a,b)=>a.date.localeCompare(b.date)),comparison,missed,yields};
+}
+function contributions70(s,accounts,today=iso()){
+ const ids=new Set(scope29(s,accounts).map(a=>a.id));
+ const months=new Map(Array.from({length:12},(_,i)=>[axis111MonthShift(today.slice(0,7),i-11),{inflow:0,outflow:0,purchases:0}]));
+ function add(date,k,n){const m=date<=today&&months.get(date.slice(0,7));if(m)m[k]=money(m[k]+n)}
+ for(const t of s.transactions){
+  if(t.linkedEventId||t.product40||t.date>today)continue;
+  if(t.type==='buy'&&ids.has(t.account)&&!isYield40(t.symbol))add(t.date,'purchases',t.amount+(t.fee||0));
+  if(t.type!=='transfer'||ids.has(t.account)===ids.has(t.to))continue;
+  if(ids.has(t.to))add(receiptDate(t),'inflow',t.amount);else add(t.date,'outflow',t.amount);
+ }
+ return [...months].reverse();
+}
+function sourceTools70(app,scope){
+ if(scope.source==='savings')return null;
+ const a=axis13Scope(app.state.data,app.state,scope.account);
+ if(!a.length)return null;
+ return deck(lazy18('Income outlook · as of today',()=>panel70(app,scope)),
+  lazy18('Monthly contributions · last 12 months',()=>deck(sub('Deposits and withdrawals across the selected accounts, excluding linked payouts. Purchases exclude linked reinvestments.'),
+   ...contributions70(app.state.data,a).map(([date,x])=>v6Row(date,'In '+usd(x.inflow)+' · Out '+usd(x.outflow)+' · Buys '+usd(x.purchases),v6Sign(x.inflow-x.outflow),()=>app.go('transactions',{...activityDefaults,activityAccount:scope.account,activityView:'list',activityYear:date.slice(0,4),activityMonth:date.slice(5,7)}))))));
+}
+function panel70(app,scope){
+ const s=app.state.data,o=outlook70(s,scope),label=r=>r.symbol+' · '+r.account;
+ const rows=o.upcoming.map(r=>pair(r.date+' · '+label(r),usd(r.amount)));
+ return deck(pair('Next 365 days · estimated',usd(o.annual)),
+  sub('Gross dividends and staking from active holdings with at least three regular payment dates. Estimates use the median of up to four recent payouts. No announced dates or future prices are assumed.'),
+  fold('Expected payments · next 100 days',...rows,!rows.length&&sub('No regular payout pattern found in this window.')),
+  fold('Expected vs received',sub('Last payment compared with the prior pattern.'),...o.comparison.map(r=>pair(label(r)+' · '+r.expectedDate+' → '+r.date,usd(r.expected)+' → '+usd(r.amount))),!o.comparison.length&&sub('Four payment dates needed.')),
+  fold('Possible missing payments · '+o.missed.length,...o.missed.map(r=>v6Row(label(r),r.date+' · estimated '+usd(r.amount),'Review',()=>app.go('transactions',{...activityDefaults,activityView:'list',activityAccount:r.sourceId,activityYear:r.date.slice(0,4),activityMonth:r.date.slice(5,7)})))),
+  fold('Staking · last 90 days',...o.yields.map(r=>pair(label(r),usd(r.paid)+' · '+(r.rate==null?'—':pct(r.rate)+' est. APY'))),
+   sub('Estimated annual yield compounds the daily reward rate on the full recorded token balance. Unstaked units and stale prices affect this estimate.')));
+}
+
+function issues71(s,z,today=iso()){
+ const groups=new Map(),ids=loanIds(s),meta=v82MetaIndex(s),book=ledger(s,today);
+ const accounts=new Map(s.accounts.filter(a=>active54(a)&&v6OwnerMatch(a,z)).map(a=>[a.id,a]));
+ const add=(group,account,detail,t=null,prices=false)=>{
+  if(!accounts.has(account))return;
+  if(!groups.has(group))groups.set(group,[]);
+  groups.get(group).push({account,name:accounts.get(account).name,detail,t,prices});
+ };
+ for(const h of book.holdings){
+  if(isYield40(h.symbol))continue;
+  const q=v111QuoteInfo(s,h.symbol,today);
+  if(q.stale)add('Missing or older prices',h.account,h.symbol+' · '+(q.date?'Last observed '+q.date:'No price')+' · Update prices',null,true);
+ }
+ const cash71=combinedBalances341(s,book.cash);
+ for(const a of accounts.values())if(!debt(a.type)&&!loanAccount(a)&&cash71[a.id]<0)
+  add('Negative cash',a.id,usd(cash71[a.id])+' · Check opening cash and transfers');
+ const rows=axis20Ordered(s).filter(t=>t.date<=today&&accounts.has(t.account)),byId=new Map(rows.map(t=>[t.id,t]));
+ const seen=new Map(),recent=new Map(),expenses=new Map(),buys=[],linked=new Set();
+ for(const m of meta.values())if(m.linked_purchase_id)linked.add(m.linked_purchase_id);
+ for(const r of incomeRecords182(s,z,today)){
+  const t=byId.get(r.id);if(!t)continue;
+  const label=r.date+' · '+(r.symbol||r.kind)+' · '+usd(r.amount);
+  if(r.kind==='dividend'&&!r.symbol)add('Dividends without an asset',r.sourceId,label+' · Assign the paying asset',t);
+  const k=JSON.stringify([r.sourceId,r.kind,r.symbol,r.date,r.amount]);
+  if(seen.has(k))add('Possible duplicate earnings',r.sourceId,label+' · Compare both receipts',t);
+  else seen.set(k,t);
+ }
+ const matches=new Set(axis95TransferMatches(s,today).flatMap(m=>[m.out.id,...m.list.map(t=>t.id)]));
+ for(const t of rows){
+  if(t.type==='buy'&&!t.linkedEventId&&!linked.has(t.id)&&!isYield40(t.symbol))buys.push(t);
+  if(!['expense','income'].includes(t.type)||!v90Hierarchy(s))continue;
+  const c=v90Activity(s,t,ids),label=t.date+' · '+usd(t.amount)+' · ';
+  if(c.category==='Internal Transfer'&&!t.linkedEventId&&!reviewed(t)&&!matches.has(t.id)&&c.subcategory==='Between Accounts')
+   add('Unmatched transfer entries',t.account,label+'Check the other account',t);
+  if(c.excluded)continue;
+  if(c.type==='Expense')expenses.set(t.amount,t.date);
+  if(c.category==='Reimbursements'&&(!expenses.has(t.amount)||days21(t.date,expenses.get(t.amount))>90))
+   add('Reimbursements without an exact expense',t.account,label+'Check for split or older expenses',t);
+  const name=merchant26(t.note||'');
+  if(!name||!['Expense','Income'].includes(c.type))continue;
+  const key=JSON.stringify([t.account,t.type,name]),prev=recent.get(key),path=[c.category,c.subcategory].filter(Boolean).join(' / ');
+  if(prev&&prev.path!==path&&prev.n>=3)add('Classification changes',t.account,label+name+' · Previously '+prev.path+' · Now '+path,t);
+  recent.set(key,{path,n:prev?.path===path?prev.n+1:1});
+ }
+ const dates=[...new Set(buys.map(t=>t.date))].sort(),balances=new Map();
+ axis96LedgerSeries(s,dates).forEach((b,i)=>balances.set(dates[i],combinedBalances341(s,b.cash)));
+ for(const t of buys)if(balances.get(t.date)[t.account]<0)
+  add('Check purchase funding',t.account,t.date+' · '+t.symbol+' · Cash ended negative. Check deposits and fees',t);
+ return groups;
+}
+function panel71(app){
+ const z=app.state,s=z.data,groups=derived341(s,['quality71',v6Owner(z)],()=>issues71(s,z));
+ return deck(sub(groups.size?'Possible issues only. Review before making changes.':'No issues flagged by these checks.'),
+ ...[...groups].map(([name,rows])=>lazy18(name+' · '+rows.length,()=>deck(...rows.slice().reverse().map(r=>v6Row(r.name,r.detail,'Review',()=>{
+  if(r.t)return app.setState({modal:{kind:'transactionDetail',item:r.t}});
+  if(r.prices)return app.go('valuations',{valuationCoverage:'scoped',valuationCoverageAccount:r.account});
+  app.go('transactions',{...activityDefaults,activityView:'list',activityAccount:r.account});
+ }))))));
+}
+
+function patterns72(s,z,today=iso()){
+ const scope=new Set(axis14Scope(s,z).map(a=>a.id)),map=planningMap34(s),accounts=new Map(s.accounts.filter(active54).map(a=>[a.id,a]));
+ const key=r=>JSON.stringify([r.kind,r.account,r.to||'',merchant26(r.name)]),groups=new Map(),plans=new Map(planningSchedules34(s).map(r=>[key(r),r]));
+ const ids=loanIds(s),out=new Map(),linked=new Set([...v82MetaIndex(s).values()].map(m=>m.linked_purchase_id).filter(Boolean));
+ for(const r of axis14Candidates(s,z,today))if(!plans.has(key(r)))out.set(key(r),r);
+ for(const t of axis20Ordered(s)){
+  const account=map.get(t.account)||t.account;
+  if(!scope.has(account)||t.date>today||days21(today,t.date)>1200||!(t.amount>0)||t.linkedEventId||linked.has(t.id))continue;
+  let name=(t.note||'').trim(),kind=t.type,amount=t.amount,to='';
+  if(kind==='transfer'){
+   to=map.get(t.to)||t.to;
+   const a=accounts.get(to);
+   if(!a||to===account||!v6OwnerMatch(a,z))continue;
+   name=(a.type==='Credit card'?'Payment · ':'Transfer · ')+a.name;
+  }else if(kind==='buy'&&!isYield40(t.symbol)){
+   name='Investment · '+t.symbol;kind='expense';amount=money(t.amount+(t.fee||0));
+  }else if(['income','expense'].includes(kind)){
+   const c=v90Hierarchy(s)?v90Activity(s,t,ids):null,category=c?.category||catName(s,t);
+   if(c?(c.excluded||c.type!==(kind==='expense'?'Expense':'Income')||category==='Investments'):kind==='income'&&(isRecovery(category)||nonOperating.has(category)||reviewed(t)))continue;
+   if(!name)name=[c?.subcategory,category].find(x=>x&&/salary|payroll|rent\b|insurance|interest|subscription/i.test(x));
+  }else continue;
+  if(!name||name.length>100)continue;
+  const item={name,account,amount,kind,to},k=key(item);
+  if(!groups.has(k))groups.set(k,new Map());
+  const days=groups.get(k);
+  days.set(t.date,{...item,amount:money((days.get(t.date)?.amount||0)+amount)});
+ }
+ for(const [k,days] of groups){
+  const cadence=cadence70([...days.keys()]);if(!cadence||days21(today,cadence.start)>cadence.days*1.7)continue;
+  const list=[...days.values()].slice(-7),last=list.at(-1),base=money(median70(list.slice(0,-1).map(r=>r.amount)));
+  const changed=Math.abs(last.amount-base)>=Math.max(1,base*.1),saved=plans.get(k);
+  if(saved&&!changed)continue;
+  let n=1;while(cadence.date(n)<=today)n++;
+  const frequency=['weekly','biweekly','monthly','yearly'].includes(cadence.frequency)?cadence.frequency:'once';
+  out.set(k,{...last,frequency,start:cadence.date(n),count:list.length,pattern:cadence.frequency,saved,
+   change:changed?'Latest '+usd(last.amount)+' · Previous median '+usd(base):''});
+ }
+ return [...out.values()].sort((a,b)=>Number(!!b.change)-Number(!!a.change)||a.start.localeCompare(b.start));
+}
+
+function daily73(p){
+ const byDay=new Map();
+ for(const e of p.events){
+  if(!byDay.has(e.date))byDay.set(e.date,[]);
+  byDay.get(e.date).push(e);
+ }
+ return p.points.map(({date,value},i)=>({date,value,events:byDay.get(date)||[],opening:i===0,closing:i===p.points.length-1}));
+}
+function dailyPanel73(app,p){
+ const z=app.state,s=z.data,accounts=p.eligible.filter(a=>!p.account||a.id===p.account);
+ return deck(sub('Closing cash from recorded balances and saved schedules. Pending suggestions and investment income estimates are excluded.'),
+  ...accounts.map(a=>{
+   const q=p.account?p:axis14Projection(s,{...z,cashflowAccount:a.id},p.points[0].date);
+   const rows=daily73(q),line=r=>$('div',{className:'v7-note',key:r.date},
+    pair(r.date+(r.opening?' · Today':''),usd(r.value),r.value<0?'negative':''),
+    ...r.events.map(e=>pair(e.name,v6Sign(e.delta))));
+   const title=a.name+' · '+usd(q.end)+(q.firstShortfall?' · Shortfall '+q.firstShortfall:'');
+   return lazy18(title,()=>deck(pair('Lowest · '+q.lowDate,usd(q.low),q.low<0?'negative':''),
+    q.firstShortfall&&$('b',{className:'negative'},'First negative balance · '+q.firstShortfall),
+    q.invalid.length>0&&sub('Some schedules need review and may be missing here.'),
+    ...rows.filter(r=>r.opening||r.closing||r.events.length).map(line),
+    lazy18('Every day · '+p.horizon+' days',()=>deck(...rows.slice(1).map(line)))));
+  }));
+}
+
+window.FolioLedgerTest={daily73,patterns72,issues71,outlook70,contributions70,cadence70,statement69,reconcile69,postTrade69,review69,calculate68,phrase68,payout67,method67,group67,matches67,ungroup67,frequent67,fetchQuote,matched65,targetAssets65,window65,report65,assetBook65,assetReport65,performancePath65,comparison65,risk65,incomeScope65,axis79AllocationView,v103AccountAnalysis,travelMap27,chartGroups59,chartDates59,chartPeriod59,v111Pref,v111SetPref,editCategory56,preferences56,travel56,purchase55,purchaseAssets55,purchaseNumbers55,principal54,duplicateGroups54,changeDuplicate54,repeat54,trendModel47,sources412,earnings412,draft412,assets412,result41,timeline41,section41,productYield41,earningKinds40,household40,post40,balance40,products40,addProduct40,features40,configure40,forecastHistory35,duration35,investmentView35,budgetPct341,rate341,priceChange341,date341,liquidity341,combinedBalances341,v7API,importAccounts34,budgetStatus34,marketSnapshot34,coverage27,planningCash34,reward332,holdings33,growth33,defaults183,posting331,v105AccountGroups,indicators32,spendingIssue32,tileBox22,budgetGuide31,savingsChange31,history295,coinbase29,slide181,managed294,groups29,totals29,trading27,overdue27,flagged27,classify27,targetKey26,targetsFor26,analysisDates26,scheduleList26,merchant26,cashRows25,visibleCards24,unpaidCards23,safeCash23,spending24,homeLayout23,accountOverlap23,yield23,savingsYield23,orderedAccounts22,monthlyCash22,similar21,lines21,statementReview21,csv28,pdfRows28,pdfLines28,parse20,prepare20,suggest20,duplicates20,balanceDot192,accountViews192,savings191,lending19,preview19,batch183,lend183,slot183,incomeRecords182,incomeRange182,incomeSeries182,budgetSeries182,statusKind182,axis164PieLines,axis164PieName,axis164PieCaption,v110Chart,axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis163SortAssets,axis163DailyPct,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
 })();

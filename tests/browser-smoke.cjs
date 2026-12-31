@@ -426,11 +426,18 @@ async function smoke(engine,name,viewport){
   assert(layout.mode==='static'&&layout.top>=layout.start-1&&layout.bottom<=layout.end+1&&!layout.covered.length,
     'Save controls should follow visible fields and scroll into view '+JSON.stringify(layout));
  };
- await btn('Add earnings').click();const earning=page.getByRole('dialog',{name:'Register earnings'});await earning.locator('select[name=source]').selectOption('c');await earning.locator('select[name=sourceAsset]').selectOption('VTI');assert.deepEqual(await earning.getByRole('group',{name:'Earnings type'}).getByRole('button').allTextContents(),['Dividend','Staking','Lending','Interest']);assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Cash','Reinvest']);
+ await btn('Add earnings').click();const earning=page.getByRole('dialog',{name:'Register earnings'});await earning.locator('select[name=source]').selectOption('c');await earning.locator('select[name=sourceAsset]').selectOption('VTI');assert.deepEqual(await earning.getByRole('group',{name:'Earnings type'}).getByRole('button').allTextContents(),['Dividend','Staking','Lending','Interest']);assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Cash','Reinvest','Transfer']);
  await earning.locator('input[name=amount]').fill('84.50');
  assert.equal(await earning.locator('[name=destination], [name=target], [name=targetAsset], [name=purchaseDate]').count(),0);
  assert.match(await earning.locator('button[type=submit]').innerText(),/84\.50/);
  await checkFormFooter(earning);await shot('earnings-cash');
+ await btn('Transfer',earning).click();
+ await earning.getByLabel('Transfer to',{exact:true}).waitFor();
+ await earning.getByText('Additional details',{exact:true}).click();
+ await earning.getByLabel('Transfer amount ($)',{exact:true}).fill('30');
+ await earning.getByLabel('Tax withheld ($)',{exact:true}).fill('1');
+ await earning.getByText('Additional details',{exact:true}).click();
+ await checkFormFooter(earning);await shot('earnings-transfer67');
  await btn('Reinvest',earning).click();
  assert.equal(await earning.locator('input[name=amount]').inputValue(),'84.50');
  assert.equal(await earning.locator('[name=targetAsset], [name=buyPrice], [name=target]').count(),0);
@@ -438,7 +445,7 @@ async function smoke(engine,name,viewport){
  await checkFormFooter(earning);await shot('earnings-reinvest');
  for(const name of ['Staking','Interest']){
   await btn(name,earning).click();
-  assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Cash','Reinvest']);
+  assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),name==='Staking'?['Cash','Reinvest','Transfer']:['Cash','Reinvest']);
   await btn('Reinvest',earning).click();assert.equal(await earning.locator('[name=targetAsset],[name=destination]').count(),0);
  }
  await btn('Cancel',earning).click();console.log('PASS V41.2 source-only earnings and reinvestment');

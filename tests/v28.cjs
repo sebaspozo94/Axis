@@ -33,3 +33,84 @@ assert.equal(pdf[0].note,'Rent');assert.equal(pdf[0].amount,'90.00');
 assert(T.duplicates20(s,pdf).has(pdf[0].id));
 assert.equal(JSON.stringify(s),snapshot);
 console.log('PASS V28 local activity drafts, PDF columns, CSV directions, account and date boundaries, duplicate guard and immutability');
+
+// V67 · image/PDF/CSV share earnings posting, review and duplicate checks.
+{
+ let book=T.household40(empty(),{mode:'individual',person:'Alex'});
+ const account=a('b','Tokens','Crypto',100,'Alex');
+ const buy=t('buy','2025-01-01','buy','b',100,'Investment purchases',{symbol:'ATOM',units:10,price:10,fee:0});
+ book=T.v90Record({...book,accounts:[account],transactions:[buy]},buy,{type:'Other Movement',category:'Investments',subcategory:'Buy'},null);
+ const before=JSON.stringify(book);
+ const [row]=csv('Timestamp,Transaction Type,Asset,Quantity Transacted,Price Currency,Total (inclusive of fees and/or spread),Notes\n2025-01-10 01:02:03 UTC,Staking Income,ATOM,0.12345678,USD,$1.25,Reward').rows;
+ const reward={...T.suggest20(book,row),checked:true};
+ assert.deepEqual([reward.kind,reward.sourceAsset,reward.receive,reward.buyUnits,reward.amount],['staking','ATOM','reinvest','0.12345678','1.25']);
+ assert.throws(()=>T.prepare20(book,[reward]),/Confirm the warning/);
+ const approved={...reward,reviewed27:true};
+ assert.throws(()=>T.prepare20(book,[{...approved,buyUnits:''}]),/units/);
+ assert.throws(()=>T.prepare20(book,[{...approved,sourceAsset:'UNKNOWN'}]),/asset/);
+ const result=T.prepare20(book,[approved]);
+ assert.equal(result.next.lastImport.length,2);
+ assert.equal(result.next.transactions[1].earningsKind,'staking');
+ assert.equal(result.next.transactions[2].units,.12345678);
+ assert.equal(result.next.transactions[1].linkedEventId,result.next.transactions[2].linkedEventId);
+ assert(T.duplicates20(result.next,[reward]).has(reward.id));
+ assert.equal(JSON.stringify(book),before);
+ const [div]=csv('Run Date,Action,Symbol,Description,Amount ($)\n01/25/2025,DIVIDEND RECEIVED,ATOM,Example,$3.20').rows;
+ const cash=T.prepare20(book,[{...T.suggest20(book,div),checked:true,reviewed27:true}]);
+ assert.equal(cash.next.lastImport.length,1);
+ assert.equal(cash.next.transactions.at(-1).earningsSourceAsset,'ATOM');
+ assert.equal(cash.next.transactions.at(-1).earningsKind,'dividend');
+ const lines=(...texts)=>texts.map(text=>({text,confidence:98}));
+ const [stake]=T.parse20(lines('Jan 9, 2025','Staking reward +0.12 ATOM +$1.42'),end,'b',1);
+ assert.deepEqual([stake.kind,stake.amount,stake.buyUnits,stake.assetHint],['staking','1.42','0.12','ATOM']);
+ const [wrapped]=T.pdfRows28(lines('01/08/25 Cash Dividend ATOM','+$3.23'),end,'b',2);
+ assert.equal(wrapped.kind,'dividend');assert.equal(wrapped.amount,'3.23');assert(wrapped.ambiguous);
+ assert.equal(T.suggest20(book,wrapped).sourceAsset,'ATOM');
+ assert.equal(csv('Date,Description,Amount\n01/02/25,Dividend withholding tax,-1').rows[0].kind,'expense');
+ assert.equal(csv('Date,Description,Amount,Currency\n01/02/25,Coffee,-5,EUR').issues.length,1);
+}
+{
+ const hierarchy={Expense:{Food:['Groceries','Restaurants'],Home:['Rent']},Income:{},'Other Movement':{}};
+ const book={...s,transactions:[],classificationMetadata:{schema:'folio-category-metadata-v1',activity_hierarchy:hierarchy,category_hierarchy:{expense:hierarchy.Expense,income:{}},records:[]}};
+ const [store,listed]=csv('Date,Description,Amount,Category\n01/02/25,Whole Foods,-1,\n01/03/25,Other vendor,-4,Rent').rows;
+ assert.equal(T.suggest20(book,store).sub,'Groceries');
+ assert.equal(T.suggest20(book,listed).sub,'Rent');
+}
+
+// V68–73 draft. These fixtures use no live account data.
+{
+ assert.equal(T.calculate68('125.50/2'),62.75);
+ assert.equal(T.calculate68('2*(12+3.50)'),31);
+ for(const bad of ['0/0','4/0','1+','0-1','Math.random()'])assert.equal(T.calculate68(bad),null);
+ const draft=T.phrase68(s,{},'Yesterday $45 groceries at Store using First',end);
+ assert.equal(draft.account,'a');
+ assert.equal(draft.tradeDate,'2025-01-30');
+ assert.equal(draft.amount,'45');
+ assert.equal(draft.note,'Store');
+ const mapped=T.csv28('PostedOn,What,Net,Units,Asset,Cost\n01/23/25,Bought,-101,2,TEST,1',end,source,false,
+  ['Date','Description','Amount','Quantity','Symbol','Fees']);
+ assert.deepEqual(mapped.issues,[]);
+ const [buy]=mapped.rows;
+ assert.equal(buy.kind,'buy');
+ assert.equal(buy.tradeAsset,'TEST');
+ assert.equal(buy.tradeFee,1);
+ assert.deepEqual(T.reconcile69([buy,{kind:'income',amount:'10'},{kind:'expense',amount:'3',onHold:true}],{opening:'200',closing:'109'}),
+  {net:-91,expected:109,difference:0});
+ assert.equal(T.review69([buy],new Map(),s).Uncertain.length,1);
+ assert.equal(T.cadence70(['2024-11-30','2024-12-31','2025-01-31']).date(1),'2025-02-28');
+ assert.equal(T.cadence70(['2024-12-31','2025-01-31']),null);
+ const book={...s,accounts:[a('a','First','Checking',100)],transactions:
+  ['2024-11-05','2024-12-05','2025-01-05'].map((date,i)=>t('r'+i,date,'expense','a',i===2?65:50,'Home',{note:'Lease'}))};
+ const before=JSON.stringify(book);
+ assert.equal(T.issues71(book,{},end).get('Negative cash')[0].account,'a');
+ const pattern=T.patterns72(book,{},end).find(r=>r.name==='Lease');
+ assert.equal(pattern.frequency,'monthly');
+ assert.equal(pattern.start,'2025-02-05');
+ assert.ok(pattern.change);
+ const days=T.daily73({points:[{date:end,value:100},{date:'2025-02-01',value:-5}],events:[{date:'2025-02-01',name:'Lease',delta:-105}]});
+ assert.equal(days[0].events.length,0);
+ assert.equal(days[1].events[0].name,'Lease');
+ assert.equal(days[1].value,-5);
+ assert.equal(JSON.stringify(book),before);
+ assert.equal(JSON.stringify(s),snapshot);
+}
