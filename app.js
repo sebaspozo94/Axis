@@ -514,7 +514,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V65.1';
+const AXIS_RELEASE='V65.2';
 const UX=window.AxisNavigation||(typeof require==='function'?require('./navigation.js'):null);
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Dashboard'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
@@ -567,7 +567,7 @@ class ValueChart extends R.Component{
  const {percent65,dividends65,staking65,benchmark65,benchmarkName65}=this.props;
  const payouts=staking65?.some(Boolean)?(dividends65?.some(Boolean)?'payouts':'staking'):'dividends';
  const format=percent65?v=>rate341(v,true):v6Sign,axis=percent65?v=>Number(v.toFixed(3))+'%':axisMoney;
- const scale=chartScale(values.concat(withoutDividends||[],benchmark65||[]));
+ const scale=chartScale(values.concat(withoutDividends||[],benchmark65?.filter(Number.isFinite)||[]));
  const y=v=>B-(B-T)*(v-scale.lo)/(scale.hi-scale.lo),x=i=>L+(RX-L)*i/Math.max(1,values.length-1);
  const points=series=>series.map((v,i)=>[x(i),y(v)]);
  const pathFor=coords=>coords.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ');
@@ -575,17 +575,21 @@ class ValueChart extends R.Component{
  const idx=Math.max(0,Math.min(values.length-1,this.state.index??values.length-1)),p=pts[idx],select=e=>{let rect=e.currentTarget.getBoundingClientRect(),client=e.clientX??e.touches?.[0]?.clientX;if(client==null||!rect.width)return;let xv=(client-rect.left)/rect.width*W;this.setState({index:Math.max(0,Math.min(values.length-1,Math.round((xv-L)/(RX-L)*Math.max(1,values.length-1))))})},dateAt=i=>dates?.[i]||labels?.[Math.round(i/Math.max(1,values.length-1)*Math.max(0,labels.length-1))]||'',short=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v))?new Intl.DateTimeFormat('en-US',{month:'short',...(dates&&dates.length<=92&&Date.parse(dates.at(-1))-Date.parse(dates[0])<=92*86400000?{day:'numeric'}:{year:'2-digit'}),timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')):v;
  const date=dateAt(idx),caption=/^\d{4}-\d{2}-\d{2}$/.test(date)?chartDate.format(new Date(date+'T00:00:00Z')):date;
  const amount=percent65?format(values[idx]):priceMode?displayPrice(values[idx]):usd(values[idx]);
- const reading=(dashed?'With '+payouts+' '+amount+' · Without '+payouts+' '+format(withoutDividends[idx]):amount)+(benchmark65?' · '+benchmarkName65+' '+format(benchmark65[idx]):'');
- const chartLabel=dashed?'Gain / loss, solid with '+payouts+' and dashed without '+payouts:'Value chart';
+ const benchValue=benchmark65&&(benchmark65[idx]==null?'—':format(benchmark65[idx]));
+ const reading=(dashed?'With '+payouts+' '+amount+' · Without '+payouts+' '+format(withoutDividends[idx]):amount)+(benchmark65?' · '+benchmarkName65+' '+benchValue:'');
+ const chartLabel=dashed?'Gain / loss, solid with '+payouts+' and dashed without '+payouts:this.props.comparisonName65?this.props.comparisonName65+' versus '+benchmarkName65+' in percent':'Value chart';
  return $('div',{className:'chart','data-memory52':'chart',ref:this.remember52},
   dashed?gainReadout58(caption,values[idx],withoutDividends[idx],format,payouts,dividends65[idx],staking65[idx]):
    $('div',{className:'chart-readout'},$('span',null,caption),$('b',null,amount)),
-  benchmark65&&$('div',{className:'bench65'},benchmarkName65+' · '+format(benchmark65[idx])),
+  benchmark65&&$('div',{className:'bench65'},benchmarkName65+' · '+benchValue),
   this.props.detail?.(idx),
   $('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${chartLabel}, ${axis(scale.lo)} to ${axis(scale.hi)}. Use the slider to inspect dates.`,onClick:select,onMouseMove:e=>{if(e.buttons===1)select(e)},onTouchStart:select,onTouchMove:select,style:{touchAction:'pan-y pinch-zoom'}},scale.ticks.filter((_,i,a)=>!this.props.compact||!i||i===a.length-1||i===Math.floor(a.length/2)&&a.length>3).map(v=>$('g',{key:'tick-'+v},$('line',{x1:L,y1:y(v),x2:RX,y2:y(v),stroke:'var(--chart-grid)',strokeWidth:.6,strokeDasharray:'3 4'}),$('text',{x:L-7,y:y(v)+3.5,textAnchor:'end',fill:'var(--muted)',fontSize:12},(priceMode&&Math.abs(v)<.01?displayPrice(v):axis(v))))),
    !dashed&&$('path',{d:path+` L${pts.at(-1)[0]},${B} L${pts[0][0]},${B} Z`,fill:color,fillOpacity:.09}),
    $('path',{d:path,fill:'none',stroke:color,strokeWidth:2.2,strokeLinejoin:'round',strokeLinecap:'round'}),
-   benchmark65&&$('path',{d:pathFor(points(benchmark65)),fill:'none',stroke:'var(--warning)',strokeWidth:2,strokeDasharray:'1 4',strokeLinecap:'round'}),
+   benchmark65&&$('path',{d:benchmark65.map((v,i)=>v==null?'':(i&&benchmark65[i-1]!=null?'L':'M')+x(i).toFixed(2)+','+y(v).toFixed(2)).join(' '),
+    fill:'none',stroke:'var(--warning)',strokeWidth:2,strokeDasharray:'1 4',strokeLinecap:'round'}),
+   benchmark65&&benchmark65.map((v,i)=>v!=null&&(i===idx||benchmark65[i-1]==null&&benchmark65[i+1]==null)&&
+    $('circle',{key:'bench'+i,cx:x(i),cy:y(v),r:3,fill:'var(--warning)'})),
    dashed&&$('path',{d:pathFor(dashed),fill:'none',stroke:'var(--muted)',strokeWidth:2,strokeDasharray:'6 4',strokeLinejoin:'round'}),
    $('line',{x1:p[0],x2:p[0],y1:T,y2:B,stroke:'var(--chart-marker)',strokeDasharray:'3 3',strokeWidth:.8}),
    dashed&&$('circle',{cx:p[0],cy:dashed[idx][1],r:3.5,fill:'var(--surface)',stroke:'var(--muted)',strokeWidth:1.7}),
@@ -7807,13 +7811,84 @@ function overview41(app,accounts,account,w){
    })),button('Compare periods',()=>app.setState({intelTab:'performance',intelAnalysisTab:'performance',intelAsset65:'',compare41:true,trading41:false}),'text')),
   box('Portfolio mix',sub(date341(r.to)),allocation65(app,parts,'Portfolio mix','intelMix65')));
 }
-function comparison65(s,benchmark,points){
+function benchmarkQuotes65(s,symbol,end){
+ return derived341(s,['reference-prices',symbol,end],()=>{
+  // Prefer a closing mark over a trade on the same day. Repeated saves of
+  // one observation must never turn it into two different prices.
+  const byDate=new Map();
+  for(const t of axis20Ordered(s)){
+   if(t.date>end)break;
+   if(t.symbol!==symbol||!['buy','sell','price'].includes(t.type)||!(t.price>0))continue;
+   const date=axis13Observation(t);
+   if(t.type==='price'||byDate.get(date)?.type!=='price')byDate.set(date,{symbol,date,price:t.price,type:t.type});
+  }
+  return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ });
+}
+function comparison65(s,benchmark,points,quotes){
  if(!benchmark||!points.length)return null;
- const quotes=axis20Ordered(s).filter(t=>t.symbol===benchmark&&['price','buy','sell'].includes(t.type)&&t.price>0)
-  .map(q=>({...q,observed:axis13Observation(q)}));
- const b=window.AxisInvestment.benchmark(quotes,benchmark,points.map(x=>x.date));
+ const b=window.AxisInvestment.benchmark(quotes||benchmarkQuotes65(s,benchmark,points.at(-1).date),benchmark,points.map(x=>x.date));
  if(b.points[0].observed===b.points.at(-1).observed)return null;
  return b;
+}
+function matched65(s,r,symbol){
+ if(!symbol)return null;
+ return derived341(s,['matched65',r.accounts.map(a=>a.id),r.trading,r.symbol,r.from,r.to,symbol],()=>{
+  const I=window.AxisInvestment,quotes=benchmarkQuotes65(s,symbol,r.to);
+  const first=r.fundedFrom,last=r.fundedTo;
+  const available=quotes.filter(q=>q.date<=last);
+  const prior=available.findLast(q=>q.date<=first),recent=prior&&I.days(prior.date,first)<=7;
+  const opening=recent?first:available.find(q=>q.date>=first)?.date,end=available.at(-1)?.date;
+  if(!opening||!end||opening>=end)return {missing:true,first:quotes[0]?.date,last:quotes.at(-1)?.date};
+  // Recalculate flows and capital between the two shared valuation dates.
+  let selected=r;
+  if(opening!==r.snapshots[0].date||end!==r.to){
+   selected=result41(s,r.accounts,'custom',end,r.trading,I.shift(opening,1));
+   if(r.symbol){
+    const position=assetBook65(s,selected).get(r.symbol);
+    selected=position?assetReport65(s,selected,position):null;
+   }
+  }
+  const aligned=selected&&selected.fundedFrom===opening&&selected.fundedTo===end;
+  const rate=aligned?selected.rate:null;
+  const path=rate!=null?performancePath65(s,selected):[];
+  const points=path.length?path:[{date:opening},{date:end}];
+  const ref=comparison65(s,symbol,points,available);
+  if(ref?.return==null)return {missing:true,first:quotes[0]?.date,last:quotes.at(-1)?.date};
+  const series=path.length&&path.every(p=>Number.isFinite(p.rate))?path:null;
+  return {opening,end,partial:opening!==first||end!==last,price:ref.return,rate,
+   observed:ref.points[0].observed,estimated:!!selected?.estimated,series,
+   tradePrice:available.some(q=>(q.date===ref.points[0].observed||q.date===end)&&q.type!=='price'),
+   benchmark:ref.points.map(p=>p.return==null?null:100*p.return)};
+ });
+}
+function comparisonPanel65(r,b,m,overlay){
+ if(!b)return null;
+ const label=r.symbol||'Selected investments';
+ if(m.missing)return deck(
+  sub('A '+b+' comparison needs prices on two dates in the funded period. '+
+   (m.first===m.last?'One price saved on '+date341(m.first)+'.':'Saved dates run from '+date341(m.first)+' to '+date341(m.last)+'.')),
+  sub('Expand the period or use Fill missing prices for recorded holding dates.'));
+ const spread=m.rate==null?null:(m.rate-m.price)*100;
+ const gaps=m.benchmark.some(x=>x==null);
+ const chart=!overlay&&m.series&&$('div',{className:'chart-frame'},$(ValueChart,{
+  key:[b,r.symbol,r.accounts.map(a=>a.id),m.opening,m.end,r.trading].join('|'),
+  dates:m.series.map(p=>p.date),values:m.series.map(p=>100*p.rate),percent65:true,
+  benchmark65:m.benchmark,benchmarkName65:b,comparisonName65:label
+ }));
+ return $('section',{className:'deck181 matched65','aria-label':'Benchmark comparison'},
+  $('b',null,(m.partial?'Shared dates · ':'')+date341(m.opening)+' – '+date341(m.end)),
+  pair(b+' · price return',axis13Pct(m.price)),pair(label+' · estimated return',axis13Pct(m.rate)),
+  spread!=null&&pair('Difference in percentage points',rate341(spread,true).replace('%',''),color181(spread)),
+  sub(b+' excludes payouts.'+(m.tradePrice?' A trade price substitutes for a missing close.':'')+
+   (m.observed!==m.opening?' Opening price from '+date341(m.observed)+'.':'')+
+   (m.estimated?' The estimate uses older prices.':'')),
+  m.rate==null?sub('The selected investments need prices and invested capital over these same dates.'):
+   !m.series?sub('Only the endpoint comparison is available.'):
+    deck(overlay?sub('Dotted line above · '+b):
+     $('div',{className:'lines652'},$('span',null,label),$('span',null,b)),
+     gaps&&sub('Price gaps over seven days are left blank.')),
+  chart);
 }
 function performanceChart65(app,r,points,options){
  const z=app.state,s=z.data,percent=!!z.percent41;
@@ -7826,17 +7901,17 @@ function performanceChart65(app,r,points,options){
   }
  }
  const dates=points.map(x=>x.date),b=options.includes(z.intelBenchmark65)?z.intelBenchmark65:'';
- const compare=comparison65(s,b,points),metric=percent?'rate':'gain',counter=percent?'withoutRate':'without',scale=percent?100:1;
+ const compare=matched65(s,r,b),metric=percent?'rate':'gain',counter=percent?'withoutRate':'without',scale=percent?100:1;
  const usable=points.length&&(!percent||r.rate!=null&&points.every(p=>Number.isFinite(p.rate)&&(r.trading||Number.isFinite(p.withoutRate))));
- const benchmark=usable&&percent&&compare?.points.every(p=>Number.isFinite(p.return))?compare.points.map(p=>p.return*100):null;
+ const overlay=!!(usable&&percent&&compare?.series&&dates.length===compare.series.length&&
+  dates.every((d,i)=>d===compare.series[i].date&&Math.abs(points[i].rate-compare.series[i].rate)<1e-9));
+ const benchmark=overlay?compare.benchmark:null;
  return deck(usable?$('div',{className:'chart-frame'},$(ValueChart,{
   key:[r.accounts.map(a=>a.id),r.symbol,r.from,r.to,r.trading,percent].join('|'),dates,percent65:percent,benchmark65:benchmark,benchmarkName65:b,
   values:points.map(p=>scale*p[metric]),withoutDividends:r.trading?null:points.map(p=>scale*p[counter]),dividends65:points.map(p=>p.dividends),staking65:points.map(p=>p.staking)
  })):sub(r.gain==null?quality41(r):'Insufficient prices or invested capital for this series.'),
  options.length>0&&pick18('Compare with',b,[['','None'],...options.map(v=>[v,v+' · price only'])],intelBenchmark65=>app.setState({intelBenchmark65})),
- b&&deck(pair(b+' · price return',axis13Pct(compare?.return)),pair((r.symbol||'Selected investments')+' · estimated return',axis13Pct(r.rate)),
-  sub(compare?.return==null?'A recent opening price and a distinct closing price are required.':
-   'Saved prices only, excluding payouts. '+(benchmark?'Dotted line · '+b:!usable?'The selected series is unavailable.':percent?'Gaps over seven days prevent an overlay.':'Choose % for the overlay.'))));
+ comparisonPanel65(r,b,compare,overlay));
 }
 function breakdown65(s,r){
  if(r.gain==null)return sub(quality41(r));
@@ -8028,5 +8103,5 @@ function workspace41(app,forced){
   section!=='income'&&accounts.length>0&&scopeBar41(app,account),$('div',{key:section,className:'stack'},main()));
 }
 
-window.FolioLedgerTest={targetAssets65,window65,report65,assetBook65,assetReport65,performancePath65,comparison65,risk65,incomeScope65,axis79AllocationView,v103AccountAnalysis,travelMap27,chartGroups59,chartDates59,chartPeriod59,v111Pref,v111SetPref,editCategory56,preferences56,travel56,purchase55,purchaseAssets55,purchaseNumbers55,principal54,duplicateGroups54,changeDuplicate54,repeat54,trendModel47,sources412,earnings412,draft412,assets412,result41,timeline41,section41,productYield41,earningKinds40,household40,post40,balance40,products40,addProduct40,features40,configure40,forecastHistory35,duration35,investmentView35,budgetPct341,rate341,priceChange341,date341,liquidity341,combinedBalances341,v7API,importAccounts34,budgetStatus34,marketSnapshot34,coverage27,planningCash34,reward332,holdings33,growth33,defaults183,posting331,v105AccountGroups,indicators32,spendingIssue32,tileBox22,budgetGuide31,savingsChange31,history295,coinbase29,slide181,managed294,groups29,totals29,trading27,overdue27,flagged27,classify27,targetKey26,targetsFor26,analysisDates26,scheduleList26,merchant26,cashRows25,visibleCards24,unpaidCards23,safeCash23,spending24,homeLayout23,accountOverlap23,yield23,savingsYield23,orderedAccounts22,monthlyCash22,similar21,lines21,statementReview21,csv28,pdfRows28,pdfLines28,parse20,prepare20,suggest20,duplicates20,balanceDot192,accountViews192,savings191,lending19,preview19,batch183,lend183,slot183,incomeRecords182,incomeRange182,incomeSeries182,budgetSeries182,statusKind182,axis164PieLines,axis164PieName,axis164PieCaption,v110Chart,axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis163SortAssets,axis163DailyPct,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
+window.FolioLedgerTest={matched65,targetAssets65,window65,report65,assetBook65,assetReport65,performancePath65,comparison65,risk65,incomeScope65,axis79AllocationView,v103AccountAnalysis,travelMap27,chartGroups59,chartDates59,chartPeriod59,v111Pref,v111SetPref,editCategory56,preferences56,travel56,purchase55,purchaseAssets55,purchaseNumbers55,principal54,duplicateGroups54,changeDuplicate54,repeat54,trendModel47,sources412,earnings412,draft412,assets412,result41,timeline41,section41,productYield41,earningKinds40,household40,post40,balance40,products40,addProduct40,features40,configure40,forecastHistory35,duration35,investmentView35,budgetPct341,rate341,priceChange341,date341,liquidity341,combinedBalances341,v7API,importAccounts34,budgetStatus34,marketSnapshot34,coverage27,planningCash34,reward332,holdings33,growth33,defaults183,posting331,v105AccountGroups,indicators32,spendingIssue32,tileBox22,budgetGuide31,savingsChange31,history295,coinbase29,slide181,managed294,groups29,totals29,trading27,overdue27,flagged27,classify27,targetKey26,targetsFor26,analysisDates26,scheduleList26,merchant26,cashRows25,visibleCards24,unpaidCards23,safeCash23,spending24,homeLayout23,accountOverlap23,yield23,savingsYield23,orderedAccounts22,monthlyCash22,similar21,lines21,statementReview21,csv28,pdfRows28,pdfLines28,parse20,prepare20,suggest20,duplicates20,balanceDot192,accountViews192,savings191,lending19,preview19,batch183,lend183,slot183,incomeRecords182,incomeRange182,incomeSeries182,budgetSeries182,statusKind182,axis164PieLines,axis164PieName,axis164PieCaption,v110Chart,axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis163SortAssets,axis163DailyPct,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
 })();

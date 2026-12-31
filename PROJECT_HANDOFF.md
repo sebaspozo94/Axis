@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V65.1 · December 31, 2026.** Built on [V65.0](https://github.com/sebaspozo94/Axis/tree/3d25789b73bdb1775b5db5f721a0796423a13a12). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V65.2 · December 31, 2026.** Built on [V65.1](https://github.com/sebaspozo94/Axis/tree/642433a5c03723ffb05d5e0fe055f69989c3977c). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -100,6 +100,7 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V51 | Planning links to eight destinations, including Independence and Monthly financial review. Keep all four groups, the briefing and advanced tool search. |
 | V52 | Back and Forward restore selected cards, date cursors, filters and nested disclosures. Keep route memory in the unlocked instance. Card decks wrap, calendars respect date limits. |
 | V53 | Protect keyboard navigation, focus, touch size, dark mode, reduced motion and pinch zoom. See tests/v53.cjs, tests/navigation.cjs and the browser suite. |
+| V65.2 | Compare price-only references and selected investments over the same dates. Keep partial comparisons distinct from the main plot. |
 | V65.1 | Separate staking and dividends in curve comparisons. Keep interest-only currency labels out of market assets. Pick current account holdings or enter a planned target. |
 | V60–65 | Five investment tabs, shared historical filters, comparison table, passive income scopes, grouped strategy tools and tested flow-adjusted returns. See tests/v65.cjs. |
 | V59.3 | Settings → Customize Dashboard manages Standard or Compact layout, section positions and visibility, summary cards and Quick Access. Keep the shortcut pencil available on the Dashboard. |

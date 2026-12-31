@@ -1,4 +1,4 @@
-# AXIS V65.1
+# AXIS V65.2
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -131,7 +131,7 @@ Choose the owner under **Privacy and owner**, then select an account or **All ac
 
 A currency on a cash interest receipt does not create a market position. For example, USDC interest remains in Income and account growth. A separately traded USDC position has its own asset history. USDC Lending stays under Lending.
 
-The percentage view links monthly Modified Dietz estimates. Money-weighted returns use dated cash flows. **Compare with** uses saved prices for a reference symbol, excluding payouts. A dotted overlay requires comparable prices throughout the sampled period. No market data is downloaded by this control. Best and worst performers use dollar gains. Drawdown measures the largest peak-to-trough decline in sampled flow-adjusted returns and may miss intervening lows. Monthly volatility needs at least two complete funded months and is not annualized. Check price coverage before interpreting estimates.
+The percentage view links monthly Modified Dietz estimates. Money-weighted returns use dated cash flows. **Compare with** uses saved prices for a reference symbol, excluding payouts. When the reference covers only part of the period, AXIS shows the shared dates and recalculates your return over those dates. In dollar view, the comparison gets a separate percentage chart. A trade price can substitute for a missing close. Matching percentage charts use a dotted overlay. A recent opening quote may carry forward for up to seven days. Longer gaps are left blank. Two distinct observations are required. No market data is downloaded by this control. Best and worst performers use dollar gains. Drawdown measures the largest peak-to-trough decline in sampled flow-adjusted returns and may miss intervening lows. Monthly volatility needs at least two complete funded months and is not annualized. Check price coverage before interpreting estimates.
 
 Planning opens with four groups above the Financial briefing. Spending & budget contains Budget and Cash flow. Financial security contains Financial health and the checklist. Goals & projections opens Savings goals or Independence. Reports & review opens Reports or the last completed month directly. The dashboard budget always covers the household. Dashboard runway uses average net expenses. Financial health also shows coverage based on essentials when classifications are complete. The forecast history combines cash postings from both parts of Coinbase. Potential liquidity excludes archived and closed lending.
 

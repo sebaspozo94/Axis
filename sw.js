@@ -1,6 +1,6 @@
 // Only static application assets are cached. The encrypted vault lives in IndexedDB.
-const CACHE='axis-app-v65-1';
-const ASSETS=['./index.html','./axis18.js?v=axis-65.1','./navigation.js?v=axis-65.1','./app.js?v=axis-65.1','./historical.js?v=axis-65.1','./activity-audit.js?v=axis-65.1','./automation.js?v=axis-65.1','./cashflow.js?v=axis-65.1','./investment.js?v=axis-65.1','./finance.js?v=axis-65.1','./v7.js?v=axis-65.1','./reliability.js?v=axis-65.1','./vault.js?v=axis-65.1','./compression.js?v=axis-65.1','./sync.js?v=axis-65.1','./manifest.webmanifest?v=axis-65.1','./icon-192.png','./icon-512.png'];
+const CACHE='axis-app-v65-2';
+const ASSETS=['./index.html','./axis18.js?v=axis-65.2','./navigation.js?v=axis-65.2','./app.js?v=axis-65.2','./historical.js?v=axis-65.2','./activity-audit.js?v=axis-65.2','./automation.js?v=axis-65.2','./cashflow.js?v=axis-65.2','./investment.js?v=axis-65.2','./finance.js?v=axis-65.2','./v7.js?v=axis-65.2','./reliability.js?v=axis-65.2','./vault.js?v=axis-65.2','./compression.js?v=axis-65.2','./sync.js?v=axis-65.2','./manifest.webmanifest?v=axis-65.2','./icon-192.png','./icon-512.png'];
 // Lazy offline support. Only these public reader assets enter the static cache.
 const READER=new Set(['pdf28.js','pdf28.worker.js','worker.min.js','tesseract.min.js','tesseract-core-lstm.js','tesseract-core-lstm.wasm','eng.traineddata.gz'].map(p=>new URL(p,self.registration.scope).href));
 const STATIC=new Set(ASSETS.map(x=>new URL(x,self.registration.scope).href));

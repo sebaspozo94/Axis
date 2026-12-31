@@ -155,3 +155,31 @@ test('Target choices contain only this account’s open market holdings, preserv
  assert.deepEqual(T.targetAssets65(s,{},'c',end),[{symbol:'OTHER',assigned:false}]);
  assert.deepEqual(T.targetAssets65(s,{},'',end),[]);
 });
+test('A later benchmark uses matching closes for portfolio and asset, prefers prices, and ignores later earnings',()=>{
+ const s=example(),ref=(date,price)=>({...quote,id:'ref'+date,price,symbol:'REF',date});
+ s.transactions.push(ref('2026-11-16',20),ref('2026-11-23',21),
+  {...quote,date:'2026-11-23',price:98,id:'middle'},
+  {...buy,id:'trade',date:'2026-11-23',account:'other',symbol:'REF',price:18,amount:18},
+  ref('2026-12-01',30));
+ const r=T.result41(s,[broker],'30',end),asset=T.assetReport65(s,r,T.assetBook65(s,r).get('DEMO'));
+ for(const v of [r,asset]){
+  const m=T.matched65(s,v,'REF');
+  assert.deepEqual([m.opening,m.end,m.partial],['2026-11-16','2026-11-23',true]);
+  close(m.price,.05);close(m.rate,-.02);
+  close(m.series.at(-1).rate,m.rate);close(m.benchmark.at(-1),5);
+  assert.equal(m.series[0].date,m.opening);assert.equal(m.series.at(-1).date,m.end);
+  assert.equal(m.series[0].rate,0);assert.equal(m.series.at(-1).dividends,0);
+ }
+ assert(T.matched65(s,T.result41(s,[broker],'1',end),'REF').missing);
+});
+test('Single and repeated observations cannot fabricate a return. Interior gaps keep valid endpoints.',()=>{
+ const s=example(),ref=(date,price,note='')=>({...quote,id:'ref'+date,price,note,symbol:'REF',date});
+ const r=T.result41(s,[broker],'30',end);
+ s.transactions.push(ref('2026-11-12',20),ref('2026-11-15',20,'Quote time UTC: 2026-11-12'));
+ assert(T.matched65(s,r,'REF').missing);
+ s.transactions.push(ref(end,22));
+ const m=T.matched65(s,r,'REF');
+ close(m.price,.10);assert.equal(m.benchmark[0],0);assert(m.benchmark.includes(null));close(m.benchmark.at(-1),10);
+ const full=T.matched65(s,T.result41(s,[broker],'custom',end,false,'2026-11-13'),'REF');
+ assert(!full.partial);close(full.rate,.02);
+});
