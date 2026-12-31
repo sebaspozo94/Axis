@@ -650,10 +650,11 @@ async function smoke(engine,name,viewport){
   if(!await btn('+ Set target').isVisible())await edit26.click();
   await btn('+ Set target').click();
   const dialog=page.getByRole('dialog');
-  const asset=dialog.getByRole('combobox',{name:'Asset',exact:true});
+  const asset=dialog.getByLabel('Asset',{exact:true});
+  await asset.waitFor();
   const listed=await asset.locator('option').allTextContents();
   if(account==='c'){
-   assert(listed.includes('VTI')&&listed.includes('VXUS'));
+   assert.deepEqual(listed,['Select an asset','JEPI','SPHY','SPMO','VTI','VXUS','+ Enter another ticker']);
    await asset.selectOption('VTI');
    assert.equal(await dialog.locator('input[name=symbol]').count(),0);
    await shot('target651');
@@ -1317,6 +1318,7 @@ async function smoke(engine,name,viewport){
   await reload54();await nav('Investments');await btn('Performance',tabs41).click();
   await btn('30D',p41).click();await measure65.selectOption('net');await btn('$',returns65).click();
   const crypto651=returns65.getByLabel('Asset',{exact:true});
+  await crypto651.waitFor();
   assert.deepEqual(await crypto651.locator('option').allTextContents(),['Entire portfolio','DEMO']);
   await crypto651.selectOption('DEMO');
   assert.deepEqual(await returns65.locator('.gain-row58 strong').allTextContents(),['+$1.85','-$3.15']);
