@@ -7463,13 +7463,11 @@ function productReview40(app,t){
 function exposures40(app,s,z,account=''){
  const l=ledger(s,iso()),providers=new Map(),institutions=new Map();
  const add=(m,k,v)=>{if(v>0)m.set(k,money((m.get(k)||0)+v))};
- for(const a of s.accounts)if((!account||a.id===account||groups29(s).some(g=>g.a.id===account&&g.cash?.id===a.id))&&v6OwnerMatch(a,z)&&!loanAccount(a)&&!debt(a.type)){
-  const g=groups29(s).find(g=>g.cash?.id===a.id);
-  add(institutions,g?.a.institution||g?.a.name||a.institution||a.name,l.balances[a.id]);
- }
+ const balances=totals29(s,lendingView(s,l)).balances;
+ for(const a of axis13Scope(s,z,account))add(institutions,a.institution||a.name,balances[a.id]);
  for(const p of products40(s))if((!account||p.parent===account)&&v6OwnerMatch(p.account,z))add(providers,p.provider,balance40(s,p).value);
  for(const a of lendingAccounts(s))if((!account||a.parent===account)&&v6OwnerMatch(a,z))add(providers,'Coinbase · USDC Lending',lending19(s,a).value);
- const panel=(label,m,k)=>{const total=[...m.values()].reduce((a,b)=>a+b,0),list=[...m].sort((a,b)=>b[1]-a[1]);return total>0&&strategyTool41(app,k,label,list[0][0]+' · '+pct(list[0][1]/total*100),()=>deck(...list.map(([name,v])=>pair(name,usd(v)+' · '+pct(v/total*100))),sub(k==='institutions'?'Share of positive account balances. Accounts without an institution use their own name.':'Share of recorded lending by provider.')))};
+ const panel=(label,m,k)=>{const total=[...m.values()].reduce((a,b)=>a+b,0),list=[...m].sort((a,b)=>b[1]-a[1]);return total>0&&strategyTool41(app,k,label,list[0][0]+' · '+pct(list[0][1]/total*100),()=>deck(...list.map(([name,v])=>pair(name,usd(v)+' · '+pct(v/total*100))),sub(k==='institutions'?'Share of positive investment balances. Accounts without an institution use their own name.':'Share of recorded lending by provider.')))};
  return [panel('Institution exposure',institutions,'institutions'),panel('Lending exposure',providers,'providers')];
 }
 
@@ -7483,9 +7481,13 @@ function selected41(z){
 }
 // Investment reporting shares the same inclusive range across tabs. A saved
 // rolling window stays relative to today. Calendar dates are session-only.
+function validWindow65(from,to,today){
+ if(!validPostingDate(from)||!validPostingDate(to)||from<'1900-01-01'||from>to||to>today)return false;
+ return (+to.slice(0,4)- +from.slice(0,4))*12+ +to.slice(5,7)- +from.slice(5,7)<1200;
+}
 function window65(z,today=iso()){
  const calendar=z.intelWindow65,k=selected41(z);
- if(calendar==='custom'&&validPostingDate(z.intelFrom65)&&validPostingDate(z.intelTo65)&&z.intelFrom65<=z.intelTo65&&z.intelTo65<=today){
+ if(calendar==='custom'&&validWindow65(z.intelFrom65,z.intelTo65,today)){
   const from=z.intelFrom65,to=z.intelTo65,span=window.AxisInvestment.days(from,to);
   return {k:'custom',period:'custom',from,to,end:to,label:'Custom',unit:span<31?'day':span<730?'month':'year'};
  }
@@ -7507,7 +7509,7 @@ function periodBar41(app,w,tab){
  const change=patch=>app.setState({incomePick182:'',...patch});
  const dateField=(label,key,value)=>input18(label,value,v=>change({[key]:v}),{type:'date',min:'1900-01-01',max:today});
  const from=z.intelStart65??w.from,to=z.intelEnd65??w.to;
- const valid=validPostingDate(from)&&validPostingDate(to)&&from>='1900-01-01'&&from<=to&&to<=today;
+ const valid=validWindow65(from,to,today);
  const custom=z.intelEdit65??(calendar==='custom');
  return $('div',{className:'time41 range65'},
   tabs181('Performance period',periods41,w.k,period41=>{
@@ -7520,7 +7522,7 @@ function periodBar41(app,w,tab){
     else change({intelWindow65:v,intelPeriod:v,intelEdit65:false});
    }),
    custom?deck($('div',{className:'dates65'},dateField('From','intelStart65',from),dateField('To','intelEnd65',to)),
-    !valid&&sub('Choose valid dates in order through today.'),
+    !valid&&sub('Choose dates in order through today, spanning at most 100 years.'),
     button('Apply dates',()=>change({intelWindow65:'custom',intelFrom65:from,intelTo65:to,intelPeriod:'custom'}),'secondary',{disabled:!valid})):
    calendar==='month'?input20('Analysis month','month',r.from.slice(0,7),v=>change({analysisMonth26:v}),{max:today.slice(0,7)}):
    calendar?$('div',{className:'dates65'},
@@ -7716,7 +7718,7 @@ function scopeBar41(app,account){
 }
 function prices65(app,account,r){
  const today=iso(),s=app.state.data,p=coverage27(s,app.state,today,account);
- return button('Prices · '+p.recent+'/'+p.positions+' recent'+(p.missing?' · '+p.missing+' missing':'')+(p.stale?' · '+p.stale+' older':'')+' ›',
+ return button('Prices today · '+p.recent+'/'+p.positions+' recent'+(p.missing?' · '+p.missing+' missing':'')+(p.stale?' · '+p.stale+' older':'')+' ›',
   ()=>app.go('valuations',{valuationCoverage:'scoped',valuationCoverageAccount:account,valuationSymbol:r?.symbol||''}),'text',
   {className:'btn text quote65','aria-label':'Review prices'});
 }
@@ -7852,7 +7854,14 @@ function comparisonTable65(app,accounts,w,symbol){
 }
 function performance65(app,accounts,account,w){
  const z=app.state,s=z.data,base=report65(s,accounts,w,!!z.trading41),book=assetBook65(s,base),entry=book.get(z.intelAsset65);
- const r=entry?assetReport65(s,base,entry):base,symbol=r.symbol||'';
+ const ids=new Set(scope29(s,accounts).map(a=>a.id));
+ const symbols=new Set(book.keys());
+ for(const t of s.transactions)if(t.date<=iso()&&t.symbol&&!isYield40(t.symbol)&&['buy','sell','asset_transfer'].includes(t.type)&&(ids.has(t.account)||ids.has(t.to)))symbols.add(t.symbol);
+ for(const p of incomeRows57(s))if(p.row.date<=iso()&&ids.has(p.account)&&p.sym&&!isYield40(p.sym))symbols.add(p.sym);
+ const symbol=symbols.has(z.intelAsset65)?z.intelAsset65:'';
+ const picker=pick18('Asset',symbol,[['',account?'Entire account':'Entire portfolio'],...[...symbols].sort().map(x=>[x,x])],intelAsset65=>app.setState({intelAsset65}));
+ if(symbol&&!entry)return hero(picker,periodBar41(app,w,'performance'),sub('No position or attributed activity for '+symbol+' in this period.'));
+ const r=entry?assetReport65(s,base,entry):base;
  const options=[...new Set(s.transactions.filter(t=>t.date<=w.to&&t.symbol&&t.price>0&&!isYield40(t.symbol)&&['buy','sell','price'].includes(t.type)).map(t=>t.symbol))].sort();
  const points=performancePath65(s,r),ranked=[...book.values()].filter(x=>x.gain!==null).sort((a,b)=>b.gain-a.gain||a.symbol.localeCompare(b.symbol));
  const assetRow=(label,x)=>pair(label+' · '+x.symbol,v6Sign(x.gain)+(x.older?'*':''),color181(x.gain));
@@ -7860,7 +7869,7 @@ function performance65(app,accounts,account,w){
   axis13Performance(app,report41(s,market33(accounts),w.k,w.to,false,['calendar','custom'].includes(w.k)?w.from:'')),
   button(z.intelLegacyHistory?'Hide detailed history':'Show detailed history',()=>app.setState({intelLegacyHistory:!z.intelLegacyHistory}),'secondary'),z.intelLegacyHistory&&app.performancePanel());
  return deck(hero(
-  pick18('Asset',symbol,[['',account?'Entire account':'Entire portfolio'],...[...book.keys()].sort().map(x=>[x,x])],intelAsset65=>app.setState({intelAsset65})),
+  picker,
   $('div',{className:'toolbar41'},pick18('Measure',r.trading?'market':'net',[['net','Net growth'],['market','Trading only']],v=>app.setState({trading41:v==='market'})),
    tabs181('Display gains',[['usd','$'],['pct','%']],z.percent41?'pct':'usd',v=>app.setState({percent41:v==='pct'}))),
   periodBar41(app,w,'performance'),
