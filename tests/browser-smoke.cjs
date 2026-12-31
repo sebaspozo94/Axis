@@ -499,8 +499,8 @@ async function smoke(engine,name,viewport){
  await btn('Month',historyRange).click();assert.equal(await dates25.locator('option').count(),2);
  await dates25.selectOption({index:1});await historyRange.evaluate(e=>e.scrollIntoView({block:'start'}));await dates25.evaluate(e=>e.scrollIntoView({block:'center'}));await shot('history-range');
  await btn('Hide historical allocation').click();await btn('Strategy',tabs).click();await btn('Market concentration').click();await text('Portfolio risk');assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);await btn('Allocation targets').click();
- assert.equal(await btn('Clear portfolio').count(),0);await text('Edit allocation targets');await btn('Performance',tabs).click();await advanced41.click();await text('Investment returns');assert.equal(await page.getByText('Benchmark comparison',{exact:true}).count(),0);assert.equal(await page.getByText('EST. TIME-WEIGHTED',{exact:true}).count(),0);await btn('Strategy',tabs).click();await btn('Market concentration').click();await text('Portfolio risk');await btn('Allocation targets').click();assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);
- assert.equal(await btn('Clear portfolio').count(),0);await text('Edit allocation targets');await btn('Overview',tabs).click();
+ assert.equal(await btn('Clear portfolio').count(),0);await page.locator('.targets66').waitFor();await btn('Performance',tabs).click();await advanced41.click();await text('Investment returns');assert.equal(await page.getByText('Benchmark comparison',{exact:true}).count(),0);assert.equal(await page.getByText('EST. TIME-WEIGHTED',{exact:true}).count(),0);await btn('Strategy',tabs).click();await btn('Market concentration').click();await text('Portfolio risk');await btn('Allocation targets').click();assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);
+ assert.equal(await btn('Clear portfolio').count(),0);await page.locator('.targets66').waitFor();await btn('Overview',tabs).click();
  await nav('Activity');await text('Activity calendar');assert.equal(await btn('Filters').getAttribute('aria-expanded'),'false');assert.equal(await page.getByRole('searchbox',{name:'Search activity'}).isVisible(),false);const monthGrid=page.getByRole('group',{name:'Monthly activity calendar'});await monthGrid.waitFor();await testGrid22(monthGrid);
  assert(await monthGrid.evaluate(grid=>{
   const days=[...grid.querySelectorAll('.axis100-calendar-day')],dots=days.map(d=>d.querySelector('.bullet181')).filter(Boolean);
@@ -586,7 +586,7 @@ async function smoke(engine,name,viewport){
  await carousel.locator('.axis32-slide').nth(1).getByRole('button',{name:'View asset details ›'}).click();
  await text('Price freshness');
  await nav('Investments');await btn('Strategy',page.getByRole('group',{name:'Investment section'})).click();await btn('Market concentration').click();await text('Portfolio risk');assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);
- assert.equal(await btn('Clear portfolio').count(),0);await page.getByRole('img',{name:'Portfolio ticker weights'}).waitFor();await btn('Allocation targets').click();await text('Edit allocation targets');await btn('Fund overlap').click();await text('Portfolio overlap');await shot('strategy41');
+ assert.equal(await btn('Clear portfolio').count(),0);await page.getByRole('img',{name:'Portfolio ticker weights'}).waitFor();await btn('Allocation targets').click();await page.locator('.targets66').waitFor();await btn('Fund overlap').click();await text('Portfolio overlap');await shot('strategy41');
  await openPlanning();
  const finder32=page.getByText('Find advanced tools',{exact:true});await finder32.click();
  const search32=page.getByLabel('Search advanced tools');await search32.fill('prices');await search32.locator('..').getByRole('button',{name:/Asset prices/}).waitFor();await finder32.click();
@@ -628,7 +628,7 @@ async function smoke(engine,name,viewport){
  await btn('Asset prices').click();await page.getByText('Refresh results',{exact:true}).click();await text('Quote unavailable');await nav('Investments');await text('Updated (4/5)');
 
  // V16 synthetic historical import: key storage, explicit preview, discard, re-preview and save.
- await btn('Asset prices').click();await text('Historical prices');const historyFold=page.locator('details.collapse').filter({has:page.locator('summary').getByText('Historical prices',{exact:true})});assert.equal(await historyFold.count(),1);assert.equal(await historyFold.evaluate(e=>e.open),false);const savedFold=page.locator('details.collapse').filter({has:page.locator('summary').getByText('Latest saved prices',{exact:true})});assert.equal(await savedFold.count(),1);assert.equal(await savedFold.evaluate(e=>e.open),false);await savedFold.locator('summary').first().click();const priceList=page.getByRole('group',{name:'Latest saved prices list'});await priceList.waitFor({state:'visible'});assert.equal(await priceList.getByRole('button').count(),5);assert(await priceList.evaluate(e=>e.scrollWidth<=e.clientWidth+2));await savedFold.locator('summary').first().click();assert.equal(await priceList.isVisible(),false);assert(await historyFold.evaluate(e=>{const h=[...document.querySelectorAll('h2')].find(x=>x.textContent==='Coverage scope');return !!(h.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)}));await historyFold.locator('summary').first().click();assert.equal(historyRequests.length,0);await page.getByText('Set up historical stock & ETF prices',{exact:true}).click();await page.locator('input[name=historyKey]').fill('synthetic-history-key');await btn('Save historical key').click();await text('Twelve Data key connected');assert.equal(await page.evaluate(()=>window.FolioVault.marketPrefs().historyKey),'synthetic-history-key');assert.equal(await page.evaluate(()=>window.FolioVault.marketPrefs().key),'synthetic-test-key');
+ await btn('Asset prices').click();await text('Historical prices');const historyFold=page.locator('details.collapse').filter({has:page.locator('summary').getByText('Historical prices',{exact:true})});assert.equal(await historyFold.count(),1);assert.equal(await historyFold.evaluate(e=>e.open),false);const savedFold=page.locator('details.collapse').filter({has:page.locator('summary').getByText('Latest saved prices',{exact:true})});assert.equal(await savedFold.count(),1);assert.equal(await savedFold.evaluate(e=>e.open),false);await savedFold.locator('summary').first().click();const priceList=page.getByRole('group',{name:'Latest saved prices list'});await priceList.waitFor({state:'visible'});assert.equal(await priceList.getByRole('button').count(),5);assert(await priceList.evaluate(e=>e.scrollWidth<=e.clientWidth+2));await savedFold.locator('summary').first().click();assert.equal(await priceList.isVisible(),false);assert(await historyFold.evaluate(e=>{const h=[...document.querySelectorAll('h2')].find(x=>x.textContent==='Coverage scope');return !!(h.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)}));await historyFold.locator('summary').first().click();assert.equal(historyRequests.length,0);await page.getByText('Set up Twelve Data',{exact:true}).click();await page.locator('input[name=historyKey]').fill('synthetic-history-key');await btn('Save Twelve Data key').click();await text('Twelve Data key connected');assert.equal(await page.evaluate(()=>window.FolioVault.marketPrefs().historyKey),'synthetic-history-key');assert.equal(await page.evaluate(()=>window.FolioVault.marketPrefs().key),'synthetic-test-key');
  await page.getByLabel('Historical asset',{exact:true}).selectOption('VTI');mockHistory=true;const historyBase=await page.evaluate(()=>JSON.stringify(window.FolioVault.data));await btn('Preview missing prices').click();await text('Review VTI · 1 new prices');assert.equal(await btn('Save 1 prices').isDisabled(),true);assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),historyBase);await btn('Discard preview').click();assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),historyBase);
  await btn('Preview missing prices').click();await text('Review VTI · 1 new prices');await page.getByRole('checkbox',{name:/recorded share quantities/}).check();await shot('historical-price-preview');await btn('Save 1 prices').click();await text('1 historical prices saved. Cash, quantities and trade records unchanged.');assert.equal(historyRequests.length,2);assert(historyRequests.every(x=>x.symbol==='VTI'&&x.adjust==='none'));assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.filter(t=>t.note.includes('Historical close')).length),1);assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data.transactions.filter(t=>!t.note.includes('Historical close')))),JSON.stringify(JSON.parse(historyBase).transactions));assert.equal(await page.evaluate(()=>window.FolioVault.marketPrefs().historyKey),'synthetic-history-key');mockHistory=false;console.log('PASS V16 historical preview, discard, split acknowledgement, encrypted key, save and unchanged recorded trades');
 
@@ -643,11 +643,9 @@ async function smoke(engine,name,viewport){
  await nav('Investments');await btn('Strategy',page.getByRole('group',{name:'Investment section'})).click();
  await btn('Allocation targets').click();
  await account26.selectOption('c');
- const edit26=page.getByText('Edit allocation targets',{exact:true});
- await edit26.click();
+ const weights66=page.getByRole('group',{name:'Actual versus target portfolio weights'});
  for(const [account,weight] of [['c','35'],['d','65']]){
   await account26.selectOption(account);
-  if(!await btn('+ Set target').isVisible())await edit26.click();
   await btn('+ Set target').click();
   const dialog=page.getByRole('dialog');
   const asset=dialog.getByLabel('Asset',{exact:true});
@@ -671,7 +669,26 @@ async function smoke(engine,name,viewport){
  const targets26=await page.evaluate(()=>window.FolioVault.data.targets.filter(x=>x.symbol==='VTI'));
  assert.equal(targets26.find(x=>x.account==='c').weight,35);assert.equal(targets26.find(x=>x.account==='d').weight,65);
  assert(targets26.some(x=>!x.account));
- await account26.selectOption('c');await edit26.evaluate(el=>el.scrollIntoView({block:'center'}));await shot('account-targets');
+ await account26.selectOption('c');
+ const vti66=weights66.locator('summary').filter({hasText:'VTI'});
+ await vti66.waitFor();
+ assert.match(await vti66.innerText(),/35\.0%/);
+ assert(await weights66.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ assert.equal(await btn('Remove VTI target').isVisible(),false);
+ await weights66.evaluate(el=>el.scrollIntoView({block:'center'}));await shot('account-targets');
+ await vti66.click();
+ await btn('Remove VTI target').waitFor();
+ await btn('Edit VTI target').click();
+ const edit66=page.getByRole('dialog',{name:'allocation target'});
+ assert.equal(await edit66.locator('input[name=weight]').inputValue(),'35');
+ await btn('Cancel',edit66).click();
+ await btn('Remove VTI target').click();
+ const unset66=weights66.getByRole('button',{name:/^Set target for VTI,/});
+ await unset66.click();
+ assert.equal(await edit66.getByLabel('Asset',{exact:true}).inputValue(),'VTI');
+ await btn('Cancel',edit66).click();
+ assert.equal(await page.evaluate(()=>window.FolioVault.data.targets.find(t=>t.account==='d'&&t.symbol==='VTI').weight),65);
+ console.log('PASS V66.1 compact allocation rows and account-specific edit, remove and add');
  await page.evaluate(async()=>{const s=window.FolioEmpty(),date=new Date().toLocaleDateString('sv-SE');s.accounts=[{id:'budget-cash',name:'Budget checking',type:'Checking',opening:1000,owner:'Sebastian'}];s.categories=[{name:'Home',kind:'expense',color:'#123456'},{name:'Travel',kind:'expense',color:'#123456'}];s.budgets=[{category:'Home',limit:200}];s.transactions=[{id:'budget-home',date,type:'expense',account:'budget-cash',amount:100,category:'Home',note:'Rent'},{id:'budget-travel',date,type:'expense',account:'budget-cash',amount:25,category:'Travel',note:'Trip'}];s.classificationMetadata={schema:'folio-category-metadata-v1',activity_hierarchy:{Income:{},Expense:{Home:['Rent'],Travel:['Trip']},'Other Movement':{}},category_hierarchy:{income:{},expense:{Home:['Rent'],Travel:['Trip']}},records:s.transactions.map((t,i)=>({transaction_id:t.id,category:t.category,subcategory:i?'Trip':'Rent',activity_type:'Expense',activity_category:t.category,activity_subcategory:i?'Trip':'Rent'}))};window.FolioLedgerTest.validate(s);await window.FolioVault.save(s);});
  await page.reload();await page.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}await page.locator('.release-version').waitFor();
  const before95=await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),editor140=performance.now();await btn('Add activity').click();const recentModal=page.getByRole('dialog',{name:'transaction'});await recentModal.locator('.axis100-amount').waitFor();console.log('V14 synthetic '+name+' activity editor '+(performance.now()-editor140).toFixed(1)+' ms');const amountFirst=recentModal.locator('input[name=amount]');assert.equal(await amountFirst.count(),1);assert(await recentModal.evaluate(el=>el.querySelector('[name=amount]').compareDocumentPosition(el.querySelector('[name=activity_category]'))&Node.DOCUMENT_POSITION_FOLLOWING));await checkFormFooter(recentModal);await amountFirst.fill('123.45');assert.deepEqual(await recentModal.getByRole('group',{name:'Activity type'}).getByRole('button').allTextContents(),['Expense','Income','Other']);await recentModal.getByRole('button',{name:'Expense',exact:true}).click();assert.equal(await recentModal.getByRole('button',{name:'Expense',exact:true}).getAttribute('aria-pressed'),'true');assert.match(await recentModal.locator('button[type=submit]').innerText(),/123\.45/);assert.equal(await amountFirst.inputValue(),'123.45');await amountFirst.fill('');for(const theme of ['light','dark','graphite','forest','ocean','sand','plum','teal']){await page.evaluate(t=>window.FolioAppearance.set(t),theme);assert.equal(await page.locator('html').getAttribute('data-theme'),theme);assert(await recentModal.evaluate(e=>e.scrollWidth<=e.clientWidth+2));assert(await recentModal.locator('.axis100-amount').evaluate(e=>e.scrollWidth<=e.clientWidth+2));}await page.evaluate(()=>{window.FolioAppearance.setSystemPalette('day','ocean');window.FolioAppearance.setSystemPalette('night','plum');window.FolioAppearance.set('system')});await page.emulateMedia({colorScheme:'light'});await page.locator('html[data-theme="ocean"]').waitFor({state:'attached'});assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim()),'#17678A');await page.emulateMedia({colorScheme:'dark'});await page.locator('html[data-theme="plum"]').waitFor({state:'attached'});assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim()),'#C9AAF3');await page.evaluate(()=>{window.FolioAppearance.setSystemPalette('day','light');window.FolioAppearance.setSystemPalette('night','dark')});await page.emulateMedia({colorScheme:'light'});await page.locator('html[data-theme="light"]').waitFor({state:'attached'});await shot('entry-default');console.log('PASS V10.1 segmented type, amount-linked Save, eight themes, system day/night and modal sizing');assert.equal(await recentModal.getByRole('group',{name:'Recent choices'}).getByRole('button').count(),2);await recentModal.getByRole('button',{name:/Home · Rent/}).click();assert.equal(await recentModal.locator('select[name=activity_category]').inputValue(),'Home');assert.equal(await recentModal.locator('select[name=activity_subcategory]').inputValue(),'Rent');assert.equal(await recentModal.locator('select[name=account]').inputValue(),'budget-cash');assert.equal(await recentModal.locator('input[name=amount]').inputValue(),'');assert.equal(await recentModal.locator('.axis101-field-row').count(),4);assert.equal(await recentModal.getByText('Additional details',{exact:true}).locator('..').getAttribute('open'),null);assert.equal(await recentModal.locator('input[name=note]').inputValue(),'');await recentModal.getByText('Favorites & templates',{exact:true}).click();await recentModal.getByRole('textbox',{name:'Template name'}).fill('Rent favorite');await recentModal.getByRole('button',{name:'Save current setup'}).click();await recentModal.getByRole('button',{name:/Rent favorite · Budget checking/}).waitFor();await recentModal.locator('.axis101-favorites').scrollIntoViewIfNeeded();await shot('favorites');await btn('Cancel',recentModal).click();await btn('Add activity').click();await recentModal.getByText('Favorites & templates · 1',{exact:true}).click();await recentModal.getByRole('button',{name:/Rent favorite · Budget checking/}).click();await recentModal.getByText('Favorites & templates · 1',{exact:true}).click();await recentModal.locator('input[name=amount]').fill('84.50');await recentModal.locator('input[name=note]').fill('Synthetic rent');await recentModal.locator('.axis100-amount').scrollIntoViewIfNeeded();assert.equal(await recentModal.locator('.modal-head .launch20').count(),1);await shot('entry-filled');await recentModal.locator('input[name=amount]').fill('');assert.equal(await recentModal.locator('select[name=activity_category]').inputValue(),'Home');assert.equal(await recentModal.locator('input[name=amount]').inputValue(),'');await btn('Cancel',recentModal).click();assert.equal(await page.evaluate(()=>JSON.stringify(window.FolioVault.data)),before95);assert.equal(await page.evaluate(async()=>(await window.FolioVault.transactionTemplates()).length),1);console.log('PASS V9.5 recent activity shortcut preserves empty amount and description and ledger');
@@ -1421,6 +1438,47 @@ async function smoke(engine,name,viewport){
   console.log('PASS V59.2 shared Appearance chart setting, history restoration, Budget, Travel and Activity');
   assert.equal(await rows57(),before59);
   console.log('PASS V59 Activity charts, group paths, records, range controls, layout, memory and unchanged ledger');
+  // Exercise the real startup tick and encrypted checkpoint using a disposable fund.
+  const reload66=async()=>{
+   await page.reload();
+   await page.locator('.release-version, #pass').first().waitFor({state:'visible'});
+   if(await page.locator('#pass').isVisible()){await page.locator('#pass').fill(password);await btn('Unlock').click();}
+   await page.locator('.release-version').waitFor();
+  };
+  const requests66=[];
+  await page.route('https://finnhub.io/api/v1/quote?*',route=>{
+   requests66.push('primary');
+   return route.fulfill({status:403,headers:{'access-control-allow-origin':'*'},body:'{}'});
+  });
+  await page.route('https://api.twelvedata.com/time_series?*',route=>{
+   const params=new URL(route.request().url()).searchParams;
+   requests66.push(params.get('symbol'));
+   const end=new Date(params.get('end_date')+'T00:00:00Z');
+   while([0,6].includes(end.getUTCDay()))end.setUTCDate(end.getUTCDate()-1);
+   return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:{
+    meta:{symbol:params.get('symbol'),interval:'1day',currency:'USD'},
+    values:[{datetime:end.toISOString().slice(0,10),close:'54.25'},{datetime:params.get('start_date'),close:'52.50'}]}});
+  });
+  await page.evaluate(async()=>{
+   const v=window.FolioVault,s=window.FolioEmpty();
+   s.accounts=[{id:'fund66',name:'Example',owner:'Sebastian',type:'Brokerage',opening:500}];
+   const date=window.AxisHistorical.shift(new Date().toISOString().slice(0,10),-28);
+   s.transactions=[{id:'t66',account:'fund66',date,type:'buy',symbol:'FUNDX',units:1,price:50,fee:0,amount:50,category:'Investment',note:''}];
+   window.FolioLedgerTest.validate(s);
+   await v.save(s);await v.saveMarketPrefs({key:'mock-primary',historyKey:'mock-secondary',auto:true,lastAttempt:0,fill66:{}});
+  });
+  await reload66();
+  await page.waitForFunction(()=>window.FolioVault.marketPrefs().fill66?.complete,null,{timeout:15000});
+  assert.deepEqual(requests66,['primary','FUNDX','FUNDX']);
+  await nav('Investments');await btn('Asset prices').click();await page.getByText('Refresh results',{exact:true}).click();
+  await page.locator('.quote66').getByText(/Saved · Twelve Data/).waitFor();
+  await shot('automatic-prices66');
+  await reload66();
+  assert.equal(await page.evaluate(()=>window.FolioVault.marketPrefs().fill66.count),2);
+  assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.filter(t=>t.type==='price').length),3);
+  await page.waitForFunction(()=>performance.now()>3000);
+  assert.equal(requests66.length,3);
+  console.log('PASS V66.2 automatic Twelve Data fallback, history fill and encrypted progress after reload');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
   assert.deepEqual(errors,[]);console.log('PASS '+name+': actual browser vault creation, navigation, chart SVG, validation, encrypted backup, wrong-password rejection and ledger immutability');
  }finally{await context.close();await browser.close();}

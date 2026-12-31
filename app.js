@@ -272,19 +272,52 @@ const quoteCrypto=new Set(['BTC','ETH','SOL','ATOM','MORPHO','CBETH','USDC','USD
 const quoteStockTypes=new Set(['Brokerage','401(k)','IRA','Roth IRA','HSA']);
 function quoteTargets(s,until=iso()){const groups=new Map(),types=new Map(s.accounts.map(a=>[a.id,a.type]));for(const h of ledger(s,until).holdings){if(productSymbol40(h.symbol)||v92Enabled(s)&&h.symbol===lendingSymbol)continue;let g=groups.get(h.symbol);if(!g){g={symbol:h.symbol,account:h.account,old:h.price,kinds:new Set()};groups.set(h.symbol,g)}g.kinds.add(types.get(h.account)==='Crypto'?'crypto':quoteStockTypes.has(types.get(h.account))?'stock':'manual')}
 return [...groups.values()].sort((a,b)=>a.symbol.localeCompare(b.symbol)).map(g=>({...g,kind:g.kinds.size!==1||g.symbol==='ANT'&&!g.kinds.has('stock')?'manual':g.kinds.has('crypto')?(quoteCrypto.has(g.symbol)?'crypto':'manual'):g.kinds.has('stock')&&/^[A-Z][A-Z0-9.\-]{0,14}$/.test(g.symbol)?'stock':'manual'}))}
-async function fetchQuote(target,key,request=fetch){let {symbol,kind}=target;const fail=reason=>({...target,reason});if(kind==='manual')return fail('Manual price required');if(kind==='stock'&&!key)return fail('Stock API key required');let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{const url=kind==='crypto'?'https://api.coinbase.com/v2/prices/'+encodeURIComponent(symbol)+'-USD/spot':'https://finnhub.io/api/v1/quote?symbol='+encodeURIComponent(symbol)+'&token='+encodeURIComponent(key);const r=await request(url,{signal:ctrl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});if(!r.ok)return fail(r.status===429?'Rate limit reached':r.status===401||r.status===403?'Provider access denied':'Quote unavailable');const j=await r.json();let value,asOf,source;if(kind==='crypto'){if(j.data?.base!==symbol||j.data?.currency!=='USD')return fail('Currency or symbol mismatch');value=Number(j.data.amount);asOf=new Date().toISOString();source='Coinbase spot'}else{value=Number(j.c);const ts=Number(j.t)*1000;if(!Number.isFinite(ts)||ts<=0||ts>Date.now()+300000||Date.now()-ts>7*86400000)return fail('Missing or stale market timestamp');asOf=new Date(ts).toISOString();source='Finnhub US quote'}if(!Number.isFinite(value)||value<=0)return fail('No valid positive price');return {...target,value,asOf,source}}catch(e){return fail(e.name==='AbortError'?'Request timed out':'Network or provider error')}finally{clearTimeout(timer)}}
+async function primaryQuote66(target,key,request=fetch,signal){let {symbol,kind}=target;const fail=reason=>({...target,reason});if(kind==='manual')return fail('Manual price required');if(kind==='stock'&&!key)return fail('Stock API key required');let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);const cancel=()=>ctrl.abort();signal?.addEventListener('abort',cancel,{once:true});try{const url=kind==='crypto'?'https://api.coinbase.com/v2/prices/'+encodeURIComponent(symbol)+'-USD/spot':'https://finnhub.io/api/v1/quote?symbol='+encodeURIComponent(symbol)+'&token='+encodeURIComponent(key);const r=await request(url,{signal:ctrl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});if(!r.ok)return fail(r.status===429?'Rate limit reached':r.status===401||r.status===403?'Provider access denied':'Quote unavailable');const j=await r.json();let value,asOf,source;if(kind==='crypto'){if(j.data?.base!==symbol||j.data?.currency!=='USD')return fail('Currency or symbol mismatch');value=Number(j.data.amount);asOf=new Date().toISOString();source='Coinbase spot'}else{value=Number(j.c);const ts=Number(j.t)*1000;if(!Number.isFinite(ts)||ts<=0||ts>Date.now()+300000||Date.now()-ts>7*86400000)return fail('Missing or stale market timestamp');asOf=new Date(ts).toISOString();source='Finnhub US quote'}if(!Number.isFinite(value)||value<=0)return fail('No valid positive price');return {...target,value,asOf,source}}catch(e){return fail(e.name==='AbortError'?'Request timed out':'Network or provider error')}finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}}
+// Reserve Twelve Data requests across refreshes, the daily sweep and manual previews.
+// Foreground quotes may wait for a slot. The sweep simply continues on the next tick.
+const calls66=[];
+function slots66(){
+ while(calls66.length&&Date.now()-calls66[0]>=61000)calls66.shift();
+ return 8-calls66.length;
+}
+async function reserve66(signal,waiting){
+ while(!slots66()){
+  if(signal?.aborted)throw Error('Request cancelled');
+  waiting?.();
+  await new Promise(resolve=>setTimeout(resolve,Math.min(1000,Math.max(1,calls66[0]+61000-Date.now()))));
+ }
+ if(signal?.aborted)throw Error('Request cancelled');
+ calls66.push(Date.now());
+}
+async function fetchQuote(target,key,historyKey,request=fetch,signal,waiting){
+ const primary=await primaryQuote66(target,key,request,signal);
+ if(primary.source||target.kind!=='stock'||!historyKey||signal?.aborted)return primary;
+ try{
+  await reserve66(signal,waiting);
+  const close=await window.AxisHistorical.lastClose(target.symbol,historyKey,request,signal);
+  return {...target,value:close.price,observed:close.date,source:close.source};
+ }catch(e){
+  return {...target,reason:'Finnhub · '+primary.reason+' / Twelve Data · '+e.message};
+ }
+}
+function validQuote66(q){
+ return Number.isFinite(q.value)&&q.value>0&&(q.observed!==undefined?
+  q.kind==='stock'&&window.AxisHistorical.dateOK(q.observed):Number.isFinite(Date.parse(q.asOf)));
+}
 // Store one automatic valuation per symbol and observation date. Never create missing daily prices.
 const dailyQuoteId=(symbol,date)=>'daily-quote-v1:'+date+':'+symbol;
 const quoteTime=t=>Date.parse((t?.note||'').match(/Quote time UTC: ([^ |]+)/)?.[1]||'')||0;
-function quoteDate(q,today){if(q.kind==='crypto')return today;let parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(q.asOf));let d=Object.fromEntries(parts.map(x=>[x.type,x.value]));return d.year+'-'+d.month+'-'+d.day;}
+function quoteDate(q,today){if(q.observed)return q.observed;if(q.kind==='crypto')return today;let parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(q.asOf));let d=Object.fromEntries(parts.map(x=>[x.type,x.value]));return d.year+'-'+d.month+'-'+d.day;}
 function applyQuoteRows(s,rows,today=iso()){
  let eligible=new Map(quoteTargets(s,today).map(x=>[x.symbol,x])),byId=new Map(s.transactions.map(t=>[t.id,t])),updates=new Map(),historical=new Map();
- for(const q of rows){let h=eligible.get(q.symbol);if(!h||h.kind!==q.kind||!q.source||!Number.isFinite(Date.parse(q.asOf))||!Number.isFinite(q.value)||q.value<=0)continue;
+ const existing=new Set(s.transactions.filter(t=>t.type==='price').map(t=>dailyQuoteId(t.symbol,t.date)));
+ for(const q of rows){let h=eligible.get(q.symbol);if(!h||h.kind!==q.kind||!q.source||!validQuote66(q))continue;
  let d=quoteDate(q,today);if(d>today||q.symbol==='ANT'&&d<'2026-11-19')continue;
  // On a weekend, a stock quote may belong to a prior session; only record it if a position or trade existed then.
  if(d!==today){if(!historical.has(d))historical.set(d,new Set(ledger(s,d).holdings.map(x=>x.symbol)));if(!historical.get(d).has(q.symbol)&&!s.transactions.some(t=>t.date===d&&t.symbol===q.symbol&&['buy','sell'].includes(t.type)))continue;}
- const k=dailyQuoteId(q.symbol,d),prev=updates.get(k)||byId.get(k),stamp=Date.parse(q.asOf);if(prev&&quoteTime(prev)>=stamp)continue;
- const t={id:k,date:d,type:'price',account:prev?.account||h.account,symbol:q.symbol,units:0,price:q.value,fee:0,amount:0,category:'Update market price',note:q.source+' | Quote time UTC: '+q.asOf+' | Daily snapshot'};
+ const k=dailyQuoteId(q.symbol,d),prev=updates.get(k)||byId.get(k);
+ if(q.observed?(existing.has(k)||prev):prev&&quoteTime(prev)>=Date.parse(q.asOf))continue;
+ const t={id:k,date:d,type:'price',account:prev?.account||h.account,symbol:q.symbol,units:0,price:q.value,fee:0,amount:0,category:'Update market price',note:q.source+(q.observed?' | Historical close':' | Quote time UTC: '+q.asOf)+' | Daily snapshot'};
  updates.set(k,t);
  }
  if(!updates.size)return {next:s,count:0};
@@ -514,7 +547,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V65.2';
+const AXIS_RELEASE='V66.2';
 const UX=window.AxisNavigation||(typeof require==='function'?require('./navigation.js'):null);
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Dashboard'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
@@ -728,8 +761,76 @@ class App extends R.Component{
   }
  }
  componentDidMount(){this.alive=true;load49(this);this.startupNotBefore=Date.now()+1800;this.syncTick=()=>this.startupPrices();this.startupTimer=setTimeout(this.syncTick,1800);this.syncTimer=setInterval(this.syncTick,30000);window.addEventListener('online',this.syncTick);window.addEventListener('focus',this.syncTick);document.addEventListener('visibilitychange',this.syncTick);}
- componentWillUnmount(){this.alive=false;this.marketKey='';clearInterval(this.syncTimer);clearTimeout(this.startupTimer);clearTimeout(this.timer);window.removeEventListener('online',this.syncTick);window.removeEventListener('focus',this.syncTick);document.removeEventListener('visibilitychange',this.syncTick);}
- async startupPrices(){if(this.startupBusy||!this.alive||document.hidden||!navigator.onLine||Date.now()<(this.startupNotBefore||0)||this.state.modal||this.saving||this.state.busy)return;this.startupBusy=true;try{if(window.FolioVault.linked()&&slot183(Date.now()))await this.syncNow(undefined,true);if(this.alive&&this.autoPrices&&!String(this.state.syncStatus||'').startsWith('Sync paused'))await this.refreshPrices(true);}finally{this.startupBusy=false;}}
+ componentWillUnmount(){this.alive=false;this.quoteController66?.abort();this.fillController66?.abort();this.marketKey='';clearInterval(this.syncTimer);clearTimeout(this.startupTimer);clearTimeout(this.timer);window.removeEventListener('online',this.syncTick);window.removeEventListener('focus',this.syncTick);document.removeEventListener('visibilitychange',this.syncTick);}
+ async startupPrices(){
+  if(this.startupBusy||!this.alive||document.hidden||!navigator.onLine||Date.now()<(this.startupNotBefore||0)||this.state.modal||this.saving||this.state.busy)return;
+  this.startupBusy=true;
+  try{
+   if(window.FolioVault.linked()&&slot183(Date.now()))await this.syncNow(undefined,true);
+   if(this.alive&&this.autoPrices&&!String(this.state.syncStatus||'').startsWith('Sync paused')){
+    await this.refreshPrices(true);
+    // Independent of the live quote cooldown, including days with only sold holdings.
+    if(this.alive)void this.fillPrices66();
+   }
+  }finally{this.startupBusy=false;}
+ }
+ canFill66(){
+  const z=this.state,h=this.historyPanel66?.state;
+  return this.alive&&this.autoPrices&&!document.hidden&&navigator.onLine&&!this.saving&&!this.quoteBusy&&!this.marketPrefsPending&&
+   !z.busy&&!z.modal&&!z.exchangePreview&&!z.accountReview&&!z.quotePreview&&!h?.busy&&!h?.preview&&!String(z.syncStatus||'').startsWith('Sync paused');
+ }
+ async fillPrices66(){
+  const H=window.AxisHistorical,vault=window.FolioVault;
+  if(!H||this.fillController66||!this.canFill66()||Date.now()<this.retryFill66)return;
+  const controller=this.fillController66=new AbortController();
+  try{
+   const base=this.state.data,today=axis160Today(),prefs=vault.marketPrefs(),key=prefs.historyKey||'';
+   const old=prefs.fill66?.day===today?prefs.fill66:{done:[],count:0,failed:0};
+   if(old.complete&&(!key||old.stocks))return;
+   const cache=this.fillPlan66;
+   if(!cache||cache.base!==base||cache.today!==today||cache.stocks!==!!key||cache.old!==prefs.fill66){
+    this.fillPlan66={base,today,stocks:!!key,old:prefs.fill66,jobs:H.dailyPlan(base,today,!!key,old.done)};
+   }
+   const jobs=this.fillPlan66.jobs;
+   if(!jobs.length)return;
+   let slots=slots66();
+   const batch=[];
+   for(const job of jobs){
+    if(job.kind==='stock'){
+     if(!slots)continue;
+     slots--;
+    }
+    batch.push(job);
+    if(batch.length===8)break;
+   }
+   if(!batch.length)return;
+   this.setState({fillError66:'',fillStatus66:'Filling missing daily prices…'});
+   const replies=await Promise.all(batch.map(async job=>{
+    try{
+     if(job.kind==='stock')await reserve66(controller.signal);
+     return await H.fetchWindow(job,job.kind==='stock'?key:'',fetch,controller.signal);
+    }catch{return null;}
+   }));
+   // Editing, syncing, locking or starting a foreground refresh takes precedence.
+   if(controller.signal.aborted||!this.canFill66()||base!==this.state.data||today!==axis160Today()||key!==vault.marketPrefs().historyKey)return;
+   const outcome=H.prepare(base,replies.filter(Boolean).flat(),today);
+   const progress={day:today,stocks:!!key,done:old.done.concat(batch.map(j=>j.id)),complete:batch.length===jobs.length,
+    count:old.count+outcome.count,failed:old.failed+replies.filter(r=>!r).length};
+   if(outcome.count)await this.save(outcome.next,{priceFill66:progress});
+   else{
+    this.marketPrefsPending=true;
+    try{await vault.saveMarketPrefs({...vault.marketPrefs(),fill66:progress});}
+    finally{this.marketPrefsPending=false;}
+   }
+   this.fillPlan66=null;
+  }catch{
+   this.retryFill66=Date.now()+60000;
+   if(this.alive)this.setState({fillError66:'Daily fill paused. AXIS will retry when available.'});
+  }finally{
+   this.fillController66=null;
+   if(this.alive&&this.state.fillStatus66)this.setState({fillStatus66:''});
+  }
+ }
  async syncNow(opts,scheduled=false){if(!this.alive||this.saving||this.quoteBusy||this.state.quotePreview||this.state.modal||this.state.exchangePreview||this.state.accountReview||(!opts&&(!window.FolioVault.linked()||document.hidden||!navigator.onLine)))return;if(!claim183(this)&&scheduled)return;this.saving=true;this.setState({busy:true,syncStatus:'Syncing…'});try{let data=await window.FolioVault.sync(opts,status=>{if(this.alive)this.setState({syncStatus:status});});if(this.alive)this.setState({data,syncStatus:'Synced · '+new Date().toLocaleTimeString()});return true;}catch(e){if(this.alive)this.setState({syncStatus:'Sync paused · '+e.message});}finally{this.saving=false;if(this.alive)this.setState({busy:false});}}
 
  syncDraftFrom(opts){this.syncDraft={owner:String(opts.owner||''),repo:String(opts.repo||'folio-data'),mode:opts.mode||'publish'};}
@@ -811,11 +912,12 @@ class App extends R.Component{
   if(!this.alive||this.quoteBusy||this.saving||this.marketPrefsPending||this.state.busy||this.state.modal||this.state.exchangePreview||this.state.accountReview||this.state.quotePreview)return;
   if(!navigator.onLine){if(!automatic)this.notify('Offline. Recorded prices retained.');return;}
   if(Date.now()-this.lastQuoteAttempt<60000){if(!automatic)this.notify('Try again after the 60-second cooldown.');return;}
-  const base=this.state.data,today=iso(),key=this.marketKey||'';
+  const base=this.state.data,today=iso(),key=this.marketKey||'',historyKey=window.FolioVault.marketPrefs?.()?.historyKey||'';
   if(automatic&&this.lastQuoteAttempt&&new Date(this.lastQuoteAttempt).toDateString()===new Date().toDateString())return;
-  const all=quoteTargets(base),saved=new Set(base.transactions.filter(t=>isDailyQuote(t)&&t.date===today).map(t=>t.symbol)),targets=all.filter(t=>!automatic||(!saved.has(t.symbol)&&(t.kind==='crypto'||t.kind==='stock'&&key)));
+  const all=quoteTargets(base),saved=new Set(base.transactions.filter(t=>isDailyQuote(t)&&t.date===today).map(t=>t.symbol)),targets=all.filter(t=>!automatic||(!saved.has(t.symbol)&&(t.kind==='crypto'||t.kind==='stock'&&(key||historyKey))));
   if(!targets.length){if(!automatic)this.notify('No holdings to price.');return;}
-  if(automatic&&!targets.some(t=>t.kind==='crypto'||t.kind==='stock'&&key))return;
+  if(automatic&&!targets.some(t=>t.kind==='crypto'||t.kind==='stock'&&(key||historyKey)))return;
+  this.fillController66?.abort();this.quoteController66=new AbortController();
   this.quoteBusy=true;this.lastQuoteAttempt=Date.now();
   let results=[],finished=false;
   const progress=(phase,updated=0,checked=results.length)=>({phase,updated,total:all.length,checked,attempted:targets.length,automatic,at:this.lastQuoteAttempt});
@@ -826,7 +928,10 @@ class App extends R.Component{
    for(let i=0;i<targets.length;i+=4){
     if(!this.alive)return;
     if(sent>=48){await new Promise(r=>setTimeout(r,Math.max(0,61000-(Date.now()-windowStart))));windowStart=Date.now();sent=0;}
-    const batch=targets.slice(i,i+4);results.push(...await Promise.all(batch.map(t=>fetchQuote(t,key))));sent+=batch.length;
+    const batch=targets.slice(i,i+4),signal=this.quoteController66.signal;
+    const waiting=()=>{if(this.alive&&!this.waiting66){this.waiting66=true;this.setState({quoteStatus:'Waiting for the next Twelve Data request window…'});}};
+    results.push(...await Promise.all(batch.map(t=>fetchQuote(t,key,historyKey,fetch,signal,waiting))));
+    this.waiting66=false;sent+=batch.length;
     if(this.alive)this.setState({quoteStatus:results.length+' / '+targets.length+' checked',quoteSummary:progress('checking')});
     if(i+4<targets.length)await new Promise(r=>setTimeout(r,300));
    }
@@ -840,11 +945,28 @@ class App extends R.Component{
    finished=true;
    if(this.alive)this.setState({quoteResults:details,quoteStatus:count+' / '+all.length+' active asset prices saved · '+details.filter(q=>q.outcome==='Already recorded').length+' already recorded · '+details.filter(q=>!q.source).length+' unavailable'+(automatic?' · Automatic refresh checked '+targets.length+' eligible assets.':''),quoteSummary:progress('done',count)});
   }catch(e){finished=true;if(this.alive)this.setState({quoteResults:results.map(q=>({...q,outcome:q.source?'Not confirmed saved':q.reason})),quoteStatus:'Price refresh failed. No new prices confirmed.',quoteSummary:progress('failed')});}
-  finally{this.quoteBusy=false;if(this.alive){this.setState({quoteLoading:false,...(!finished?{quoteSummary:progress('skipped'),quoteStatus:'Price update interrupted.'}:{})});}}
+  finally{this.quoteBusy=false;this.quoteController66=null;this.waiting66=false;if(this.alive){this.setState({quoteLoading:false,...(!finished?{quoteSummary:progress('skipped'),quoteStatus:'Price update interrupted.'}:{})});}}
  }
  async setMarketPrefs(key,auto){if(this.quoteBusy||this.saving||this.marketPrefsPending)return this.notify('Finish the current save or price update first.');this.marketPrefsPending=true;this.setState({marketPrefsPending:true});try{await window.FolioVault.saveMarketPrefs({key,auto,lastAttempt:this.lastQuoteAttempt});this.marketKey=key;this.autoPrices=auto;this.setState({quotePreview:null,quoteStatus:key?'Stock key saved on this device.':'Stock key not configured.'});}catch(e){this.notify('Could not save price settings.');}finally{this.marketPrefsPending=false;this.setState({marketPrefsPending:false});}}
  async commitPrices(){let p=this.state.quotePreview;if(!p||this.saving||this.quoteBusy)return;if(p.base!==this.state.data){this.setState({quotePreview:null});return this.notify('Ledger changed. Refresh prices again.')}try{let {next,count}=applyQuoteRows(p.base,p.rows);if(count)await this.save(next);this.setState({quotePreview:null,quoteStatus:count?count+' prices saved.':'Prices already up to date.'});this.notify(count?count+' market prices updated.':'No new price records.')}catch(e){this.notify(e.message)}}
- pricePanel(){let z=this.state,p=z.quotePreview,ready=p?.rows.filter(x=>x.source)||[],failed=p?.rows.filter(x=>!x.source)||[],active=new Set(quoteTargets(z.data).map(t=>t.symbol)),last=z.data.transactions.filter(t=>isDailyQuote(t)&&t.date<=iso()&&active.has(t.symbol)).sort((a,b)=>b.date.localeCompare(a.date)||quoteTime(b)-quoteTime(a))[0];return $('section',{className:'card'},$('div',{className:'cash-row'},$('div',null,$('h2',null,'Market prices'),$('small',{className:'muted'},'Active holdings only · Coinbase / Finnhub')),button(z.quoteLoading?'Updating…':'↻ Update prices',()=>this.refreshPrices(),'primary',{disabled:!!z.quoteLoading||z.busy||!active.size})),z.quoteStatus&&$('p',{className:'fine',role:'status'},z.quoteStatus),$('small',{className:'muted'},last?'Latest saved observation: '+last.date:'No daily snapshots saved yet.'),!p&&z.quoteResults?.some(q=>active.has(q.symbol))&&fold('Refresh results',z.quoteResults.filter(q=>active.has(q.symbol)).map(q=>$('div',{className:'list-row',key:q.symbol},$('div',null,$('b',null,q.symbol),$('small',null,q.outcome||(q.source?quoteDate(q,iso()):q.reason))),$('b',null,q.source?displayPrice(q.value):'—'),q.source&&$('small',{className:'muted'},quoteDate(q,iso())+' · Was '+displayPrice(q.old))))) ,$('div',{className:'cash-row'},$('span',null,'Save daily prices automatically'),button(z.marketPrefsPending?'Saving…':this.autoPrices?'On':'Off',()=>this.setMarketPrefs(this.marketKey||'',!this.autoPrices),'secondary',{'aria-label':'Save daily prices automatically','aria-pressed':this.autoPrices,disabled:!!z.quoteLoading||z.busy||z.marketPrefsPending})),$('details',null,$('summary',null,this.marketKey?'Stock quotes connected':'Set up stock quotes'),$('form',{onSubmit:e=>{e.preventDefault();let form=e.currentTarget,key=form.elements.marketKey.value.trim();if(!key)return;this.setMarketPrefs(key,this.autoPrices);form.reset()}},$('label',{className:'field'},$('span',null,'Finnhub API key'),$('input',{name:'marketKey',type:'password',required:true,maxLength:256,autoComplete:'off'})),$('div',{className:'page-actions'},$('button',{type:'submit',className:'btn secondary',disabled:!!z.quoteLoading},'Save key'),this.marketKey&&button('Forget key',()=>{this.setMarketPrefs('',this.autoPrices)},'text',{disabled:!!z.quoteLoading}))),$('p',{className:'fine'},'Free market-data key from ',$('a',{href:'https://finnhub.io/register',target:'_blank',rel:'noopener noreferrer',style:{color:'var(--accent)'}},'Finnhub'),'. Key saved encrypted on this device only. Crypto needs no key.')),p&&$('div',{className:'stack'},$('div',{className:'cash-row'},$('b',null,ready.length+' available'),$('small',null,failed.length+' skipped')),$('div',{className:'quote-rows'},p.rows.map(q=>$('div',{className:'list-row quote-result',key:q.symbol},$('div',null,$('b',null,q.symbol),$('small',null,q.source?q.source+' · '+q.asOf.slice(0,10):q.reason)),$('div',{className:'quote-value'},$('b',null,q.source?displayPrice(q.value):'—'),q.source&&$('small',null,'Was '+displayPrice(q.old)))))), $('div',{className:'page-actions'},button('Apply prices',()=>this.commitPrices(),'primary',{disabled:!ready.length||z.busy}),button('Cancel',()=>this.setState({quotePreview:null,quoteStatus:''}),'text'))),$('small',{className:'muted'},'Valid quotes save automatically when you request an update. One saved quote per asset per day. Stock quotes use their actual market date. The compact counter counts new or replaced saved observations, not unchanged provider quotes.'))}
+ priceFillStatus66(){
+  const prefs=window.FolioVault.marketPrefs?.()||{},p=prefs.fill66,z=this.state;
+  const summary=p&&p.day===axis160Today()?(p.complete?'Daily fill':'Daily fill in progress')+' · '+p.count+' prices added'+
+   (p.failed?' · '+p.failed+' requests failed':''):'Missing daily prices fill while AXIS is open and online.';
+  return $('div',{className:'fill66'},
+   this.autoPrices&&$('small',{role:'status'},z.fillStatus66||z.fillError66||summary),
+   !prefs.historyKey&&$('small',null,'Connect Twelve Data under Historical prices for stock and fund fallback quotes and daily history.'));
+ }
+ quoteResults66(active){
+  const results=this.state.quoteResults?.filter(q=>active.has(q.symbol));
+  if(!results?.length)return null;
+  return fold('Refresh results',...results.map(q=>
+   $('div',{key:q.symbol,className:'quote66'},
+    $('b',null,q.symbol),$('b',null,q.source?displayPrice(q.value):'—'),
+    $('small',null,q.outcome||q.reason,q.source&&' · '+(q.observed?'Twelve Data':q.source)+' · '+quoteDate(q,iso()),
+     q.source&&q.old>0&&q.old!==q.value&&' · Was '+displayPrice(q.old)))));
+ }
+ pricePanel(){let z=this.state,p=z.quotePreview,ready=p?.rows.filter(x=>x.source)||[],failed=p?.rows.filter(x=>!x.source)||[],active=new Set(quoteTargets(z.data).map(t=>t.symbol)),last=z.data.transactions.filter(t=>isDailyQuote(t)&&t.date<=iso()&&active.has(t.symbol)).sort((a,b)=>b.date.localeCompare(a.date)||quoteTime(b)-quoteTime(a))[0];return $('section',{className:'card'},$('div',{className:'cash-row'},$('div',null,$('h2',null,'Market prices'),$('small',{className:'muted'},'Active holdings · Finnhub / Twelve Data / Coinbase')),button(z.quoteLoading?'Updating…':'↻ Update prices',()=>this.refreshPrices(),'primary',{disabled:!!z.quoteLoading||z.busy||!active.size})),z.quoteStatus&&$('p',{className:'fine',role:'status'},z.quoteStatus),$('small',{className:'muted'},last?'Latest saved observation: '+last.date:'No daily snapshots saved yet.'),!p&&this.quoteResults66(active),$('div',{className:'cash-row'},$('span',null,'Save daily prices automatically'),button(z.marketPrefsPending?'Saving…':this.autoPrices?'On':'Off',()=>this.setMarketPrefs(this.marketKey||'',!this.autoPrices),'secondary',{'aria-label':'Save daily prices automatically','aria-pressed':this.autoPrices,disabled:!!z.quoteLoading||z.busy||z.marketPrefsPending})),this.priceFillStatus66(),$('details',null,$('summary',null,this.marketKey?'Stock quotes connected':'Set up stock quotes'),$('form',{onSubmit:e=>{e.preventDefault();let form=e.currentTarget,key=form.elements.marketKey.value.trim();if(!key)return;this.setMarketPrefs(key,this.autoPrices);form.reset()}},$('label',{className:'field'},$('span',null,'Finnhub API key'),$('input',{name:'marketKey',type:'password',required:true,maxLength:256,autoComplete:'off'})),$('div',{className:'page-actions'},$('button',{type:'submit',className:'btn secondary',disabled:!!z.quoteLoading},'Save key'),this.marketKey&&button('Forget key',()=>{this.setMarketPrefs('',this.autoPrices)},'text',{disabled:!!z.quoteLoading}))),$('p',{className:'fine'},'Free market-data key from ',$('a',{href:'https://finnhub.io/register',target:'_blank',rel:'noopener noreferrer',style:{color:'var(--accent)'}},'Finnhub'),'. Key saved encrypted on this device only. Crypto needs no key.')),p&&$('div',{className:'stack'},$('div',{className:'cash-row'},$('b',null,ready.length+' available'),$('small',null,failed.length+' skipped')),$('div',{className:'quote-rows'},p.rows.map(q=>$('div',{className:'list-row quote-result',key:q.symbol},$('div',null,$('b',null,q.symbol),$('small',null,q.source?q.source+' · '+quoteDate(q,iso()):q.reason)),$('div',{className:'quote-value'},$('b',null,q.source?displayPrice(q.value):'—'),q.source&&$('small',null,'Was '+displayPrice(q.old)))))), $('div',{className:'page-actions'},button('Apply prices',()=>this.commitPrices(),'primary',{disabled:!ready.length||z.busy}),button('Cancel',()=>this.setState({quotePreview:null,quoteStatus:''}),'text'))),$('small',{className:'muted'},'If Finnhub cannot quote a stock or fund, AXIS tries the latest Twelve Data close. The counter tracks new or updated quotes. Historical fills are counted separately.'))}
 
  priceHistoryTools(){const s=this.state.data,latest=activePriceRows(s),targets=quoteTargets(s);return $('div',{className:'stack'},$('div',{className:'page-actions'},button('‹ Investments',()=>this.go('investments'),'text'),button('+ Manual price',()=>{const target=targets[0];if(target)this.open('transactions',null,{type:'price',symbol:target.symbol,account:target.account,activePriceOnly:true})},'primary',{disabled:!targets.length})),this.pricePanel(),fold('Latest saved prices', $('p',{className:'fine'},latest.length+' active assets · Currently held only'),latest.length?$('div',{className:'axis161-price-list',role:'group','aria-label':'Latest saved prices list'},$('div',{className:'axis161-price-head','aria-hidden':true},$('span',null,'Asset'),$('span',null,'Date'),$('span',null,'Unit price'),$('span',null,'')),...latest.map(({symbol,observation:t})=>$('button',{key:symbol,type:'button',className:'axis161-price-item',onClick:()=>t?.type==='price'?this.open('transactions',t,{activePriceOnly:true}):this.open('transactions',null,{type:'price',symbol,account:targets.find(q=>q.symbol===symbol)?.account,activePriceOnly:true}),'aria-label':symbol+' · '+(t?t.date+' · '+displayPrice(t.price):'No recorded price')},$('span',{className:'axis161-price-symbol'},$('b',null,symbol),t&&t.type!=='price'&&$('small',null,'Trade')), $('span',{className:'axis161-price-date'},t?t.date:'—'),$('b',{className:'axis161-price-value'},t?displayPrice(t.price):'—'),$('span',{className:'v6-chevron','aria-hidden':true},'›')))):$('p',{className:'empty'},'No active assets.'),$('p',{className:'fine'},'Tap an asset to edit its recorded price or add a manual observation. Historical sold assets remain available for balances and performance.'),button('Download complete asset history (JSON)',()=>{if(confirm('Export readable asset prices and holdings? Includes historical sold assets. This file is not encrypted.'))downloadText(JSON.stringify(dailyAssetHistory(s)), 'axis-daily-asset-history-'+iso()+'.json','application/json')},'secondary')))}
  performancePanel(){let s=this.state.data,z=this.state,range=z.perfRange||'all',mode=z.perfMode||'asset',groups=s.assetGroups||[],names=new Map(displayAccounts(s).map(a=>[a.id,a.name])),first=s.transactions.filter(t=>['buy','sell','asset_transfer'].includes(t.type)).reduce((d,t)=>t.date<d?t.date:d,iso()),days=range==='all'?Math.max(1,Math.round((Date.parse(iso())-Date.parse(first))/86400000)+1):Number(range),p=performanceData(s,days),eligible=new Set(portfolioAccounts(s).filter(a=>v6OwnerMatch(a,z)).map(a=>a.id)),account=eligible.has(z.perfAccount)?z.perfAccount:'',rows=lendingPerformanceRows(s,p.rows).filter(r=>(!account||r.account===account)&&eligible.has(r.account)),buckets=performanceBuckets(rows,mode,groups,names).sort((a,b)=>a.name.localeCompare(b.name)),chosen=buckets.find(b=>b.id===z.perfSelected),all=combinePerformance(chosen?chosen.rows:rows,p.dates),last=all.values.at(-1)||0,options=buckets.map(b=>({value:b.id,label:b.name})),format=v=>(v>0?'+':'')+usd(v),labels=[p.start,p.dates[Math.floor(days/2)],p.end],value=all.marketValues.at(-1)||0,basis=all.basisValues.at(-1)||0;let sel=(label,value,opts,change)=>$('label',{className:'field'},$('span',null,label),$('select',{value,onChange:e=>change(e.target.value)},opts.map(o=>$('option',{key:o.value,value:o.value},o.label))));return card('Investment history',(account?(names.get(account)||account):'All investment accounts')+' · Choose an asset or group. Both charts use the same dates.',$('div',{className:'segmented'},[['1','1D'],['7','1W'],['30','1M'],['90','3M'],['365','1Y'],['all','All']].map(([d,label])=>button(label,()=>this.setState({perfRange:d}),range===d?'selected':'text',{key:d}))),$('div',{className:'filter-grid'},sel('Breakdown',mode,[{value:'asset',label:'Assets'},{value:'account',label:'Accounts'},{value:'group',label:'Asset groups'}],v=>this.setState({perfMode:v,perfSelected:''}))),sel('View',chosen?.id||'',[{value:'',label:'All selected investments'},...options],v=>this.setState({perfSelected:v})),$('div',{className:'metrics'},(chosen||z.page==='assetDetail')&&metric('Holding value',usd(value),'Last recorded prices'),metric('Open cost basis',usd(basis),'Remaining invested cost'),(chosen||z.page==='assetDetail')&&metric('Unrealized gain / loss',format(value-basis),'Current holdings vs cost',value>=basis?'positive':'negative'),metric('Period gain / loss',format(last),p.start+' → '+p.end,last>=0?'positive':'negative'),metric('Investment income',usd(all.income),'Paid distributions · included in period gain')),$('h3',null,'Market value over time'),chart(all.marketValues,labels,p.dates),chosen&&mode==='asset'&&chosen.id!=='(Unallocated income)'&&z.page!=='assetDetail'&&button('Unit price history · '+chosen.name,()=>this.go('assetDetail',{perfAccount:account,perfSelected:chosen.id,perfMode:'asset'}),'text'),$('h3',null,'Cumulative gain / loss over selected period'),chart(all.values,labels,p.dates),$('small',{className:'muted'},'Gains exclude new purchases and sales cash flows; include trading fees and identifiable paid distributions. '+(all.missingDays?all.missingDays+' position-days without a new observed price; earlier prices carried forward. ':'')+(all.stale?all.stale+' current position(s) have older prices. ':'')+'Estimates based on recorded prices, not guaranteed daily market closes.'),fold('Gain / loss by '+mode,barPlot(buckets.map(b=>({name:b.name,value:combinePerformance(b.rows,p.dates).values.at(-1)})),{empty:'No recorded gains or losses.'})),fold('Calculation',$('p',{className:'fine'},'Market value is units held × last recorded price. Period gain is closing market value minus opening market value, minus purchases and incoming asset transfers, plus sales, outgoing asset transfers and identifiable cash distributions. Fees are included. All begins the day before the first recorded trade. Unallocated investment income is shown separately. Groups can overlap. Missing observations are carried forward, not invented.')))}
@@ -1032,18 +1154,43 @@ class TargetAsset65 extends R.Component{
      value:ticker,onChange:e=>this.setState({ticker:e.target.value})})));
  }
 }
-function targets24(app,account,positions){
+function targetRow66(app,account,x,target){
+ const {symbol,actual,gap,dollars}=x;
+ const delta=gap===null?'—':(gap>0?'+':'')+gap.toFixed(1);
+ const cells=[
+  $('b',null,symbol),$('span',null,pct(actual)),
+  $('span',{className:target?'':'set66'},target?pct(target.weight):'+ Set'),
+  $('span',null,delta),$('span',{className:'arrow66','aria-hidden':true},'›'),
+  $('span',{className:'track66','aria-hidden':true},
+   $('span',{style:{width:pct(actual)}}),
+   target&&$('i',{style:{left:pct(target.weight)}}))
+ ];
+ const label=symbol+', actual '+pct(actual);
+ if(!target)return $('button',{key:symbol,type:'button',className:'weight66',
+  'aria-label':'Set target for '+label,onClick:()=>app.open('targets',null,{account,symbol})},cells);
+ return $('details',{key:symbol},
+  $('summary',{className:'weight66','aria-label':label+', target '+pct(target.weight)+', gap '+delta+' percentage points'},cells),
+  dollars!==null&&$('div',{className:'adjust66'},'Hypothetical adjustment',$('b',null,v6Sign(dollars))),
+  $('div',{className:'actions66'},
+   button('Edit',()=>app.open('targets',target),'secondary',{'aria-label':'Edit '+symbol+' target'}),
+   button('Remove',()=>app.remove('targets',target),'danger text',{'aria-label':'Remove '+symbol+' target'})));
+}
+function targets24(app,account,q){
  const s=app.state.data,rows=targetsFor26(s,account),old=s.targets.filter(t=>!t.account&&!isYield40(t.symbol));
  const name=axis13Scope(s,app.state,account)[0]?.name;
- const available=positions.filter(x=>!rows.some(t=>t.symbol===x.symbol));
- return fold('Edit allocation targets',
-  account?stack18(hint18(name+' · '+pct(rows.reduce((n,t)=>n+t.weight,0))+' assigned'),
-    ...rows.map(t=>$('div',{key:t.symbol,className:'budget-row'},
-     v6Row(t.symbol,'Edit target',pct(t.weight),()=>app.open('targets',t)),
-     button('Remove target',()=>app.remove('targets',t),'danger text',{'aria-label':'Remove '+t.symbol+' target'}))),
-    available.length>0&&$('div',{className:'page-actions'},...available.map(x=>button('+ '+x.symbol,()=>app.open('targets',null,{account,symbol:x.symbol}),'secondary',{key:x.symbol}))),
-    button('+ Set target',()=>app.open('targets',null,{account}),'secondary')
-  ):pick18('Target account','',[['','Select account'],...axis13Scope(s,app.state).map(a=>[a.id,a.name])],v=>app.setState(axis79ScopeUpdate(v))),
+ const assigned=new Map(rows.map(t=>[t.symbol,t]));
+ const reason=q.missing||q.stale?'Refresh prices to see adjustments.':
+  !q.invested?'Adjustments need a positive invested balance.':
+  q.drift.some(x=>x.target===null)?'Set a target for each holding, including 0% if needed.':'Targets must total 100% for adjustments.';
+ return $('div',{key:account||'all',className:'targets66'},
+  !account&&pick18('Target account','',[['','Select account'],...axis13Scope(s,app.state).map(a=>[a.id,a.name])],v=>app.setState(axis79ScopeUpdate(v))),
+  account&&q.drift.length>0&&$('div',{className:'weights66',role:'group','aria-label':'Actual versus target portfolio weights'},
+   $('div',{className:'weight66 headings66','aria-hidden':true},$('span',null,'Asset'),$('span',null,'Actual'),$('span',null,'Target'),$('span',null,'Gap (pp)')),
+   ...q.drift.map(x=>targetRow66(app,account,x,assigned.get(x.symbol)))),
+  account&&!q.validTargets&&q.drift.length>0&&hint18(reason),
+  account&&$('div',{className:'actions66'},
+   button('+ Set target',()=>app.open('targets',null,{account}),'secondary'),
+   button('Rebalance ›',()=>app.setState({intelTab:'analysis',intelAnalysisTab:'rebalance',tool41:'rebalance'}),'primary',{'aria-label':'Rebalance account'})),
   old.length>0&& !v6Owner(app.state)&&fold('Saved portfolio weights',hint18('Reference only. These weights do not affect account targets.'),
    ...old.map(t=>v7Line(t.symbol,pct(t.weight))),
    account&&!rows.length&&button('Copy to '+name,()=>{
@@ -3845,14 +3992,7 @@ function axis23RiskPanel(app,accounts,account){
  const z=app.state,s=z.data,p=marketSnapshot34(s,z,iso(),account),q=axis23Risk(p,account?targetsFor26(s,account):[],{showTargets:!!account,shock:z.intelShock??20}),fmt=v=>v===null?'—':pct(v),complete=!q.missing&&!q.stale,rows=q.rows.slice(0,8);
  return $('div',{className:'stack'},
  $('h2',{className:'group65'},'Allocation'),
- strategyTool41(app,'targets','Allocation targets',account?pct(q.weightTotal)+' assigned':'Choose an account to set targets',()=>
- card('Allocation targets',account?accounts[0].name+' · excluding cash':'Choose one investment account to set or compare weights',targets24(app,account,q.rows),
- q.drift.length?axis25BarChart(q.drift.slice(0,8).map(x=>({label:x.symbol,values:[x.actual,x.target]})),{label:'Actual versus target portfolio weights',format:pct}):null,
- q.drift.length?$('p',{className:'fine'},'Accent = actual; muted = target. Configured targets total '+pct(q.weightTotal)+'.'): null,
- ...q.drift.slice(0,10).map(x=>$('div',{className:'budget-row',key:x.symbol},v7Line(x.symbol,pct(x.actual)+' / '+fmt(x.target)),v7Line('Actual minus target',x.gap===null?'Not set':(x.gap>0?'+':'')+x.gap.toFixed(1)+' pp'),x.dollars!==null&&v7Line('Hypothetical target adjustment',v6Sign(x.dollars)))),
- q.drift.length>10&&fold('Other target positions',...q.drift.slice(10).map(x=>v7Line(x.symbol,pct(x.actual)+' / '+fmt(x.target)))),
- !!account&&!q.validTargets&&$('p',{className:'fine'},'Dollar adjustments require targets totaling 100%, a target (including explicit 0%) for every held ticker, a positive portfolio and current valuations. Unconfigured tickers are not assigned a target automatically.'),
- !!account&&button('Rebalance account ›',()=>app.setState({intelTab:'analysis',intelAnalysisTab:'rebalance',tool41:'rebalance'}),'primary'))),
+ strategyTool41(app,'targets','Allocation targets',account?pct(q.weightTotal)+' assigned · Market assets only':'Choose an account to set targets',()=>targets24(app,account,q)),
  strategyTool41(app,'rebalance','Rebalance',account?'Preview a contribution or trades':'Choose one account to preview trades',()=>rebal181(app,account)),
  strategyTool41(app,'groups','Asset groups','Manage custom groups',()=>app.assetGroupEditor()),
  $('h2',{className:'group65'},'Diversification'),
@@ -4372,9 +4512,10 @@ function axis34QuoteOutcomes(base,next,rows,today=iso()){
  const before=new Map(base.transactions.map(t=>[t.id,t])),after=new Map(next.transactions.map(t=>[t.id,t]));
  return rows.map(q=>{
   if(!q.source)return {...q,outcome:q.reason||'Unavailable'};
-  if(!Number.isFinite(q.value)||q.value<=0||!Number.isFinite(Date.parse(q.asOf)))return {...q,outcome:'Not saved — invalid quote'};
+  if(!validQuote66(q))return {...q,outcome:'Not saved — invalid quote'};
   const k=dailyQuoteId(q.symbol,quoteDate(q,today)),old=before.get(k),current=after.get(k);
-  return {...q,outcome:current&&current!==old?'Saved':old&&quoteTime(old)>=Date.parse(q.asOf)?'Already recorded':'Not saved — observation not eligible'};
+  const recorded=q.observed?base.transactions.some(t=>t.type==='price'&&t.symbol===q.symbol&&t.date===q.observed):old&&quoteTime(old)>=Date.parse(q.asOf);
+  return {...q,outcome:current&&current!==old?'Saved':recorded?'Already recorded':'Not saved — observation not eligible'};
  });
 }
 function axis34PriceHeader(app){
@@ -5440,18 +5581,19 @@ class ToolFinder32 extends R.Component{
   return $('div',{className:'stack'},parent&&button('Back to '+parent.name,()=>choose(parent.id),'secondary'),i>=0&&$('div',{className:'axis150-account-switch'},button('‹',()=>choose(rows[i-1].id),'secondary',{'aria-label':'Previous detail account',disabled:i===0}),$('label',{className:'field'},$('span',null,'Account'),$('select',{'aria-label':'Select detail account',value:rows[i].id,onChange:e=>choose(e.target.value)},...rows.map(a=>$('option',{key:a.id,value:a.id},a.name)))),button('›',()=>choose(rows[i+1].id),'secondary',{'aria-label':'Next detail account',disabled:i===rows.length-1})),i>=0&&!rows[i].virtualLending&&['Savings','HYSA','CD'].includes(rows[i].type)&&savingsCard191(s,rows[i]),group?coinbase29(this,group):this.individualAccountDetail(),i>=0&&accountProducts40(this,rows[i]));
  };
 
- // historical prices are explicitly fetched and reviewed; never run at startup.
+ // The manual range preview and the automatic sweep share the completed-day cutoff.
  const axis160Today=()=>[iso(),new Date().toISOString().slice(0,10),new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort()[0];
  class Axis160History extends R.Component{
   constructor(p){super(p);this.state={symbol:'',from:'',to:'',busy:false,preview:null,message:'',accept:false};this.mounted=true;}
-  componentWillUnmount(){this.mounted=false;this.controller?.abort();}
+  componentDidMount(){this.props.app.historyPanel66=this;}
+  componentWillUnmount(){this.mounted=false;this.controller?.abort();this.props.app.historyPanel66=null;}
   get targets(){return v7Cached(this.props.app.state.data,'axis160-targets-'+axis160Today(),()=>window.AxisHistorical.targets(this.props.app.state.data,axis160Today()));}
   selection(){const t=this.targets.find(t=>t.symbol===this.state.symbol)||this.targets.find(t=>t.kind!=='manual')||this.targets[0];return {t,from:this.state.from||(t?.from||''),to:this.state.to||(t?.to||'')};}
   reset(p={}){this.setState({preview:null,accept:false,message:'',...p});}
   async keySave(key){
    const app=this.props.app;if(app.saving||app.quoteBusy||app.marketPrefsPending||this.state.busy)return;
-   app.marketPrefsPending=true;this.setState({busy:true,message:''});
-   try{await window.FolioVault.saveMarketPrefs({...window.FolioVault.marketPrefs(),historyKey:key});if(this.mounted)this.setState({message:key?'Historical key saved in the encrypted device vault.':'Historical key removed.'});}
+   app.fillController66?.abort();app.marketPrefsPending=true;this.setState({busy:true,message:''});
+   try{await window.FolioVault.saveMarketPrefs({...window.FolioVault.marketPrefs(),historyKey:key});if(app.alive)app.setState({fillError66:''});if(this.mounted)this.setState({message:key?'Twelve Data connected for fallback quotes and history.':'Twelve Data key removed.'});}
    catch{if(this.mounted)this.setState({message:'Could not save historical price settings.'});}
    finally{app.marketPrefsPending=false;if(this.mounted)this.setState({busy:false});}
   }
@@ -5462,12 +5604,15 @@ class ToolFinder32 extends R.Component{
    const key=window.FolioVault.marketPrefs()?.historyKey||'';
    if(t.kind==='stock'&&!key)return this.setState({message:'Save a free Twelve Data key before requesting stocks or ETFs.'});
    if(!jobs.length)return this.setState({message:'No missing candidate dates within the selected holding periods.',preview:null});
-   this.controller=new AbortController();this.setState({busy:true,preview:null,accept:false,message:'Requesting 0 / '+jobs.length+' windows…'});
+   app.fillController66?.abort();this.controller=new AbortController();this.setState({busy:true,preview:null,accept:false,message:'Requesting 0 / '+jobs.length+' windows…'});
    const rows=[],errors=[];let done=0;
    try{
     for(const job of jobs){
      if(this.controller.signal.aborted||!this.mounted)break;
-     try{rows.push(...await H.fetchWindow(job,key,fetch,this.controller.signal));}
+     try{
+      if(job.kind==='stock')await reserve66(this.controller.signal);
+      rows.push(...await H.fetchWindow(job,key,fetch,this.controller.signal));
+     }
      catch(e){errors.push(job.from+' → '+job.to+': '+e.message);if(/rate limit|access denied|cancelled/.test(e.message))break;}
      done++;if(this.mounted)this.setState({message:'Checked '+done+' / '+jobs.length+' windows…'});
     }
@@ -5492,13 +5637,13 @@ class ToolFinder32 extends R.Component{
   }
   render(){
    const app=this.props.app,{t,from,to}=this.selection(),p=this.state.preview,busy=this.state.busy,targets=this.targets,key=window.FolioVault.marketPrefs?.()?.historyKey;
-   return card('Fill missing prices','On demand · stocks / ETFs via Twelve Data · crypto via Coinbase Exchange',
-    $('p',{className:'fine'},'Fetch completed daily closes for recorded holding periods, including sold assets. Existing price records are never replaced. Missing sessions remain missing; no prices are fabricated.'),
-    $('details',null,$('summary',null,key?'Twelve Data key connected':'Set up historical stock & ETF prices'),$('p',{className:'fine'},'Free personal-use account. Your key stays in the encrypted device vault; requests send only the symbol, dates and key to Twelve Data. Crypto uses public USD pairs.'),
+   return card('Fill missing prices','Stocks, ETFs and funds via Twelve Data · Crypto via Coinbase Exchange',
+    $('p',{className:'fine'},'Daily saving fills missing closes through yesterday for recorded holding periods, including sold assets. Existing prices stay unchanged. You can also preview a range below.'),
+    $('details',null,$('summary',null,key?'Twelve Data key connected':'Set up Twelve Data'),$('p',{className:'fine'},'This device uses the same key for automatic fallback quotes and historical prices. Coverage depends on your plan. The encrypted key stays on this device and is used only with Twelve Data. Crypto uses public USD pairs.'),
       $('a',{href:'https://twelvedata.com/register',target:'_blank',rel:'noopener noreferrer',style:{color:'var(--accent)'}},'Create a Twelve Data key'),
       $('form',{onSubmit:e=>{e.preventDefault();const form=e.currentTarget,k=form.elements.historyKey.value.trim();if(k){this.keySave(k);form.reset();}}},
       $('label',{className:'field'},$('span',null,'Twelve Data API key'),$('input',{name:'historyKey',type:'password',autoComplete:'off',maxLength:256,required:true})),
-      $('div',{className:'page-actions'},$('button',{type:'submit',className:'btn secondary',disabled:busy},'Save historical key'),key&&button('Forget historical key',()=>this.keySave(''),'text',{disabled:busy})))),
+      $('div',{className:'page-actions'},$('button',{type:'submit',className:'btn secondary',disabled:busy},'Save Twelve Data key'),key&&button('Forget Twelve Data key',()=>this.keySave(''),'text',{disabled:busy})))),
     !t?$('p',{className:'fine'},'No recorded investment holding periods.'): $('div',{className:'stack'},
      $('label',{className:'field'},$('span',null,'Asset'),$('select',{'aria-label':'Historical asset',value:t.symbol,disabled:busy,onChange:e=>this.reset({symbol:e.target.value,from:'',to:''})},...targets.map(x=>$('option',{key:x.symbol,value:x.symbol},x.symbol+' · '+(x.kind==='stock'?'Stock / ETF':x.kind==='crypto'?'Crypto':'Manual only'))))),
      v7Line('Recorded holding period',t.from+' → '+t.to),v7Line('Dates with saved prices',String(t.saved)),
@@ -8103,5 +8248,5 @@ function workspace41(app,forced){
   section!=='income'&&accounts.length>0&&scopeBar41(app,account),$('div',{key:section,className:'stack'},main()));
 }
 
-window.FolioLedgerTest={matched65,targetAssets65,window65,report65,assetBook65,assetReport65,performancePath65,comparison65,risk65,incomeScope65,axis79AllocationView,v103AccountAnalysis,travelMap27,chartGroups59,chartDates59,chartPeriod59,v111Pref,v111SetPref,editCategory56,preferences56,travel56,purchase55,purchaseAssets55,purchaseNumbers55,principal54,duplicateGroups54,changeDuplicate54,repeat54,trendModel47,sources412,earnings412,draft412,assets412,result41,timeline41,section41,productYield41,earningKinds40,household40,post40,balance40,products40,addProduct40,features40,configure40,forecastHistory35,duration35,investmentView35,budgetPct341,rate341,priceChange341,date341,liquidity341,combinedBalances341,v7API,importAccounts34,budgetStatus34,marketSnapshot34,coverage27,planningCash34,reward332,holdings33,growth33,defaults183,posting331,v105AccountGroups,indicators32,spendingIssue32,tileBox22,budgetGuide31,savingsChange31,history295,coinbase29,slide181,managed294,groups29,totals29,trading27,overdue27,flagged27,classify27,targetKey26,targetsFor26,analysisDates26,scheduleList26,merchant26,cashRows25,visibleCards24,unpaidCards23,safeCash23,spending24,homeLayout23,accountOverlap23,yield23,savingsYield23,orderedAccounts22,monthlyCash22,similar21,lines21,statementReview21,csv28,pdfRows28,pdfLines28,parse20,prepare20,suggest20,duplicates20,balanceDot192,accountViews192,savings191,lending19,preview19,batch183,lend183,slot183,incomeRecords182,incomeRange182,incomeSeries182,budgetSeries182,statusKind182,axis164PieLines,axis164PieName,axis164PieCaption,v110Chart,axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis163SortAssets,axis163DailyPct,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
+window.FolioLedgerTest={fetchQuote,matched65,targetAssets65,window65,report65,assetBook65,assetReport65,performancePath65,comparison65,risk65,incomeScope65,axis79AllocationView,v103AccountAnalysis,travelMap27,chartGroups59,chartDates59,chartPeriod59,v111Pref,v111SetPref,editCategory56,preferences56,travel56,purchase55,purchaseAssets55,purchaseNumbers55,principal54,duplicateGroups54,changeDuplicate54,repeat54,trendModel47,sources412,earnings412,draft412,assets412,result41,timeline41,section41,productYield41,earningKinds40,household40,post40,balance40,products40,addProduct40,features40,configure40,forecastHistory35,duration35,investmentView35,budgetPct341,rate341,priceChange341,date341,liquidity341,combinedBalances341,v7API,importAccounts34,budgetStatus34,marketSnapshot34,coverage27,planningCash34,reward332,holdings33,growth33,defaults183,posting331,v105AccountGroups,indicators32,spendingIssue32,tileBox22,budgetGuide31,savingsChange31,history295,coinbase29,slide181,managed294,groups29,totals29,trading27,overdue27,flagged27,classify27,targetKey26,targetsFor26,analysisDates26,scheduleList26,merchant26,cashRows25,visibleCards24,unpaidCards23,safeCash23,spending24,homeLayout23,accountOverlap23,yield23,savingsYield23,orderedAccounts22,monthlyCash22,similar21,lines21,statementReview21,csv28,pdfRows28,pdfLines28,parse20,prepare20,suggest20,duplicates20,balanceDot192,accountViews192,savings191,lending19,preview19,batch183,lend183,slot183,incomeRecords182,incomeRange182,incomeSeries182,budgetSeries182,statusKind182,axis164PieLines,axis164PieName,axis164PieCaption,v110Chart,axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis163SortAssets,axis163DailyPct,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
 })();

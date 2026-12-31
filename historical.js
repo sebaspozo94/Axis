@@ -1,4 +1,4 @@
-/* AXIS V16: on-demand, personal-use historical market observations. No account data or credentials sent except ticker, date range and provider key. */
+/* AXIS market observations. Only provider-specific symbols, dates and keys leave the device. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AxisHistorical=api;})(typeof window!=='undefined'?window:globalThis,function(){
 'use strict';
 const DAY=86400000,stockTypes=new Set(['Brokerage','401(k)','IRA','Roth IRA','HSA']),symbolOK=s=>typeof s==='string'&&/^[A-Z][A-Z0-9.-]{0,14}$/.test(s);
@@ -36,17 +36,43 @@ function targets(s,today){
 function plan(target,from,to){
  if(!target||!['stock','crypto'].includes(target.kind))throw Error('Manual historical prices required for this asset.');
  if(!dateOK(from)||!dateOK(to)||from>to||days(from,to)>3650)throw Error('Select a valid range of up to 10 years.');
- const windows=[],limit=target.kind==='crypto'?280:3651;
+ const windows=missingWindows(target,from,to,target.kind==='crypto'?280:3651);
+ if(windows.length>14)throw Error('Use a shorter date range (maximum 14 requests).');
+ return windows;
+}
+function missingWindows(target,from,to,limit,daily=false){
+ const windows=[];
  for(const p of target.periods){
   let a=p.from>from?p.from:from,b=p.to<to?p.to:to;
   for(let cursor=a;cursor<=b;cursor=shift(cursor,limit)){
    const end=shift(cursor,limit-1)<b?shift(cursor,limit-1):b;let first='',last='';
    for(let d=cursor;d<=end;d=shift(d,1))if(marketDay(target.kind,d)&&!target.existing.has(d)){first||=d;last=d;}
-   if(first)windows.push({symbol:target.symbol,kind:target.kind,from:first,to:last});
+   if(first)windows.push({symbol:target.symbol,kind:target.kind,from:first,to:last,
+    ...(daily&&{id:[target.kind,target.symbol,cursor,end].join('|')})});
   }
  }
- if(windows.length>14)throw Error('Use a shorter date range (maximum 14 requests).');
  return windows;
+}
+// A daily sweep can span several short sessions. Keep completed windows (including
+// exchange holidays) separate from saved observations, and favour recent gaps.
+function dailyPlan(s,today,withStocks,completed=[]){
+ const done=new Set(completed),jobs=[];
+ for(const t of targets(s,today)){
+  if(t.kind!=='crypto'&&!(withStocks&&t.kind==='stock'))continue;
+  for(const job of missingWindows(t,t.from,t.to,t.kind==='crypto'?280:365,true)){
+   if(!done.has(job.id))jobs.push(job);
+  }
+ }
+ return jobs.sort((a,b)=>b.to.localeCompare(a.to)||a.symbol.localeCompare(b.symbol));
+}
+// Map daily bars to their exchange date. A partial US session is not a closing price.
+const nyClock=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+async function lastClose(symbol,key,request,signal,now=Date.now()){
+ const parts=Object.fromEntries(nyClock.formatToParts(now).map(x=>[x.type,x.value]));
+ const date=[parts.year,parts.month,parts.day].join('-'),to=+parts.hour<16?shift(date,-1):date;
+ const rows=await fetchWindow({symbol,kind:'stock',from:shift(date,-7),to},key,request,signal);
+ if(!rows.length)throw Error('No recent closing price');
+ return rows.at(-1);
 }
 const sourceFor=k=>k==='stock'?'Twelve Data unadjusted daily close':'Coinbase Exchange UTC daily close';
 function parse(job,body){
@@ -91,5 +117,5 @@ function prepare(s,rows,today){
  if(records.length>3651)throw Error('Too many observations. Use a shorter date range.');
  return {records,next:records.length?{...s,transactions:[...s.transactions,...records]}:s,count:records.length};
 }
-return {targets,plan,parse,fetchWindow,prepare,shift,dateOK};
+return {targets,plan,dailyPlan,lastClose,parse,fetchWindow,prepare,shift,dateOK};
 });
