@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V59.3 · December 30, 2026.** Built on [V59.2](https://github.com/sebaspozo94/Axis/tree/6f1b850f4bda81746198c62bd618d4aa14529be2). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V65.0 · December 30, 2026.** Built on [V59.3](https://github.com/sebaspozo94/Axis/tree/f27c29b1528d941b616d847cb454970c3e614a9c). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
 
@@ -25,7 +25,7 @@ AXIS grew from Folio. It is a mobile-first personal and household finance app wi
 | Dashboard | Net worth, distribution, growth, budget and accounts | Signed balances and transfer timing matter. Growth may use YTD or lifetime. Household budget is shared. |
 | Activity | Calendar, List, Charts, filters and entry | Day balance equals classified income less net expenses. Transfers can appear in the list without changing that figure. Preserve the selected day and explicit drilldown filters. Imports start in + Activity. |
 | Accounts | Balances, history, account details and identity | Investment performance here stays YTD. Account features govern cash, investing, staking, lending and interest. Cash availability is a separate decision. Preserve archived and closed history. |
-| Investments | Overview, Holdings, Income, Strategy | Overview compares accounts and periods. Holdings separates Market, Lending and Cash. Income explains sources and destinations. Strategy covers targets, exposure, overlap and scenarios. |
+| Investments | Overview, Holdings, Performance, Income, Strategy | Performance compares portfolios, accounts, market assets and periods. Holdings separates Market, Lending and Cash. Income explains sources and destinations. Strategy covers targets, exposure, overlap and scenarios. |
 | Planning | Eight destinations in four groups, followed by the financial briefing and advanced tools | Keep obligations, spendable cash, potential liquidity and net worth distinct. A forecast or proposed recurring item never creates a posting by itself. |
 
 Settings handles household membership, preferences, backup, recovery and sync. Renaming a member preserves identity. Household membership alone grants no device access. Keep a new vault eligible to connect to an existing vault until setup is confirmed.
@@ -63,7 +63,7 @@ Keep any unreinvested balance in cash. Avoid a separate reward for growth alread
 
 ### Performance and Trends
 
-- Investments remembers 1D, 7D, 30D, 90D, 365D, YTD or all history. Compare periods supports two windows and dollar or percentage results. Net growth includes trading, earnings and lending after fees. Trading only excludes lending, separate income and account fees. The Overview chart tracks net growth.
+- Investments remembers 1D, 7D, 30D, 90D, 365D, YTD or all history. Compare periods supports two windows and dollar or percentage results. Net growth includes trading, earnings and lending after fees. Trading only excludes lending, separate income and account fees. Overview charts balances. Performance charts growth over the selected period.
 - Use the latest observation available by each cutoff. Never borrow a future price. Show available estimates with an asterisk and explain affected assets and dates in Price coverage. Keep a dash when there is no defensible result. Contributions are external flows. Preserve estimated linked Modified Dietz and guarded XIRR calculations.
 - Planning → Reports → Trends opens on the current month. Month, Quarter and Year carry a selected date. Custom supports exact dates and All time. Keep totals, category breakdown, cash movements, drilldowns and selected-period CSV aligned to the same owner and dates. History is separate. Compute savings rate from aggregate savings divided by positive aggregate income. Preserve gaps and partial-period indicators.
 
@@ -100,6 +100,7 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V51 | Planning links to eight destinations, including Independence and Monthly financial review. Keep all four groups, the briefing and advanced tool search. |
 | V52 | Back and Forward restore selected cards, date cursors, filters and nested disclosures. Keep route memory in the unlocked instance. Card decks wrap, calendars respect date limits. |
 | V53 | Protect keyboard navigation, focus, touch size, dark mode, reduced motion and pinch zoom. See tests/v53.cjs, tests/navigation.cjs and the browser suite. |
+| V60–65 | Five investment tabs, shared historical filters, comparison table, passive income scopes, grouped strategy tools and tested flow-adjusted returns. See tests/v65.cjs. |
 | V59.3 | Settings → Customize Dashboard manages Standard or Compact layout, section positions and visibility, summary cards and Quick Access. Keep the shortcut pencil available on the Dashboard. |
 | V59.2 | Settings → Appearance → Chart style controls every allocation and distribution chart on the device through v110Chart. Preserve signed spending totals when chart areas omit refunds. |
 | V59.1 | Activity → Charts shares List filters and groups gross amounts by full paths. Category has a Type selector. Subcategory has Type and Category selectors. Each supports All and follows drill-downs and saved views. Week starts Monday. |

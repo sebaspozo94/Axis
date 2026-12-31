@@ -10,7 +10,7 @@ function xirr(flows){const a=aggregate(flows);if(a.length<2||a[0].date===a.at(-1
  for(let i=0;i<100;i++){const m=(lo+hi)/2,f=npv(m);if(f===0){lo=hi=m;break;}if(Math.sign(f)===Math.sign(fl)){lo=m;fl=f;}else hi=m;}
  const r=Math.expm1((lo+hi)/2);return Number.isFinite(r)?r:null;
 }
-function analyse(snapshots,flows,{invalid=false}={}){
+function analyse(snapshots,flows,{invalid=false,chartOnly=false}={}){
  if(snapshots.length<2)throw Error('No valuation period.');
  const start=snapshots[0],end=snapshots.at(-1),all=flows.filter(f=>f.date>start.date&&f.date<=end.date),net=money(all.reduce((n,f)=>n+f.amount,0)),contributions=money(all.filter(f=>f.amount>0).reduce((n,f)=>n+f.amount,0)),withdrawals=money(-all.filter(f=>f.amount<0).reduce((n,f)=>n+f.amount,0)),profit=money(end.value-start.value-net);
  const daily=aggregate(all),periods=[],series=[{date:start.date,return:0}],duration=days(start.date,end.date);
@@ -37,13 +37,59 @@ function analyse(snapshots,flows,{invalid=false}={}){
   else if(length<=0&&gain===0){/* funding only, no elapsed exposure */}
   else if(length<=0||a.value<-.005||b.value<-.005||denom<=.005){valid=false;}
   else{r=gain/denom;if(!Number.isFinite(r)||r<=-1){valid=false;r=null;}else{factor*=1+r;used++;}}
-  periods.push({from:shift(a.date,1),to:b.date,opening:a.value,closing:b.value,flow:money(flow),gain,return:r});series.push({date:b.date,return:valid&&used?factor-1:valid?0:null});
+  periods.push({from:shift(a.date,1),to:b.date,opening:a.value,closing:b.value,flow:money(flow),gain,capital:denom,return:r});series.push({date:b.date,return:valid&&used?factor-1:valid?0:null});
  }
- const twr=valid&&used&&Number.isFinite(factor)?factor-1:null,irr=invalid||start.value<0||end.value<0?null:xirr([{date:start.date,amount:-start.value},...daily.map(f=>({date:f.date,amount:-f.amount})),{date:end.date,amount:end.value}]),periodMWR=irr===null?null:Math.expm1(Math.log1p(irr)*fundedDays/365),annualTWR=twr===null||fundedDays<365?null:Math.expm1(Math.log1p(twr)*365/fundedDays);
+ const twr=valid&&used&&Number.isFinite(factor)?factor-1:null,irr=chartOnly||invalid||start.value<0||end.value<0?null:xirr([{date:start.date,amount:-start.value},...daily.map(f=>({date:f.date,amount:-f.amount})),{date:end.date,amount:end.value}]),periodMWR=irr===null?null:Math.expm1(Math.log1p(irr)*fundedDays/365),annualTWR=twr===null||fundedDays<365?null:Math.expm1(Math.log1p(twr)*365/fundedDays);
  return {start:start.value,end:end.value,net,contributions,withdrawals,profit,duration,fundedDays,fundedFrom,fundedTo,twr,irr,periodMWR:Number.isFinite(periodMWR)?periodMWR:null,annualTWR:Number.isFinite(annualTWR)?annualTWR:null,periods,series};
 }
 function benchmark(quotes,symbol,dates,maxAge=7){const list=quotes.filter(q=>q.symbol===symbol&&q.price>0).slice().sort((a,b)=>a.date.localeCompare(b.date));let i=0,last=null,base=null;const points=dates.map((date,j)=>{while(i<list.length&&list[i].date<=date)last=list[i++];const age=last?days(last.observed||last.date,date):null,valid=last&&age>=0&&age<=maxAge;if(j===0&&valid)base=last.price;return {date,observed:last?.observed||last?.date||null,return:valid&&base!==null?last.price/base-1:null};});return {points,return:points.at(-1)?.return??null};}
 function allocation(holdings,cash){const map=new Map();for(const h of holdings)if(h.value>0)map.set(h.symbol,(map.get(h.symbol)||0)+h.value);if(cash>0)map.set('Cash',cash);const total=money([...map.values()].reduce((n,v)=>n+v,0));return {total,rows:[...map].map(([symbol,v])=>({symbol,value:money(v),weight:total?100*v/total:0})).sort((a,b)=>b.value-a.value)};}
 function returnBridge(profit,opening,closing,income,fees){const realized=money(closing.realized-opening.realized),unrealized=money(closing.unrealized-opening.unrealized),other=money(profit-realized-unrealized-income+fees);return {realized,unrealized,income:money(income),fees:money(fees),other,check:money(profit-realized-unrealized-income+fees-other)};}
-const api={days,shift,boundaries,aggregate,xirr,analyse,benchmark,allocation,returnBridge};if(typeof module==='object'&&module.exports)module.exports=api;else root.AxisInvestment=api;
+// Use the same linked subperiods as analyse. Removing distributions changes
+// only the numerator of each period, so both curves use identical capital.
+function returnPath(snapshots,flows,dividends,samples){
+ const points=[],income=aggregate(dividends),cash=aggregate(flows);
+ let net=0,paid=0,f=0,d=0,b=0;
+ const prefix=[];
+ for(const sample of samples){
+  while(f<cash.length&&cash[f].date<=sample.date)net+=cash[f++].amount;
+  while(d<income.length&&income[d].date<=sample.date)paid+=income[d++].amount;
+  while(b<snapshots.length&&snapshots[b].date<sample.date)prefix.push(snapshots[b++]);
+  const gain=money(sample.value-snapshots[0].value-net);
+  let rate=0,withoutRate=0;
+  if(prefix.length){
+   const report=analyse([...prefix,sample],cash,{chartOnly:true});
+   rate=report.twr;
+   if(rate===null){withoutRate=null;}
+   else{
+    let factor=1,i=0;
+    for(const p of report.periods){
+     let excluded=0;
+     while(i<income.length&&income[i].date<=p.to)excluded+=income[i++].amount;
+     if(p.return===null){if(excluded)factor=NaN;continue}
+     factor*=1+(p.gain-money(excluded))/p.capital;
+    }
+    withoutRate=Number.isFinite(factor)?factor-1:null;
+   }
+  }
+  points.push({date:sample.date,gain,without:money(gain-paid),dividends:money(paid),rate,withoutRate});
+ }
+ return points;
+}
+// Peak-to-trough loss on sampled flow-adjusted wealth. Monthly volatility
+// uses complete funded calendar months only, with no annualization.
+function riskStats(points,report){
+ let peak=1,drawdown=null,count=0;
+ for(const p of points){
+  if(!Number.isFinite(p.rate))continue;
+  const value=1+p.rate;
+  peak=Math.max(peak,value);
+  drawdown=Math.min(drawdown??0,value/peak-1);count++;
+ }
+ const months=report.periods.filter(p=>Number.isFinite(p.return)&&p.from.endsWith('-01')&&
+  shift(p.to,1).endsWith('-01')&&p.from>=report.fundedFrom&&p.to<=report.fundedTo).map(p=>p.return);
+ const n=months.length,mean=n?months.reduce((a,v)=>a+v,0)/n:0;
+ return {drawdown:count>1?drawdown:null,months:n,volatility:n<2?null:Math.sqrt(months.reduce((a,v)=>a+(v-mean)**2,0)/(n-1))};
+}
+const api={returnPath,riskStats,days,shift,boundaries,aggregate,xirr,analyse,benchmark,allocation,returnBridge};if(typeof module==='object'&&module.exports)module.exports=api;else root.AxisInvestment=api;
 })(typeof window==='object'?window:globalThis);
