@@ -1,4 +1,4 @@
-# AXIS V65.0
+# AXIS V65.1
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -27,17 +27,17 @@ Select a slice, tile or legend row to see its amount and percentage. **View cate
 
 **Gross activity** adds the absolute dollar amounts of the matching records. A transfer counts once in the selected period. Reimbursements stay in Other Movement. Future entries and price observations are excluded. Each legend entry shows its parent group so similarly named categories stay distinct. For net spending or the day balance, use List or Calendar.
 
-## Compare gains with and without dividends
+## Compare gains with and without dividends and staking
 
 Open an investment account, choose **History → Gain / loss**, and expand **Trading history**. For one holding, go to **Investments → Holdings → View asset details → History → Gain / loss**.
 
-- **Total** shows both curves on one scale. The solid line includes dividends. The dashed line excludes them. The lines overlap until the first recorded dividend.
+- **Total** shows both curves on one scale. The solid line includes dividends and staking rewards. The dashed line excludes both. The labels follow the recorded payouts. When both types occur, the readout shows their separate amounts.
 - Drag the slider or use its arrow keys to see both amounts and their difference on the selected date. **7D, 30D, 90D, 1Y and All** change the visible range. Each point includes earlier cumulative gains and dividends.
-- **Realized** shows the result of sales. **Unrealized** shows the gain or loss on remaining shares. Neither includes dividends.
+- **Realized** shows the result of sales. **Unrealized** shows the gain or loss on remaining shares. Neither includes dividends or staking rewards.
 
-Account trading history uses gains after trade fees and adds only the dividends earned by that account. The asset chart includes other attributed asset earnings in both lines. Cash and reinvested dividends count once on their income date. A dividend with an account but no symbol counts at account level only. Check **Earnings history** before recording a missing payment with **+ Earnings → Dividend**.
+Account trading history uses gains after trade fees and adds the dividends and staking earned by that account. The asset chart includes other attributed asset earnings in both lines. Cash and reinvested payouts count once on their income date. Payouts without an asset symbol count at account level only. Check **Earnings history** before recording a missing payment with **+ Earnings → Dividend**.
 
-**Lifetime gain/loss** and **Total return on purchases (%)** include attributed dividends automatically. The former device switch has been removed. The ranking divides lifetime gains by purchases including fees and reinvestments. It does not adjust for different holding periods. The percentage is unavailable when assets have moved across the selected account boundary.
+**Lifetime gain/loss** and **Total return on purchases (%)** include attributed dividends and staking automatically. The former device switch has been removed. The ranking divides lifetime gains by purchases including fees and reinvestments. It does not adjust for different holding periods. The percentage is unavailable when assets have moved across the selected account boundary.
 
 ## Rename or move a category
 
@@ -127,7 +127,9 @@ Choose the owner under **Privacy and owner**, then select an account or **All ac
 - **Income** includes all passive income by default. Choose **Investments only** or **Savings only** and select an individual source account, including a HYSA. Explore receipts by source, account, asset and payment method. Current-year estimates extrapolate receipts recorded to date. Effective yield has its own observation window.
 - **Strategy** groups targets, rebalancing and asset groups under Allocation. Diversification covers concentration, institutions, lending providers and fund overlap. Risk includes historical drawdown, monthly volatility and a hypothetical stress test. Targets and exposures use current holdings.
 
-**Performance calculations.** The solid line includes dividends. The dashed line removes credited dividends while keeping the same holdings and invested capital. Trading only has a single series. The period starts at the previous closing balance. Gains exclude net external flows. For an asset, purchases including fees are inflows, sales net of fees and attributed payouts are outflows. Transfers across the selected accounts use recorded market prices. Performance shows change during the period. Account and asset detail histories still show cumulative gains.
+**Performance calculations.** The solid line includes dividends and staking. The dashed line removes credited dividends and staking rewards while keeping the same holdings and invested capital. Trading only has a single series. The period starts at the previous closing balance. Gains exclude net external flows. For an asset, purchases including fees are inflows, sales net of fees and attributed payouts are outflows. Transfers across the selected accounts use recorded market prices. Performance shows change during the period. Account and asset detail histories still show cumulative gains.
+
+A currency on a cash interest receipt does not create a market position. For example, USDC interest remains in Income and account growth. A separately traded USDC position has its own asset history. USDC Lending stays under Lending.
 
 The percentage view links monthly Modified Dietz estimates. Money-weighted returns use dated cash flows. **Compare with** uses saved prices for a reference symbol, excluding payouts. A dotted overlay requires comparable prices throughout the sampled period. No market data is downloaded by this control. Best and worst performers use dollar gains. Drawdown measures the largest peak-to-trough decline in sampled flow-adjusted returns and may miss intervening lows. Monthly volatility needs at least two complete funded months and is not annualized. Check price coverage before interpreting estimates.
 
@@ -231,7 +233,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
 - Tap the AXIS status dot for the color key. Find portfolio clearing under **Settings → Vault & backups → Security → Reset workspace**.
 - **Performance → Market performance & history** and **Income** follow the shared Dates control. Current periods run through today. Select previous periods for history.
-- **Strategy → Allocation targets** uses one investment account at a time. Choose an account and open Edit allocation targets. Each account has independent ticker weights. Rebalance requires current prices and targets totaling 100%, including explicit zeros. Existing portfolio weights remain available as a reference and can be copied into an empty account plan.
+- **Strategy → Allocation targets** uses one investment account at a time. Choose an account and open **Edit allocation targets → + Set target**. The Asset list shows the current market holdings in that account and marks existing targets. Select **+ Enter another ticker** for a planned holding. Cash and lending products are excluded. Each account has independent ticker weights. Rebalance requires current prices and targets totaling 100%, including explicit zeros. Existing portfolio weights remain available as a reference and can be copied into an empty account plan.
 - **Performance → Market performance & history** compares estimated time-weighted performance with the return on your dated cash flows. Returns exclude empty days before initial funding and after a full withdrawal. An unavailable rate appears as a dash. Older quotes can distort results.
 - **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. Interest before the first recorded opening balance or an overdraft makes the savings estimate unavailable. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
 - **Strategy → Fund overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
