@@ -1,10 +1,23 @@
-# AXIS V66.2
+# AXIS V73.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## Faster entry and statement review
+
+- **+ Activity → Quick entry** accepts short descriptions such as “$45 groceries at Walmart using Chase”. Check the account, category, amount and date before saving. Use **Calculator** for arithmetic such as 125.50/2. **Pin with amount** keeps an editable amount with an encrypted favorite on this device.
+- **Photos, PDF and CSV** use local parsing. Choose a source or review the account suggested by the institution or last four digits. CSV mappings are saved encrypted on the device. Corrected classifications in saved activity inform future suggestions. Review duplicates, linked entries and uncertain rows before posting.
+- **Check balances** compares opening cash plus statement movement with closing cash. It includes unselected rows and uses the original lines for grouped entries. Enter signed balances and check pending activity separately. Buy and sell amounts are net cash including fees. Confirm the ticker, units, account and fees. Enter conversions separately.
+
+## Investment income and cash planning
+
+- **Investments → Income** estimates future dividends and staking from at least three regular payment dates on active holdings. Review possible missed payments, expected versus received amounts, the last 90 days of staking and 12 months of contributions. The yield estimate uses the full recorded token balance, including unstaked units. **Strategy → Rebalance** can use recorded cash in a preview.
+- **Settings → Database health → Checks → Data quality review** links possible issues to the appropriate activity, account or price screen. Review split reimbursements, credit arrangements and settlement timing before making corrections.
+- **Planning → Cash flow** suggests recurring payments and highlights changes of at least 10% and $1 from the prior median. Save only the schedules you want to include. A planned investment purchase forecasts a cash outflow. It creates no trade.
+- **Daily balances by account** shows scheduled events, projected closing balances, the low point and the first shortfall. Expand **Every day** for dates without payments. Income estimates and unsaved suggestions do not affect the forecast.
 
 ## Choose a chart style
 
@@ -61,7 +74,10 @@ AXIS compacts existing logs when you unlock the updated app. The next normal syn
 Choose **+ Activity → Other → Buy**, then the investment account and trade date. In **Asset**, select a current holding or **+ Add new asset** and enter its symbol. Holdings in that account come first, followed by other active holdings for the same owner. A new symbol becomes a holding when you save the purchase.
 
 - **Total paid** is the default for a new buy. Enter the amount that left the account, shares or units bought, and any fee already included in the total. AXIS calculates the price per unit from the remaining trade value. For example, a $100 debit including a $0.37 fee buys $99.63 of shares. The total debit and cost basis are both $100.
-- **Price per share** accepts an execution price, shares or units, and a separate fee. Use this when the broker provides the exact price. Edits and repeats open with the saved price. Either method shows **Cash out** before saving.
+- **Price per share** accepts an execution price, shares or units, and a separate fee. Use this when the broker provides the exact price. Edits and repeats open with the saved price. All three methods show **Cash out** before saving.
+- **Find units** uses the execution price and total debit, including fees. On a sale, **Calculate** lets you derive units, price or net proceeds from the other two fields.
+
+Choose an account to narrow recent categories and transfer suggestions. Type a description and tap a matching suggestion to apply it. **Save and add another** retains the account, activity type and date for your next entry.
 
 Leave **Funding account** blank when using existing brokerage cash or when you already recorded the transfer. Choosing another account creates a separate same-day transfer for the full debit. An existing transfer remains independent if you edit the trade later.
 
@@ -181,7 +197,13 @@ In **Investments**, tap the price counter beside refresh to open **Asset prices*
 
 **+ Earnings → Lending** lists active accounts with lending. Choose a product only if the account has several. **Receive as cash** credits that account. **Reinvest in lending** moves the credit into the original lending balance. **Receive as asset** uses the full credit to buy an asset already recorded in this account. Enter the units received so AXIS can calculate the price. Share and token products use the actual quantity. Coinbase vault shares can be estimated from a saved rate. Income belongs to the lending source in all three cases.
 
-**Dividend, Staking and Interest** offer Cash and Reinvest. Dividend and staking reinvestment buys the source asset. Reinvested account interest compounds in place as a single credit. AXIS records all linked entries on the earnings date and never sends instructions to a financial institution. Older cross-account and in-kind events retain their original edit controls.
+### Cash, reinvestment and transfers
+
+In **+ Earnings**, select Dividend or Staking, then the account, gross amount, asset and date. Choose **Cash** to leave the payment in settlement cash, **Reinvest** to acquire more units of the earning asset or **Transfer** to record an internal transfer to another active cash account. **Use last method** offers the previous choice for this account and asset. Reinvested account interest compounds in place.
+
+Open **Additional details** to enter a partial amount, a withdrawal and arrival date for transfers, withholding, fees or a description. Deductions are recorded as separate linked expenses. Check their categories, especially with custom category trees. If your statement shows a net payment, recover the gross amount before entering deductions. A blank portion uses the full amount after deductions. The rest stays in cash.
+
+For example, a $12.50 dividend with $1.50 withheld, a $0.25 fee and an $8.25 transfer leaves $2.50 in brokerage cash. The asset receives one $12.50 dividend. The preview values reinvested units at their acquisition cost. Editing or deleting a linked payment affects all its records. AXIS only records these movements and never sends money or places orders.
 
 New Activity lists Coinbase once. Income, expenses and bank transfers use settlement cash. Buys, sells and asset transfers use the trading account. Choose USDC Lending for lending transfers. Coinbase opens with one brokerage summary. View transactions includes all three components. History shows the combined balance and the gain or loss since the start of the selected period, excluding net contributions. Below History swipe through Crypto and Cash, plus USDC Lending when present. In Investments → Portfolio, Market shows traded positions with weights based on their market value. Yield shows USDC lending with net deposits, estimated monthly, YTD and lifetime earnings, recorded rewards, historical APY when available and a cumulative earnings chart. All includes positive brokerage cash and lending. Expand Combined growth for a YTD breakdown. Performance includes brokerage cash and treats lending deposits and withdrawals as transfers. Market risk and allocation targets exclude lending. Income retains recorded lending rewards.
 
@@ -253,9 +275,21 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
    - PDF supports up to 30 unlocked pages and 25 MB. Use lines with a date, description and dollar amount. Scanned pages can use OCR. Check signs, totals and missing rows on every page, especially multi-column layouts.
    - CSV supports up to 2 MB with a header row, Date, Description and signed Amount or separate Debit and Credit columns. Reverse the sign before selecting a file if purchases have positive amounts. Explicit transaction types and separate debit and credit columns take precedence. Split documents above 300 recognized rows.
 3. **Review matches** compares each item with all accounts from seven days before through seven days after. Equal amounts can match across different labels or directions. Close amounts within both 2% of the smaller amount and $2 require a matching normalized merchant. Transfer dates include both postings. The same batch also checks later entries for equal amounts or the same normalized merchant within $2 and 2% of the smaller amount. Leave possible repeats unchecked to skip them. To keep a separate transaction, select it and confirm the override. Check all selected rows, including any hidden by a filter.
-4. Review suggestions from the same account’s history. Under **Edit & classify**, you can copy a category to selected rows with the same description and type that still need a category. For transfers, choose the other account. Enter trades and conversions through the investment tools.
+4. Review suggestions from the same account’s history. AXIS also checks CSV category labels and common description clues against your existing category tree. Conflicting history leaves the category open. Under **Edit & classify**, you can copy a category to selected rows with the same description and type that still need a category. For transfers, choose the other account. Enter trades and conversions through the investment tools.
 5. Tap **Remove** on a draft or check several and tap **Remove selected**. When filtered, only visible checked rows are removed. **Undo** restores the last removal in its original order, including edits. Repeat to restore earlier removals before leaving this import. Saved activity stays unchanged.
 6. Review possible duplicates and confirm up to 100 selected rows. **Import & export** can undo the most recent unchanged import.
+
+### Matching related rows
+
+Choose **Add another statement** to review multiple accounts together. **Suggested pairs** offers unique matches for equal amounts, including card payments, transfers within seven days, same-day reinvestments and matching merchant refunds within 60 days. Group the rows only after checking both entries. **Undo grouping** restores the drafts. Confirm each grouped warning and any duplicate override. Linked refunds keep the purchase and reimbursement as separate entries. Matched transfers create one transfer with both dates.
+
+### Dividends and staking rewards
+
+Open **Edit & classify** to compare the source line and correct the type, earning account, asset, date and USD value. AXIS recognizes labels such as “Dividend received” and “Staking income”. You can also choose **Dividend** or **Staking reward** manually. The asset must be recorded in the account by the payment date.
+
+Choose **Cash** to keep the payment or **Transfer to account** to add a linked transfer. For **Reinvested or paid in units**, enter the units received. AXIS records one earnings event with its linked purchase, just like **+ Earnings**. Leave any separate reinvestment purchase in the statement unchecked. Earnings require individual confirmation before saving.
+
+CSV can use Run Date or Timestamp, Action or Transaction Type, Symbol or Asset, and Quantity or Quantity Transacted. Check the date as printed in the file, especially for UTC timestamps. Confirm the total USD payout separately from token quantities and per-unit prices. Rows without a usable amount may be skipped. Use **Add missing row** for missing payments.
 
 Original files and raw recognition text stay in memory. Only confirmed transaction fields enter the ledger.
 

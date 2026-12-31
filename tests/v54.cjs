@@ -219,3 +219,46 @@ test('Single-account payments require a compatible prior debit, an active accoun
  const m=T.repeat54(bankOnly,bankOnly.transactions[0],today);
  assert.equal(m.operation,'repay');assert.equal(m.bank,'a');assert(!m.loan);
 });
+test('V67.6 cash earnings, delayed transfer, fees and withholding stay linked',()=>{
+ for(const kind of ['dividend','staking']){
+  const s=book();
+  if(kind==='staking')s.accounts[1].type='Crypto';
+  s.transactions=[row('initial','buy',{account:'b',category:'Investment purchases',symbol:'DEMO',units:2,price:10,fee:0})];
+  const input={source:'b',sourceAsset:'DEMO',kind,date,amount:'12.50',receive:'transfer',moveTo:'a',
+   portion:'8.25',withheld:'1.50',charge:'0.25',sent:'2025-02-05',arrival:'2025-02-07'};
+  const {next,records,leftover}=T.earnings412(s,input,'payment');
+  assert.equal(records.length,4);
+  assert.equal(leftover,2.5);
+  assert.equal(cash(next,'a')-cash(s,'a'),8.25);
+  assert.equal(T.ledger(next,'2025-02-06').cash.a,1000);
+  assert.equal(T.ledger(next,today).cash.b-T.ledger(s,today).cash.b,2.5);
+  assert.equal(T.axis44Income(next,s.accounts,date,today).total,12.5);
+  const draft=T.draft412(next,'payment');
+  assert.equal(draft.moveTo,'a');assert.equal(draft.arrival,input.arrival);
+  assert.equal(T.method67(next,input).moveTo,'a');
+  const clean=T.deleteTransactionRecords(next,records.map(t=>t.id));
+  const edited=T.earnings412(clean,draft,'payment');
+  assert.deepEqual(T.ledger(next,today),T.ledger(edited.next,today));
+  for(const patch of [{moveTo:'b'},{portion:20},{arrival:date},{charge:-1},{withheld:15}]){
+   assert.throws(()=>T.earnings412(s,{...input,...patch},'bad'));
+  }
+  const partial=T.earnings412(s,{...input,receive:'reinvest',buyUnits:.825},'partial');
+  assert.equal(partial.records.find(t=>t.type==='buy').amount,8.25);
+  assert.equal(partial.leftover,2.5);
+  assert.equal(T.draft412(partial.next,'partial').portion,8.25);
+ }
+});
+test('V67 reviewed matching transfers keep arrival dates and avoid duplicate entries',()=>{
+ const s=book();
+ const a={id:'one',source:'a',kind:'out',date,amount:'20.00',note:'Transfer',other:''};
+ const b={...a,id:'two',source:'b',kind:'in',date:'2025-02-05'};
+ const [pair]=T.matches67(s,[a,b]);
+ assert(pair);assert.equal(T.matches67(s,[a,b,{...b,id:'three'}]).length,0);
+ const rows=T.group67([a,b],pair);
+ assert.equal(rows.length,1);assert.equal(rows[0].checked,false);
+ assert.equal(T.ungroup67(rows,rows[0]).length,2);
+ const result=T.prepare20(s,[{...rows[0],checked:true,reviewed27:true}]);
+ assert.equal(result.added.length,1);
+ assert.equal(result.added[0].destinationDate,b.date);
+ assert.equal(cash(result.next,'b'),20);
+});
