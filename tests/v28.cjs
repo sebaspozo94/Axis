@@ -79,9 +79,6 @@ console.log('PASS V28 local activity drafts, PDF columns, CSV directions, accoun
 
 // V68–73 draft. These fixtures use no live account data.
 {
- assert.equal(T.calculate68('125.50/2'),62.75);
- assert.equal(T.calculate68('2*(12+3.50)'),31);
- for(const bad of ['0/0','4/0','1+','0-1','Math.random()'])assert.equal(T.calculate68(bad),null);
  const draft=T.phrase68(s,{},'Yesterday $45 groceries at Store using First',end);
  assert.equal(draft.account,'a');
  assert.equal(draft.tradeDate,'2025-01-30');
@@ -113,4 +110,29 @@ console.log('PASS V28 local activity drafts, PDF columns, CSV directions, accoun
  assert.equal(days[1].value,-5);
  assert.equal(JSON.stringify(book),before);
  assert.equal(JSON.stringify(s),snapshot);
+}
+
+// V74 · phrases from the entry guide and a calendar with both saved and inferred events.
+{
+ const data={...s,transactions:[],accounts:[a('c','C-Chase','Checking',0),a('d','Discover','Credit card',0)],
+  classificationMetadata:{activity_hierarchy:{Expense:{Food:['Groceries','Dining']},Income:{Employment:['Salary']},'Other Movement':{}},records:[]}};
+ const enter=x=>T.phrase68(data,{},x,end);
+ const groceries=enter('45 groceries at Walmart using Chase');
+ assert.deepEqual([groceries.note,groceries.account,groceries.category,groceries.subcategory],['Walmart','c','Food','Groceries']);
+ const store=enter('Yesterday $25 at Target using Discover');
+ assert.deepEqual([store.note,store.account,store.tradeDate],['Target','d','2025-01-30']);
+ const salary=enter('Received $2,500 salary into Chase');
+ assert.deepEqual([salary.type,salary.amount,salary.subcategory,salary.account],['Income','2500','Salary','c']);
+ assert.equal(T.phrase68(data,{},'Target $25',end,'d').account,'d');
+ assert.equal(enter('01/15/2025 $30 at Station 2').amount,'30');
+ assert.equal(enter('25+10 at Target'),null);
+ const p={account:'',eligible:[{id:'c'},{id:'x',brokerage34:'invest'}],schedules:[]};
+ const rent={kind:'expense',account:'c',name:'Rent',amount:900,start:'2025-02-28',last:'2025-01-31',frequency:'monthly'};
+ const payouts=[{date:'2025-03-07',kind:'dividend',symbol:'TEST',sourceId:'invest',account:'Brokerage',amount:3}];
+ const month=state=>T.expected74([rent,{...rent,saved:{id:'saved'}}],payouts,state,'2025-03-01','2025-03-31',end);
+ assert.deepEqual(month(p).map(x=>[x.date,x.delta]),[['2025-03-07',3],['2025-03-31',-900]]);
+ assert.equal(month({...p,account:'c'}).length,1);
+ assert.equal(month({...p,account:'x'})[0].payout,true);
+ assert.equal(month({...p,schedules:[{name:'TEST dividend',kind:'income',account:'x',frequency:'once',start:'2025-03-07'}]}).length,1);
+ assert.equal(p.schedules.length,0);
 }
