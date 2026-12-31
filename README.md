@@ -1,4 +1,4 @@
-# AXIS V73.0
+# AXIS V74.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -8,9 +8,15 @@ Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling
 
 ## Faster entry and statement review
 
-- **+ Activity → Quick entry** accepts short descriptions such as “$45 groceries at Walmart using Chase”. Check the account, category, amount and date before saving. Use **Calculator** for arithmetic such as 125.50/2. **Pin with amount** keeps an editable amount with an encrypted favorite on this device.
+- **+ Activity → Quick entry** accepts short descriptions such as “$45 groceries at Walmart using Chase”. Check the account, category, amount and date before saving. Tap **Fill draft** or press Enter. If the account is ambiguous, choose it manually. Amount fields accept plain numbers. **Pin with amount** keeps an editable amount with an encrypted favorite on this device.
 - **Photos, PDF and CSV** use local parsing. Choose a source or review the account suggested by the institution or last four digits. CSV mappings are saved encrypted on the device. Corrected classifications in saved activity inform future suggestions. Review duplicates, linked entries and uncertain rows before posting.
 - **Check balances** compares opening cash plus statement movement with closing cash. It includes unselected rows and uses the original lines for grouped entries. Enter signed balances and check pending activity separately. Buy and sell amounts are net cash including fees. Confirm the ticker, units, account and fees. Enter conversions separately.
+
+## Financial calendar
+
+Under **Planning → Cash flow → Forecast → Financial calendar**, turn on **Show estimates** to see the next 365 days of inferred recurring payments and expected dividends and staking. Hollow dots mark days with estimates. Tap a day or expand **Expected this month** for details. The cash account filter applies to both schedules and estimates. Choose all accounts to include investment income across the selected owner’s holdings.
+
+Use **Review & schedule** on an inferred cash movement to create an editable schedule. Save it to include it in cash forecasts. Investment estimates may be reinvested and remain informational. Estimates never post activity or change balances.
 
 ## Investment income and cash planning
 
