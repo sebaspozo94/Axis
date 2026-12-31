@@ -512,7 +512,7 @@ function performanceBuckets(rows,mode,groups,accounts){let m=new Map();const put
 function txDisplay(t){return txPrimary(t)+(txSecondary(t)?' · '+txSecondary(t):'')}
 function flow(s,m){let ts=s.transactions.filter(t=>t.date.slice(0,7)===m&&t.date<=iso());return {income:ts.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),expense:ts.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),ts}}
 
-const AXIS_RELEASE='V59.3';
+const AXIS_RELEASE='V65.0';
 const UX=window.AxisNavigation||(typeof require==='function'?require('./navigation.js'):null);
 
 const pages=[['overview','Dashboard'],['accounts','Accounts'],['transactions','Activity'],['budget','Budget'],['more','Settings'],['planning','Planning'],['investments','Investments'],['valuations','Asset prices'],['analytics','Reports'],['plan','Savings goals'],['cashflow','Cash flow'],['settings','Settings'],['appearance','Appearance'],['sync','Synchronization'],['exchangePage','Import & export'],['accountTools','Account tools'],['categoryTools','Categories & rules'],['review','Reconciliation'],['loans','Loans & receivables'],['backupTools','Vault & backups'],['customize','Customize Dashboard'],['accountDetail','Account detail'],['loanDetail','Loan detail'],['assetDetail','Asset detail'],['health','Financial health'],['dataHealth','Database health'],['overviewTools','Net worth analysis'],['portfolioTools','Portfolio tools']];
@@ -540,11 +540,11 @@ const metric=(label,value,sub,cls='')=>$('div',{className:'metric'},$('span',{cl
 function chartScale(values){let lo=Math.min(...values),hi=Math.max(...values);if(!Number.isFinite(lo)||!Number.isFinite(hi))return {lo:0,hi:1,ticks:[0,.25,.5,.75,1]};if(lo===hi){let pad=Math.max(1,Math.abs(lo)*.05);lo-=pad;hi+=pad;}let raw=(hi-lo)/4,pow=Math.pow(10,Math.floor(Math.log10(raw))),step=([1,2,2.5,5,10].find(x=>x*pow>=raw)||10)*pow;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi<=lo)hi=lo+step;let ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>lo+i*step);return {lo,hi,ticks};}
 const axisMoney=v=>{let a=Math.abs(v),digits=a>=1?2:4,format=axis80Format({maximumFractionDigits:digits});return (v<0?'−':'')+'$'+(a>=1e6?format.format(a/1e6)+'m':a>=1000?format.format(a/1000)+'k':format.format(a));};
 const chartDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-function gainReadout58(caption,total,without){
+function gainReadout58(caption,total,without,format=v6Sign,dividends=total-without){
  const row=(label,value,style)=>$('div',{className:'gain-row58 '+style},
-  $('span',null,label),$('strong',{className:color181(value)},v6Sign(value)));
+  $('span',null,label),$('strong',{className:color181(value)},format(value)));
  return $('div',{className:'chart-readout gains58'},
-  $('div',{className:'gain-date58'},$('span',null,caption),$('span',null,usd(money(total-without))+' in dividends')),
+  $('div',{className:'gain-date58'},$('span',null,caption),$('span',null,usd(money(dividends))+' in dividends')),
   row('With dividends',total,'solid58'),row('Without dividends',without,'dashed58'));
 }
 class ValueChart extends R.Component{
@@ -560,23 +560,27 @@ class ValueChart extends R.Component{
  render(){
  const {values,labels,dates,priceMode,withoutDividends,color='var(--accent)'}=this.props;
  const W=360,H=this.props.compact?108:195,L=63,T=13,B=H-30,RX=W-11;
- const scale=chartScale(withoutDividends?values.concat(withoutDividends):values);
+ const {percent65,dividends65,benchmark65,benchmarkName65}=this.props;
+ const format=percent65?v=>rate341(v,true):v6Sign,axis=percent65?v=>Number(v.toFixed(3))+'%':axisMoney;
+ const scale=chartScale(values.concat(withoutDividends||[],benchmark65||[]));
  const y=v=>B-(B-T)*(v-scale.lo)/(scale.hi-scale.lo),x=i=>L+(RX-L)*i/Math.max(1,values.length-1);
  const points=series=>series.map((v,i)=>[x(i),y(v)]);
  const pathFor=coords=>coords.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ');
  const pts=points(values),path=pathFor(pts),dashed=withoutDividends&&points(withoutDividends);
  const idx=Math.max(0,Math.min(values.length-1,this.state.index??values.length-1)),p=pts[idx],select=e=>{let rect=e.currentTarget.getBoundingClientRect(),client=e.clientX??e.touches?.[0]?.clientX;if(client==null||!rect.width)return;let xv=(client-rect.left)/rect.width*W;this.setState({index:Math.max(0,Math.min(values.length-1,Math.round((xv-L)/(RX-L)*Math.max(1,values.length-1))))})},dateAt=i=>dates?.[i]||labels?.[Math.round(i/Math.max(1,values.length-1)*Math.max(0,labels.length-1))]||'',short=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v))?new Intl.DateTimeFormat('en-US',{month:'short',...(dates&&dates.length<=92&&Date.parse(dates.at(-1))-Date.parse(dates[0])<=92*86400000?{day:'numeric'}:{year:'2-digit'}),timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')):v;
  const date=dateAt(idx),caption=/^\d{4}-\d{2}-\d{2}$/.test(date)?chartDate.format(new Date(date+'T00:00:00Z')):date;
- const amount=priceMode?displayPrice(values[idx]):usd(values[idx]);
- const reading=dashed?'With dividends '+amount+' · Without dividends '+usd(withoutDividends[idx]):amount;
+ const amount=percent65?format(values[idx]):priceMode?displayPrice(values[idx]):usd(values[idx]);
+ const reading=(dashed?'With dividends '+amount+' · Without dividends '+format(withoutDividends[idx]):amount)+(benchmark65?' · '+benchmarkName65+' '+format(benchmark65[idx]):'');
  const chartLabel=dashed?'Gain / loss, solid with dividends and dashed without dividends':'Value chart';
  return $('div',{className:'chart','data-memory52':'chart',ref:this.remember52},
-  dashed?gainReadout58(caption,values[idx],withoutDividends[idx]):
+  dashed?gainReadout58(caption,values[idx],withoutDividends[idx],format,dividends65?.[idx]):
    $('div',{className:'chart-readout'},$('span',null,caption),$('b',null,amount)),
+  benchmark65&&$('div',{className:'bench65'},benchmarkName65+' · '+format(benchmark65[idx])),
   this.props.detail?.(idx),
-  $('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${chartLabel}, ${usd(scale.lo)} to ${usd(scale.hi)}. Use the slider to inspect dates.`,onClick:select,onMouseMove:e=>{if(e.buttons===1)select(e)},onTouchStart:select,onTouchMove:select,style:{touchAction:'pan-y pinch-zoom'}},scale.ticks.filter((_,i,a)=>!this.props.compact||!i||i===a.length-1||i===Math.floor(a.length/2)&&a.length>3).map(v=>$('g',{key:'tick-'+v},$('line',{x1:L,y1:y(v),x2:RX,y2:y(v),stroke:'var(--chart-grid)',strokeWidth:.6,strokeDasharray:'3 4'}),$('text',{x:L-7,y:y(v)+3.5,textAnchor:'end',fill:'var(--muted)',fontSize:12},(priceMode&&Math.abs(v)<.01?displayPrice(v):axisMoney(v))))),
+  $('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${chartLabel}, ${axis(scale.lo)} to ${axis(scale.hi)}. Use the slider to inspect dates.`,onClick:select,onMouseMove:e=>{if(e.buttons===1)select(e)},onTouchStart:select,onTouchMove:select,style:{touchAction:'pan-y pinch-zoom'}},scale.ticks.filter((_,i,a)=>!this.props.compact||!i||i===a.length-1||i===Math.floor(a.length/2)&&a.length>3).map(v=>$('g',{key:'tick-'+v},$('line',{x1:L,y1:y(v),x2:RX,y2:y(v),stroke:'var(--chart-grid)',strokeWidth:.6,strokeDasharray:'3 4'}),$('text',{x:L-7,y:y(v)+3.5,textAnchor:'end',fill:'var(--muted)',fontSize:12},(priceMode&&Math.abs(v)<.01?displayPrice(v):axis(v))))),
    !dashed&&$('path',{d:path+` L${pts.at(-1)[0]},${B} L${pts[0][0]},${B} Z`,fill:color,fillOpacity:.09}),
    $('path',{d:path,fill:'none',stroke:color,strokeWidth:2.2,strokeLinejoin:'round',strokeLinecap:'round'}),
+   benchmark65&&$('path',{d:pathFor(points(benchmark65)),fill:'none',stroke:'var(--warning)',strokeWidth:2,strokeDasharray:'1 4',strokeLinecap:'round'}),
    dashed&&$('path',{d:pathFor(dashed),fill:'none',stroke:'var(--muted)',strokeWidth:2,strokeDasharray:'6 4',strokeLinejoin:'round'}),
    $('line',{x1:p[0],x2:p[0],y1:T,y2:B,stroke:'var(--chart-marker)',strokeDasharray:'3 3',strokeWidth:.8}),
    dashed&&$('circle',{cx:p[0],cy:dashed[idx][1],r:3.5,fill:'var(--surface)',stroke:'var(--muted)',strokeWidth:1.7}),
@@ -728,7 +732,7 @@ class App extends R.Component{
  async save(data,options){if(this.saving)throw Error('A save is in progress. Please wait.');data=v106Migrate(data);data=options?.forceRecovery&&options?.requireUnlinked?window.AxisActivityAudit.compact(data):window.AxisActivityAudit.record(this.state.data,data,{at:new Date().toISOString(),makeId:()=>crypto.randomUUID(),source:options?.auditSource||'local'});validate(data);this.saving=true;let committed=false;this.setState({busy:true,saveStatus:'Saving encrypted records…'});try{await window.FolioVault.save(data,options);committed=true;this.setState({data,saveStatus:'Saved'});}catch(err){this.setState({saveStatus:'Save failed — records not committed'});throw Error('Could not save: '+(err.name==='QuotaExceededError'?'Device storage is full.':err.message)+'. Records were not confirmed.');}finally{this.saving=false;this.setState({busy:false});if(committed&&window.FolioVault.linked()&&!String(this.state.syncStatus||'').startsWith('Sync paused'))this.setState({syncStatus:'Sync pending · saved on device'});}}
  change(k,arr){return this.save({...this.state.data,[k]:arr})}
  routeSnapshot(){const z=this.state,keys=['page','panel181','start49','axis57Holding','axis163Sort','axis163Direction','axis163HistoricalSort','axis163HistoricalDirection',
-  'view33','period41','compare41','percent41','trading41','left41','right41','tool41','reportPeriod','axis46InsightsView','date18','axis63ReconcileArchived',
+  'view33','period41','incomePick182','incomeYear182','quarter182','analysisMonth26','compare41','percent41','trading41','left41','right41','tool41','reportPeriod','axis46InsightsView','date18','axis63ReconcileArchived',
   'flow181','edit181','restore18','dashboardChart','dashboardAccountExpanded','accountExpanded','accountSearch','householdOwner','detailAccount','detailPeriod','detailHistoryPage','detailGainPeriod','detailGainMode','detailChartTab','detailAssetTab','detailAssetSort','detailHoldingAccount','detailHoldingSelected','detailOrigin','detailAnalysisMonth','detailAnalysisYear','detailAnalysisLevel','detailAnalysisSelection','assetRange','assetGainMode','assetChartTab','loanId','accountOwner','showArchived','period','historyFrom','historyTo','selectedMonth',...Object.keys(z).filter(k=>/^(activity|perf|valuation|analytics|expenseTimeline|v6BudgetTab|budgetPeriod|intel|cashflow|autoTab|v6TrendKind|v82Timeline|v7Comparison|v7Compare|v7Attribution|planTab|reconcileAccount|axis65HealthTab|axis65BackupTab|axis65SyncTab|axis65ExchangeTab|axis45Month|axis46InsightsView|axis43GoalMonths|axis48TravelFrom|axis48TravelTo|axis48TripFilter|axis48TravelSelected|travelTile25|historyPeriod25|axis49CashOwner|axis50IncomeCategory|axis50IncomeSub|axis50ExpenseCategory|axis50ExpenseSub)/.test(k))];
   return {values:Object.fromEntries([...new Set(keys)].map(k=>[k,z[k]])),scroll:window.scrollY||0,memory:capture52()}
  }
@@ -3125,8 +3129,8 @@ function market33(accounts){return accounts.filter(a=>!a.virtualLending).map(a=>
 function axis13Report(s,z,account,period,end=iso(),market=false){
  return report41(s,market?market33(axis13Scope(s,z,account)):axis13Scope(s,z,account),period,end,false);
 }
-function report41(s,accounts,period,end,trading){
- const I=window.AxisInvestment,range=axis13Range(s,accounts,period,end),dates=I.boundaries(range.from,range.to),f=axis13Flows(s,accounts,range.from,range.to,trading),snapshots=investmentSnapshots341(s,accounts,dates,true),quality=snapshots.reduce((n,r)=>({positions:n.positions+r.coverage.positions,stale:n.stale+r.coverage.stale,missing:n.missing+r.coverage.missing,recent:n.recent+r.coverage.recent}),{positions:0,stale:0,missing:0,recent:0}),invalid=!!(quality.missing||f.counts.missingTransfer),result=I.analyse(snapshots,f.flows,{invalid});
+function report41(s,accounts,period,end,trading,from=''){
+ const I=window.AxisInvestment,range=from?{from,to:end}:axis13Range(s,accounts,period,end),dates=I.boundaries(range.from,range.to),f=axis13Flows(s,accounts,range.from,range.to,trading),snapshots=investmentSnapshots341(s,accounts,dates,true),quality=snapshots.reduce((n,r)=>({positions:n.positions+r.coverage.positions,stale:n.stale+r.coverage.stale,missing:n.missing+r.coverage.missing,recent:n.recent+r.coverage.recent}),{positions:0,stale:0,missing:0,recent:0}),invalid=!!(quality.missing||f.counts.missingTransfer),result=I.analyse(snapshots,f.flows,{invalid});
  return {...result,...range,accounts,snapshots,quality,invalid,...f};
 }
 function rate341(points,signed=false){
@@ -3209,7 +3213,7 @@ function axis13Allocation(app,r){
 }
 
 function axis79ScopeId(accounts,z){const requested=z.perfAccount??z.intelAccount??'';return accounts.some(a=>a.id===requested)?requested:'';}
-function axis79ScopeUpdate(account){return {perfAccount:account,intelAccount:account,incomePick182:'',preview181:false,axis60Contribution:0,perfSelected:'',axis57Holding:'',intelAllocationDate:'',intelAllocationSelected:''};}
+function axis79ScopeUpdate(account){return {perfAccount:account,intelAccount:account,intelIncomeAccount65:undefined,intelAsset65:'',incomePick182:'',preview181:false,axis60Contribution:0,perfSelected:'',axis57Holding:'',intelAllocationDate:'',intelAllocationSelected:''};}
 // Keep saved routes and deep links compatible with earlier releases.
 function investmentView35(z){
  const tab=axis79Tab(z.intelTab);
@@ -3792,14 +3796,7 @@ function computeRisk341(snapshot,targets,showTargets,shock){
 function axis23RiskPanel(app,accounts,account){
  const z=app.state,s=z.data,p=marketSnapshot34(s,z,iso(),account),q=axis23Risk(p,account?targetsFor26(s,account):[],{showTargets:!!account,shock:z.intelShock??20}),fmt=v=>v===null?'—':pct(v),complete=!q.missing&&!q.stale,rows=q.rows.slice(0,8);
  return $('div',{className:'stack'},
- strategyTool41(app,'risk','Market concentration',q.invested?'Largest position · '+fmt(q.topOne):'No positive market positions',()=>card('Portfolio risk',date341(p.date)+' · Ticker exposure excludes underlying fund holdings',
- $('div',{className:'metrics'},metric('INVESTED ASSETS',usd(q.invested)),metric('LARGEST POSITION',fmt(q.topOne)),metric('TOP THREE',fmt(q.topThree)),metric('EFFECTIVE POSITIONS',q.effective===null?'—':q.effective.toFixed(1))),
- !complete&&$('p',{className:'fine'},'Valuations: '+q.stale+' stale and '+q.missing+' missing positions. Concentration and stress use recorded values and may be incomplete.'),
- rows.length?axis25BarChart(rows.map(x=>({label:x.symbol,values:[x.weight],colors:[axis101AssetColor(x.symbol)]})),{label:'Portfolio ticker weights',format:pct}):$('p',{className:'fine'},'No positive recorded holdings.'),
- fold('Position details',...rows.map(x=>v7Line(x.symbol+' · '+pct(x.weight),usd(x.value)))),
- $('p',{className:'fine'},'Effective positions = 1 / sum of squared ticker weights. Cash is excluded. Funds may overlap; a ticker count is not a measure of underlying security diversification.'))),
- exposures40(app,s,z,account),
- strategyTool41(app,'overlap','Fund overlap','Shared tickers and manual fund comparisons',()=>overlapView23(app,{accounts,snapshots:[p]},account)),
+ $('h2',{className:'group65'},'Allocation'),
  strategyTool41(app,'targets','Allocation targets',account?pct(q.weightTotal)+' assigned':'Choose an account to set targets',()=>
  card('Allocation targets',account?accounts[0].name+' · excluding cash':'Choose one investment account to set or compare weights',targets24(app,account,q.rows),
  q.drift.length?axis25BarChart(q.drift.slice(0,8).map(x=>({label:x.symbol,values:[x.actual,x.target]})),{label:'Actual versus target portfolio weights',format:pct}):null,
@@ -3810,6 +3807,20 @@ function axis23RiskPanel(app,accounts,account){
  !!account&&button('Rebalance account ›',()=>app.setState({intelTab:'analysis',intelAnalysisTab:'rebalance',tool41:'rebalance'}),'primary'))),
  strategyTool41(app,'rebalance','Rebalance',account?'Preview a contribution or trades':'Choose one account to preview trades',()=>rebal181(app,account)),
  strategyTool41(app,'groups','Asset groups','Manage custom groups',()=>app.assetGroupEditor()),
+ $('h2',{className:'group65'},'Diversification'),
+ strategyTool41(app,'risk','Market concentration',q.invested?'Largest position · '+fmt(q.topOne):'No positive market positions',()=>card('Portfolio risk',date341(p.date)+' · Ticker exposure excludes underlying fund holdings',
+ $('div',{className:'metrics'},metric('INVESTED ASSETS',usd(q.invested)),metric('LARGEST POSITION',fmt(q.topOne)),metric('TOP THREE',fmt(q.topThree)),metric('EFFECTIVE POSITIONS',q.effective===null?'—':q.effective.toFixed(1))),
+ !complete&&$('p',{className:'fine'},'Valuations: '+q.stale+' stale and '+q.missing+' missing positions. Concentration and stress use recorded values and may be incomplete.'),
+ rows.length?axis25BarChart(rows.map(x=>({label:x.symbol,values:[x.weight],colors:[axis101AssetColor(x.symbol)]})),{label:'Portfolio ticker weights',format:pct}):$('p',{className:'fine'},'No positive recorded holdings.'),
+ fold('Position details',...rows.map(x=>v7Line(x.symbol+' · '+pct(x.weight),usd(x.value)))),
+ $('p',{className:'fine'},'Effective positions = 1 / sum of squared ticker weights. Cash is excluded. Funds may overlap; a ticker count is not a measure of underlying security diversification.'))),
+ exposures40(app,s,z,account),
+ strategyTool41(app,'overlap','Fund overlap','Shared tickers and manual fund comparisons',()=>overlapView23(app,{accounts,snapshots:[p]},account)),
+ $('h2',{className:'group65'},'Risk'),
+ strategyTool41(app,'history65','Drawdown & volatility','Historical portfolio returns · '+window65(z).label,()=>{
+  const w=window65(z),r=report65(s,axis13Scope(s,z,account),w);
+  return deck(periodBar41(app,w,'strategy'),riskPanel65(r,performancePath65(s,r)));
+ }),
  strategyTool41(app,'stress','Market stress test','−'+q.shock+'% scenario · '+v6Sign(q.impact),()=>deck($('p',{className:'fine'},'Uniform decline in recorded positive holdings; cash and debt unchanged'),
  $('label',{className:'field'},$('span',null,'Hypothetical decline (%)'),$('input',{type:'range',min:0,max:60,step:5,value:q.shock,onChange:e=>app.setState({intelShock:Number(e.target.value)})})),v7Line('Market shock','−'+q.shock+'%'),v7Line('Estimated change',v6Sign(q.impact)),v7Line('Current / stressed net value',usd(q.netValue)+' / '+usd(q.stressValue)),q.margin>0&&v7Line('Negative cash / margin',usd(q.margin)),axis25BarChart([{label:'Current',values:[q.netValue]},{label:'Stressed',values:[q.stressValue],colors:['var(--danger)']}],{label:'Hypothetical market decline'}),$('p',{className:'fine'},'Scenario, not a forecast. No leverage liquidation, correlation model or cash flow assumptions.'))));
 }
@@ -5853,16 +5864,45 @@ function incomeSeries182(rows,r){
  for(const x of rows)if(x.date>=from&&x.date<=to){add(byKey.get(x.date.slice(0,size)),x);add(all,x)}
  return {groups,all}
 }
-function passive18(app,account){
- const z=app.state,today=iso(),owner=v6Owner(z);
- const allRows=axis80Memo(z.data,['income182',owner,today],()=>incomeRecords182(z.data,z,today));
- const rows=account?v7Cached(z.data,JSON.stringify(['income27',owner,account,today]),()=>allRows.filter(x=>scope29(z.data,[{id:account}]).some(a=>a.id===x.sourceId))):allRows;
- const captionAccount=account?grouped29(z.data).find(a=>a.id===account)?.name||'Selected account':owner||'All accounts';
- const r=analysisDates26(z,today),{period,year,unit}=r;
- const {groups,all}=axis80Memo(z.data,['income-series182',owner,account,r.from,r.to,r.end,unit],()=>incomeSeries182(rows,r));
+function incomeScope65(s,z,today=iso()){
+ const owner=v6Owner(z),source=z.intelSource65||'all';
+ const receipts=axis80Memo(s,['income182',owner,today],()=>incomeRecords182(s,z,today));
+ const accounts=axis13Scope(s,z),investments=new Set(accounts.map(a=>a.id));
+ const byId=new Map();
+ for(const a of grouped29(s).filter(a=>v6OwnerMatch(a,z)))for(const component of scope29(s,[a]))byId.set(component.id,a);
+ const savings=a=>['Savings','HYSA','CD'].includes(a.type);
+ const allowed=a=>source==='savings'?savings(a):source==='investments'?investments.has(a.id):true;
+ const recorded=new Set(receipts.map(x=>byId.get(x.sourceId)?.id));
+ const options=[...new Set(byId.values())].filter(a=>allowed(a)&&(savings(a)||investments.has(a.id)||recorded.has(a.id)));
+ const requested=z.intelIncomeAccount65??axis79ScopeId(accounts,z);
+ const account=options.find(a=>a.id===requested);
+ const rows=receipts.filter(x=>{
+  const a=byId.get(x.sourceId);
+  return a&&allowed(a)&&(!account||account.id===a.id);
+ });
+ return {source,options,account:account?.id||'',rows};
+}
+function income65(app,w){
+ const z=app.state,scope=incomeScope65(z.data,z);
+ const setAccount=id=>{
+  const invest=!id||axis13Scope(z.data,z).some(a=>a.id===id);
+  app.setState({...(invest&&scope.source!=='savings'?axis79ScopeUpdate(id):{}),intelIncomeAccount65:id,incomePick182:''});
+ };
+ return deck($('div',{className:'scope41 stack'},
+  pick18('Income scope',scope.source,[['all','All passive income'],['investments','Investments only'],['savings','Savings only']],intelSource65=>
+   app.setState({intelSource65,intelIncomeAccount65:undefined,incomePick182:''})),
+  pick18('Account',scope.account,[['','All accounts'],...scope.options.map(a=>[a.id,a.name])],setAccount)),
+  periodBar41(app,w,'income'),passive18(app,scope,w));
+}
+
+function passive18(app,scope,r){
+ const z=app.state,today=iso(),owner=v6Owner(z),{account,source,rows}=scope;
+ const captionAccount=account?scope.options.find(a=>a.id===account).name:source==='savings'?'Savings':source==='investments'?'Investments':owner||'All accounts';
+ const {period,year,unit}=r;
+ const {groups,all}=axis80Memo(z.data,['income-series182',owner,source,account,r.from,r.to,r.end,unit],()=>incomeSeries182(rows,r));
  const selected=groups.find(x=>x.key===z.incomePick182&&!x.future),detail=selected||all;
  const change=state=>app.setState({incomePick182:'',...state});
- const choose=x=>unit==='year'?change({intelPeriod:'year',incomeYear182:x.key,quarter182:null}):change({incomePick182:selected===x?'':x.key});
+ const choose=x=>unit==='year'?change({intelWindow65:'year',intelPeriod:'year',intelEdit65:false,incomeYear182:x.key,quarter182:null}):change({incomePick182:selected===x?'':x.key});
  const max=Math.max(.01,...groups.map(g=>g.total)),n=groups.length;
  const format=d=>fmt181(d,{month:'short',day:'numeric',year:'numeric'});
  const caption=unit==='year'?'Tap a year to see its months.':unit==='day'?'Tap a day for its income.':'Tap a month for its income.';
@@ -5874,20 +5914,19 @@ function passive18(app,account){
   ...sources182.filter(([k])=>g.parts[k]>0).map(([k,label,c])=>$('i',{key:k,style:{background:c,flex:g.parts[k]}}))),
   $('span',null,short))
  }));
- const show=sources182.filter(([k])=>all.parts[k]);
+ const show=sources182.filter(([k])=>detail.parts[k]);
  const elapsed=1+(Date.parse(today)-Date.parse(r.from))/86400000;
  return deck(
- hero(big181(captionAccount+' · '+(selected?(unit==='day'?format(selected.key):selected.label):period==='quarter'?'Q'+r.q+' '+year:period==='year'?year:incomeTabs182.find(([k])=>k===period)[1]),usd(detail.total),
+ hero(big181(captionAccount+' · '+(selected?(unit==='day'?format(selected.key):selected.label):period==='quarter'?'Q'+r.q+' '+year:period==='year'?year:r.label),usd(detail.total),
   selected?'Period total '+usd(all.total)+' · '+format(r.from)+' – '+format(r.to):format(r.from)+' – '+format(r.to)),
   all.records.length?[bars,sub(selected?'Tap the selected bar again to see the period total.':caption)]:sub('No income recorded for this period.')),
  all.records.length>0&&box('Income sources',selected&&$('div',{className:'line181'},$('b',null,selected.label+' · '+usd(selected.total)),button('Clear',()=>change({}),'text')),
- proportions181(show.map(([k,label,c])=>[detail.parts[k],c])),
- ...show.map(([k,label,c])=>pair(dot181(c,label),usd(detail.parts[k]||0))),
+ allocation65(app,show.map(([k,name,color])=>({name,color,value:detail.parts[k]})),'Income sources','intelIncomeMix65'),
  !detail.records.length&&sub('No income recorded for this period.'),
- detail.records.length>0&&incomeDetail41(z.data,detail,account,z),
+ detail.records.length>0&&incomeDetail41(z.data,detail,account,z,scope.options),
  detail.records.length>0&&lazy18('Receipts · '+detail.records.length,()=>detail.records.slice().reverse().map(x=>pair([x.account+(x.symbol?' · '+(x.symbol===lendingSymbol?'USDC Lending':x.symbol):''),sub(format(x.date)+' · '+sources182.find(([k])=>k===x.kind)[1])],usd(x.amount))))),
  all.records.length>0&&period==='year'&&year===today.slice(0,4)&&!selected&&note('At this pace, estimated full-year income is '+usd(all.total*((Date.parse((+today.slice(0,4)+1)+'-01-01')-Date.parse(r.from))/86400000)/elapsed)+'. Partial history and one-time rewards affect this estimate.'),
- sub('Recorded receipts only. Income follows the source account.'),...lendingAccounts(z.data).filter(a=>!a.closed&&!a.archived&&v6OwnerMatch(a,z)&&(!account||a.parent===account)).map(a=>lazy18('Lifetime lending · '+a.name,()=>lendingCard19(z.data,a,true))))
+ sub('Recorded receipts only. Income follows the source account.'),...lendingAccounts(z.data).filter(a=>scope.options.some(o=>o.id===a.parent)&&!a.closed&&!a.archived&&v6OwnerMatch(a,z)&&(!account||a.parent===account)).map(a=>lazy18('Lifetime lending · '+a.name,()=>lendingCard19(z.data,a,true))))
 }
 
 function fixed18(s,b){
@@ -6045,16 +6084,6 @@ function analysisDates26(z,today=iso()){
  const first=axis80Memo(z.data,['analysis-start',today],()=>z.data.transactions.reduce((a,t)=>t.date<a?t.date:a,today));
  return incomeRange182([{date:first}],z,today)
 }
-function analysisPeriod26(app,period,sub,account){
- const r=analysisDates26(app.state),change=patch=>app.setState({incomePick182:'',...patch});
- const label=axis13Scope(app.state.data,app.state,account).find(a=>a.id===account)?.name||'All accounts';
- const range=period==='year'?r.year:period==='quarter'?'Q'+r.q+' '+r.year:period==='month'?fmt181(r.from,{month:'short',year:'numeric'}):'All time';
- return fold($('span',{className:'scope35'},'Filters · '+label+' · '+range),tabs181(sub==='income'?'Income period':'Growth period',incomeTabs182,period,k=>change({intelPeriod:k})),
-  $('div',{className:'filters27 '+period},period==='month'&&input20('Analysis month','month',r.from.slice(0,7),v=>change({analysisMonth26:v}),{max:iso().slice(0,7)}),
-  ['quarter','year'].includes(period)&&$('div',{className:'line181 incomeSelect182'},
-   pick18(sub==='income'?'Income year':'Performance year',r.year,r.years.map(y=>[y,y]),v=>change({incomeYear182:v,quarter182:null})),
-   period==='quarter'&&pick18('Quarter',String(r.q),Array.from({length:r.maxQ},(_,i)=>[String(i+1),'Q'+(i+1)]),v=>change({quarter182:v}))),null))
-}
 function scope181(app,account){
  return pick18('Account',account,[['','All accounts'],...axis13Scope(app.state.data,app.state).map(a=>[a.id,a.name])],v=>app.setState(axis79ScopeUpdate(v)))
 }
@@ -6072,14 +6101,10 @@ function holdings33(items,view){
  return rows.map(x=>({...x,weight:total?100*Math.max(0,x.value)/total:0}))
 }
 function growth33(s,scoped,groups,end){
- return axis80Memo(s,['growth33',scoped.map(a=>a.id),end],()=>{
-  const start=end.slice(0,4)+'-01-01',prior=dayShift(start,-1),accounts=market33(scoped);
-  const [before,now]=axis13Snapshots(s,accounts,[prior,end]),f=axis13Flows(s,accounts,start,end);
-  const income=axis44Income(s,scope29(s,accounts),start,end),div=income.byKind.dividend||0,staking=income.byKind.staking||0;
-  const market=money(now.value-before.value-f.flows.reduce((n,x)=>n+x.amount,0));
-  const lending=money(products40(s).filter(p=>scoped.some(a=>a.id===p.parent)).reduce((n,p)=>n+balance40(s,p,end).total-balance40(s,p,prior).total,0)+groups.reduce((n,g)=>n+lending19(s,g.v,end).total-lending19(s,g.v,prior).total,0));
-  return {div,staking,lending,other:money(income.total-div-staking),gain:money(market-income.total),total:money(market+lending),invalid:before.coverage.missing||now.coverage.missing||f.counts.missingTransfer,stale:before.coverage.stale||now.coverage.stale}
- })
+ const r=result41(s,scoped,'year',end),market=result41(s,scoped,'year',end,true);
+ const income=axis44Income(s,scope29(s,market.accounts),r.from,end),div=income.byKind.dividend||0,staking=income.byKind.staking||0;
+ const gain=money(market.profit-r.earnings.fees),lending=money(r.profit-gain-income.total);
+ return {div,staking,lending,other:money(income.total-div-staking),gain,total:r.profit,invalid:r.gain==null||market.invalid,stale:r.estimated||market.estimated};
 }
 function portfolioView40(s,z,account){
  if(['cash','all'].includes(z.view33)||z.view33==='market'&&axis13Scope(s,z,account).some(a=>features40(a).market))return z.view33;
@@ -6123,6 +6148,23 @@ class Sort181 extends R.Component{
  button('Apply and remember',()=>{p.apply(mode,direction);p.close()},'primary'))))
  }
 }
+function holdingsTable65(cards,chosen,pick){
+ const columns=['Asset','Value','Weight','Daily','Total return'];
+ const metric=(v,fmt)=>Number.isFinite(v)?fmt(v):'—';
+ return deck($('div',{className:'grid62',role:'region','aria-label':'Compare holdings',tabIndex:0},
+  $('table',null,$('thead',null,$('tr',null,...columns.map(c=>$('th',{scope:'col',key:c},c)))),
+   $('tbody',null,...cards.map(x=>{
+    const market=!x.isCash&&!isYield40(x.symbol),selected=chosen?.symbol===x.symbol;
+    const label=x.symbol===lendingSymbol?'USDC Lending':x.name||x.symbol;
+    return $('tr',{key:x.symbol,className:selected?'selected62':''},
+     $('th',{scope:'row'},button(label,()=>pick(x),'text',{'aria-pressed':selected,'aria-label':'Highlight '+label})),
+     $('td',null,usd(x.value),market&&x.age>0?'*':''),$('td',null,pct(x.weight)),
+     $('td',{className:market?color181(x.day):''},market?metric(x.day,v6Sign):'—'),
+     $('td',{className:market?color181(x.lifetimeRate):''},market?metric(x.lifetimeRate,pct):'—'));
+   })))),
+  sub('Daily is trading gain in dollars. Total return is lifetime gain including dividends divided by purchases. — Unavailable or not applicable. * Older price.'));
+}
+
 function allocation181(app,items,rows,map,chosen,pick,accounts,end,historical,region,onSelect,account,cards,mode,direction,change){
  const z=app.state,open=historical?'histSort181':'sort181',toggle=v=>app.setState({[open]:v});
  const val=items.reduce((a,x)=>a+x.value,0);
@@ -6130,7 +6172,8 @@ function allocation181(app,items,rows,map,chosen,pick,accounts,end,historical,re
  rows.length?v110Chart(rows,map,historical?'ALLOCATION':'HOLDINGS'):null,
  cards.length>0&&$('div',{className:'sortrow181'},$('button',{type:'button',onClick:()=>toggle(true),'aria-label':historical?'Sort historical assets':'Sort assets'},'Sort assets by',$('b',null,metrics181[mode])),button(direction==='asc'?'↑':'↓',()=>change(mode,direction==='asc'?'desc':'asc'),'text',{'aria-label':historical?'Reverse historical asset sort':'Reverse portfolio asset sort'}))),
  z[open]&&$(Sort181,{mode,direction,apply:change,close:()=>toggle(false)}),
- $(Axis58Carousel,{key:[historical,end,accounts.map(x=>x.id),mode,direction,cards.map(x=>x.symbol)].join('|'),rows:cards,app,account,selected:chosen?.symbol||'',onSelect,region,historical}),
+ !historical&&tabs181('Holdings display',[['cards','Cards'],['table','Compare']],z.intelTable65?'table':'cards',v=>app.setState({intelTable65:v==='table'})),
+ !historical&&z.intelTable65?holdingsTable65(cards,chosen,pick):$(Axis58Carousel,{key:[historical,end,accounts.map(x=>x.id),mode,direction,cards.map(x=>x.symbol)].join('|'),rows:cards,app,account,selected:chosen?.symbol||'',onSelect,region,historical}),
  chosen&&button('Clear selection',()=>pick(chosen),'text'),sub((items.some(x=>x.symbol==='Cash')?'Positive cash included. ':'Weights exclude cash. ')+'* Carried prices. Daily change divides the gain or loss by current value. Cash flows and income are excluded.'))
 }
 function slide181(x,app,account,historical,index,count){
@@ -7420,34 +7463,163 @@ function productReview40(app,t){
 function exposures40(app,s,z,account=''){
  const l=ledger(s,iso()),providers=new Map(),institutions=new Map();
  const add=(m,k,v)=>{if(v>0)m.set(k,money((m.get(k)||0)+v))};
- for(const a of s.accounts)if((!account||a.id===account||groups29(s).some(g=>g.a.id===account&&g.cash?.id===a.id))&&v6OwnerMatch(a,z)&&!loanAccount(a)&&!debt(a.type)){
-  const g=groups29(s).find(g=>g.cash?.id===a.id);
-  add(institutions,g?.a.institution||g?.a.name||a.institution||a.name,l.balances[a.id]);
- }
+ const balances=totals29(s,lendingView(s,l)).balances;
+ for(const a of axis13Scope(s,z,account))add(institutions,a.institution||a.name,balances[a.id]);
  for(const p of products40(s))if((!account||p.parent===account)&&v6OwnerMatch(p.account,z))add(providers,p.provider,balance40(s,p).value);
  for(const a of lendingAccounts(s))if((!account||a.parent===account)&&v6OwnerMatch(a,z))add(providers,'Coinbase · USDC Lending',lending19(s,a).value);
- const panel=(label,m,k)=>{const total=[...m.values()].reduce((a,b)=>a+b,0),list=[...m].sort((a,b)=>b[1]-a[1]);return total>0&&strategyTool41(app,k,label,list[0][0]+' · '+pct(list[0][1]/total*100),()=>deck(...list.map(([name,v])=>pair(name,usd(v)+' · '+pct(v/total*100))),sub(k==='institutions'?'Share of positive account balances. Accounts without an institution use their own name.':'Share of recorded lending by provider.')))};
+ const panel=(label,m,k)=>{const total=[...m.values()].reduce((a,b)=>a+b,0),list=[...m].sort((a,b)=>b[1]-a[1]);return total>0&&strategyTool41(app,k,label,list[0][0]+' · '+pct(list[0][1]/total*100),()=>deck(...list.map(([name,v])=>pair(name,usd(v)+' · '+pct(v/total*100))),sub(k==='institutions'?'Share of positive investment balances. Accounts without an institution use their own name.':'Share of recorded lending by provider.')))};
  return [panel('Institution exposure',institutions,'institutions'),panel('Lending exposure',providers,'providers')];
 }
 
 // Period reports share one scope, flow classification and valuation engine across screens.
 const periods41=[['1','1D'],['7','7D'],['30','30D'],['90','90D'],['year','YTD'],['365','1Y'],['all','All']];
-const label41=k=>periods41.find(([key])=>key===k)?.[1]||'YTD';
+const label41=k=>({custom:'Custom',calendar:'Calendar'})[k]||periods41.find(([key])=>key===k)?.[1]||'YTD';
 function selected41(z){
  let key=z.period41;
  if(!key)try{key=localStorage.getItem('axis-period-41')}catch{}
  return periods41.some(([k])=>k===key)?key:v111Pref('period')==='lifetime'?'all':'year';
 }
-function periodBar41(app){
- return $('div',{className:'time41'},tabs181('Performance period',periods41,selected41(app.state),period41=>{
-  try{localStorage.setItem('axis-period-41',period41)}catch{}
-  app.setState({period41});
- }));
+// Investment reporting shares the same inclusive range across tabs. A saved
+// rolling window stays relative to today. Calendar dates are session-only.
+function validWindow65(from,to,today){
+ if(!validPostingDate(from)||!validPostingDate(to)||from<'1900-01-01'||from>to||to>today)return false;
+ return (+to.slice(0,4)- +from.slice(0,4))*12+ +to.slice(5,7)- +from.slice(5,7)<1200;
 }
-function result41(s,rows,k,end=iso(),trading=false){
+function window65(z,today=iso()){
+ const calendar=z.intelWindow65,k=selected41(z);
+ if(calendar==='custom'&&validWindow65(z.intelFrom65,z.intelTo65,today)){
+  const from=z.intelFrom65,to=z.intelTo65,span=window.AxisInvestment.days(from,to);
+  return {k:'custom',period:'custom',from,to,end:to,label:'Custom',unit:span<31?'day':span<730?'month':'year'};
+ }
+ if(['month','quarter','year'].includes(calendar)){
+  const r=analysisDates26({...z,intelPeriod:calendar},today);
+  return {...r,k:'calendar',label:calendar==='year'?r.year:calendar==='quarter'?'Q'+r.q+' '+r.year:fmt181(r.from,{month:'short',year:'numeric'})};
+ }
+ const all=k==='all',r=analysisDates26({...z,incomeYear182:'',intelPeriod:all?'all':'year'},today);
+ if(!all&&k!=='year'){
+  r.from=dayShift(today,1-Number(k));r.end=today;r.unit=Number(k)<=31?'day':'month';
+ }
+ return {...r,k,period:k,label:label41(k)};
+}
+function report65(s,accounts,w,trading=false){
+ return result41(s,accounts,w.k,w.to,trading,['calendar','custom'].includes(w.k)?w.from:'');
+}
+function periodBar41(app,w,tab){
+ const z=app.state,calendar=z.intelWindow65,today=iso(),r=analysisDates26({...z,intelPeriod:calendar||'year'});
+ const change=patch=>app.setState({incomePick182:'',...patch});
+ const dateField=(label,key,value)=>input18(label,value,v=>change({[key]:v}),{type:'date',min:'1900-01-01',max:today});
+ const from=z.intelStart65??w.from,to=z.intelEnd65??w.to;
+ const valid=validWindow65(from,to,today);
+ const custom=z.intelEdit65??(calendar==='custom');
+ return $('div',{className:'time41 range65'},
+  tabs181('Performance period',periods41,w.k,period41=>{
+   try{localStorage.setItem('axis-period-41',period41)}catch{}
+   change({period41,intelWindow65:'',intelPeriod:period41,intelEdit65:false});
+  }),
+  fold('Dates · '+(calendar?w.label:'Calendar or custom'),
+   tabs181(tab==='income'?'Income period':'Growth period',[['month','Month'],['quarter','Quarter'],['year','Year'],['custom','Custom']],custom?'custom':calendar,v=>{
+    if(v==='custom')change({intelEdit65:true,intelStart65:w.from,intelEnd65:w.to});
+    else change({intelWindow65:v,intelPeriod:v,intelEdit65:false});
+   }),
+   custom?deck($('div',{className:'dates65'},dateField('From','intelStart65',from),dateField('To','intelEnd65',to)),
+    !valid&&sub('Choose dates in order through today, spanning at most 100 years.'),
+    button('Apply dates',()=>change({intelWindow65:'custom',intelFrom65:from,intelTo65:to,intelPeriod:'custom'}),'secondary',{disabled:!valid})):
+   calendar==='month'?input20('Analysis month','month',r.from.slice(0,7),v=>change({analysisMonth26:v}),{max:today.slice(0,7)}):
+   calendar?$('div',{className:'dates65'},
+    pick18(tab==='income'?'Income year':'Performance year',r.year,r.years.map(y=>[y,y]),v=>change({incomeYear182:v,quarter182:null})),
+    calendar==='quarter'&&pick18('Quarter',String(r.q),Array.from({length:r.maxQ},(_,i)=>[String(i+1),'Q'+(i+1)]),v=>change({quarter182:v}))):
+    sub('Select a calendar period or enter your own dates.')));
+}
+
+function assetBook65(s,r){
+ const ids=new Set(scope29(s,r.accounts).map(a=>a.id));
+ return derived341(s,['asset-book65',[...ids].sort(),r.from,r.to,r.trading],()=>{
+  const book=new Map(),quotes=new Map(),start=r.snapshots[0],end=r.snapshots.at(-1);
+  function row(symbol){
+   if(!book.has(symbol))book.set(symbol,{symbol,flows:[],payouts:[],missing:false,older:false,opening:0,closing:0});
+   return book.get(symbol);
+  }
+  for(const [snap,side] of [[start,'opening'],[end,'closing']]){
+   for(const h of snap.holdings)if(!isYield40(h.symbol))row(h.symbol)[side]+=h.value;
+   for(const m of snap.marks||[]){
+    if(!book.has(m.symbol))continue;
+    const x=row(m.symbol);
+    if(!m.observed)x.missing=true;
+    else if(window.AxisInvestment.days(m.observed,snap.date)>7||side==='closing'&&m.observed<snap.date)x.older=true;
+   }
+  }
+  for(const t of axis20Ordered(s)){
+   if(t.date>r.to)break;
+   if(!t.symbol||isYield40(t.symbol))continue;
+   const inside=ids.has(t.account);
+   if(['buy','sell','price'].includes(t.type)&&t.price>0)quotes.set(t.symbol,t);
+   if(t.date<r.from)continue;
+   if((t.type==='buy'||t.type==='sell')&&inside){
+    row(t.symbol).flows.push({date:t.date,amount:money((t.type==='buy'?t.amount:-t.amount)+(t.fee||0))});
+   }else if(t.type==='asset_transfer'&&inside!==ids.has(t.to)){
+    const x=row(t.symbol),q=quotes.get(t.symbol);
+    if(!q){x.missing=true;continue}
+    if(window.AxisInvestment.days(axis13Observation(q),t.date)>7)x.older=true;
+    x.flows.push({date:t.date,amount:money(t.units*q.price*(inside?-1:1))});
+   }
+  }
+  if(!r.trading)for(const p of incomeRows57(s)){
+   if(!p.sym||isYield40(p.sym)||!ids.has(p.account)||p.row.date<r.from||p.row.date>r.to)continue;
+   const x=row(p.sym);
+   x.payouts.push(p);
+   // Distributions exit the position. Linked reinvestment purchases enter once.
+   x.flows.push({date:p.row.date,amount:-p.row.amount});
+  }
+  for(const x of book.values()){
+   const gain=money(x.closing-x.opening-x.flows.reduce((a,f)=>a+f.amount,0));
+   const q=quotes.get(x.symbol);
+   x.unavailable=x.missing||(!gain&&!x.payouts.length&&!x.flows.length&&(!q||axis13Observation(q)<r.from));
+   x.gain=x.unavailable?null:gain;
+  }
+  return book;
+ });
+}
+function assetReport65(s,r,entry){
+ const symbol=entry.symbol;
+ return derived341(s,['position65',r.accounts.map(a=>a.id),symbol,r.from,r.to,r.trading],()=>{
+  const snapshots=r.snapshots.map(snap=>positionSnapshot65(snap,symbol)),flows=entry.flows;
+  const invalid=entry.missing||snapshots.some(p=>p.coverage.missing);
+  const stats=window.AxisInvestment.analyse(snapshots,flows,{invalid});
+  const unavailable=invalid||entry.unavailable;
+  return {...r,...stats,invalid,flows,snapshots,symbol,payouts:entry.payouts,partial:false,earlier:false,
+   gain:unavailable?null:stats.profit,rate:unavailable?null:stats.twr,
+   estimated:entry.older||snapshots.some(p=>p.coverage.stale)};
+ });
+}
+function positionSnapshot65(snap,symbol){
+ const holdings=snap.holdings.filter(h=>h.symbol===symbol),marks=snap.marks.filter(m=>m.symbol===symbol);
+ return {date:snap.date,value:money(holdings.reduce((v,h)=>v+h.value,0)),holdings,marks,
+  coverage:{missing:marks.filter(m=>!m.observed).length,stale:marks.filter(m=>m.observed&&window.AxisInvestment.days(m.observed,snap.date)>7).length}};
+}
+function dividendFlows65(s,r){
+ if(r.trading)return [];
+ if(r.symbol)return r.payouts.filter(p=>p.kind==='dividend').map(p=>p.row);
+ return axis44Income(s,scope29(s,r.accounts),r.from,r.to).rows.filter(x=>x.kind==='dividend');
+}
+function performancePath65(s,r){
+ return derived341(s,['path65',r.accounts.map(a=>a.id),r.from,r.to,r.trading,r.symbol],()=>{
+  const I=window.AxisInvestment,first=r.snapshots[0].date,days=I.days(first,r.to),n=Math.max(1,Math.min(days,180));
+  const dates=Array.from({length:n+1},(_,i)=>dayShift(first,Math.round(i*days/n)));
+  const raw=investmentSnapshots341(s,r.accounts,dates,true);
+  const samples=r.symbol?raw.map(x=>positionSnapshot65(x,r.symbol)):raw;
+  if(r.gain==null||samples.some(x=>x.coverage.missing))return [];
+  return I.returnPath(r.snapshots,r.flows,dividendFlows65(s,r),samples);
+ });
+}
+function risk65(r,points){
+ if(!points.length||r.rate==null||r.invalid||r.partial)return {drawdown:null,volatility:null,months:0};
+ return window.AxisInvestment.riskStats(points,r);
+}
+
+function result41(s,rows,k,end=iso(),trading=false,from=''){
  const accounts=trading?market33(rows):rows;
- return derived341(s,['period41',accounts.map(a=>a.id).sort(),k,end,trading],()=>{
-  const r=report41(s,accounts,k,end,trading);
+ return derived341(s,['period41',accounts.map(a=>a.id).sort(),k,end,trading,from],()=>{
+  const r=report41(s,accounts,k,end,trading,from);
   const short=k==='1'||k==='7',key=k==='1'?'daily':'weekly';
   const ids=new Set(rows.map(a=>a.id));
   const checks=short?trading27(s,{},end).rows.filter(x=>ids.has(x.a.id)).map(x=>x[key]):[];
@@ -7544,52 +7716,179 @@ function accountHistory41(app,r,legacy=null){
 function scopeBar41(app,account){
  return $('div',{className:'scope41'},scope181(app,account));
 }
-function compare41(app,rows){
+function prices65(app,account,r){
+ const today=iso(),s=app.state.data,p=coverage27(s,app.state,today,account);
+ return button('Prices today · '+p.recent+'/'+p.positions+' recent'+(p.missing?' · '+p.missing+' missing':'')+(p.stale?' · '+p.stale+' older':'')+' ›',
+  ()=>app.go('valuations',{valuationCoverage:'scoped',valuationCoverageAccount:account,valuationSymbol:r?.symbol||''}),'text',
+  {className:'btn text quote65','aria-label':'Review prices'});
+}
+function allocation65(app,rows,label,key){
+ const valid=rows.filter(x=>x.value>0),total=valid.reduce((v,x)=>v+x.value,0);
+ if(!total)return null;
+ const tiles=v88Treemap(valid),pick=app.state[key],toggle=x=>app.setState({[key]:x.name===pick?'':x.name});
+ const map=$('div',{className:'v91-map v110-holdings-map',role:'group','aria-label':label+' treemap'},
+  ...tiles.map(x=>$('button',{type:'button',key:x.name,style:tileBox22(x,x.color),className:'v91-tile v110-holding-tile'+(x.name===pick?' v91-active':''),
+   'aria-pressed':x.name===pick,'aria-label':x.name+' '+pct(100*x.value/total),onClick:()=>toggle(x)},tileLabel22(x,x.name,100*x.value/total))));
+ return $('div',{className:'mix65'},v110Chart(tiles,map,'Total'),
+  $('div',null,...rows.filter(x=>x.value!==0).map(x=>button([dot181(x.color,x.name),$('b',null,usd(x.value))],()=>toggle(x),'text',
+   {className:'btn text mix-row65',key:x.name,'aria-pressed':pick===x.name}))),
+  rows.some(x=>x.value<0)&&sub('Only positive balances occupy chart space.'));
+}
+function overview41(app,accounts,account,w){
+ const z=app.state,s=z.data,r=report65(s,accounts,w),today=iso(),daily=result41(s,accounts,'1',today,true);
+ const last=r.snapshots.at(-1),market=last.holdings.reduce((v,h)=>v+(!isYield40(h.symbol)?h.value:0),0);
+ const parts=[['Market',market,'var(--accent)'],['Lending',last.holdings.reduce((v,h)=>v+(isYield40(h.symbol)?h.value:0),0),'#298879'],
+  ['Cash',last.cash,'#ac7135'],['In transit',last.transit,'#8274ad']].map(([name,value,color])=>({name,value:money(value),color}));
+ const open=()=>app.setState({intelTab:'performance',intelAnalysisTab:'performance',intelAsset65:'',trading41:false,compare41:false});
+ return deck(hero(big181(account?'Account value':'Total investment value',usd(r.end),r.to===today?'As of today':date341(r.to)),
+  $('div',{className:'gain41'},$('b',{className:color181(r.gain)},amount41(r)),$('span',null,'Net growth · '+w.label),$('b',{className:color181(r.rate)},amount41(r,true))),
+  pair('Trading today · '+date341(today),amount41(daily),color181(daily.gain)),
+  (quality41(r)||quality41(daily))&&sub([quality41(r),quality41(daily)&&'Today · '+quality41(daily)].filter(Boolean).join(' · ')),
+  periodBar41(app,w,'overview'),$('h3',null,'Value history'),trend41(s,r,true),
+  sub('Balance includes deposits and withdrawals. Net growth excludes them.'),
+  button('View performance ›',open,'secondary'),prices65(app,account)),
+  box('Account performance',$('div',{className:'table41'},
+   $('div',{className:'columns41'},$('span',null,'Account / balance'),$('span',null,w.label+' · growth')),
+   ...accounts.map(a=>{
+    const v=report65(s,[a],w);
+    return $('button',{key:a.id,type:'button',className:'row41','aria-label':'Open '+a.name,onClick:()=>app.openAccount(a)},
+     $('span',null,$('b',null,a.name),$('small',null,usd(v.end))),$('span',null,$('b',{className:color181(v.gain)},amount41(v)),$('small',null,amount41(v,true))));
+   })),button('Compare periods',()=>app.setState({intelTab:'performance',intelAnalysisTab:'performance',intelAsset65:'',compare41:true,trading41:false}),'text')),
+  box('Portfolio mix',sub(date341(r.to)),allocation65(app,parts,'Portfolio mix','intelMix65')));
+}
+function comparison65(s,benchmark,points){
+ if(!benchmark||!points.length)return null;
+ const quotes=axis20Ordered(s).filter(t=>t.symbol===benchmark&&['price','buy','sell'].includes(t.type)&&t.price>0)
+  .map(q=>({...q,observed:axis13Observation(q)}));
+ const b=window.AxisInvestment.benchmark(quotes,benchmark,points.map(x=>x.date));
+ if(b.points[0].observed===b.points.at(-1).observed)return null;
+ return b;
+}
+function performanceChart65(app,r,points,options){
+ const z=app.state,s=z.data,percent=!!z.percent41;
+ // Prior to the first purchase the return is undefined. Start the rate chart
+ // at the funded boundary, retaining a zero baseline only for zero P/L.
+ if(percent&&points.length&&r.start===0&&r.rate!=null){
+  const first=points.findIndex(p=>p.rate!=null&&p.date>r.fundedFrom);
+  if(first>0&&points.slice(0,first).every(p=>!p.gain&&!p.dividends)){
+   points=[{...points[first-1],date:r.fundedFrom,rate:0,withoutRate:0},...points.slice(first)];
+  }
+ }
+ const dates=points.map(x=>x.date),b=options.includes(z.intelBenchmark65)?z.intelBenchmark65:'';
+ const compare=comparison65(s,b,points),metric=percent?'rate':'gain',counter=percent?'withoutRate':'without',scale=percent?100:1;
+ const usable=points.length&&(!percent||r.rate!=null&&points.every(p=>Number.isFinite(p.rate)&&(r.trading||Number.isFinite(p.withoutRate))));
+ const benchmark=usable&&percent&&compare?.points.every(p=>Number.isFinite(p.return))?compare.points.map(p=>p.return*100):null;
+ return deck(usable?$('div',{className:'chart-frame'},$(ValueChart,{
+  key:[r.accounts.map(a=>a.id),r.symbol,r.from,r.to,r.trading,percent].join('|'),dates,percent65:percent,benchmark65:benchmark,benchmarkName65:b,
+  values:points.map(p=>scale*p[metric]),withoutDividends:r.trading?null:points.map(p=>scale*p[counter]),dividends65:points.map(p=>p.dividends)
+ })):sub(r.gain==null?quality41(r):'Insufficient prices or invested capital for this series.'),
+ options.length>0&&pick18('Compare with',b,[['','None'],...options.map(v=>[v,v+' · price only'])],intelBenchmark65=>app.setState({intelBenchmark65})),
+ b&&deck(pair(b+' · price return',axis13Pct(compare?.return)),pair((r.symbol||'Selected investments')+' · estimated return',axis13Pct(r.rate)),
+  sub(compare?.return==null?'A recent opening price and a distinct closing price are required.':
+   'Saved prices only, excluding payouts. '+(benchmark?'Dotted line · '+b:!usable?'The selected series is unavailable.':percent?'Gaps over seven days prevent an overlay.':'Choose % for the overlay.'))));
+}
+function breakdown65(s,r){
+ if(r.gain==null)return sub(quality41(r));
+ const scoped=scope29(s,r.accounts),ids=new Set(scoped.map(a=>a.id));
+ const values=snap=>{
+  const l=lendingView(s,ledger(s,snap.date));
+  let realized=0;
+  for(const [key,v] of Object.entries(l.realizedByPosition||{})){
+   const [id,symbol]=JSON.parse(key);
+   if(ids.has(id)&&!isYield40(symbol)&&(!r.symbol||symbol===r.symbol))realized+=v;
+  }
+  const unrealized=snap.holdings.filter(h=>!isYield40(h.symbol)).reduce((v,h)=>v+h.value-h.basis,0);
+  return {realized,unrealized};
+ };
+ const a=values(r.snapshots[0]),b=values(r.snapshots.at(-1)),byKind={};
+ if(r.symbol){for(const p of r.payouts)byKind[p.kind]=money((byKind[p.kind]||0)+p.row.amount)}
+ else if(!r.trading)Object.assign(byKind,axis44Income(s,scoped,r.from,r.to).byKind);
+ const fees=r.symbol||r.trading?0:r.earnings.fees;
+ const rows=[['Realized trading gain',money(b.realized-a.realized)],['Change in unrealized gain',money(b.unrealized-a.unrealized)]];
+ if(!r.trading){
+  const names={dividend:'Dividends',staking:'Staking',lending:'Lending rewards',interest:'Interest',unclassified:'Other earnings'};
+  for(const [k,v] of Object.entries(byKind))rows.push([names[k]||k,v]);
+  if(!r.symbol){
+   const market=result41(s,r.accounts,r.k,r.to,true,['calendar','custom'].includes(r.k)?r.from:'');
+   if(!market.invalid){
+    const lending=money(r.gain-r.earnings.income+fees-market.profit);
+    if(lending)rows.push(['Lending value change',lending]);
+   }
+   rows.push(['Account fees',-fees]);
+  }
+ }
+ const residual=money(r.gain-rows.reduce((n,x)=>n+x[1],0));
+ if(residual)rows.push(['Transfers and other adjustments',residual]);
+ rows.push([r.trading?'Trading gain / loss':'Net growth',r.gain]);
+ return deck(...rows.map(([label,value])=>pair(label,v6Sign(value),color181(value))),
+  sub('Trade fees are already included. Changes in cost basis from transfers may require an adjustment.'));
+}
+function riskPanel65(r,points){
+ const risk=risk65(r,points);
+ return deck(pair('Maximum drawdown',axis13Pct(risk.drawdown)),pair('Monthly volatility',axis13Pct(risk.volatility)),
+  sub(date341(r.from)+' – '+date341(r.to)+' · '+(r.estimated?'Estimated using older prices. ':'')+
+   'Drawdown uses sampled, flow-adjusted returns and can miss lows between observations. Volatility is the sample standard deviation of complete funded monthly returns ('+risk.months+' months, minimum two).'));
+}
+function comparisonTable65(app,accounts,w,symbol){
  const z=app.state,s=z.data,percent=!!z.percent41,compare=!!z.compare41||z.intelTab==='accounts',trading=!!z.trading41;
- const left=z.left41||'1',right=z.right41||'7',keys=compare?[left,right]:[selected41(z)];
+ const left=z.left41||'1',right=z.right41||'7',keys=compare?[left,right]:[w.k];
  const change=(k,v)=>app.setState({[k]:v,...(v===(k==='left41'?right:left)?{[k==='left41'?'right41':'left41']:k==='left41'?left:right}:{})});
- const details=rows.map(a=>({a,values:keys.map(k=>result41(s,[a],k,iso(),trading))}));
- const balances=totals29(s,axis80Snapshot(s).l).balances;
- return box(null,
-  $('div',{className:'toolbar41'},$('h2',null,'Account performance'),tabs181('Display gains',[['usd','$'],['pct','%']],percent?'pct':'usd',v=>app.setState({percent41:v==='pct'}))),
-  $('div',{className:'toolbar41'},button('Compare periods',()=>app.setState({compare41:!compare,intelTab:'overview'}),compare?'primary':'secondary',{'aria-pressed':compare}),
-   pick18('Measure',trading?'market':'net',[['net','Net growth'],['market','Trading only']],v=>app.setState({trading41:v==='market'}))),
-  compare&&$('div',{className:'compare41'},pick18('First period',left,periods41,v=>change('left41',v)),pick18('Second period',right,periods41,v=>change('right41',v))),
-  sub(trading?'Trading only · excludes income, lending and separately posted fees.':'Net growth includes market gains, earnings and lending after fees.'),
+ const details=accounts.map(a=>({a,values:keys.map(k=>{
+  const r=compare?result41(s,[a],k,w.to,trading):report65(s,[a],w,trading);
+  if(!symbol)return r;
+  const entry=assetBook65(s,r).get(symbol);
+  return entry?assetReport65(s,r,entry):{...r,end:0,gain:null,rate:null};
+ })}));
+ return box('Account performance',
+  button('Compare periods',()=>app.setState({compare41:!compare,intelTab:'performance'}),compare?'primary':'secondary',{'aria-pressed':compare}),
+  compare&&deck(sub('Both comparisons end '+date341(w.to)+'. The chart above keeps its selected dates.'),
+   $('div',{className:'compare41'},pick18('First period',left,periods41,v=>change('left41',v)),pick18('Second period',right,periods41,v=>change('right41',v)))),
   $('div',{className:'table41'+(compare?' double41':'')},
-   $('div',{className:'columns41'},$('span',null,'Account / balance'),...keys.map(k=>$('span',{key:k},label41(k)))),
-   ...details.map(({a,values})=>$('button',{key:a.id,type:'button',className:'row41','aria-label':'Open '+a.name,'aria-description':values.map(r=>[label41(r.k),amount41(r,percent),quality41(r)].join(' ')).join('. '),onClick:()=>app.openAccount(a)},
-    $('span',null,$('b',null,a.name),$('small',null,usd(balances[a.id]||0))),
+   $('div',{className:'columns41'},$('span',null,symbol||'Account / balance'),...keys.map(k=>$('span',{key:k},compare?label41(k):w.label))),
+   ...details.map(({a,values})=>$('button',{key:a.id,type:'button',className:'row41','aria-label':'Open '+a.name,onClick:()=>app.openAccount(a)},
+    $('span',null,$('b',null,a.name),$('small',null,usd(values[0].end))),
     ...values.map(r=>$('span',{key:r.k},$('b',{className:color181(percent?r.rate:r.gain)},amount41(r,percent))))))),
-  details.some(d=>d.values.some(r=>r.estimated&&r.gain!=null))&&sub('* Uses older prices. Changes may span a longer period.'),
+  details.some(d=>d.values.some(r=>r.estimated))&&sub('* Uses older prices. Changes may span a longer period.'),
   details.some(d=>d.values.some(r=>(percent?r.rate:r.gain)==null))&&sub('— No comparable prices or insufficient capital.'),
-  percent&&sub('Time-weighted estimates adjusted for cash flows.'),
   priceCoverage32(app,details,keys));
 }
-function overview41(app,accounts,account){
- const z=app.state,s=z.data,r=result41(s,accounts,selected41(z)),advanced=z.intelTab==='performance'||z.intelTab==='analysis';
- const period=incomeTabs182.some(([k])=>k===z.intelPeriod)?z.intelPeriod:'year';
- const detailed=()=>axis13Performance(app,v7Cached(s,JSON.stringify(['market41',v6Owner(z),account,period,analysisDates26(z).to]),()=>axis13Report(s,z,account,period,analysisDates26(z).to,true)));
- const history=()=>$('div',{className:'stack'},sub('Market holdings and brokerage cash · excludes lending. Choose a calendar period below.'),
-  analysisPeriod26(app,period,'performance',account),detailed(),
+function performance65(app,accounts,account,w){
+ const z=app.state,s=z.data,base=report65(s,accounts,w,!!z.trading41),book=assetBook65(s,base),entry=book.get(z.intelAsset65);
+ const ids=new Set(scope29(s,accounts).map(a=>a.id));
+ const symbols=new Set(book.keys());
+ for(const t of s.transactions)if(t.date<=iso()&&t.symbol&&!isYield40(t.symbol)&&['buy','sell','asset_transfer'].includes(t.type)&&(ids.has(t.account)||ids.has(t.to)))symbols.add(t.symbol);
+ for(const p of incomeRows57(s))if(p.row.date<=iso()&&ids.has(p.account)&&p.sym&&!isYield40(p.sym))symbols.add(p.sym);
+ const symbol=symbols.has(z.intelAsset65)?z.intelAsset65:'';
+ const picker=pick18('Asset',symbol,[['',account?'Entire account':'Entire portfolio'],...[...symbols].sort().map(x=>[x,x])],intelAsset65=>app.setState({intelAsset65}));
+ if(symbol&&!entry)return hero(picker,periodBar41(app,w,'performance'),sub('No position or attributed activity for '+symbol+' in this period.'));
+ const r=entry?assetReport65(s,base,entry):base;
+ const options=[...new Set(s.transactions.filter(t=>t.date<=w.to&&t.symbol&&t.price>0&&!isYield40(t.symbol)&&['buy','sell','price'].includes(t.type)).map(t=>t.symbol))].sort();
+ const points=performancePath65(s,r),ranked=[...book.values()].filter(x=>x.gain!==null).sort((a,b)=>b.gain-a.gain||a.symbol.localeCompare(b.symbol));
+ const assetRow=(label,x)=>pair(label+' · '+x.symbol,v6Sign(x.gain)+(x.older?'*':''),color181(x.gain));
+ const history=()=>deck(sub('Market holdings and brokerage cash · excludes lending. Includes attributed market income.'),
+  axis13Performance(app,report41(s,market33(accounts),w.k,w.to,false,['calendar','custom'].includes(w.k)?w.from:'')),
   button(z.intelLegacyHistory?'Hide detailed history':'Show detailed history',()=>app.setState({intelLegacyHistory:!z.intelLegacyHistory}),'secondary'),z.intelLegacyHistory&&app.performancePanel());
- return deck(hero(big181(account?'Account value':'Total investment value',usd(r.end)),
-  $('div',{className:'gain41'},$('b',{className:color181(r.gain)},amount41(r)),$('span',null,'Net growth · '+label41(r.k)),$('b',{className:color181(r.rate)},amount41(r,true))),
-  periodBar41(app),quality41(r)&&sub(quality41(r)),
-  r.gain==null?button('Review missing prices',()=>app.go('valuations',{valuationCoverage:'scoped',valuationCoverageAccount:account}),'secondary'):trend41(s,r)),
-  compare41(app,accounts),
-  lazy18('Growth breakdown',()=>breakdown41(s,r)),
-  fold('Contributions and withdrawals',pair('Opening balance',usd(r.start)),pair('Contributions and inflows',usd(r.contributions)),pair('Withdrawals and outflows',usd(r.withdrawals)),pair('Net funding',v6Sign(r.net)),funding24(app,account)),
-  fold('Return analysis · '+label41(r.k),pair('Time-weighted estimate',axis13Pct(r.rate)),pair('Money-weighted return',r.invalid||r.partial?'—':axis13Pct(r.periodMWR)),sub('Includes earnings and lending. Rates reflect the timing of external flows.')),
-  advanced?$('details',{className:'collapse',open:true},$('summary',null,'Market performance & history'),history()):lazy18('Market performance & history',history),
-  lazy18('Price coverage & accuracy',()=>{
-   const p=coverage27(s,z,iso(),account);
-   return deck(pair('Recent market prices',p.recent+' / '+p.positions),pair('Older than seven days',p.stale),pair('Missing prices',p.missing),
-    sub('Market holdings only. Lending uses the last recorded valuation.'),
-    button('Review prices',()=>app.go('valuations',{valuationCoverage:'scoped',valuationCoverageAccount:account}),'secondary'));
-  }));
+ return deck(hero(
+  picker,
+  $('div',{className:'toolbar41'},pick18('Measure',r.trading?'market':'net',[['net','Net growth'],['market','Trading only']],v=>app.setState({trading41:v==='market'})),
+   tabs181('Display gains',[['usd','$'],['pct','%']],z.percent41?'pct':'usd',v=>app.setState({percent41:v==='pct'}))),
+  periodBar41(app,w,'performance'),
+  sub(date341(r.from)+' – '+date341(r.to)+' · '+(r.trading?'Excludes income, lending and account fees.':symbol?'Includes attributed asset earnings.':'Includes income and lending after fees.')),
+  quality41(r)&&sub(quality41(r)),
+  performanceChart65(app,r,points,options),prices65(app,account,r)),
+  box('Growth breakdown',breakdown65(s,r)),
+  comparisonTable65(app,accounts,w,symbol),
+  !symbol&&ranked.length>0&&box('Market holdings · period gains',assetRow('Best',ranked[0]),ranked.length>1&&assetRow('Worst',ranked.at(-1)),
+   sub('Ranked by dollar gain, including closed positions. * Older prices.'),
+   ranked.length>2&&fold('All performers',...ranked.map(x=>assetRow('Gain',x)))),
+  fold('Return analysis · '+w.label,pair('Time-weighted estimate',axis13Pct(r.rate)),pair('Money-weighted return',r.gain==null||r.partial?'—':axis13Pct(r.periodMWR)),
+   sub('Linked monthly Modified Dietz estimates and dated cash flows. Both curves use the same invested capital.'),riskPanel65(r,points)),
+  fold(symbol?'Position cash flows':'Contributions and withdrawals',pair('Opening balance',usd(r.start)),pair('Inflows',usd(r.contributions)),pair('Outflows',usd(r.withdrawals)),pair('Net funding',v6Sign(r.net)),pair('Closing balance',usd(r.end)),
+   sub(symbol?'Buys are inflows. Sales and distributions are outflows.':'Includes transfers and payouts to other accounts.'),!symbol&&funding24(app,account)),
+  !symbol&&lazy18('Market performance & history',history));
 }
-function incomeDetail41(s,detail,account,z){
+
+function incomeDetail41(s,detail,account,z,options){
  const byAccount=new Map(),byAsset=new Map(),events=new Map(),byId=new Map(s.transactions.map(t=>[t.id,t]));
  const add=(map,k,v)=>map.set(k,money((map.get(k)||0)+v));
  for(const t of s.transactions)if(t.linkedEventId&&t.earningsEventRole==='acquisition')events.set(t.linkedEventId,t);
@@ -7610,9 +7909,9 @@ function incomeDetail41(s,detail,account,z){
  return deck(fold('By account',...lines(byAccount)),fold('By asset or product',...lines(byAsset)),
  fold('Received and reinvested',pair('Cash retained',usd(cash)),asset>0&&pair('Received in kind',usd(asset)),pair('Reinvested',usd(reinvest)),unknown>0&&pair('Method unrecorded',usd(unknown)),sub('Based on linked receipts and purchases.')),
  lazy18('Effective yield',()=>{
-  const savings=grouped29(s).filter(a=>!a.archived&&v6OwnerMatch(a,z)&&(!account||a.id===account)&&['HYSA','Savings','CD'].includes(a.type));
-  const vaults=lendingAccounts(s).filter(a=>!a.archived&&v6OwnerMatch(a,z)&&(!account||a.parent===account));
-  const products=products40(s).filter(p=>!p.account.archived&&v6OwnerMatch(p.account,z)&&(!account||p.parent===account));
+  const savings=options.filter(a=>!a.archived&&v6OwnerMatch(a,z)&&(!account||a.id===account)&&['HYSA','Savings','CD'].includes(a.type));
+  const vaults=lendingAccounts(s).filter(a=>options.some(o=>o.id===a.parent)&&!a.archived&&v6OwnerMatch(a,z)&&(!account||a.parent===account));
+  const products=products40(s).filter(p=>options.some(o=>o.id===p.parent)&&!p.account.archived&&v6OwnerMatch(p.account,z)&&(!account||p.parent===account));
   return deck(sub('Estimates use funded days outside the selected receipt filter. Savings use the last three complete months. Lending uses recorded history.'),
    ...savings.map(a=>deck($('b',null,a.name),yieldView23(savingsYield23(s,a)))),
    ...vaults.map(a=>deck($('b',null,a.name),yieldView23(lending19(s,a).apy,true))),
@@ -7635,9 +7934,10 @@ function productYield41(s,p){
  });
 }
 function section41(z){
+ if(['income','strategy','performance'].includes(z.intelTab))return z.intelTab;
  if(!z.intelTab||z.intelTab==='accounts'||z.intelTab==='overview')return 'overview';
  const v=investmentView35(z);
- return v.section==='portfolio'?'portfolio':v.section==='strategy'?'strategy':v.sub==='income'?'income':'overview';
+ return v.section==='portfolio'?'portfolio':v.section==='strategy'?'strategy':v.sub==='income'?'income':'performance';
 }
 function strategyTool41(app,key,title,summary,body){
  const z=app.state,open=(z.intelAnalysisTab==='rebalance'&&z.intelTab==='analysis'?'rebalance':z.intelTab==='risk'?'risk':z.tool41)===key;
@@ -7660,22 +7960,22 @@ function holdingsHeader41(app,scoped,view){
 function workspace41(app,forced){
  const z=app.state,s=z.data,accounts=axis13Scope(s,z),account=axis79ScopeId(accounts,z),scoped=axis13Scope(s,z,account),section=forced==='portfolio'?'portfolio':section41(z);
  const choose=k=>{
-  const next=k==='overview'||k==='portfolio'?{intelTab:k}:{intelTab:'analysis',intelAnalysisTab:k==='income'?'income':'risk',tool41:''};
+  const next=k==='overview'||k==='portfolio'||k==='performance'?{intelTab:k}:{intelTab:'analysis',intelAnalysisTab:k==='income'?'income':'risk',tool41:''};
   if(forced)app.go('investments',next);else app.setState(next);
  };
- const period=incomeTabs182.some(([k])=>k===z.intelPeriod)?z.intelPeriod:'year',historical=z.intelTab==='allocation'||z.intelHistoricalOpen===true;
+ const w=window65(z),historical=z.intelTab==='allocation'||z.intelHistoricalOpen===true;
  const main=()=>{
-  if(section==='income')return deck(analysisPeriod26(app,period,'income',account),passive18(app,account));
+  if(section==='income')return income65(app,w);
   if(!accounts.length)return box('Investments',sub('Enable investments or lending on an account to see its performance.'),button('View accounts',()=>app.go('accounts'),'secondary'));
   if(section==='strategy')return axis23RiskPanel(app,market33(scoped),account);
   if(section==='portfolio')return deck(portfolio181(app,accounts,account),!['cash','yield'].includes(portfolioView40(s,z,account))&&box('Allocation history',
    button(historical?'Hide historical allocation':'Show historical allocation',()=>app.setState({intelTab:'portfolio',intelHistoricalOpen:!historical}),'secondary',{'aria-expanded':historical}),historical&&history25(app,account)));
-  return overview41(app,scoped,account);
+  return section==='performance'?performance65(app,scoped,account,w):overview41(app,scoped,account,w);
  };
  return $('div',{className:'stack invest41'},z.page!=='investments'&&axis34PriceHeader(app),
-  tabs181('Investment section',[['overview','Overview'],['portfolio','Holdings'],['income','Income'],['strategy','Strategy']],section,choose),
-  accounts.length>0&&scopeBar41(app,account),$('div',{key:section,className:'stack'},main()));
+  tabs181('Investment section',[['overview','Overview'],['portfolio','Holdings'],['performance','Performance'],['income','Income'],['strategy','Strategy']],section,choose),
+  section!=='income'&&accounts.length>0&&scopeBar41(app,account),$('div',{key:section,className:'stack'},main()));
 }
 
-window.FolioLedgerTest={axis79AllocationView,v103AccountAnalysis,travelMap27,chartGroups59,chartDates59,chartPeriod59,v111Pref,v111SetPref,editCategory56,preferences56,travel56,purchase55,purchaseAssets55,purchaseNumbers55,principal54,duplicateGroups54,changeDuplicate54,repeat54,trendModel47,sources412,earnings412,draft412,assets412,result41,timeline41,section41,productYield41,earningKinds40,household40,post40,balance40,products40,addProduct40,features40,configure40,forecastHistory35,duration35,investmentView35,budgetPct341,rate341,priceChange341,date341,liquidity341,combinedBalances341,v7API,importAccounts34,budgetStatus34,marketSnapshot34,coverage27,planningCash34,reward332,holdings33,growth33,defaults183,posting331,v105AccountGroups,indicators32,spendingIssue32,tileBox22,budgetGuide31,savingsChange31,history295,coinbase29,slide181,managed294,groups29,totals29,trading27,overdue27,flagged27,classify27,targetKey26,targetsFor26,analysisDates26,scheduleList26,merchant26,cashRows25,visibleCards24,unpaidCards23,safeCash23,spending24,homeLayout23,accountOverlap23,yield23,savingsYield23,orderedAccounts22,monthlyCash22,similar21,lines21,statementReview21,csv28,pdfRows28,pdfLines28,parse20,prepare20,suggest20,duplicates20,balanceDot192,accountViews192,savings191,lending19,preview19,batch183,lend183,slot183,incomeRecords182,incomeRange182,incomeSeries182,budgetSeries182,statusKind182,axis164PieLines,axis164PieName,axis164PieCaption,v110Chart,axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis163SortAssets,axis163DailyPct,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
+window.FolioLedgerTest={window65,report65,assetBook65,assetReport65,performancePath65,comparison65,risk65,incomeScope65,axis79AllocationView,v103AccountAnalysis,travelMap27,chartGroups59,chartDates59,chartPeriod59,v111Pref,v111SetPref,editCategory56,preferences56,travel56,purchase55,purchaseAssets55,purchaseNumbers55,principal54,duplicateGroups54,changeDuplicate54,repeat54,trendModel47,sources412,earnings412,draft412,assets412,result41,timeline41,section41,productYield41,earningKinds40,household40,post40,balance40,products40,addProduct40,features40,configure40,forecastHistory35,duration35,investmentView35,budgetPct341,rate341,priceChange341,date341,liquidity341,combinedBalances341,v7API,importAccounts34,budgetStatus34,marketSnapshot34,coverage27,planningCash34,reward332,holdings33,growth33,defaults183,posting331,v105AccountGroups,indicators32,spendingIssue32,tileBox22,budgetGuide31,savingsChange31,history295,coinbase29,slide181,managed294,groups29,totals29,trading27,overdue27,flagged27,classify27,targetKey26,targetsFor26,analysisDates26,scheduleList26,merchant26,cashRows25,visibleCards24,unpaidCards23,safeCash23,spending24,homeLayout23,accountOverlap23,yield23,savingsYield23,orderedAccounts22,monthlyCash22,similar21,lines21,statementReview21,csv28,pdfRows28,pdfLines28,parse20,prepare20,suggest20,duplicates20,balanceDot192,accountViews192,savings191,lending19,preview19,batch183,lend183,slot183,incomeRecords182,incomeRange182,incomeSeries182,budgetSeries182,statusKind182,axis164PieLines,axis164PieName,axis164PieCaption,v110Chart,axis140TaxYear,axis140TaxScope,axis140TaxComparison,axis140MarkRevision,axis140ComputeActivityRows,axis130Projection,axis130RecordedInputs,axis120Split,axis120Bulk,axis120Import,axis120Reimbursements,axis120MarkExpected,axis120SubscriptionHistory,axis120MatchChange,axis120ScheduleFingerprint,axis111MonthlyReport,axis111ChecklistChange,axis110CashBase,axis110Spend,axis110Wealth,axis96LedgerSeries,axis95TemplateValid,axis95ChangeTemplates,axis95DescriptionSuggestion,axis95TransferMatches,axis95RecentChoices,axis95Duplicate,axis93ReturnParts,axis92LendingLiquidity,axis91ForecastScenario,axis90Brief,axis87SaveLending,axis87Draft,axis87Route,axis87RouteTrade,AXIS_RELEASE,axis80DashboardModel,axis80DistributionDetails,axis80BalanceSlide,axis80Snapshot,axis80Memo,historyCompute,history,v6NetHistory,axis79Tab,axis79ScopeId,axis79Items,axis79AssetCards,axis163SortAssets,axis163DailyPct,axis79AssetSlide,Axis79Carousel,Axis58Carousel,v88DistributionMap,axis78ImportAudit,axis78ReimbursementRows,axis78LinkReimbursement,axis77DuplicateDraft,axis77BudgetHistory,axis77EssentialSummary,axis77InvestmentBridge,axis65DeleteSubcategory,axis65MissingClassification,axis64Rename,axis64IdentityFields,axis64StatementLabel,axis63CategoryChange,axis63MissingRows,axis62EarningAssets,axis81SaleAssets,axis81TargetAssets,axis81RequireExisting,axis81TradeField,axis60BudgetPace,axis60Rebalance,axis60Overlap,axis51BudgetItems,axis50CategorySeries,axis50Color,Axis50Ring,axis48PeriodKey,axis48PeriodRange,axis48TravelRows,axis48AssignTrip,axis45MonthlySummary,axis43GoalRows,axis44Income,axis42Level,axis42Levels,axis41MonthProgress,axis41Signals,axis40ActivityTotals,axis40AccountMatches,axis40FilterCaption,axis34QuoteOutcomes,axis34PriceHeader,axis32AssetCards,axis32SortAssets,axis32Legend,axis32AccountInvestments,Axis32Carousel,axis31Validation,axis30ReportConsistency,axis25BarChart,axis25Lines,axis23Risk,axis24Simulate,axis24CashScenario,axis25ScheduleReview,axis22Insights,axis20Audit,axis20Ordered,axis20Transfers,axis151Month,axis151ActivityCalendar,axis15ReviewRows,axis15Suggestions,axis15Apply,axis15Duplicates,axis15StatementLedger,axis14Eligible,axis14Scope,axis14Projection,axis14Candidates,axis13Scope,axis13Range,axis13Flows,axis13Snapshots,axis13Report,axis121BudgetRange,axis121BudgetSummary,axis121HealthSummary,axis12Periods,axis12Rate,axis12WealthParts,axis12ComparableRanges,v113DashboardReturns,v111Growth,v111Status,v111AccountStatus,v111Reconcile,v111AssetColor,v111QuoteInfo,v109EarningsSource,v109ActivityAccountMatch,v89AccountLabel,v107Purpose,v107Owner,v107RecordOptions,v107EarningKind,v107EarningSub,v106Migrate,v106Event,v106EventDraft,v106AssetPerformance,v106SameFullExport,v105AccountGroups,v105FundPurchase,v103AccountRows,v102Migrate,v102Context,v102Effective,v102Rewards,v101AccountGrowth,v93Migration,v93ExpenseReport,v93PeriodTotals,v93TripTotals,v93SavingsReport,v92LendingMovement,v92Fingerprint,v92Enabled,v92LendingSummary,v92Migration,v91ActivityDistribution,v91MovementValue,v90Activity,v90Valid,v90Match,v90Categories,v90Subs,v90Hierarchy,v90Record,v891OrdinaryCategories,v891EditorOptions,v891ActivityCategories,v89QuickMatch,v89LoanFilter,v89IsLoan,v89Category,v89Subcategory,v89AccountOptions,v89Description,v89PostingDate,v89Amount,v88Treemap,v86Distribution,v6OwnerOptions,v83Cumulative,v83DateRange,v83ActivityRows,v82Hierarchy,v82Subcategory,v82SubOptions,v82CategoryTotals,v82RecordEdit,v82CheckMigration,v8PeriodComparison,v8AssetHistory,accountGainHistory,accountInvestmentSummary,receiptDate,accountPostingDate,dateMatches,ledgerTotal,scopedTransit,deleteCategory,normalizedBudgets,refineBroadCategory,budgetSpending,effectiveBudgets,categoryList,monthlyExpenseHistory,monthlyExpenseValue,isClassifiedExpense,categoryGroup,categoryItems,groupCategoryItems,groupedCategoryMatch,incomeCategoryMatch,loanDisplayTitle,budgetCategoryMatch,budgetDateRange,deleteTransactionRecords,balanceCorrectionPreview,clearPortfolioData,realAccounts,loanIds,isPersonalLoanMovement,matchesDisplayAccount,accountBalanceHistory,reconciliationPreview,ledger,validate,net,flow,money,importPreview,exchangeRows,exchangeCSV,history,mergeAccounts,changeCategory,breakdown,catName,categoryColor,canonical,accountReview,prepareAccounts,exchangeAccounts,performanceData,combinePerformance,performanceBuckets,portfolioAccounts,portfolioScope,lendingView,lendingAccounts,displayAccounts,lendingPerformanceRows,quoteTargets,applyQuoteRows,dailyObservations,quoteDate,dailyAssetHistory,latestSavedPrices,activePriceRows,portableExport,portableImport,chronological,reviewed};
 })();
