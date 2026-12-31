@@ -427,6 +427,13 @@ async function smoke(engine,name,viewport){
     'Save controls should follow visible fields and scroll into view '+JSON.stringify(layout));
  };
  await btn('Add earnings').click();const earning=page.getByRole('dialog',{name:'Register earnings'});await earning.locator('select[name=source]').selectOption('c');await earning.locator('select[name=sourceAsset]').selectOption('VTI');assert.deepEqual(await earning.getByRole('group',{name:'Earnings type'}).getByRole('button').allTextContents(),['Dividend','Staking','Lending','Interest']);assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Cash','Reinvest','Transfer']);
+ await earning.getByText('Quick entry',{exact:true}).click();
+ await earning.getByLabel('Describe earnings').fill('$12.50 VTI dividend');
+ await btn('Fill draft',earning).click();
+ assert.equal(await earning.locator('input[name=amount]').inputValue(),'12.5');
+ assert.equal(await earning.locator('select[name=source]').inputValue(),'c');
+ assert.equal(await earning.locator('select[name=sourceAsset]').inputValue(),'VTI');
+ await earning.getByText('Quick entry',{exact:true}).click();
  await earning.locator('input[name=amount]').fill('84.50');
  assert.equal(await earning.locator('[name=destination], [name=target], [name=targetAsset], [name=purchaseDate]').count(),0);
  assert.match(await earning.locator('button[type=submit]').innerText(),/84\.50/);
