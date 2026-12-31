@@ -1,4 +1,4 @@
-# AXIS V59.2
+# AXIS V59.3
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -86,8 +86,8 @@ The bank contribution path tracks refundable savings on a net basis. It does not
 
 - Select the pencil at the end of the row to edit shortcuts. Choose **Pinned** to keep a tool first, use the up arrow to reorder pins or choose **Hidden** to exclude a tool. Use **Automatic** to return it to suggestions. A full row of pins leaves no room for suggestions.
 - **Suggest frequently used tools** is on by default. The first suggestions are starter links. From the next Monday, recent usage and the number of steps saved influence suggestions. The order stays fixed during the week. Disabled investment tools are omitted. Switch suggestions off to use pins alone.
-- Turn off **Show Quick Access** to hide the row. Reopen it through **Customize Dashboard → Quick access settings**. Hiding the row or turning off suggestions stops new counts. **Clear history** removes counts and keeps pins. The encrypted device record holds only shortcut choices and per-tool weekly counts for the current week and up to four prior weeks. It never enters the ledger, backups or sync. Each device learns separately.
-- **Dashboard layout** is in Customize Dashboard and Settings → Appearance. Standard keeps the full chart. Compact shortens the chart and reduces spacing. Both keep date inspection, range selection, balances, alerts and the existing order of dashboard sections.
+- Turn off **Show Quick Access** to hide the row. Reopen it through **Settings → Customize Dashboard → Quick access settings**. Hiding the row or turning off suggestions stops new counts. **Clear history** removes counts and keeps pins. The encrypted device record holds only shortcut choices and per-tool weekly counts for the current week and up to four prior weeks. It never enters the ledger, backups or sync. Each device learns separately.
+- Choose **Standard** or **Compact** in **Settings → Customize Dashboard**. Standard keeps the full chart. Compact shortens the chart and reduces spacing. Both keep date inspection, range selection, balances, alerts and the existing order of dashboard sections.
 - Use **Back** and **Forward** to return to a selected card, chart date, filter or expanded section during the current unlocked session. Use the arrow keys, Home or End on a card track. Calendar navigation respects date boundaries. Keyboard users can skip to the page content.
 
 ## Financial safeguards
@@ -209,7 +209,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 
 ## Planning and returns
 
-- **Customize Dashboard** at the bottom of Home reorders or hides sections on this device. Expand **Financial summary cards** to choose individual cards. Net worth stays visible. Restore the default layout at any time.
+- Open **Settings → Customize Dashboard** to reorder or hide sections on this device. Expand **Financial summary cards** to choose individual cards. Net worth stays visible. Restore the default layout at any time.
 - **Available to spend** uses one household calculation across Dashboard, Financial health and the all-account Forecast. Choose 30, 60 or 90 days. AXIS subtracts overdrafts, card debt, confirmed outgoing payments, the emergency reserve and additional savings commitments from accessible cash. Scheduled card transfers count toward existing debt only once. Future income is excluded. Unavailable accounts block the forecast estimate only when a payment is scheduled within the selected window. Review missing assumptions and projected account shortfalls before relying on the estimate. Adjustments last for this session.
 - **Checking through payday** is a separate account estimate under the Dashboard calculation. It includes bills through payday and excludes future income and unscheduled card debt.
 - **Forecast** shows confirmed schedules. **Scenario** lets you preview a one-time expense, additional monthly outflow, evenly spread expenses or paused income. The scenario buffer affects only the preview.
