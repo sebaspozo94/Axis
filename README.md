@@ -1,10 +1,21 @@
-# AXIS V74.0
+# AXIS V75.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## Quick entry for earnings
+
+Open **+ Earnings → Quick entry** on a new payment. Enter the gross USD amount and describe the payment. Tap **Fill draft** or press Enter. Review the date, account, asset, receiving method and units before choosing **Save earnings**.
+
+- “$15 VTI dividend at Fidelity transfer to Chase” prepares a dividend and a linked transfer.
+- “Yesterday $5 ATOM staking at Coinbase reinvest 0.25 units” records the reward value and units in the draft.
+- “$12.50 interest at Openbank” prepares a cash receipt.
+- “$3 lending at Coinbase reinvest” selects reinvestment in the lending product.
+
+Cash is the default. Include “reinvest” or “transfer to” for other methods. Use the names in your accounts list. Select any unresolved account, product, asset or destination manually. Add fees, tax withholding or partial transfers in **Additional details** for dividends and staking. No payment is recorded by **Fill draft**.
 
 ## Faster entry and statement review
 

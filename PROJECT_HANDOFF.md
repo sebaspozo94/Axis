@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V74.0 · December 31, 2026.** Built on [V73.0](https://github.com/sebaspozo94/Axis/tree/20a7a7082ac2a2e3f0fc8e90ab5642a0354193e2). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V75.0 · December 31, 2026.** Built on [V74.0](https://github.com/sebaspozo94/Axis/tree/1d79c4a3c915bcce8272592c045a7b06c71eafab). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
@@ -114,6 +114,7 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V70 | Historical payout projections, staking yield estimate, contributions and recorded cash preview. |
 | V71 | Data quality review with manual follow-up actions. |
 | V72 | Recurring patterns and amount change prompts before schedule approval. |
+| V75 | New earnings Quick entry, shared date and USD parser, eligible accounts and linked payment drafts. |
 | V74 | Quick entry corrections, plain amounts and optional estimated payments in the existing Financial calendar. |
 | V73 | Daily account balances and shortfalls based on saved schedules. |
 | V66.1 | One allocation row per asset with inline weights, target markers and expandable edit actions. |

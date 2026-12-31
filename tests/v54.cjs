@@ -262,3 +262,24 @@ test('V67 reviewed matching transfers keep arrival dates and avoid duplicate ent
  assert.equal(result.added[0].destinationDate,b.date);
  assert.equal(cash(result.next,'b'),20);
 });
+
+test('V75 earnings drafts use eligible assets and keep the ledger unchanged',()=>{
+ const s=book();
+ s.accounts[1].type='Crypto';
+ s.transactions=[row('initial','buy',{account:'b',category:'Investment purchases',symbol:'DEMO',units:2,price:10,fee:0})];
+ const before=JSON.stringify(s);
+ const parse=line=>T.earningPhrase75(s,{},line,{},today);
+ const transfer=parse('Yesterday $12.50 DEMO dividend at Broker transfer to Bank').draft;
+ assert.deepEqual([transfer.source,transfer.sourceAsset,transfer.kind,transfer.amount,transfer.date,transfer.receive,transfer.moveTo],
+  ['b','DEMO','dividend','12.5','2025-04-04','transfer','a']);
+ assert.equal(T.earnings412(s,transfer,'quick75').records.filter(t=>t.type==='transfer').length,1);
+ const stake=parse('$5 DEMO staking at Broker reinvest 0.25 units').draft;
+ assert.deepEqual([stake.kind,stake.sourceAsset,stake.receive,stake.buyUnits],['staking','DEMO','reinvest','0.25']);
+ assert.equal(parse('$3 interest at Bank').draft.source,'a');
+ assert.equal(parse('$9 UNKNOWN dividend at Broker').draft.sourceAsset,'');
+ assert.equal(parse('DEMO dividend at Broker'),null);
+ assert.ok(parse('$5 dividend $1 fee').error);
+ assert.equal(JSON.stringify(s),before);
+ const other={...s,accounts:[...s.accounts,{...s.accounts[0],name:'North Savings',id:'x'},{...s.accounts[0],name:'North Checking',id:'y'}]};
+ assert.equal(T.earningPhrase75(other,{},'$4 interest at North',{},today).draft.source,'');
+});
