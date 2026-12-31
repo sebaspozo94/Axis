@@ -1468,15 +1468,18 @@ async function smoke(engine,name,viewport){
    await v.save(s);await v.saveMarketPrefs({key:'mock-primary',historyKey:'mock-secondary',auto:true,lastAttempt:0,fill66:{}});
   });
   await reload66();
-  await page.waitForFunction(()=>window.FolioVault.marketPrefs().fill66?.complete,null,{timeout:15000});
+  // Wait on the visible receipt without evaluating a string under the app's CSP.
+  await nav('Investments');await btn('Asset prices').click();
+  await page.locator('.fill66').getByText('Daily fill · 2 prices added',{exact:true}).waitFor({timeout:15000});
+  assert(await page.evaluate(()=>window.FolioVault.marketPrefs().fill66.complete));
   assert.deepEqual(requests66,['primary','FUNDX','FUNDX']);
-  await nav('Investments');await btn('Asset prices').click();await page.getByText('Refresh results',{exact:true}).click();
+  await page.getByText('Refresh results',{exact:true}).click();
   await page.locator('.quote66').getByText(/Saved · Twelve Data/).waitFor();
   await shot('automatic-prices66');
   await reload66();
   assert.equal(await page.evaluate(()=>window.FolioVault.marketPrefs().fill66.count),2);
   assert.equal(await page.evaluate(()=>window.FolioVault.data.transactions.filter(t=>t.type==='price').length),3);
-  await page.waitForFunction(()=>performance.now()>3000);
+  await page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,2500)));
   assert.equal(requests66.length,3);
   console.log('PASS V66.2 automatic Twelve Data fallback, history fill and encrypted progress after reload');
   if(name==='chromium-desktop'){const offline=await browser.newContext({viewport,serviceWorkers:'allow'});try{const p=await offline.newPage();await p.goto(url);await p.locator('#pass').fill(password);await btn('Create vault',p).click();await p.locator('.release-version').waitFor();await p.evaluate(async()=>{await window.FolioVault.save(window.FolioDemo());await navigator.serviceWorker.ready;});const offlineCount=await p.evaluate(()=>window.FolioVault.data.transactions.length);assert(offlineCount>0);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.reload();await p.locator('.release-version, #pass').first().waitFor({state:'visible'});if(await p.locator('#pass').isVisible()){await p.locator('#pass').fill(password);await btn('Unlock',p).click();}await p.locator('.release-version').waitFor();assert.equal(await p.evaluate(()=>window.FolioVault.linked()),false);assert.equal(await p.evaluate(()=>window.FolioVault.data.transactions.length),offlineCount);console.log('PASS Chromium offline encrypted vault reload');}finally{await offline.close();}}
