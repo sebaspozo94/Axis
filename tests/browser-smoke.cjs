@@ -483,6 +483,11 @@ async function smoke(engine,name,viewport){
  const grid62=page.getByRole('region',{name:'Compare holdings'});
  await grid62.getByRole('columnheader',{name:'Total return'}).waitFor();
  assert(await grid62.locator('tbody tr').count()>1);
+ const ticker62=grid62.getByRole('button',{name:'Highlight SPMO',exact:true});
+ assert.equal(await ticker62.evaluate(b=>{
+  const range=document.createRange();range.selectNodeContents(b);
+  return new Set(Array.from(range.getClientRects(),r=>r.top)).size;
+ }),1,'Keep short ticker symbols on one line');
  await grid62.getByRole('button').first().click();await shot('table62');
  await btn('Cards',display62).click();
  const active36=holdingsCarousel.locator('article:not([data-offscreen])').first();

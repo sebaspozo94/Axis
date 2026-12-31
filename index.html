@@ -1309,8 +1309,14 @@ return sg}"object"===typeof exports&&"undefined"!==typeof module?module.exports=
 .grid62 th,.grid62 td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
 .grid62 thead th{font-size:12px;color:var(--muted)}
 .grid62 th:first-child{position:sticky;left:0;z-index:1;padding:0 6px 0 0;background:var(--surface);text-align:left}
-.grid62 th .btn{min-height:44px;padding-inline:4px;font-size:13px;max-width:126px;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.grid62 th .btn{min-height:44px;padding-inline:4px;font-size:13px;width:max-content;min-width:44px;max-width:126px;overflow-wrap:break-word;white-space:normal;text-align:left}
 .grid62 tr:last-child td,.grid62 tbody tr:last-child th{border-bottom:none}
+@media(max-width:520px){
+ .grid62{padding-inline:5px}
+ .grid62 th,.grid62 td{padding-inline:4px}
+ .grid62 th:first-child{padding-right:2px}
+ .grid62 thead th{letter-spacing:0;text-transform:none}
+}
 @media(min-width:740px){.invest41 .mix65{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:359px){.shell .invest41>.seg181>.btn{font-size:10px;letter-spacing:-.04em}}
 </style><script src="finance.js?v=axis-65.0"></script><script src="v7.js?v=axis-65.0"></script><script src="investment.js?v=axis-65.0"></script><script src="cashflow.js?v=axis-65.0"></script><script src="automation.js?v=axis-65.0"></script><script src="activity-audit.js?v=axis-65.0"></script><script src="historical.js?v=axis-65.0"></script><script src="axis18.js?v=axis-65.0"></script><script src="navigation.js?v=axis-65.0"></script><script src="app.js?v=axis-65.0"></script><script src="compression.js?v=axis-65.0"></script><script src="sync.js?v=axis-65.0"></script><script src="reliability.js?v=axis-65.0"></script><script src="vault.js?v=axis-65.0"></script><script>(function(){if(!('serviceWorker' in navigator))return;const sw=navigator.serviceWorker;let hadController=!!sw.controller;let checking=false;async function check(){if(checking||!navigator.onLine)return;checking=true;try{const reg=await sw.getRegistration();if(reg)await reg.update()}catch(e){console.warn('AXIS update check failed',e)}finally{checking=false}}sw.addEventListener('controllerchange',()=>{if(hadController&&!document.getElementById('folio-update-notice')){const b=document.createElement('button');b.id='folio-update-notice';b.type='button';b.textContent='Update ready · Reload';b.setAttribute('aria-label','AXIS update ready. Reload when your changes are saved.');b.style.cssText='position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:1000;max-width:90vw;padding:9px 14px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--panel,#fff);color:var(--text,#24352b);font:inherit;font-size:12px;box-shadow:0 2px 12px #0002';b.onclick=()=>{if(confirm('Reload AXIS? Save any unfinished edits before reloading.'))location.reload()};document.body.appendChild(b)}hadController=true});window.addEventListener('pageshow',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('online',check);check()})();</script></body></html>

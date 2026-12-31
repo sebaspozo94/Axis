@@ -7777,7 +7777,7 @@ function performanceChart65(app,r,points,options){
  const dates=points.map(x=>x.date),b=options.includes(z.intelBenchmark65)?z.intelBenchmark65:'';
  const compare=comparison65(s,b,points),metric=percent?'rate':'gain',counter=percent?'withoutRate':'without',scale=percent?100:1;
  const usable=points.length&&(!percent||r.rate!=null&&points.every(p=>Number.isFinite(p.rate)&&(r.trading||Number.isFinite(p.withoutRate))));
- const benchmark=percent&&compare?.points.every(p=>Number.isFinite(p.return))?compare.points.map(p=>p.return*100):null;
+ const benchmark=usable&&percent&&compare?.points.every(p=>Number.isFinite(p.return))?compare.points.map(p=>p.return*100):null;
  return deck(usable?$('div',{className:'chart-frame'},$(ValueChart,{
   key:[r.accounts.map(a=>a.id),r.symbol,r.from,r.to,r.trading,percent].join('|'),dates,percent65:percent,benchmark65:benchmark,benchmarkName65:b,
   values:points.map(p=>scale*p[metric]),withoutDividends:r.trading?null:points.map(p=>scale*p[counter]),dividends65:points.map(p=>p.dividends)
@@ -7785,7 +7785,7 @@ function performanceChart65(app,r,points,options){
  options.length>0&&pick18('Compare with',b,[['','None'],...options.map(v=>[v,v+' · price only'])],intelBenchmark65=>app.setState({intelBenchmark65})),
  b&&deck(pair(b+' · price return',axis13Pct(compare?.return)),pair((r.symbol||'Selected investments')+' · estimated return',axis13Pct(r.rate)),
   sub(compare?.return==null?'A recent opening price and a distinct closing price are required.':
-   'Saved prices only, excluding payouts. '+(benchmark?'Dotted line · '+b:percent?'Gaps over seven days prevent an overlay.':'Choose % for the overlay.'))));
+   'Saved prices only, excluding payouts. '+(benchmark?'Dotted line · '+b:!usable?'The selected series is unavailable.':percent?'Gaps over seven days prevent an overlay.':'Choose % for the overlay.'))));
 }
 function breakdown65(s,r){
  if(r.gain==null)return sub(quality41(r));
