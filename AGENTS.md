@@ -45,7 +45,7 @@
 
 ### Investments and earnings
 
-- V58 plots both cumulative totals on a shared scale in account Trading history and asset Gain / loss. Use detailGainPeriod for the account range. Share incomeRows57 for attribution and count only the income leg once on its recorded date. An account dividend without a symbol stays out of asset history. Keep realized and unrealized trading figures separate. Lifetime cards and rankings include dividends regardless of the retired V57 preference. Exercise tests/v57.cjs and tests/browser-smoke.cjs.
+- V58 plots both cumulative totals on a shared scale in account Trading history and asset Gain / loss. Use detailGainPeriod for the account range. Share incomeRows57 for attribution and count only the income leg once on its recorded date. The comparison separates dividends and staking in the readout. Exclude both from the dashed series using the same invested capital. An account payout without a symbol stays out of asset history. Interest alone cannot create a market asset. Keep lending separate and use targetAssets65 for current per-account market holdings. Keep realized and unrealized trading figures separate. Lifetime cards and rankings include dividends regardless of the retired V57 preference. Exercise tests/v57.cjs and tests/browser-smoke.cjs.
 
 - V55 purchase entry uses Purchase55, purchaseAssets55 and purchase55 for both transaction editors. Total paid includes the fee. Subtract it in cents before deriving the unrounded unit price. Save the standard amount, units, price and fee only. Cash, basis and optional funding include the fee once. Preserve sell and in-kind restrictions and keep linked earnings on their own path. Exercise tests/v55.cjs and the purchase scenarios in tests/browser-smoke.cjs.
 

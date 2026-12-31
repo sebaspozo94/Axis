@@ -47,13 +47,15 @@ function allocation(holdings,cash){const map=new Map();for(const h of holdings)i
 function returnBridge(profit,opening,closing,income,fees){const realized=money(closing.realized-opening.realized),unrealized=money(closing.unrealized-opening.unrealized),other=money(profit-realized-unrealized-income+fees);return {realized,unrealized,income:money(income),fees:money(fees),other,check:money(profit-realized-unrealized-income+fees-other)};}
 // Use the same linked subperiods as analyse. Removing distributions changes
 // only the numerator of each period, so both curves use identical capital.
-function returnPath(snapshots,flows,dividends,samples){
- const points=[],income=aggregate(dividends),cash=aggregate(flows);
- let net=0,paid=0,f=0,d=0,b=0;
+function returnPath(snapshots,flows,distributions,samples){
+ const points=[],income=aggregate(distributions),cash=aggregate(flows);
+ const staking=aggregate(distributions.filter(p=>p.kind==='staking'));
+ let net=0,paid=0,staked=0,f=0,d=0,b=0,k=0;
  const prefix=[];
  for(const sample of samples){
   while(f<cash.length&&cash[f].date<=sample.date)net+=cash[f++].amount;
   while(d<income.length&&income[d].date<=sample.date)paid+=income[d++].amount;
+  while(k<staking.length&&staking[k].date<=sample.date)staked+=staking[k++].amount;
   while(b<snapshots.length&&snapshots[b].date<sample.date)prefix.push(snapshots[b++]);
   const gain=money(sample.value-snapshots[0].value-net);
   let rate=0,withoutRate=0;
@@ -72,7 +74,7 @@ function returnPath(snapshots,flows,dividends,samples){
     withoutRate=Number.isFinite(factor)?factor-1:null;
    }
   }
-  points.push({date:sample.date,gain,without:money(gain-paid),dividends:money(paid),rate,withoutRate});
+  points.push({date:sample.date,gain,without:money(gain-paid),dividends:money(paid-staked),staking:money(staked),rate,withoutRate});
  }
  return points;
 }

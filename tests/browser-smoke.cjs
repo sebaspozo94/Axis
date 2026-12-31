@@ -650,7 +650,22 @@ async function smoke(engine,name,viewport){
   if(!await btn('+ Set target').isVisible())await edit26.click();
   await btn('+ Set target').click();
   const dialog=page.getByRole('dialog');
-  await dialog.locator('input[name=symbol]').fill('VTI');await dialog.locator('input[name=weight]').fill(weight);
+  const asset=dialog.getByLabel('Asset',{exact:true});
+  await shot('target-open651');
+  assert.deepEqual(errors,[]);
+  await asset.waitFor();
+  const listed=await asset.locator('option').allTextContents();
+  if(account==='c'){
+   assert.deepEqual(listed,['Select an asset','JEPI','SPHY','SPMO','VTI','VXUS','+ Enter another ticker']);
+   await asset.selectOption('VTI');
+   assert.equal(await dialog.locator('input[name=symbol]').count(),0);
+   await shot('target651');
+  }else{
+   assert(!listed.includes('VTI')&&!listed.includes('VXUS'));
+   await asset.selectOption({label:'+ Enter another ticker'});
+   await dialog.locator('input[name=symbol]').fill('VTI');
+  }
+  await dialog.locator('input[name=weight]').fill(weight);
   await btn('Save',dialog).click();await dialog.waitFor({state:'hidden'});
  }
  const targets26=await page.evaluate(()=>window.FolioVault.data.targets.filter(x=>x.symbol==='VTI'));
@@ -1289,6 +1304,30 @@ async function smoke(engine,name,viewport){
   }
   assert.equal(await rows57(),before57);
   console.log('PASS V58 account and asset dividend comparison, ranges, dates, components and unchanged vault');
+  const original651=await page.evaluate(async()=>{
+   const T=window.FolioLedgerTest,original=window.FolioVault.data;
+   const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv-SE')};
+   let s=T.household40(window.FolioEmpty(),{mode:'individual',person:'Alex'});
+   s.accounts=[{id:'b',name:'Coinbase',owner:'Alex',type:'Crypto',opening:100}];
+   const t={id:'1',date:ago(18),type:'buy',account:'b',symbol:'DEMO',amount:100,units:1,fee:0,price:100,category:'Investment purchases',note:''};
+   s=T.v90Record({...s,transactions:[t]},t,{type:'Other Movement',category:'Investments',subcategory:'Buy'},null);
+   s=T.earnings412(s,{kind:'staking',source:'b',sourceAsset:'DEMO',date:ago(7),receive:'reinvest',buyUnits:.05,amount:5},'earn').next;
+   const interest={id:'reward',type:'income',date:ago(2),note:'Reward Income',category:'Investments',account:'b',amount:3,earningsSourceAccount:'b',earningsKind:'interest',earningsSourceAsset:'USDC',earningsAttribution:'explicit'};
+   s=T.v90Record({...s,transactions:[...s.transactions,interest]},interest,{type:'Income',category:'Investments',subcategory:'Interest'},null);
+   s.transactions.push({...t,id:'q',date:ago(0),category:'Price',type:'price',price:97,amount:0,units:0});
+   T.validate(s);await window.FolioVault.save(s);return original;
+  });
+  await reload54();await nav('Investments');await btn('Performance',tabs41).click();
+  await btn('30D',p41).click();await measure65.selectOption('net');await btn('$',returns65).click();
+  const crypto651=returns65.getByLabel('Asset',{exact:true});
+  await crypto651.waitFor();
+  assert.deepEqual(await crypto651.locator('option').allTextContents(),['Entire portfolio','DEMO']);
+  await crypto651.selectOption('DEMO');
+  assert.deepEqual(await returns65.locator('.gain-row58 strong').allTextContents(),['+$1.85','-$3.15']);
+  assert.match(await returns65.getByRole('slider').getAttribute('aria-valuetext'),/With staking .*Without staking/);
+  await page.evaluate(()=>window.scrollTo(0,0));await shot('staking651');
+  await page.evaluate(s=>window.FolioVault.save(s),original651);
+  console.log('PASS V65.1 staking comparison, interest-only currency filtering and account target picker');
   // Exercise the third Activity tab with all three types and an exact custom interval.
   await page.evaluate(async()=>{
    const T=window.FolioLedgerTest;

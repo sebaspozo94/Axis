@@ -95,3 +95,63 @@ test('Deposits do not create drawdown, monthly volatility uses funded complete m
  const history=[buy,{date:'2026-11-15'},quote],benchmark=T.comparison65(example(),'DEMO',history);
  close(benchmark.return,-.03);assert.equal(T.comparison65(example(),'DEMO',[buy,{date:'2026-11-22'},quote]).points[1].return,null);
 });
+
+function crypto65(mode='reinvest'){
+ const coin={...broker,name:'Coinbase',type:'Crypto'};
+ let s=T.household40(window.FolioEmpty(),{mode:'individual',person:'Alex'});
+ s=T.v90Record({...s,accounts:[coin],transactions:[buy]},buy,{type:'Other Movement',category:'Investments',subcategory:'Buy'},null);
+ s=T.earnings412(s,{kind:'staking',source:'b',sourceAsset:'DEMO',date:'2026-11-24',receive:mode,amount:5,buyUnits:mode==='reinvest'?.05:0},'reward').next;
+ s.transactions.push(quote);T.validate(s);return s;
+}
+test('Cash and reinvested staking separate the curves once without becoming dividends',()=>{
+ for(const mode of ['cash','reinvest']){
+  const s=crypto65(mode),a=s.accounts[0],before=JSON.stringify(s),gain=mode==='cash'?2:1.85;
+  const r=T.result41(s,[a],'30',end),x=T.assetReport65(s,r,T.assetBook65(s,r).get('DEMO'));
+  for(const v of [r,x]){
+   const path=T.performancePath65(s,v),last=path.at(-1);
+   assert.equal(last.dividends,0);assert.equal(last.staking,5);
+   close(last.gain,gain);close(last.without,gain-5);
+   assert(last.rate>last.withoutRate);
+   const early=path.find(p=>p.date==='2026-11-23');
+   assert.equal(early.gain,early.without);
+  }
+  for(const h of [T.accountGainHistory(s,a,'all',end),T.v8AssetHistory(s,a,'DEMO','all',end)]){
+   close(h.total.at(-1),gain);close(h.withoutDividends.at(-1),gain-5);
+   assert.equal(h.dividends.at(-1),0);assert.equal(h.staking.at(-1),5);
+   assert.equal(h.realized.at(-1),0);close(h.unrealized.at(-1),gain-5);
+  }
+  const trade=T.result41(s,[a],'30',end,true);
+  assert.equal(T.performancePath65(s,trade).at(-1).staking,0);
+  const after=T.result41(s,[a],'1',end);
+  assert.equal(T.performancePath65(s,after).at(-1).staking,0);
+  assert.equal(JSON.stringify(s),before);
+ }
+});
+test('Attribution keeps cash interest out of the market and the distribution comparison',()=>{
+ let s=crypto65('cash');
+ const a=s.accounts[0];
+ const cash={id:'interest',date:'2026-11-27',type:'income',account:'b',amount:3,category:'Investments',note:'Reward Income',
+  earningsKind:'interest',earningsSourceAccount:'b',earningsSourceAsset:'USDC',earningsAttribution:'explicit'};
+ s=T.v90Record({...s,transactions:[...s.transactions,cash]},cash,{type:'Income',category:'Investments',subcategory:'Interest'},null);
+ const div={...cash,id:'div',date:'2026-11-26',earningsKind:'dividend',amount:2,earningsSourceAsset:'DEMO'};
+ s=T.v90Record({...s,transactions:[...s.transactions,div]},div,{type:'Income',category:'Investments',subcategory:'Dividends'},null);
+ const r=T.result41(s,[a],'30',end),book=T.assetBook65(s,r),last=T.performancePath65(s,r).at(-1);
+ assert.deepEqual([...book.keys()],['DEMO']);
+ assert.equal(last.gain,7);assert.equal(last.without,0);
+ assert.equal(last.dividends,2);assert.equal(last.staking,5);
+ const x=T.performancePath65(s,T.assetReport65(s,r,book.get('DEMO'))).at(-1);
+ assert.equal(x.gain,4);assert.equal(x.without,-3);
+ const actual={...s,transactions:[...s.transactions,{...buy,id:'spot',symbol:'USDC',date:'2026-11-28',amount:1,price:1}]};
+ assert(T.assetBook65(actual,T.result41(actual,[a],'30',end)).has('USDC'));
+});
+test('Target choices contain only this account’s open market holdings, preserving allocated assets',()=>{
+ const s=crypto65(),other={...broker,id:'c'};
+ s.accounts.push(other);
+ s.transactions.push({...buy,id:'other',symbol:'OTHER',account:'c'}, {...buy,id:'lend',symbol:'SIRLOINUSDC'},
+  {...buy,id:'closed',symbol:'CLOSED'}, {...buy,id:'sold',symbol:'CLOSED',type:'sell',date:end},
+  {...buy,id:'new',symbol:'NEW',date:'2026-12-01'});
+ s.targets=[{symbol:'DEMO',account:'b',weight:20}];
+ assert.deepEqual(T.targetAssets65(s,{},'b',end),[{symbol:'DEMO',assigned:true}]);
+ assert.deepEqual(T.targetAssets65(s,{},'c',end),[{symbol:'OTHER',assigned:false}]);
+ assert.deepEqual(T.targetAssets65(s,{},'',end),[]);
+});
