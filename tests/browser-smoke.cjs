@@ -1315,6 +1315,7 @@ async function smoke(engine,name,viewport){
    const interest={id:'reward',type:'income',date:ago(2),note:'Reward Income',category:'Investments',account:'b',amount:3,earningsSourceAccount:'b',earningsKind:'interest',earningsSourceAsset:'USDC',earningsAttribution:'explicit'};
    s=T.v90Record({...s,transactions:[...s.transactions,interest]},interest,{type:'Income',category:'Investments',subcategory:'Interest'},null);
    s.transactions.push({...t,id:'q',date:ago(0),category:'Price',type:'price',price:97,amount:0,units:0});
+   for(const [days,price] of [[9,20],[4,21]])s.transactions.push({...t,id:'ref'+days,symbol:'REF',date:ago(days),category:'Price',type:'price',price,amount:0,units:0});
    T.validate(s);await window.FolioVault.save(s);return original;
   });
   await reload54();await nav('Investments');await btn('Performance',tabs41).click();
@@ -1326,6 +1327,19 @@ async function smoke(engine,name,viewport){
   assert.deepEqual(await returns65.locator('.gain-row58 strong').allTextContents(),['+$1.85','-$3.15']);
   assert.match(await returns65.getByRole('slider').getAttribute('aria-valuetext'),/With staking .*Without staking/);
   await page.evaluate(()=>window.scrollTo(0,0));await shot('staking651');
+  const ref652=returns65.getByLabel('Compare with',{exact:true});
+  await ref652.selectOption('REF');
+  const match652=returns65.getByRole('region',{name:'Benchmark comparison'});
+  assert.match(await match652.innerText(),/Shared dates/);
+  assert.match(await match652.innerText(),/5\.00%/);
+  await match652.locator('.chart-scrubber').waitFor();
+  await match652.evaluate(el=>el.scrollIntoView({block:'center'}));await shot('compare652');
+  assert(await match652.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+  await btn('%',returns65).click();
+  assert.match(await match652.innerText(),/Shared dates/);
+  await ref652.selectOption('');
+  assert.equal(await match652.count(),0);
+  console.log('PASS V65.2 shared dates and benchmark chart in both display modes');
   await page.evaluate(s=>window.FolioVault.save(s),original651);
   console.log('PASS V65.1 staking comparison, interest-only currency filtering and account target picker');
   // Exercise the third Activity tab with all three types and an exact custom interval.
