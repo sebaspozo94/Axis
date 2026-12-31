@@ -1,4 +1,4 @@
-# AXIS V65.2
+# AXIS V66.2
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -169,6 +169,14 @@ The monthly budget compares usage with elapsed calendar days. The vertical marke
 - Hidden dashboard sections build on demand. Checking through payday and crypto analysis load when expanded. The budget trend is reused within one ledger snapshot. Carousel tracks support Home, End and arrow keys.
 - Existing vaults need no reimport. The release preserves posting IDs and the manual and 6 PM Chicago sync schedule.
 
+## Automatic price updates
+
+In **Investments**, tap the price counter beside refresh to open **Asset prices**. Keep **Save daily prices automatically** on. If you already saved a Twelve Data key under **Historical prices**, AXIS reuses it. Otherwise open **Historical prices → Set up Twelve Data** and save your key once on this device.
+
+- Finnhub gets the first request for stocks, ETFs and funds. If it cannot return a usable quote, AXIS tries the latest available Twelve Data daily close from the past week. The recorded price keeps its market date. **Refresh results** identifies the source. Availability depends on the symbol and provider plan.
+- Once a day, while AXIS is open, unlocked and online, the app looks for missing daily prices through yesterday. It checks the periods you held each asset, including positions later sold. It uses Twelve Data for securities and Coinbase Exchange for crypto. Lending is excluded. The app saves only returned observations and keeps existing prices. No cash or share quantities change.
+- Requests run in batches. Reopen AXIS to resume unfinished work. The daily fill count is separate from the refresh counter. You can still preview and save a specific date range under **Historical prices**. Stock prices are unadjusted, so check recorded quantities after a split.
+
 ## Coinbase
 
 **+ Earnings → Lending** lists active accounts with lending. Choose a product only if the account has several. **Receive as cash** credits that account. **Reinvest in lending** moves the credit into the original lending balance. **Receive as asset** uses the full credit to buy an asset already recorded in this account. Enter the units received so AXIS can calculate the price. Share and token products use the actual quantity. Coinbase vault shares can be estimated from a saved rate. Income belongs to the lending source in all three cases.
@@ -233,7 +241,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - **Activity → Filters → Saved views** stores up to five named filters on this device. Open **Budget → Spending breakdown** for individual category cards.
 - Tap the AXIS status dot for the color key. Find portfolio clearing under **Settings → Vault & backups → Security → Reset workspace**.
 - **Performance → Market performance & history** and **Income** follow the shared Dates control. Current periods run through today. Select previous periods for history.
-- **Strategy → Allocation targets** uses one investment account at a time. Choose an account and open **Edit allocation targets → + Set target**. The Asset list shows the current market holdings in that account and marks existing targets. Select **+ Enter another ticker** for a planned holding. Cash and lending products are excluded. Each account has independent ticker weights. Rebalance requires current prices and targets totaling 100%, including explicit zeros. Existing portfolio weights remain available as a reference and can be copied into an empty account plan.
+- **Strategy → Allocation targets** shows one row per asset in the selected account. The bar shows the actual weight and the marker shows the target. The gap is actual minus target in percentage points. Tap a row for its estimated adjustment, **Edit** or **Remove**. Tap **+ Set** on an unassigned holding or **+ Set target** to pick an asset from the account. Use **+ Enter another ticker** for a planned holding. Cash and lending products are excluded. Adjustments require current prices, a positive invested balance and targets totaling 100% across all holdings, including explicit zeros. Saved portfolio weights can be copied into an empty account plan.
 - **Performance → Market performance & history** compares estimated time-weighted performance with the return on your dated cash flows. Returns exclude empty days before initial funding and after a full withdrawal. An unavailable rate appears as a dash. Older quotes can distort results.
 - **Savings, HYSA and CD account details** estimate effective APY from interest and daily opening balances over the last three complete months. Interest before the first recorded opening balance or an overdraft makes the savings estimate unavailable. **Lending → Earnings breakdown** includes vault growth and recorded rewards through the last observed valuation. Each estimate compounds the average daily earnings rate for 365 days and requires at least 30 funded days. These estimates describe historical records only.
 - **Strategy → Fund overlap** compares matching tickers across accounts in the selected owner scope. It sums the smaller of the two invested weights per ticker. Cash is excluded. Comparing the securities inside different ETFs requires their underlying holdings, which can be entered in the manual comparison.
