@@ -295,6 +295,8 @@ async function smoke(engine,name,viewport){
  await openPlanning();await page.getByRole('button',{name:/^Cash flow /}).click();
  const scheduled22=page.getByRole('group',{name:'Monthly financial calendar'});
  await text('Available to spend');await page.getByText('Available to spend',{exact:true}).scrollIntoViewIfNeeded();await shot('safe-spending');
+ const cashViews=page.getByRole('group',{name:'Cash flow view'});
+ await btn('Calendar',cashViews).click();
  await testGrid22(scheduled22);await scheduled22.scrollIntoViewIfNeeded();await shot('scheduled-calendar');
  await btn('Scenario').click();await text('Cash balance');
  const comparison=page.getByRole('slider',{name:'Projected cash by date'});
@@ -314,7 +316,9 @@ async function smoke(engine,name,viewport){
  await shot('overview41');
  assert(await tabs41.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  await btn('Performance',tabs41).click();
- await page.locator('.hero181 .gains58').waitFor();
+ await page.locator('.hero181 .chart-readout').first().waitFor();
+ await text('Same return with and without dividends and staking.');
+ assert.equal(await page.locator('.hero181 .gains58').count(),0);
  await shot('returns65');
  await btn('7D',p41).click();await btn('Compare periods').click();
  await page.getByLabel('First period',{exact:true}).selectOption('30');await btn('%',page.locator('.toolbar41')).click();
@@ -410,12 +414,12 @@ async function smoke(engine,name,viewport){
   await btn('Next insight',briefing).click();await briefing.getByText(/^2 \/ /).waitFor();await checkBriefHeight();
   await btn('Previous insight',briefing).click();await briefing.getByText(/^1 \/ /).waitFor();
  }
- assert(await briefing.locator('.axis32-track > article').count()<=3);assert(await briefing.evaluate(e=>e.scrollWidth<=e.clientWidth+2));await text('Spending & budget');await text('Financial security');await text('Goals & projections');assert(await briefing.getByRole('button',{name:/Review details/}).count()>0);assert.equal(await page.getByRole('navigation',{name:'Navigation'}).getByRole('button').count(),5);assert.equal(await page.getByRole('button',{name:'Planning',exact:true}).getAttribute('aria-current'),'page');assert.equal(await page.getByRole('button',{name:/^Vault & backups /}).count(),0);await openMore();await text('Data & security');assert.equal(await page.getByRole('button',{name:/^Reports /}).count(),0);await btn('Go back').click();await text('Spending & budget');await text('Financial security');await text('Goals & projections');await nav('Investments');await btn('Strategy',page.getByRole('group',{name:'Investment section'})).click();const stress=btn('Market stress test');await stress.waitFor();assert.equal(await stress.getAttribute('aria-expanded'),'false');await stress.click();assert.equal(await stress.getAttribute('aria-expanded'),'true');await nav('Dashboard');
+ assert(await briefing.locator('.axis32-track > article').count()<=3);assert(await briefing.evaluate(e=>e.scrollWidth<=e.clientWidth+2));await text('Spending & budget');await text('Financial security');await text('Goals & projections');assert(await briefing.getByRole('button',{name:/Review details/}).count()>0);assert.equal(await page.getByRole('navigation',{name:'Navigation'}).getByRole('button').count(),5);assert.equal(await page.getByRole('button',{name:'Planning',exact:true}).getAttribute('aria-current'),'page');assert.equal(await page.getByRole('button',{name:/^Vault & backups /}).count(),0);await openMore();await text('Data & security');assert.equal(await page.getByRole('button',{name:/^Reports /}).count(),0);await btn('Go back').click();await text('Spending & budget');await text('Financial security');await text('Goals & projections');await nav('Investments');await btn('Strategy',page.getByRole('group',{name:'Investment section'})).click();await btn('Risk',page.getByRole('group',{name:'Strategy view'})).click();const stress=btn('Market stress test');await stress.waitFor();assert.equal(await stress.getAttribute('aria-expanded'),'false');await stress.click();assert.equal(await stress.getAttribute('aria-expanded'),'true');await nav('Dashboard');
 
  const checkFormFooter=async modal=>{
   const footer=modal.locator('.axis101-save');
   const layout=await footer.evaluate(async el=>{
-   el.scrollIntoView({block:'center',behavior:'instant'});
+   el.closest('[role=dialog]').scrollTop=el.closest('[role=dialog]').scrollHeight;
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const rect=el.getBoundingClientRect(),box=el.closest('[role=dialog]').getBoundingClientRect();
    const covered=[...el.closest('form').querySelectorAll('input,select,textarea,summary')]
@@ -423,7 +427,7 @@ async function smoke(engine,name,viewport){
     .map(field=>[field.name||field.tagName,field.getBoundingClientRect().bottom]);
    return {mode:getComputedStyle(el).position,top:rect.top,bottom:rect.bottom,start:Math.max(0,box.top),end:Math.min(innerHeight,box.bottom),covered};
   });
-  assert(layout.mode==='static'&&layout.top>=layout.start-1&&layout.bottom<=layout.end+1&&!layout.covered.length,
+  assert(['static','sticky'].includes(layout.mode)&&layout.top>=layout.start-1&&layout.bottom<=layout.end+1&&!layout.covered.length,
     'Save controls should follow visible fields and scroll into view '+JSON.stringify(layout));
  };
  await btn('Add earnings').click();const earning=page.getByRole('dialog',{name:'Register earnings'});await earning.locator('select[name=source]').selectOption('c');await earning.locator('select[name=sourceAsset]').selectOption('VTI');assert.deepEqual(await earning.getByRole('group',{name:'Earnings type'}).getByRole('button').allTextContents(),['Dividend','Staking','Lending','Interest']);assert.deepEqual(await earning.getByRole('group',{name:'Receiving method'}).getByRole('button').allTextContents(),['Cash','Reinvest','Transfer']);
@@ -491,13 +495,15 @@ async function smoke(engine,name,viewport){
  await swipe22(balanceTrack,-100);await assets.getByText(/^2 \/ /).waitFor();
  assert(await balanceTrack.evaluate(t=>Math.abs(t.children[1].getBoundingClientRect().left-t.getBoundingClientRect().left)<2));
  await swipe22(balanceTrack,100);await assets.getByText(/^1 \/ /).waitFor();
- await assets.scrollIntoViewIfNeeded();await shot('dashboard-distribution');assert(await assets.locator('.axis32-track > article').count()>1);assert.equal(await liabilities.getByRole('article').count(),1);assert.equal(await page.locator('#dashboard-distribution .v86-legend').count(),0);await assets.getByText('30D balance change',{exact:true}).first().waitFor();await liabilities.getByText('30D debt change',{exact:true}).first().waitFor();await assets.getByText('Last posted activity',{exact:true}).first().waitFor();await liabilities.getByText('Last statement verified',{exact:true}).first().waitFor();const assetMap=page.getByRole('group',{name:'Assets account pie chart'}),secondTile=assetMap.getByRole('button').nth(1);await secondTile.scrollIntoViewIfNeeded();const slicePoint=await secondTile.evaluate(el=>{const svg=el.ownerSVGElement,p=svg.createSVGPoint();for(let i=0;i<720;i++){const a=(i+.5)*Math.PI/360;p.x=120+88*Math.cos(a);p.y=120+88*Math.sin(a);if(el.isPointInFill(p)){const q=p.matrixTransform(el.getScreenCTM());if(document.elementFromPoint(q.x,q.y)===el)return {x:q.x,y:q.y};}}throw Error('No visible hit point on selected pie segment');});if(name==='webkit-mobile')await page.touchscreen.tap(slicePoint.x,slicePoint.y);else await page.mouse.click(slicePoint.x,slicePoint.y);await assets.getByText(/^2 \/ /).waitFor();assert.equal(await secondTile.getAttribute('aria-pressed'),'true');await btn('Previous account',assets).click();assert.equal(await assetMap.getByRole('button').first().getAttribute('aria-pressed'),'true');const dashboardCenter=assetMap.locator('[data-pie-center-label]');const accountLabel=await dashboardCenter.getAttribute('data-pie-center-label');assert(accountLabel&&accountLabel!=='SELECTED');assert((await assetMap.locator('[aria-pressed=true]').getAttribute('aria-label')).startsWith(accountLabel+' '));await nav('Investments');assert.equal(await page.getByRole('group',{name:'Investment tools shortcuts'}).count(),0);const tabs=page.getByRole('group',{name:'Investment section'});assert.equal(await tabs.getByRole('button').count(),5);await btn('Overview',tabs).click();await text('Account performance');assert.equal(await page.getByRole('region',{name:'Asset growth carousel'}).count(),0);assert.equal(await page.getByRole('region',{name:'Portfolio asset summary carousel'}).count(),0);await btn('Holdings',tabs).click();const holdingsCarousel=page.getByRole('region',{name:'Portfolio asset summary carousel'});await holdingsCarousel.waitFor();assert.equal(await holdingsCarousel.locator('.axis32-track > article').count(),5);await holdingsCarousel.getByText('Lifetime gain/loss',{exact:true}).first().waitFor();await holdingsCarousel.getByText('Daily gain/loss',{exact:true}).first().waitFor();const sortAssets=btn('Sort assets'),chooseSort=async label=>{await sortAssets.click();const dlg=page.getByRole('dialog',{name:'Sort assets'});await dlg.getByRole('button',{name:new RegExp('^'+label)}).click();await btn('Apply and remember',dlg).click()},reverseAssets=btn('Reverse portfolio asset sort'),assetOrder=async()=>holdingsCarousel.locator('.axis32-track > article').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label').replace(/ summary$/,'')));assert.match(await sortAssets.innerText(),/Current value/);const originalOrder=await assetOrder(),ascendingOrder=await holdingsCarousel.locator('.axis32-track > article').evaluateAll(es=>es.map(e=>({symbol:e.getAttribute('aria-label').replace(/ summary$/,''),value:Number(e.querySelector('.axis32-current>strong').textContent.replace(/[^0-9.-]/g,''))})).sort((a,b)=>a.value-b.value||a.symbol.localeCompare(b.symbol)).map(e=>e.symbol));await reverseAssets.click();assert.deepEqual(await assetOrder(),ascendingOrder);await holdingsCarousel.getByText('1 / 5 · '+ascendingOrder[0],{exact:true}).waitFor();const holdingsMap=page.getByRole('group',{name:/^Portfolio allocation (treemap|pie chart)$/});assert.match(await holdingsMap.locator('[aria-pressed=true]').getAttribute('aria-label'),new RegExp('^'+ascendingOrder[0]+' '));await btn('Next asset',holdingsCarousel).click();await holdingsCarousel.getByText('2 / 5 · '+ascendingOrder[1],{exact:true}).waitFor();assert.match(await holdingsMap.locator('[aria-pressed=true]').getAttribute('aria-label'),new RegExp('^'+ascendingOrder[1]+' '));assert.equal(await holdingsMap.locator('[data-pie-center-label]').getAttribute('data-pie-center-label'),ascendingOrder[1]);assert.equal(await holdingsMap.locator('[data-pie-center-label] tspan').first().textContent(),ascendingOrder[1]);await shot('pie-selected-asset');await page.evaluate(()=>localStorage.setItem('folio-chart-format-v1','treemap'));await chooseSort('Daily gain/loss [(]');await chooseSort('Daily change');assert.match(await sortAssets.innerText(),/Daily change/);const daily36=holdingsCarousel.locator('article:not([data-offscreen]) .daily36').first();await daily36.waitFor();if((await daily36.innerText()).trim()!=='—')await daily36.getByLabel('Daily gain/loss as percentage of asset value').waitFor();assert(await sortAssets.locator('..').locator('..').evaluate(e=>e.scrollWidth<=e.clientWidth+2));await chooseSort('Current value');await reverseAssets.click();assert.deepEqual(await assetOrder(),originalOrder);await holdingsCarousel.scrollIntoViewIfNeeded();await shot('portfolio');
+ await assets.scrollIntoViewIfNeeded();await shot('dashboard-distribution');assert(await assets.locator('.axis32-track > article').count()>1);assert.equal(await liabilities.getByRole('article').count(),1);assert.equal(await page.locator('#dashboard-distribution .v86-legend').count(),0);await assets.getByText('30D balance change',{exact:true}).first().waitFor();await liabilities.getByText('30D debt change',{exact:true}).first().waitFor();await assets.getByText('Last posted activity',{exact:true}).first().waitFor();await liabilities.getByText('Last statement verified',{exact:true}).first().waitFor();const assetMap=page.getByRole('group',{name:'Assets account pie chart'}),secondTile=assetMap.getByRole('button').nth(1);await secondTile.scrollIntoViewIfNeeded();const slicePoint=await secondTile.evaluate(el=>{const svg=el.ownerSVGElement,p=svg.createSVGPoint();for(let i=0;i<720;i++){const a=(i+.5)*Math.PI/360;p.x=120+88*Math.cos(a);p.y=120+88*Math.sin(a);if(el.isPointInFill(p)){const q=p.matrixTransform(el.getScreenCTM());if(document.elementFromPoint(q.x,q.y)===el)return {x:q.x,y:q.y};}}throw Error('No visible hit point on selected pie segment');});if(name==='webkit-mobile')await page.touchscreen.tap(slicePoint.x,slicePoint.y);else await page.mouse.click(slicePoint.x,slicePoint.y);await assets.getByText(/^2 \/ /).waitFor();assert.equal(await secondTile.getAttribute('aria-pressed'),'true');await btn('Previous account',assets).click();assert.equal(await assetMap.getByRole('button').first().getAttribute('aria-pressed'),'true');const dashboardCenter=assetMap.locator('[data-pie-center-label]');const accountLabel=await dashboardCenter.getAttribute('data-pie-center-label');assert(accountLabel&&accountLabel!=='SELECTED');assert((await assetMap.locator('[aria-pressed=true]').getAttribute('aria-label')).startsWith(accountLabel+' '));await nav('Investments');assert.equal(await page.getByRole('group',{name:'Investment tools shortcuts'}).count(),0);const tabs=page.getByRole('group',{name:'Investment section'});assert.equal(await tabs.getByRole('button').count(),5);await btn('Overview',tabs).click();await text('Account performance');assert.equal(await page.getByRole('region',{name:'Asset growth carousel'}).count(),0);assert.equal(await page.getByRole('region',{name:'Portfolio asset summary carousel'}).count(),0);await btn('Holdings',tabs).click();const holdingsCarousel=page.getByRole('region',{name:'Portfolio asset summary carousel'});await holdingsCarousel.waitFor();assert.equal(await holdingsCarousel.locator('.axis32-track > article').count(),5);await holdingsCarousel.getByText('Lifetime gain/loss',{exact:true}).first().waitFor();await holdingsCarousel.getByText('Daily gain/loss',{exact:true}).first().waitFor();const sortAssets=btn('Sort assets'),chooseSort=async label=>{await sortAssets.click();const dlg=page.getByRole('dialog',{name:'Sort assets'});await dlg.getByRole('button',{name:new RegExp('^'+label)}).click();await btn('Apply and remember',dlg).click()},reverseAssets=btn('Reverse portfolio asset sort'),assetOrder=async()=>holdingsCarousel.locator('.axis32-track > article').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label').replace(/ summary$/,'')));assert.match(await sortAssets.innerText(),/Current value/);const originalOrder=await assetOrder(),ascendingOrder=await holdingsCarousel.locator('.axis32-track > article').evaluateAll(es=>es.map(e=>({symbol:e.getAttribute('aria-label').replace(/ summary$/,''),value:Number(e.querySelector('.axis32-current>strong').textContent.replace(/[^0-9.-]/g,''))})).sort((a,b)=>a.value-b.value||a.symbol.localeCompare(b.symbol)).map(e=>e.symbol));await reverseAssets.click();assert.deepEqual(await assetOrder(),ascendingOrder);await holdingsCarousel.getByText('1 / 5',{exact:true}).waitFor();await holdingsCarousel.getByRole('article',{name:ascendingOrder[0]+' summary',exact:true}).waitFor();const holdingsMap=page.getByRole('group',{name:/^Portfolio allocation (treemap|pie chart)$/});assert.match(await holdingsMap.locator('[aria-pressed=true]').getAttribute('aria-label'),new RegExp('^'+ascendingOrder[0]+' '));await btn('Next asset',holdingsCarousel).click();await holdingsCarousel.getByText('2 / 5',{exact:true}).waitFor();await holdingsCarousel.getByRole('article',{name:ascendingOrder[1]+' summary',exact:true}).waitFor();assert.match(await holdingsMap.locator('[aria-pressed=true]').getAttribute('aria-label'),new RegExp('^'+ascendingOrder[1]+' '));assert.equal(await holdingsMap.locator('[data-pie-center-label]').getAttribute('data-pie-center-label'),ascendingOrder[1]);assert.equal(await holdingsMap.locator('[data-pie-center-label] tspan').first().textContent(),ascendingOrder[1]);await shot('pie-selected-asset');await page.evaluate(()=>localStorage.setItem('folio-chart-format-v1','treemap'));await chooseSort('Daily gain/loss [(]');await chooseSort('Daily change');assert.match(await sortAssets.innerText(),/Daily change/);const daily36=holdingsCarousel.locator('article:not([data-offscreen]) .daily36').first();await daily36.waitFor();if((await daily36.innerText()).trim()!=='—')await daily36.getByLabel('Daily unit price change').waitFor();assert(await sortAssets.locator('..').locator('..').evaluate(e=>e.scrollWidth<=e.clientWidth+2));await chooseSort('Current value');await reverseAssets.click();assert.deepEqual(await assetOrder(),originalOrder);await holdingsCarousel.scrollIntoViewIfNeeded();await shot('portfolio');
  const display62=page.getByRole('group',{name:'Holdings display'});
+ await holdingsCarousel.locator('.holding-units76').first().waitFor({state:'attached'});
  await btn('Compare',display62).click();
  const grid62=page.getByRole('region',{name:'Compare holdings'});
  await grid62.getByRole('columnheader',{name:'Total return'}).waitFor();
  assert(await grid62.locator('tbody tr').count()>1);
  const ticker62=grid62.getByRole('button',{name:'Highlight SPMO',exact:true});
+ assert.match(await ticker62.locator('..').locator('.holding-units76').innerText(),/\d units?$/i);
  assert.equal(await ticker62.evaluate(b=>{
   const range=document.createRange();range.selectNodeContents(b);
   return new Set(Array.from(range.getClientRects(),r=>r.top)).size;
@@ -512,8 +518,8 @@ async function smoke(engine,name,viewport){
  await btn('365D',historyRange).click();const dates25=page.locator('select[aria-label="Valuation date"]');await dates25.locator('option').nth(11).waitFor({state:'attached'});assert(await dates25.locator('option').count()>=12);
  await btn('Month',historyRange).click();assert.equal(await dates25.locator('option').count(),2);
  await dates25.selectOption({index:1});await historyRange.evaluate(e=>e.scrollIntoView({block:'start'}));await dates25.evaluate(e=>e.scrollIntoView({block:'center'}));await shot('history-range');
- await btn('Hide historical allocation').click();await btn('Strategy',tabs).click();await btn('Market concentration').click();await text('Portfolio risk');assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);await btn('Allocation targets').click();
- assert.equal(await btn('Clear portfolio').count(),0);await page.locator('.targets66').waitFor();await btn('Performance',tabs).click();await advanced41.click();await text('Investment returns');assert.equal(await page.getByText('Benchmark comparison',{exact:true}).count(),0);assert.equal(await page.getByText('EST. TIME-WEIGHTED',{exact:true}).count(),0);await btn('Strategy',tabs).click();await btn('Market concentration').click();await text('Portfolio risk');await btn('Allocation targets').click();assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);
+ await btn('Hide historical allocation').click();await btn('Strategy',tabs).click();await btn('Diversification',page.getByRole('group',{name:'Strategy view'})).click();await btn('Market concentration').click();await text('Portfolio risk');assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);await btn('Allocation',page.getByRole('group',{name:'Strategy view'})).click();await btn('Allocation targets').click();
+ assert.equal(await btn('Clear portfolio').count(),0);await page.locator('.targets66').waitFor();await btn('Performance',tabs).click();await advanced41.click();await text('Investment returns');assert.equal(await page.getByText('Benchmark comparison',{exact:true}).count(),0);assert.equal(await page.getByText('EST. TIME-WEIGHTED',{exact:true}).count(),0);await btn('Strategy',tabs).click();await btn('Diversification',page.getByRole('group',{name:'Strategy view'})).click();await btn('Market concentration').click();await text('Portfolio risk');await btn('Allocation',page.getByRole('group',{name:'Strategy view'})).click();await btn('Allocation targets').click();assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);
  assert.equal(await btn('Clear portfolio').count(),0);await page.locator('.targets66').waitFor();await btn('Overview',tabs).click();
  await nav('Activity');await text('Activity calendar');assert.equal(await btn('Filters').getAttribute('aria-expanded'),'false');assert.equal(await page.getByRole('searchbox',{name:'Search activity'}).isVisible(),false);const monthGrid=page.getByRole('group',{name:'Monthly activity calendar'});await monthGrid.waitFor();await testGrid22(monthGrid);
  assert(await monthGrid.evaluate(grid=>{
@@ -590,17 +596,17 @@ async function smoke(engine,name,viewport){
  await carousel.waitFor();
  assert.equal(await carousel.locator('.axis32-slide').count(),5);
  await btn('Next asset',carousel).click();
- await carousel.getByText('2 / 5 ·',{exact:false}).waitFor();
+ await carousel.getByText('2 / 5',{exact:true}).waitFor();
  await btn('Previous asset',carousel).click();
- await carousel.getByText('1 / 5 ·',{exact:false}).waitFor();
+ await carousel.getByText('1 / 5',{exact:true}).waitFor();
  await page.getByRole('combobox',{name:'Sort asset performance'}).selectOption('name');
- await carousel.getByText('1 / 5 · JEPI',{exact:true}).waitFor();
+ await carousel.getByText('1 / 5',{exact:true}).waitFor();await carousel.getByRole('article',{name:'JEPI performance card'}).waitFor();
  await carousel.locator('.axis32-track').evaluate(el=>{el.scrollLeft=el.children[1].offsetLeft-el.children[0].offsetLeft;});
- await carousel.getByText('2 / 5 · SPHY',{exact:true}).waitFor();
- await carousel.locator('.axis32-slide').nth(1).getByRole('button',{name:'View asset details ›'}).click();
+ await carousel.getByText('2 / 5',{exact:true}).waitFor();await carousel.getByRole('article',{name:'SPHY performance card'}).waitFor();
+ await carousel.locator('.axis32-slide').nth(1).getByRole('button',{name:'Details ›'}).click();
  await text('Price freshness');
- await nav('Investments');await btn('Strategy',page.getByRole('group',{name:'Investment section'})).click();await btn('Market concentration').click();await text('Portfolio risk');assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);
- assert.equal(await btn('Clear portfolio').count(),0);await page.getByRole('img',{name:'Portfolio ticker weights'}).waitFor();await btn('Allocation targets').click();await page.locator('.targets66').waitFor();await btn('Fund overlap').click();await text('Portfolio overlap');await shot('strategy41');
+ await nav('Investments');await btn('Strategy',page.getByRole('group',{name:'Investment section'})).click();await btn('Diversification',page.getByRole('group',{name:'Strategy view'})).click();await btn('Market concentration').click();await text('Portfolio risk');assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);
+ assert.equal(await btn('Clear portfolio').count(),0);await page.getByRole('img',{name:'Portfolio ticker weights'}).waitFor();await btn('Allocation',page.getByRole('group',{name:'Strategy view'})).click();await btn('Allocation targets').click();await page.locator('.targets66').waitFor();await btn('Diversification',page.getByRole('group',{name:'Strategy view'})).click();await btn('Fund overlap').click();await text('Portfolio overlap');await shot('strategy41');
  await openPlanning();
  const finder32=page.getByText('Find advanced tools',{exact:true});await finder32.click();
  const search32=page.getByLabel('Search advanced tools');await search32.fill('prices');await search32.locator('..').getByRole('button',{name:/Asset prices/}).waitFor();await finder32.click();
@@ -655,7 +661,7 @@ async function smoke(engine,name,viewport){
   assert.equal(await order22.nth(1).getAttribute('aria-label'),first22);
  // Use a disposable classified budget fixture after all original vault assertions.
  await nav('Investments');await btn('Strategy',page.getByRole('group',{name:'Investment section'})).click();
- await btn('Allocation targets').click();
+ await btn('Allocation',page.getByRole('group',{name:'Strategy view'})).click();await btn('Allocation targets').click();
  await account26.selectOption('c');
  const weights66=page.getByRole('group',{name:'Actual versus target portfolio weights'});
  for(const [account,weight] of [['c','35'],['d','65']]){
@@ -797,12 +803,18 @@ async function smoke(engine,name,viewport){
   console.log('PASS single and bulk draft removal, repeated undo and unchanged saved activity');
   await btn('Select ready rows',scan).click();
   for(let i=0;i<4;i++){
-   const row=cards.nth(i);await row.getByRole('checkbox').first().check();
+   // Classified rows move into the collapsed ready group. Follow the original row number.
+   const input='[aria-label="Include row '+(i+1)+'"]';
+   const row=cards.filter({has:page.locator(input)});
+   const ready=scan.locator('details.ready80:not([open])').filter({has:page.locator(input)});
+   if(await ready.count())await ready.locator('summary').first().click();
+   await row.locator(input).check();
+   if(await ready.count())await ready.locator('summary').first().click();
    await row.getByText('Edit & classify',{exact:true}).click();
    assert.equal(await row.getByLabel('Date',{exact:true}).inputValue(),'2025-01-12');
    if(i===3)await row.getByLabel('To account').selectOption('saving');
    else await row.getByLabel('Category',{exact:true}).selectOption(i===2?'Employment':'Home');
-   await row.getByText('Edit & classify',{exact:true}).click();
+   assert.equal(await row.locator(input).isChecked(),true);
   }
   await btn('Review selected (4)',scan).click();
   await scan.getByText('Review before saving').waitFor();
@@ -951,6 +963,7 @@ async function smoke(engine,name,viewport){
   const cashFilter48=page.locator('label.field').filter({has:page.getByText('Cash account',{exact:true})}).locator('select');
   await cashFilter48.selectOption('cash');
   assert.equal(await cashFilter48.inputValue(),'cash');
+  await btn('Calendar',page.getByRole('group',{name:'Cash flow view'})).click();
   const calendar48=page.locator('.axis83-calendar-card').filter({hasText:'Financial calendar'});
   const estimates74=calendar48.getByRole('checkbox',{name:/Show estimates/});
   await estimates74.uncheck();
@@ -962,6 +975,7 @@ async function smoke(engine,name,viewport){
   await form48.locator('input[name=name]').fill('Updated invoice');
   await btn('Save schedule',form48).click();
   await form48.waitFor({state:'hidden'});
+  await btn('Recurring',page.getByRole('group',{name:'Cash flow view'})).click();
   await page.getByText('Manage schedules · 1',{exact:true}).click();
   await page.locator('[data-action=schedules32]').getByText('Updated invoice',{exact:true}).waitFor();
   assert.deepEqual(await page.evaluate(()=>window.FolioVault.data.cashFlowSchedules.map(x=>[x.id,x.account])),[['bill','p']]);
@@ -1321,17 +1335,19 @@ async function smoke(engine,name,viewport){
   assert.equal(await returns65.locator('input.chart-scrubber').getAttribute('max'),'1');
   await btn('Income',tabs41).click();await text('Dates · Custom');
   await btn('30D',p41).click();
-  await btn('Strategy',tabs41).click();await btn('Drawdown & volatility').click();
+  await btn('Strategy',tabs41).click();await btn('Risk',page.getByRole('group',{name:'Strategy view'})).click();await btn('Drawdown & volatility').click();
   await text('Maximum drawdown');await text('Monthly volatility');
   await btn('Holdings',tabs41).click();
   console.log('PASS V65 unified periods, optional asset filtering, net and trading curves, dollar and percentage views, risk tools');
-  await btn('View asset details ›',page.getByRole('article',{name:'DEMO summary'})).click();
+  await btn('Details ›',page.getByRole('article',{name:'DEMO summary'})).click();
   const panel57=page.locator('.v81-history-panel');
   await btn('Gain / loss',panel57).click();await btn('Total',panel57).click();
   await compare58(panel57);await range58(panel57,'7D',7);await inspect58(panel57);
   await panel57.screenshot({path:path.join(shotDir,name+'-asset58.png')});
   await btn('Unrealized',panel57).click();assert((await panel57.getByRole('status').innerText()).includes('+$2.67'));
   await nav('Investments');await btn('Overview',page.getByRole('group',{name:'Investment section'})).click();
+  assert.equal(await page.locator('.table41').count(),0,'Single-account overview omits the duplicate table');
+  await btn('Compare periods').click();
   await btn('Open Broker',page.locator('.table41')).click();
   await btn('Gain / loss',page.getByRole('group',{name:'Chart type'})).click();
   await page.locator('summary').filter({hasText:'Trading history'}).click();

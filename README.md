@@ -1,4 +1,4 @@
-# AXIS V75.0
+# AXIS V87.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
@@ -6,11 +6,21 @@ AXIS is a personal finance app for tracking a household’s accounts, spending, 
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
 
+## Find a tool
+
+Use **Settings → Find a setting** to look up tools by name or topic, including chart style, prices, bulk edits and backups. Planning groups spending, financial security, goals and reports. Cash flow remembers the selected tab during the session. A link to a specific payment opens its calendar day.
+
+## Find shares and crypto units
+
+Open **Investments → Holdings**. Cards show units and the unit price together. Daily dollars show trading gains after flows. Daily percentage compares the unit price with the previous comparable mark. **Compare → Columns** controls units, unit price, weight, average cost, daily gain, total return and earnings. Value stays visible. Column choices stay on this device. Select one account for its position or all accounts for the combined quantity within the selected scope. Historical cards use the selected date. Cash and lending balances are excluded from unit labels.
+
 ## Quick entry for earnings
 
 Open **+ Earnings → Quick entry** on a new payment. Enter the gross USD amount and describe the payment. Tap **Fill draft** or press Enter. Review the date, account, asset, receiving method and units before choosing **Save earnings**.
 
 - “$15 VTI dividend at Fidelity transfer to Chase” prepares a dividend and a linked transfer.
+- “$10 VTI dividend at Fidelity transfer half to Chase” leaves $5 in the source account. You can also specify “transfer $4 to Chase”.
+- Staking needs a dollar value. An amount in tokens alone leaves the draft unfilled.
 - “Yesterday $5 ATOM staking at Coinbase reinvest 0.25 units” records the reward value and units in the draft.
 - “$12.50 interest at Openbank” prepares a cash receipt.
 - “$3 lending at Coinbase reinvest” selects reinvestment in the lending product.
@@ -19,22 +29,25 @@ Cash is the default. Include “reinvest” or “transfer to” for other metho
 
 ## Faster entry and statement review
 
+- **+ Activity → Transfer** lets you reverse the two selected accounts. Quick entry also recognizes “Transfer $100 from Checking to Savings”. Dividend and staking descriptions open an editable earnings draft. Longer lists offer search for accounts, category paths and assets.
 - **+ Activity → Quick entry** accepts short descriptions such as “$45 groceries at Walmart using Chase”. Check the account, category, amount and date before saving. Tap **Fill draft** or press Enter. If the account is ambiguous, choose it manually. Amount fields accept plain numbers. **Pin with amount** keeps an editable amount with an encrypted favorite on this device.
-- **Photos, PDF and CSV** use local parsing. Choose a source or review the account suggested by the institution or last four digits. CSV mappings are saved encrypted on the device. Corrected classifications in saved activity inform future suggestions. Review duplicates, linked entries and uncertain rows before posting.
+- **Photos, PDF and CSV** use local parsing. Choose a source or review the account suggested by the institution or last four digits. CSV mappings are saved encrypted on the device. Corrected classifications in saved activity inform future suggestions. Choose **Review**, **Duplicates** or **Ready** to narrow the list. Expand a checked ready row to edit it. Review linked entries and uncertain rows before posting.
 - **Check balances** compares opening cash plus statement movement with closing cash. It includes unselected rows and uses the original lines for grouped entries. Enter signed balances and check pending activity separately. Buy and sell amounts are net cash including fees. Confirm the ticker, units, account and fees. Enter conversions separately.
 
 ## Financial calendar
 
-Under **Planning → Cash flow → Forecast → Financial calendar**, turn on **Show estimates** to see the next 365 days of inferred recurring payments and expected dividends and staking. Hollow dots mark days with estimates. Tap a day or expand **Expected this month** for details. The cash account filter applies to both schedules and estimates. Choose all accounts to include investment income across the selected owner’s holdings.
+Under **Planning → Cash flow → Calendar**, turn on **Show estimates** to see the next 365 days of inferred recurring payments and expected dividends and staking. Hollow dots mark days with estimates. Tap a day or expand **Expected this month** for details. The cash account filter applies to both schedules and estimates. Choose all accounts to include investment income across the selected owner’s holdings.
 
-Use **Review & schedule** on an inferred cash movement to create an editable schedule. Save it to include it in cash forecasts. Investment estimates may be reinvested and remain informational. Estimates never post activity or change balances.
+The monthly summary covers scheduled inflows, outflows and net cash. Blue marks transfers and gold marks recorded earnings. Estimated amounts are separate.
+
+Use **Recurring → Suggested payments → Review & schedule** to create an editable schedule. **Forecast** starts with saved schedules only. **Include estimates** previews suggested payments and gross dividends and staking for eligible cash accounts. Reinvested rewards can overstate spendable cash in this preview. Estimates never post activity or update balances, schedules, scenarios or available-to-spend calculations.
 
 ## Investment income and cash planning
 
-- **Investments → Income** estimates future dividends and staking from at least three regular payment dates on active holdings. Review possible missed payments, expected versus received amounts, the last 90 days of staking and 12 months of contributions. The yield estimate uses the full recorded token balance, including unstaked units. **Strategy → Rebalance** can use recorded cash in a preview.
+- **Investments → Income → Expected** estimates future dividends and staking from at least three regular payment dates on active holdings. Review possible missed payments, expected versus received amounts, the last 90 days of staking and the forecast for active holdings. See **Performance → Contributions · 12M** for deposits, withdrawals and purchases. The yield estimate uses the full recorded token balance, including unstaked units. **Strategy → Allocation → Rebalance** can use recorded cash in a preview.
 - **Settings → Database health → Checks → Data quality review** links possible issues to the appropriate activity, account or price screen. Review split reimbursements, credit arrangements and settlement timing before making corrections.
 - **Planning → Cash flow** suggests recurring payments and highlights changes of at least 10% and $1 from the prior median. Save only the schedules you want to include. A planned investment purchase forecasts a cash outflow. It creates no trade.
-- **Daily balances by account** shows scheduled events, projected closing balances, the low point and the first shortfall. Expand **Every day** for dates without payments. Income estimates and unsaved suggestions do not affect the forecast.
+- **Forecast → Daily balances** shows scheduled events, projected closing balances, the low point and the first shortfall. Expand **Every day** for dates without payments. The optional preview labels estimated events.
 
 ## Choose a chart style
 
@@ -59,7 +72,7 @@ Select a slice, tile or legend row to see its amount and percentage. **View cate
 
 ## Compare gains with and without dividends and staking
 
-Open an investment account, choose **History → Gain / loss**, and expand **Trading history**. For one holding, go to **Investments → Holdings → View asset details → History → Gain / loss**.
+Open an investment account, choose **History → Gain / loss**, and expand **Trading history**. For one holding, go to **Investments → Holdings → Details → History → Gain / loss**.
 
 - **Total** shows both curves on one scale. The solid line includes dividends and staking rewards. The dashed line excludes both. The labels follow the recorded payouts. When both types occur, the readout shows their separate amounts.
 - Drag the slider or use its arrow keys to see both amounts and their difference on the selected date. **7D, 30D, 90D, 1Y and All** change the visible range. Each point includes earlier cumulative gains and dividends.
@@ -157,10 +170,10 @@ Choose the owner under **Privacy and owner**, then select an account or **All ac
 - **Overview** shows the ending balance, net growth, today's trading result, value history, account summaries and the market, lending and cash mix. Deposits can increase the balance without increasing growth. A star marks an estimate and a dash indicates an unavailable result.
 - **Holdings** shows current positions. Choose Market, Lending, Cash or All holdings. Switch between **Cards** and **Compare**. Both use the same sorting and selection. Scroll across the table on a phone. Historical allocation keeps a separate date selector and export.
 - **Performance** shows results for all investments, one account or one market asset, including closed positions. Net growth includes income and lending after fees. Trading only excludes separately posted income and account fees and removes lending. The measure and dollar or percentage selection apply to the graph and account comparison. **Compare periods** compares two additional windows ending on the selected date.
-- **Income** includes all passive income by default. Choose **Investments only** or **Savings only** and select an individual source account, including a HYSA. Explore receipts by source, account, asset and payment method. Current-year estimates extrapolate receipts recorded to date. Effective yield has its own observation window.
+- **Income** includes all passive income by default. Choose **Investments only** or **Savings only** and select an individual source account, including a HYSA. Use **Received** for receipts, **Expected** for projections and **Analysis** for account and asset totals, reinvested share and yield. Current-year estimates extrapolate receipts recorded to date. Effective yield has its own observation window.
 - **Strategy** groups targets, rebalancing and asset groups under Allocation. Diversification covers concentration, institutions, lending providers and fund overlap. Risk includes historical drawdown, monthly volatility and a hypothetical stress test. Targets and exposures use current holdings.
 
-**Performance calculations.** The solid line includes dividends and staking. The dashed line removes credited dividends and staking rewards while keeping the same holdings and invested capital. Trading only has a single series. The period starts at the previous closing balance. Gains exclude net external flows. For an asset, purchases including fees are inflows, sales net of fees and attributed payouts are outflows. Transfers across the selected accounts use recorded market prices. Performance shows change during the period. Account and asset detail histories still show cumulative gains.
+**Performance calculations.** The solid line includes dividends and staking. The dashed line removes credited dividends and staking rewards while keeping the same holdings and invested capital. Identical curves share one line on Performance. Trading only has a single series. The period starts at the previous closing balance. Gains exclude net external flows. For an asset, purchases including fees are inflows, sales net of fees and attributed payouts are outflows. Transfers across the selected accounts use recorded market prices. Performance shows change during the period. Account and asset detail histories still show cumulative gains.
 
 A currency on a cash interest receipt does not create a market position. For example, USDC interest remains in Income and account growth. A separately traded USDC position has its own asset history. USDC Lending stays under Lending.
 
@@ -271,7 +284,7 @@ To change account order, open **Settings → Manage accounts → Manage → Acco
 - Open **Settings → Customize Dashboard** to reorder or hide sections on this device. Expand **Financial summary cards** to choose individual cards. Net worth stays visible. Restore the default layout at any time.
 - **Available to spend** uses one household calculation across Dashboard, Financial health and the all-account Forecast. Choose 30, 60 or 90 days. AXIS subtracts overdrafts, card debt, confirmed outgoing payments, the emergency reserve and additional savings commitments from accessible cash. Scheduled card transfers count toward existing debt only once. Future income is excluded. Unavailable accounts block the forecast estimate only when a payment is scheduled within the selected window. Review missing assumptions and projected account shortfalls before relying on the estimate. Adjustments last for this session.
 - **Checking through payday** is a separate account estimate under the Dashboard calculation. It includes bills through payday and excludes future income and unscheduled card debt.
-- **Forecast** shows confirmed schedules. **Scenario** lets you preview a one-time expense, additional monthly outflow, evenly spread expenses or paused income. The scenario buffer affects only the preview.
+- **Forecast** defaults to confirmed schedules. **Recurring** manages saved schedules and suggestions. **Scenario** lets you preview a one-time expense, additional monthly outflow, evenly spread expenses or paused income. The scenario buffer affects only the preview.
 - Dashboard shows the selected range, net worth change and percentage. YTD starts at the previous December 31 close and All starts before the first recorded day. Percentage is unavailable for a zero or negative opening balance.
 - **Holdings → Allocation history** has its own date range, opening and closing account values and snapshot selector. The range also controls the CSV. Performance has an independent period.
 - **Reports → Insights → Past months** supports swiping the month header, review cards and observations separately. Budget review applies today's household limits to the chosen month.

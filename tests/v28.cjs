@@ -104,6 +104,17 @@ console.log('PASS V28 local activity drafts, PDF columns, CSV directions, accoun
  assert.equal(pattern.frequency,'monthly');
  assert.equal(pattern.start,'2025-02-05');
  assert.ok(pattern.change);
+ const lease={id:'lease',kind:'expense',name:'Lease',account:'a',amount:65,frequency:'monthly',start:'2024-11-05'};
+ const planned=r=>T.patterns72({...book,cashFlowSchedules:[{...lease,...r}]},{},end);
+ assert.equal(planned({paused:true}).length,0);
+ assert.equal(planned({end:'2025-01-06'})[0].saved,undefined);
+ assert.equal(planned({frequency:'once'})[0].saved,undefined);
+ const base=T.axis14Projection(book,{},end);
+ const forecast=T.preview83(book,{},base,[{...pattern,date:pattern.start}]);
+ assert.equal(forecast.end,base.end-65);
+ assert.equal(base.events.length,0);
+ assert.equal(forecast.schedules.length,0);
+ assert.equal(forecast.events[0].estimate,true);
  const days=T.daily73({points:[{date:end,value:100},{date:'2025-02-01',value:-5}],events:[{date:'2025-02-01',name:'Lease',delta:-105}]});
  assert.equal(days[0].events.length,0);
  assert.equal(days[1].events[0].name,'Lease');
@@ -117,6 +128,9 @@ console.log('PASS V28 local activity drafts, PDF columns, CSV directions, accoun
  const data={...s,transactions:[],accounts:[a('c','C-Chase','Checking',0),a('d','Discover','Credit card',0)],
   classificationMetadata:{activity_hierarchy:{Expense:{Food:['Groceries','Dining']},Income:{Employment:['Salary']},'Other Movement':{}},records:[]}};
  const enter=x=>T.phrase68(data,{},x,end);
+ const move=enter('Transfer $100 from Chase to Discover');
+ assert.deepEqual([move.direction,move.account,move.to],['transfer','c','d']);
+ assert.equal(enter('VTI dividend $15'),null);
  const groceries=enter('45 groceries at Walmart using Chase');
  assert.deepEqual([groceries.note,groceries.account,groceries.category,groceries.subcategory],['Walmart','c','Food','Groceries']);
  const store=enter('Yesterday $25 at Target using Discover');
