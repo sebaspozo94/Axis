@@ -1346,6 +1346,8 @@ async function smoke(engine,name,viewport){
   await panel57.screenshot({path:path.join(shotDir,name+'-asset58.png')});
   await btn('Unrealized',panel57).click();assert((await panel57.getByRole('status').innerText()).includes('+$2.67'));
   await nav('Investments');await btn('Overview',page.getByRole('group',{name:'Investment section'})).click();
+  assert.equal(await page.locator('.table41').count(),0,'Single-account overview omits the duplicate table');
+  await btn('Compare periods').click();
   await btn('Open Broker',page.locator('.table41')).click();
   await btn('Gain / loss',page.getByRole('group',{name:'Chart type'})).click();
   await page.locator('summary').filter({hasText:'Trading history'}).click();
