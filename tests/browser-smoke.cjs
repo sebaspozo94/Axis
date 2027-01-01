@@ -803,12 +803,18 @@ async function smoke(engine,name,viewport){
   console.log('PASS single and bulk draft removal, repeated undo and unchanged saved activity');
   await btn('Select ready rows',scan).click();
   for(let i=0;i<4;i++){
-   const row=cards.nth(i);await row.getByRole('checkbox').first().check();
+   // Classified rows move into the collapsed ready group. Follow the original row number.
+   const input='[aria-label="Include row '+(i+1)+'"]';
+   const row=cards.filter({has:page.locator(input)});
+   const ready=scan.locator('details.ready80:not([open])').filter({has:page.locator(input)});
+   if(await ready.count())await ready.locator('summary').first().click();
+   await row.locator(input).check();
+   if(await ready.count())await ready.locator('summary').first().click();
    await row.getByText('Edit & classify',{exact:true}).click();
    assert.equal(await row.getByLabel('Date',{exact:true}).inputValue(),'2025-01-12');
    if(i===3)await row.getByLabel('To account').selectOption('saving');
    else await row.getByLabel('Category',{exact:true}).selectOption(i===2?'Employment':'Home');
-   await row.getByText('Edit & classify',{exact:true}).click();
+   assert.equal(await row.locator(input).isChecked(),true);
   }
   await btn('Review selected (4)',scan).click();
   await scan.getByText('Review before saving').waitFor();
