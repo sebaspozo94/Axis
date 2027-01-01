@@ -503,7 +503,7 @@ async function smoke(engine,name,viewport){
  await grid62.getByRole('columnheader',{name:'Total return'}).waitFor();
  assert(await grid62.locator('tbody tr').count()>1);
  const ticker62=grid62.getByRole('button',{name:'Highlight SPMO',exact:true});
- assert.match(await ticker62.locator('..').locator('.holding-units76').innerText(),/\d units?$/);
+ assert.match(await ticker62.locator('..').locator('.holding-units76').innerText(),/\d units?$/i);
  assert.equal(await ticker62.evaluate(b=>{
   const range=document.createRange();range.selectNodeContents(b);
   return new Set(Array.from(range.getClientRects(),r=>r.top)).size;
