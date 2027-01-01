@@ -24,7 +24,7 @@ const dividends=[['b',8],['c',20]].map(([id,amount],i)=>t(String(i+3),now,'incom
 let divdata=book([broker,broker2,bank],[trade('1',prior,'buy','AAA',100),trade('2',prior,'buy','AAA',100,'c'),...dividends]);
 const txt=x=>Array.isArray(x)?x.map(txt).join(' '):typeof x==='object'&&x!==null?(x.children||[]).flat(Infinity).map(txt).join(' '):typeof x==='string'?x:'';
 const app=Object.create(window.FolioApp.prototype);
-function render(data,account,sub){app.state={page:'investments',data,perfAccount:account,intelAccount:account,intelTab:'analysis',intelAnalysisTab:sub,intelPeriod:'all'};app.go=()=>{};app.setState=x=>Object.assign(app.state,x);return txt(app.investments()).replace(/\s+/g,' ').slice(0,545)}
+function render(data,account,sub){app.state={page:'investments',data,perfAccount:account,intelAccount:account,intelTab:'analysis',intelAnalysisTab:sub,intelPeriod:'all',period41:'all'};app.go=()=>{};app.setState=x=>Object.assign(app.state,x);return txt(app.investments()).replace(/\s+/g,' ').slice(0,545)}
 const nodes=x=>x&&typeof x==='object'?[x,...(x.children||[]).flat(Infinity).flatMap(nodes)]:[];
 const imageText = ['Posted','Dec 18, 2026','Corner Market -$42.75','Payroll +$825.00','Pending','Market Hold -$18.00'].map(text=>({text,confidence:98}));
 const imageRows=T.parse20(imageText,now,"bank",1);
@@ -84,7 +84,7 @@ const mondayCard=marketGap();
 assert.equal(mondayCard.day,12.90);
 assert.equal(mondayCard.previousQuote,prior);
 assert.equal(mondayCard.carried,false);
-assert.equal(T.axis163DailyPct(mondayCard),100*12.90/1012.90);
+assert.ok(Math.abs(T.axis163DailyPct(mondayCard)-1.29)<1e-9);
 assert.equal(marketGap('Brokerage',prior,'2026-12-22').day,12.90);
 assert.equal(marketGap('Crypto').day,null);
 assert.equal(marketGap('Brokerage',prior,monday,[{...trade('partial',monday,'sell','AAA',99),units:2,amount:198,fee:1}]).day,7.32);

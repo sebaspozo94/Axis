@@ -275,6 +275,10 @@ test('V75 earnings drafts use eligible assets and keep the ledger unchanged',()=
  assert.equal(T.earnings412(s,transfer,'quick75').records.filter(t=>t.type==='transfer').length,1);
  const stake=parse('$5 DEMO staking at Broker reinvest 0.25 units').draft;
  assert.deepEqual([stake.kind,stake.sourceAsset,stake.receive,stake.buyUnits],['staking','DEMO','reinvest','0.25']);
+ assert.ok(parse('0.25 DEMO staking reward').error);
+ assert.equal(parse('$10 DEMO dividend at Broker transfer half to Bank').draft.portion,'5');
+ assert.equal(parse('$10 DEMO dividend at Broker transfer $4 to Bank').draft.portion,'4');
+ assert.ok(parse('$10 DEMO dividend at Broker transfer $15 to Bank').error);
  assert.equal(parse('$3 interest at Bank').draft.source,'a');
  assert.equal(parse('$9 UNKNOWN dividend at Broker').draft.sourceAsset,'');
  assert.equal(parse('DEMO dividend at Broker'),null);

@@ -104,7 +104,7 @@ test('A parent schedule appears once in forecast, calendar and management, with 
  s.accounts=[broker,cash,bank];
  s.cashFlowSchedules=[bill,{...bill,id:'missing',account:'gone',name:'Missing source'}];
  const before=JSON.stringify(s);
- const app=view(s,{cashflowAccount:'c',cashflowCalendarMonth:start.slice(0,7),cashflowCalendarDay:start});
+ const app=view(s,{cashflowAccount:'c',flow181:'calendar',cashflowCalendarMonth:start.slice(0,7),cashflowCalendarDay:start});
  const p=T.axis14Projection(s,app.state);
  assert.equal(p.outflow,61);
  assert.equal(T.axis14Projection(s,{cashflowAccount:'p'}).account,'c');
@@ -113,13 +113,13 @@ test('A parent schedule appears once in forecast, calendar and management, with 
  assert.equal(T.axis14Projection(s,{}).invalid.length,1);
  const tree=app.cashflow();
  assert.match(text(tree),/Scheduled on selected day\s+1/);
- assert.match(text(tree),/Manage schedules · 1/);
+ assert.match(text(view(s,{cashflowAccount:'c',flow181:'recurring'}).cashflow()),/Manage schedules · 1/);
  nodes(tree).find(n=>n.tag==='button'&&text(n)==='Edit schedule').props.onClick();
  assert.equal(app.state.cashflowDraft.account,'p');
  const form=app.cashflow();
  const select=nodes(form).find(n=>n.tag==='select'&&n.props.name==='account');
  assert.equal(select.props.defaultValue,'p');
- const full=text(view(s).cashflow());
+ const full=text(view(s,{flow181:'recurring'}).cashflow());
  assert.match(full,/Manage schedules · 2/);
  assert.match(full,/Missing source/);
  assert.equal(JSON.stringify(s),before);
@@ -170,7 +170,7 @@ test('Restricted and missing schedule sources stay reviewable without blocking u
  assert.deepEqual(invalid([{...bill,start:'2025-04-30'}]),[]);
  assert.equal(T.axis14Projection(s,{cashflowAccount:'b'},date).invalid.length,0);
  assert.equal(T.axis110CashBase(s,date).invalid,1);
- const app=view(s,{cashflowDraft:bill});
+ const app=view(s,{flow181:'recurring',cashflowDraft:bill});
  const source=nodes(app.cashflow()).find(n=>n.tag==='select'&&n.props.name==='account');
  assert.equal(source.props.defaultValue,'');
  assert.match(text(source),/Choose a replacement/);

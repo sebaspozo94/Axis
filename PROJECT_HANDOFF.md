@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V75.0 · December 31, 2026.** Built on [V74.0](https://github.com/sebaspozo94/Axis/tree/1d79c4a3c915bcce8272592c045a7b06c71eafab). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V87.0 draft · January 1, 2027.** Verification and deployment are pending on work/v77-v87. Built on [V75.0](https://github.com/sebaspozo94/Axis/tree/0c9cf9205cc9ee291aa5b234e850d146749a2c33). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
@@ -73,6 +73,7 @@ Keep any unreinvested balance in cash. Avoid a separate reward for growth alread
 | Area | Starting points |
 | --- | --- |
 | Shell and UI | `index.html` loads the app. `app.js` contains bundled React, styles, ledger integration, forms and rendering. Follow prototype assignments and captured methods through the last active renderer. Search by symbol because lines move. |
+| Domain modules | ledger.js replays holdings and cash. earnings.js handles attribution and payout splits. performance.js handles returns. forecasts.js builds scenarios. entry.js and imports.js produce drafts. components.js supplies shared controls. Load all seven before app.js. |
 | Investment views | `portfolio181`, `section41`, `result41`, `Earnings412`, `productPanel40` in app.js. See `investment.js` and `historical.js` for calculations and prices. |
 | Reports | `trendModel47`, `periodRows47`, `reportTotals47` and `forecastHistory35`. Check `finance.js`, `v7.js` and `axis18.js` for supporting logic. |
 | Activity and projections | `activity-audit.js`, `automation.js`, `cashflow.js`. Import paths include `Screenshot20`, `csv28`, `pdfRows28` and `duplicates20`. Keep parsing local, review duplicates and require confirmation. Statement matching is separate. |
@@ -114,6 +115,18 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V70 | Historical payout projections, staking yield estimate, contributions and recorded cash preview. |
 | V71 | Data quality review with manual follow-up actions. |
 | V72 | Recurring patterns and amount change prompts before schedule approval. |
+| V87 | Shared income and recurring indexes, scoped preview caching and offline release manifest. |
+| V86 | Seven browser and CommonJS modules with explicit dependencies. No vault migration. |
+| V85 | Settings search and navigation state for planning and investment views. |
+| V84 | Hide empty account groups and redundant navigation. Retain loan setup and reconciliation. |
+| V83 | Forecast, Calendar, Recurring and Scenario. Estimates stay separate from scheduled totals. |
+| V82 | Income and Strategy subviews. Contributions moved to Performance. |
+| V81 | Custom comparison columns, holding prices and return details, shared benchmark dates and missing-price tools. |
+| V80 | Account reversal, longer-list search, compact imports and sticky save actions. |
+| V79 | Shorter labels and optional calculation explanations. |
+| V78 | Daily price denominator, reimbursement matching and expired schedules. |
+| V77 | Transfer and earnings routing, partial receipts and staking amount clarification. |
+| V76 | Unit counts directly under tickers in Holdings cards and Compare. |
 | V75 | New earnings Quick entry, shared date and USD parser, eligible accounts and linked payment drafts. |
 | V74 | Quick entry corrections, plain amounts and optional estimated payments in the existing Financial calendar. |
 | V73 | Daily account balances and shortfalls based on saved schedules. |

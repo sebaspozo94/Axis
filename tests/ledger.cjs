@@ -5,11 +5,15 @@ const tx=(id,date,type,account,amount,category,extra={})=>({id,date,type,account
 const until='2026-12-12',rows=s.accounts,l=T.ledger(s,until),inv=new Set(['i']),before=JSON.stringify(s),year=T.v113DashboardReturns(s,rows,l,inv,'year',until),life=T.v113DashboardReturns(s,rows,l,inv,'lifetime',until);assert.equal(life.get('s'),15);assert.equal(year.get('s'),5);assert.equal(life.get('i'),35);assert.equal(year.get('i'),15);assert(!year.has('c')&&!year.has('cc'));assert.equal(JSON.stringify(s),before);assert.equal(T.v111Growth(s,{},l,'year',until).label,'YTD');console.log('PASS savings interest, investment gains, fees, deposits excluded, YTD, checking/credit excluded');
 
 {
+// Render the fixed 2026 YTD fixture in its reporting year.
+const RealDate=Date;
+global.Date=class extends RealDate {constructor(...args){super(...(args.length?args:['2026-12-20T12:00:00Z']))}};
 const prefs=new Map([['folio-v111-period','year']]);global.localStorage={getItem:k=>prefs.get(k)||null,setItem:(k,v)=>prefs.set(k,v)};
 const app=Object.create(window.FolioApp.prototype),d=structuredClone(s);d.transactions=d.transactions.filter(t=>t.date<='2026-12-12');app.state={data:d,accountExpanded:{'Savings & HYSA':true,'Investments':true},dashboardAccountExpanded:{savings:true,investments:true},period:7};app.setState=()=>{};app.go=()=>{};app.openAccount=()=>{};
 const nodes=x=>x&&typeof x==='object'?[x,...(x.children||[]).flat(Infinity).flatMap(nodes)]:[],labels=x=>nodes(x).map(n=>n.props?.['aria-label']).filter(v=>typeof v==='string'&&v.includes('net earnings and investment growth'));
 const a=labels(app.accounts()),h=labels(app.overview());for(const v of ['YTD net earnings and investment growth +$5.00','YTD net earnings and investment growth +$15.00']){assert(a.includes(v+(v.endsWith('15.00')?'*':'')),JSON.stringify(a));assert(h.includes(v),JSON.stringify(h));}assert(!a.some(v=>v.startsWith('Lifetime')));
 prefs.set('folio-v111-period','lifetime');app.state.period41='7';assert.deepEqual(labels(app.accounts()),a);const life=labels(app.overview());assert(life.includes('Lifetime net earnings and investment growth +$15.00'));assert(life.includes('Lifetime net earnings and investment growth +$35.00'));assert(!life.some(v=>v.startsWith('YTD')));assert.equal(JSON.stringify(s),before);console.log('PASS Accounts stay YTD independent of Investments and Dashboard preferences, with deposits excluded');
+global.Date=RealDate;
 }
 
 {const F=require('../finance.js'),c=new Map();let count=0;assert.equal(F.boundedCache(c,'a',()=>++count,2),1);assert.equal(F.boundedCache(c,'a',()=>++count,2),1);F.boundedCache(c,'b',()=>2,2);F.boundedCache(c,'c',()=>3,2);assert(!c.has('a'));assert.equal(F.statementStatus({reconciledOn:'2026-10-01',reconciledBalance:100},100,'2026-12-14').status,'Older verification');assert.equal(F.statementStatus({reconciledOn:'2026-12-01',reconciledBalance:100},101,'2026-12-14').status,'Changed since verification');console.log('PASS bounded calculation cache and historical statement verification');}
