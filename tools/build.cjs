@@ -2,6 +2,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
+const { createHash } = require("node:crypto");
+const version = require("../src/shell/release.json").version;
+if (!/^\d+\.\d+\.\d+$/.test(version))
+  throw Error("Expected a semantic version");
+const release = "V" + version;
+const built = new Map();
 const names = [
   "engine/cash",
   "engine/patterns",
@@ -10,6 +16,17 @@ const names = [
   "state/views",
 ];
 const modules = new Map();
+// Drop indentation only in generated modules without multi-line strings.
+// Keep line breaks for automatic semicolon insertion and line comments.
+function compact(source) {
+  if (
+    source
+      .split("\n")
+      .some((line) => line.endsWith("\\") || line.split("`").length % 2 === 0)
+  )
+    return source;
+  return source.replace(/^[ \t]+/gm, "");
+}
 function compile(name) {
   if (modules.has(name)) return modules.get(name);
   const id = "part" + modules.size;
@@ -33,7 +50,7 @@ function compile(name) {
     "\nconst " +
     id +
     "=(()=>{const module={exports:{}};\n" +
-    source +
+    compact(source) +
     "\nreturn module.exports;})();\n";
   return id;
 }
@@ -44,6 +61,7 @@ output += "root.FolioFinance=Object.assign({}," + api.join(",") + ");\n";
 output +=
   "if(typeof module!=='undefined')module.exports=root.FolioFinance;\n})(typeof window!=='undefined'?window:globalThis);\n";
 function emit(file) {
+  built.set(file, output);
   const dest = path.join(root, file);
   if (process.argv.includes("--check")) {
     if (fs.readFileSync(dest, "utf8") !== output)
@@ -89,11 +107,10 @@ emit("components.js");
 
 const readSource = (file) =>
   fs.readFileSync(path.join(root, "src", file), "utf8");
-output = readSource("shell/index.html").replace(
+const html = readSource("shell/index.html").replace(
   /\{\{((?:shell|design)\/[a-z-]+\.(?:css|js))\}\}/g,
   (_, file) => readSource(file),
 );
-emit("index.html");
 
 modules.clear();
 output =
@@ -110,5 +127,22 @@ if (
     .filter((p) => p.endsWith(".cjs")).length
 )
   throw Error("Screen registration mismatch");
-output += shell + "\n})();\n";
+output += shell.replace("{{release}}", release) + "\n})();\n";
 emit("app.js");
+
+// Version shell assets as a unit. Rebuilding the same inputs leaves the worker stable.
+const worker = readSource("shell/worker.js");
+const hash = createHash("sha256").update(html).update(worker).update(release);
+for (const [, name] of worker.matchAll(/'\.\/([\w.-]+)(?:\?[^']*)?'/g)) {
+  if (name === "index.html") continue;
+  hash
+    .update(name)
+    .update(built.get(name) ?? fs.readFileSync(path.join(root, name)));
+}
+const assets = "axis-" + version;
+output = html
+  .replaceAll("{{release}}", release)
+  .replaceAll("{{assets}}", assets);
+emit("index.html");
+output = "// Static build "+hash.digest("hex").slice(0,12)+"\n"+worker.replaceAll("{{assets}}", assets).replace("{{cacheVersion}}",version.replaceAll(".","-"));
+emit("sw.js");

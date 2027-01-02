@@ -12,65 +12,65 @@ const part0=(()=>{const module={exports:{}};
 "use strict";
 const { cents } = part1;
 function cashMovements(rows, scope, from = "", to = "9999-99-99") {
-  const within = (d) => (!from || d >= from) && d <= to;
-  const out = {};
-  const add = (id, v) => {
-    if (id && (!scope || scope.has(id))) out[id] = cents((out[id] || 0) + v);
-  };
-  for (const t of rows) {
-    if (t.type === "transfer") {
-      if (within(t.date)) add(t.account, -t.amount);
-      if (within(t.destinationDate || t.date)) add(t.to, t.amount);
-      continue;
-    }
-    if (!within(t.date)) continue;
-    if (t.type === "income") add(t.account, t.amount);
-    if (t.type === "expense") add(t.account, -t.amount);
-    if (t.type === "buy") add(t.account, -t.amount - (t.fee || 0));
-    if (t.type === "sell") add(t.account, t.amount - (t.fee || 0));
-  }
-  return out;
+const within = (d) => (!from || d >= from) && d <= to;
+const out = {};
+const add = (id, v) => {
+if (id && (!scope || scope.has(id))) out[id] = cents((out[id] || 0) + v);
+};
+for (const t of rows) {
+if (t.type === "transfer") {
+if (within(t.date)) add(t.account, -t.amount);
+if (within(t.destinationDate || t.date)) add(t.to, t.amount);
+continue;
+}
+if (!within(t.date)) continue;
+if (t.type === "income") add(t.account, t.amount);
+if (t.type === "expense") add(t.account, -t.amount);
+if (t.type === "buy") add(t.account, -t.amount - (t.fee || 0));
+if (t.type === "sell") add(t.account, t.amount - (t.fee || 0));
+}
+return out;
 }
 function cashFunding(rows, scope, from = "", to = "9999-99-99") {
-  const within = (d) => (!from || d >= from) && d <= to;
-  let inflow = 0,
-    outflow = 0;
-  for (const t of rows) {
-    if (t.type !== "transfer") continue;
-    const a = scope.has(t.account),
-      b = scope.has(t.to);
-    if (a === b) continue;
-    if (b && within(t.destinationDate || t.date)) inflow += t.amount;
-    else if (a && within(t.date)) outflow += t.amount;
-  }
-  return {
-    inflow: cents(inflow),
-    outflow: cents(outflow),
-    net: cents(inflow - outflow),
-  };
+const within = (d) => (!from || d >= from) && d <= to;
+let inflow = 0,
+outflow = 0;
+for (const t of rows) {
+if (t.type !== "transfer") continue;
+const a = scope.has(t.account),
+b = scope.has(t.to);
+if (a === b) continue;
+if (b && within(t.destinationDate || t.date)) inflow += t.amount;
+else if (a && within(t.date)) outflow += t.amount;
+}
+return {
+inflow: cents(inflow),
+outflow: cents(outflow),
+net: cents(inflow - outflow),
+};
 }
 function pendingTransfers(rows, asOf, ids) {
-  return rows
-    .filter(
-      (t) =>
-        t.type === "transfer" &&
-        (!ids || ids.has(t.account) || ids.has(t.to)) &&
-        t.date <= asOf !== (t.destinationDate || t.date) <= asOf,
-    )
-    .map((t) => ({
-      id: t.id,
-      source: t.account,
-      destination: t.to,
-      sourceDate: t.date,
-      destinationDate: t.destinationDate || t.date,
-      amount: t.amount,
-      direction:
-        t.date <= asOf ? "Awaiting receipt" : "Receipt before withdrawal",
-    }))
-    .sort(
-      (a, b) =>
-        a.sourceDate.localeCompare(b.sourceDate) || a.id.localeCompare(b.id),
-    );
+return rows
+.filter(
+(t) =>
+t.type === "transfer" &&
+(!ids || ids.has(t.account) || ids.has(t.to)) &&
+t.date <= asOf !== (t.destinationDate || t.date) <= asOf,
+)
+.map((t) => ({
+id: t.id,
+source: t.account,
+destination: t.to,
+sourceDate: t.date,
+destinationDate: t.destinationDate || t.date,
+amount: t.amount,
+direction:
+t.date <= asOf ? "Awaiting receipt" : "Receipt before withdrawal",
+}))
+.sort(
+(a, b) =>
+a.sourceDate.localeCompare(b.sourceDate) || a.id.localeCompare(b.id),
+);
 }
 module.exports = { cashMovements, cashFunding, pendingTransfers };
 
@@ -80,96 +80,96 @@ const part2=(()=>{const module={exports:{}};
 "use strict";
 const { cents } = part1;
 function duplicates(rows) {
-  const groups = new Map();
-  for (const t of rows) {
-    if (t.type === "price") continue;
-    const k = JSON.stringify([
-      t.date,
-      t.destinationDate || t.date,
-      t.account,
-      t.to || "",
-      t.type,
-      cents(t.amount),
-      t.symbol || "",
-      t.units || 0,
-      t.price || 0,
-      t.fee || 0,
-      String(t.note || "")
-        .trim()
-        .toLowerCase(),
-    ]);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(t);
-  }
-  return [...groups.values()].filter((g) => g.length > 1);
+const groups = new Map();
+for (const t of rows) {
+if (t.type === "price") continue;
+const k = JSON.stringify([
+t.date,
+t.destinationDate || t.date,
+t.account,
+t.to || "",
+t.type,
+cents(t.amount),
+t.symbol || "",
+t.units || 0,
+t.price || 0,
+t.fee || 0,
+String(t.note || "")
+.trim()
+.toLowerCase(),
+]);
+if (!groups.has(k)) groups.set(k, []);
+groups.get(k).push(t);
+}
+return [...groups.values()].filter((g) => g.length > 1);
 }
 function recurring(
-  rows,
-  category,
-  end,
-  allowed = [
-    "Housing",
-    "Utilities & Communications",
-    "Subscriptions & Software",
-    "Utilities",
-    "Subscriptions",
-  ],
+rows,
+category,
+end,
+allowed = [
+"Housing",
+"Utilities & Communications",
+"Subscriptions & Software",
+"Utilities",
+"Subscriptions",
+],
 ) {
-  const g = new Map();
-  const cutoff = new Date(end + "T00:00:00Z");
-  cutoff.setUTCDate(1);
-  cutoff.setUTCMonth(cutoff.getUTCMonth() - 6);
-  const start = cutoff.toISOString().slice(0, 10);
-  for (const t of rows) {
-    if (
-      t.type !== "expense" ||
-      t.date < start ||
-      t.date >= end.slice(0, 7) + "-01"
-    )
-      continue;
-    const c = category(t);
-    if (!allowed.includes(c)) continue;
-    let label =
-        String(t.note || "")
-          .trim()
-          .split(/\s+\|\s+/)[0]
-          .replace(/\b\d{4,}\b/g, "")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 80) || c,
-      k = JSON.stringify([t.account, c, label]);
-    if (!g.has(k))
-      g.set(k, {
-        label,
-        category: c,
-        account: t.account,
-        months: new Map(),
-        last: "",
-      });
-    let r = g.get(k),
-      m = t.date.slice(0, 7);
-    r.months.set(m, (r.months.get(m) || 0) + t.amount);
-    if (t.date > r.last) r.last = t.date;
-  }
-  return [...g.values()]
-    .filter((r) => r.months.size >= 3)
-    .map((r) => ({
-      ...r,
-      monthly: cents(
-        [...r.months.values()].reduce((a, b) => a + b, 0) / r.months.size,
-      ),
-      count: r.months.size,
-    }))
-    .sort((a, b) => b.monthly - a.monthly);
+const g = new Map();
+const cutoff = new Date(end + "T00:00:00Z");
+cutoff.setUTCDate(1);
+cutoff.setUTCMonth(cutoff.getUTCMonth() - 6);
+const start = cutoff.toISOString().slice(0, 10);
+for (const t of rows) {
+if (
+t.type !== "expense" ||
+t.date < start ||
+t.date >= end.slice(0, 7) + "-01"
+)
+continue;
+const c = category(t);
+if (!allowed.includes(c)) continue;
+let label =
+String(t.note || "")
+.trim()
+.split(/\s+\|\s+/)[0]
+.replace(/\b\d{4,}\b/g, "")
+.replace(/\s+/g, " ")
+.trim()
+.slice(0, 80) || c,
+k = JSON.stringify([t.account, c, label]);
+if (!g.has(k))
+g.set(k, {
+label,
+category: c,
+account: t.account,
+months: new Map(),
+last: "",
+});
+let r = g.get(k),
+m = t.date.slice(0, 7);
+r.months.set(m, (r.months.get(m) || 0) + t.amount);
+if (t.date > r.last) r.last = t.date;
+}
+return [...g.values()]
+.filter((r) => r.months.size >= 3)
+.map((r) => ({
+...r,
+monthly: cents(
+[...r.months.values()].reduce((a, b) => a + b, 0) / r.months.size,
+),
+count: r.months.size,
+}))
+.sort((a, b) => b.monthly - a.monthly);
 }
 function monthStats(rows, excludePartial) {
-  const included = excludePartial ? rows.filter((x) => !x.partial) : rows;
-  return {
-    count: included.length,
-    average: included.length
-      ? cents(included.reduce((a, b) => a + b.total, 0) / included.length)
-      : null,
-  };
+const included = excludePartial ? rows.filter((x) => !x.partial) : rows;
+return {
+count: included.length,
+average: included.length
+? cents(included.reduce((a, b) => a + b.total, 0) / included.length)
+: null,
+};
 }
 module.exports = { duplicates, recurring, monthStats };
 
@@ -178,16 +178,16 @@ return module.exports;})();
 const part3=(()=>{const module={exports:{}};
 "use strict";
 function boundedCache(cache, key, make, limit = 32) {
-  if (cache.has(key)) {
-    const v = cache.get(key);
-    cache.delete(key);
-    cache.set(key, v);
-    return v;
-  }
-  const v = make();
-  cache.set(key, v);
-  while (cache.size > limit) cache.delete(cache.keys().next().value);
-  return v;
+if (cache.has(key)) {
+const v = cache.get(key);
+cache.delete(key);
+cache.set(key, v);
+return v;
+}
+const v = make();
+cache.set(key, v);
+while (cache.size > limit) cache.delete(cache.keys().next().value);
+return v;
 }
 module.exports = { boundedCache };
 
@@ -197,53 +197,53 @@ const part4=(()=>{const module={exports:{}};
 "use strict";
 const { cents } = part1;
 function statementStatus(a, computed, today) {
-  if (!a.reconciledOn) return { status: "Not yet verified", days: null };
-  const days = Math.round(
-    (Date.parse(today) - Date.parse(a.reconciledOn)) / 86400000,
-  );
-  if (
-    !Number.isFinite(days) ||
-    days < 0 ||
-    !Number.isFinite(a.reconciledBalance) ||
-    !Number.isFinite(computed)
-  )
-    return { status: "Verification needs review", days: null };
-  return {
-    status:
-      Math.abs(cents(computed - a.reconciledBalance)) > 0.005
-        ? "Changed since verification"
-        : days > 45
-          ? "Older verification"
-          : "Verified statement",
-    days,
-  };
+if (!a.reconciledOn) return { status: "Not yet verified", days: null };
+const days = Math.round(
+(Date.parse(today) - Date.parse(a.reconciledOn)) / 86400000,
+);
+if (
+!Number.isFinite(days) ||
+days < 0 ||
+!Number.isFinite(a.reconciledBalance) ||
+!Number.isFinite(computed)
+)
+return { status: "Verification needs review", days: null };
+return {
+status:
+Math.abs(cents(computed - a.reconciledBalance)) > 0.005
+? "Changed since verification"
+: days > 45
+? "Older verification"
+: "Verified statement",
+days,
+};
 }
 function statementHistory(a) {
-  const rows = (a.reconciliationHistory || []).map((r) => ({ ...r }));
-  if (
-    a.reconciledOn &&
-    Number.isFinite(a.reconciledBalance) &&
-    !rows.some(
-      (r) => r.date === a.reconciledOn && r.balance === a.reconciledBalance,
-    )
-  )
-    rows.push({ date: a.reconciledOn, balance: a.reconciledBalance });
-  return rows.sort(
-    (x, y) =>
-      y.date.localeCompare(x.date) ||
-      (y.verifiedAt || "").localeCompare(x.verifiedAt || ""),
-  );
+const rows = (a.reconciliationHistory || []).map((r) => ({ ...r }));
+if (
+a.reconciledOn &&
+Number.isFinite(a.reconciledBalance) &&
+!rows.some(
+(r) => r.date === a.reconciledOn && r.balance === a.reconciledBalance,
+)
+)
+rows.push({ date: a.reconciledOn, balance: a.reconciledBalance });
+return rows.sort(
+(x, y) =>
+y.date.localeCompare(x.date) ||
+(y.verifiedAt || "").localeCompare(x.verifiedAt || ""),
+);
 }
 function recordStatement(a, date, balance, verifiedAt) {
-  const history = statementHistory(a);
-  if (!history.some((r) => r.date === date && r.balance === balance))
-    history.unshift({ date, balance, verifiedAt });
-  return {
-    ...a,
-    reconciledOn: date,
-    reconciledBalance: balance,
-    reconciliationHistory: history,
-  };
+const history = statementHistory(a);
+if (!history.some((r) => r.date === date && r.balance === balance))
+history.unshift({ date, balance, verifiedAt });
+return {
+...a,
+reconciledOn: date,
+reconciledBalance: balance,
+reconciliationHistory: history,
+};
 }
 module.exports = { statementStatus, statementHistory, recordStatement };
 
@@ -252,77 +252,77 @@ return module.exports;})();
 const part5=(()=>{const module={exports:{}};
 "use strict";
 const viewKeys = [
-  "activityView",
-  "activityChartPeriod",
-  "activityChartLevel",
-  "activityCalendarDay",
-  "activityMonth",
-  "activityYear",
-  "activitySubcategory",
-  "activityExpenseNet",
-  "activityGroupKind",
-  "activityIncomeDetail",
-  "activityBudgetNet",
-  "activityFrom",
-  "activityTo",
-  "activityAccount",
-  "activitySearch",
-  "activityCategory",
-  "activityType",
-  "activityOwner",
-  "activityReview",
-  "activityMin",
-  "activityMax",
-  "activitySort",
-  "activityInvestment",
-  "activityQuick",
-  "householdOwner",
+"activityView",
+"activityChartPeriod",
+"activityChartLevel",
+"activityCalendarDay",
+"activityMonth",
+"activityYear",
+"activitySubcategory",
+"activityExpenseNet",
+"activityGroupKind",
+"activityIncomeDetail",
+"activityBudgetNet",
+"activityFrom",
+"activityTo",
+"activityAccount",
+"activitySearch",
+"activityCategory",
+"activityType",
+"activityOwner",
+"activityReview",
+"activityMin",
+"activityMax",
+"activitySort",
+"activityInvestment",
+"activityQuick",
+"householdOwner",
 ];
 function filterView(z) {
-  const view = Object.fromEntries(
-    viewKeys
-      .filter(
-        (k) =>
-          Object.hasOwn(z, k) &&
-          (z[k] === null ||
-            typeof z[k] === "boolean" ||
-            (typeof z[k] === "string" && z[k].length <= 500)),
-      )
-      .map((k) => [k, z[k]]),
-  );
-  const path = z.activityChartPath,
-    limit =
-      view.activityChartLevel === "subcategory"
-        ? 2
-        : view.activityChartLevel === "category"
-          ? 1
-          : 0;
-  if (
-    view.activityView === "charts" &&
-    Array.isArray(path) &&
-    path.length &&
-    path.length <= limit &&
-    ["", "Income", "Expense", "Other Movement"].includes(path[0]) &&
-    path.every((x) => typeof x === "string" && x.length <= 500)
-  ) {
-    view.activityChartPath = path.slice();
-  }
-  return view;
+const view = Object.fromEntries(
+viewKeys
+.filter(
+(k) =>
+Object.hasOwn(z, k) &&
+(z[k] === null ||
+typeof z[k] === "boolean" ||
+(typeof z[k] === "string" && z[k].length <= 500)),
+)
+.map((k) => [k, z[k]]),
+);
+const path = z.activityChartPath,
+limit =
+view.activityChartLevel === "subcategory"
+? 2
+: view.activityChartLevel === "category"
+? 1
+: 0;
+if (
+view.activityView === "charts" &&
+Array.isArray(path) &&
+path.length &&
+path.length <= limit &&
+["", "Income", "Expense", "Other Movement"].includes(path[0]) &&
+path.every((x) => typeof x === "string" && x.length <= 500)
+) {
+view.activityChartPath = path.slice();
+}
+return view;
 }
 function changeViews(rows, op) {
-  if (!Array.isArray(rows) || rows.length > 5)
-    throw Error("Saved views could not be read.");
-  const name = String(op.name || "").trim();
-  if (!name || name.length > 40)
-    throw Error("Use a view name of 1–40 characters.");
-  if (op.kind === "remove") return rows.filter((r) => r.name !== name);
-  if (op.kind !== "save") throw Error("Unknown view operation.");
-  const others = rows.filter((r) => r.name !== name);
-  if (others.length >= 5)
-    throw Error("Keep up to five saved views. Delete one first.");
-  return [...others, { name, filters: filterView(op.filters || {}) }].sort(
-    (a, b) => a.name.localeCompare(b.name),
-  );
+if (!Array.isArray(rows) || rows.length > 5)
+throw Error("Saved views could not be read.");
+const name = String(op.name || "").trim();
+if (!name || name.length > 40)
+throw Error("Use a view name of 1–40 characters.");
+if (op.kind === "remove") return rows.filter((r) => r.name !== name);
+if (op.kind !== "save") throw Error("Unknown view operation.");
+const others = rows.filter((r) => r.name !== name);
+if (others.length >= 5)
+throw Error("Keep up to five saved views. Delete one first.");
+return [...others, { name, filters: filterView(op.filters || {}) }].sort(
+(a, b) => a.name.localeCompare(b.name),
+);
 }
 module.exports = { filterView, changeViews };
 

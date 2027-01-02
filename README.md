@@ -1,8 +1,6 @@
-> Edit screen factories in src/screens and shared wiring in src/shell/application.js. Run `node tools/build.cjs` to update app.js, index.html, components.js, ledger.js, finance.js and vault.js together.
+# AXIS V1.0.0 candidate
 
-> Development on refactor/axis-v1 targets AXIS V1.0.0. Edit the reporting and storage sources in src/, regenerate finance.js and vault.js with `node tools/build.cjs`, then run `node tools/build.cjs --check`. See ARCHITECTURE.md and TEST_PLAN.md. V89 remains the stable app.
-
-# AXIS V89.0
+V89 remains live. This branch is for synthetic testing only. Edit modules in src/ and set the release number in src/shell/release.json. Run `node tools/build.cjs` then `node tools/build.cjs --check`. Commit generated app.js, index.html, components.js, ledger.js, finance.js, vault.js and sw.js with their sources. See ARCHITECTURE.md and TEST_PLAN.md.
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 

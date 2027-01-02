@@ -1,3 +1,6 @@
+## Stage V1.0.0 build and rehearse encrypted upgrade and rollback · refactor/axis-v1 HEAD after 80e33d40ce
+Node 22.24 passed 89/89 with V89 comparison, mock sync and recovery checks. Playwright 1.51.1 Chromium passed tools/upgrade.cjs including actual worker replacement, offline reload and rollback with saved views and a V1 recovery file readable by V89. AST parity verified after compacting app.js. Pinned full browser run in progress. Next Polish mobile reference differences, repeat pinned tests and verify a clean remote checkout before release review. No release approved.
+
 ## Move financial calculations, import and quote services into 20 modules · refactor/axis-v1 HEAD after 675746af46
 89/89 Node checks, Chromium and WebKit smoke passed under the prior version exception. Local 25k transfer history median 37.0 ms vs V89 36.1 ms. The 50k review fixture passed. Generated app.js grew to 1,711,401 bytes, 426,686 gzip. Next Reduce generated size, remove duplicate exports and complete isolated upgrade, rollback and recovery testing. No release approved.
 

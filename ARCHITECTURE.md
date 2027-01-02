@@ -17,3 +17,5 @@ The build assembles src/shell/index.html with the original React and boot script
 Edit src/screens/<area>.cjs. Each factory receives its named dependencies, returns screen methods and exposes selected helpers to other screens through the shell. src/shell/install.cjs preserves class versus prototype property descriptors and rejects duplicate methods. App.js is generated. The large shell still contains domain rules and supporting UI.
 
 Domain factories are in src/engine. services/exchange, imports and quotes keep parsing and provider logic separate from forms. state/selectors and appearance isolate view state. UI plots and input helpers now live in src/ui. Shell forwarding functions preserve cross-domain cycles and existing test hooks.
+
+src/shell/release.json drives AXIS_RELEASE, title, query strings and cache key. Build marks sw.js with a digest of static inputs. Duplicate history and account group test exports removed. Compact output preserves line breaks and skips modules with potential multiline strings.

@@ -12,3 +12,5 @@ src/design/system.css defines shared radii, row height, title size, palette and 
 Screen adapters reuse the existing components, distribution chart and shell styles. No screen-specific chart style preference was introduced.
 
 src/ui/plots.cjs owns shared time plots, treemaps, legends and rings. src/ui/fields.cjs contains fields and grouped inputs.
+
+Compared all three proposed PDF pages at 375 × 812. Synthetic screenshots generated via AXIS_PREVIEW_DIR. Dashboard and Activity fit. Dashboard budget layout and Holdings help links still differ from the reference.
