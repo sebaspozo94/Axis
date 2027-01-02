@@ -1,0 +1,7 @@
+
+.axis100-editor .axis101-entry input,.axis100-editor .axis101-entry select{min-width:0;max-width:100%;scroll-margin-block:72px 96px}
+.axis100-editor .axis101-save .btn{min-height:48px;white-space:normal}
+.axis100-editor .axis101-entry .field{min-width:0}
+.axis100-editor .lending332 .axis101-save{padding-bottom:env(safe-area-inset-bottom,0px)}
+.axis93-insight h3,.axis93-insight .fine,.budget181 b{overflow-wrap:anywhere}
+@media(max-width:600px){.axis100-editor .axis101-entry select,.axis100-editor .axis101-entry input:not([name=amount]){font-size:16px}}

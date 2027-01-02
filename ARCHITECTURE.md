@@ -11,3 +11,5 @@ src/storage/local.cjs owns the connection, current record, stale checks, exclusi
 src/services/preferences.cjs owns device flags, templates, saved views, category updates, payment reviews and market settings. recovery.cjs handles recovery records, exports and diagnostics. Both receive live session accessors from src/vault.cjs. Keep navigation writes on their independent queue.
 
 ledger.js is generated from src/engine/portfolio.cjs, postings.cjs, replay.cjs and src/state/revisions.cjs. AxisLedger.createEngine accepts the session calendar functions and numeric adapter. The original replay factory remains callable. Drafts bypass marked revision caching.
+
+The build assembles src/shell/index.html with the original React and boot scripts and local CSS in cascade order. Edit src/ui modules for control, tab, search and distribution behavior. Generated index.html and components.js remain at existing paths.

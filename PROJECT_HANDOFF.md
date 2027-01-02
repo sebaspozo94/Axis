@@ -1,3 +1,6 @@
+## Extract responsive styles, shared controls and distribution charts · refactor/axis-v1 HEAD after f8cbc10e3b
+87/87 Node checks, desktop Chromium and mobile WebKit smoke passed with the existing Playwright exception. tools/check-gallery.cjs passed widths 320, 375, 812, 1280, light/dark and both chart styles with keyboard selection. Next Extract independent screen modules and route the existing methods through the application composition root. No release approved.
+
 ## Centralize ledger reads, postings and revision caches · refactor/axis-v1 HEAD after 5584063f88
 87/87 Node checks passed with AXIS_BASELINE_DIR pointing at V89 sources. Synthetic 30,000-row series matched V89 for cent and fractional fees. Browser rerun pending. Next Extract the design tokens, distribution chart and reusable UI, then separate screen adapters. No release approved.
 

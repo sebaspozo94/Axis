@@ -1,0 +1,39 @@
+
+/* Period navigation and touch targets share the current AXIS palette. */
+.trends47{min-width:0;gap:12px}
+.trends47 .trendMain47{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:clamp(10px,3vw,18px)}
+.trendJump47,.trendActions47,.trendCards47{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trendJump47{grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.trendJump47 .btn{width:44px;height:44px;font-size:1.5rem;padding:0}
+.trendJump47 select{min-width:0;width:100%;text-align:center;text-align-last:center;border:0;font-size:1.1rem;font-weight:700;color:var(--ink);background:var(--surface)}
+.trendDates47{text-align:center;color:var(--muted);font-size:.88rem}
+.trendDates47 small{display:block;margin-top:2px}
+.shell .trends47 .trendDates47 select,.shell .trends47 .trendJump47 select{max-width:100%;margin:0;border:0;background:var(--surface);color:var(--ink);border-radius:10px;text-align:center;text-align-last:center;font-weight:650;min-height:44px}
+.shell .trends47 .trendDates47 select{display:block;width:auto;margin:0 auto;padding:3px 12px;font-size:.86rem;color:var(--accent)}
+.shell .trends47 .trendJump47 select{font-size:1.1rem}
+.shell .trends47 .seg181>.btn{min-height:44px}
+.shell .trends47 .trendJump47 .btn{padding:0;min-height:44px}
+.shell .trends47 .trendCards47 button{white-space:normal}
+.trendMain47 .trendBars47 button{font:inherit}
+.trends47 .trendCards47 button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;min-height:72px;padding:9px 10px;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;text-align:left;color:var(--ink)}
+.trendCards47 span,.trendRow47 small{color:var(--muted);font-size:.82rem}
+.trendCards47 strong{font-size:clamp(1rem,4.8vw,1.36rem);font-variant-numeric:tabular-nums;letter-spacing:-.025em;overflow-wrap:anywhere;max-width:100%}
+.trendCards47 strong.long47{font-size:clamp(.84rem,3.85vw,1.1rem)}
+.trends47 .trendCards47 button[aria-pressed=true]{background:var(--surface2);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)}
+.trendCards47 [aria-pressed=true] span{color:inherit;font-weight:700}
+.trendRow47{display:flex;align-items:baseline;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.trendPlot47,.trendStrip47{min-width:0}
+.trendStrip47{overflow-x:auto;margin:7px 0;overscroll-behavior-x:contain}
+.trendBars47{position:relative;display:grid;gap:2px}
+.trendBars47:before{content:"";position:absolute;top:var(--zero47);border-top:1px solid var(--line);width:100%;pointer-events:none;z-index:1}
+.trendBars47 button{display:block;position:relative;height:146px;padding:0;min-width:0;border:0;background:transparent;color:var(--muted);border-radius:8px}
+.trendBars47 button[aria-pressed=true]{color:var(--accent);background:var(--surface2);font-weight:700}
+.trendBars47 button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.trendBars47 i{position:absolute;left:15%;right:15%;border-radius:5px;background:var(--accent);opacity:.45}
+.trendBars47 button[aria-pressed=true] i,.trendBars47 button:hover i{opacity:1}
+.trendBars47 span{position:absolute;left:0;right:0;top:109px;line-height:1.3;text-align:center;font-size:.78rem}
+.trendBars47 small{display:block;font-size:.72rem}
+.trends47 form input[type=date]{min-width:0;width:100%;max-width:100%}
+.trends47 :is(button,select,input){min-height:44px}
+.trends47 .trendMain47 .fine{margin:0}
+@media(max-width:370px){.trends47 .trendCards47 button{padding:8px 6px}.trends47 .seg181 button{padding-inline:2px;font-size:.8rem}}

@@ -1,0 +1,3 @@
+
+/* Suppress double-tap zoom, including inside scrollable sheets. More specific swipe rules still apply. */
+:where(html, body, body *) { touch-action: manipulation; }

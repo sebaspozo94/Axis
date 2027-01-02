@@ -1,0 +1,24 @@
+
+/* a single responsive navigation contract for phones, landscape and narrow windows. */
+@media(min-width:901px) and (min-height:501px), (min-width:1101px){
+ .sidebar nav{grid-template-columns:minmax(0,1fr);gap:5px;overflow:visible}
+ .sidebar .nav-item{min-width:0;width:100%;flex-direction:row;justify-content:flex-start;font-size:13px;white-space:normal;gap:12px;padding:13px 12px}
+ .sidebar .nav-icon{flex:none}
+}
+@media(max-width:900px),(max-width:1100px) and (max-height:500px){
+ .sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;width:100%}
+ .sidebar .nav-item{min-width:0;width:100%;flex-direction:column;justify-content:center}
+ .sidebar{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+ .v103-top-nav{padding-left:max(5px,env(safe-area-inset-left));padding-right:max(5px,env(safe-area-inset-right))}
+ .shell>main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1100px){
+ .sidebar{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+ .sidebar .nav-item{flex-direction:row;gap:6px;min-height:44px;padding:4px 2px;font-size:11px}
+ .sidebar .nav-item .nav-icon{width:20px;height:20px;flex:none}
+ .sidebar .nav-icon svg{width:20px;height:20px}
+ .shell>main{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ .overlay .modal{max-height:calc(100dvh - env(safe-area-inset-top));padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+ .toast{bottom:calc(58px + env(safe-area-inset-bottom))}
+}
+.axis163-sort{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;min-width:0}.axis163-sort .field{margin:0;min-width:0}.axis163-sort select{width:100%;min-width:0;font-size:12px}.axis163-sort .btn{font-size:12px;white-space:nowrap;min-height:44px;padding-inline:9px}.axis163-day-pct{margin-top:3px;font-variant-numeric:tabular-nums}.axis163-sort .field>span{font-size:11px}

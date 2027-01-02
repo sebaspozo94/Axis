@@ -12,3 +12,5 @@ Local store extracted after fcd1f34. Remaining service work includes isolating p
 Completed Extract encrypted device preferences and recovery services after 626081f601. Next Move posting dates, ledger reads, totals and revision caching behind one domain factory.
 
 Completed Centralize ledger reads, postings and revision caches after 5584063f88. Next Extract the design tokens, distribution chart and reusable UI, then separate screen adapters.
+
+Completed Extract responsive styles, shared controls and distribution charts after f8cbc10e3b. Next Extract independent screen modules and route the existing methods through the application composition root.
