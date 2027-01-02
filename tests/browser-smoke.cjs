@@ -521,7 +521,10 @@ async function smoke(engine,name,viewport){
   return new Set(Array.from(range.getClientRects(),r=>r.top)).size;
  }),1,'Keep short ticker symbols on one line');
  await grid62.getByRole('button').first().click();await shot('table62');
- await btn('Cards',display62).click();
+ const columns89=page.locator('.compare-tools89 summary');
+ assert(await ticker62.locator('.ticker89').evaluate(el=>getComputedStyle(el).getPropertyValue('--swatch').trim().length>0));
+ await columns89.click();await btn('Reset columns').waitFor();
+ await columns89.click();await btn('Cards',display62).click();
  const active36=holdingsCarousel.locator('article:not([data-offscreen])').first();
  const price36=active36.getByText('Price, cost basis & earnings',{exact:true});
  assert(!await active36.getByText('Income YTD',{exact:true}).isVisible());
