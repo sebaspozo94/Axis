@@ -1,3 +1,6 @@
+## Storage checkpoint · refactor/axis-v1 HEAD after fcd1f34
+Local store extracted. 82 checks and both browser paths passed with the version exception in TEST_PLAN.md. Next isolate encrypted device preferences and recovery from src/vault.cjs. Run node tools/build.cjs before testing. Prior chat summary recovered, exact message unavailable. No release approved.
+
 ## Reporting checkpoint · refactor/axis-v1 HEAD after 9252c19
 Shared reporting build complete. 80 non-browser checks passed. Next isolate vault storage without changing persistence or recovery. Full release gates pending.
 

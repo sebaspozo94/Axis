@@ -1,3 +1,5 @@
+> Development on refactor/axis-v1 targets AXIS V1.0.0. Edit the reporting and storage sources in src/, regenerate finance.js and vault.js with `node tools/build.cjs`, then run `node tools/build.cjs --check`. See ARCHITECTURE.md and TEST_PLAN.md. V89 remains the stable app.
+
 # AXIS V89.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)

@@ -4,3 +4,6 @@ Compression, sync and reliability precede vault.js, which owns IndexedDB, truste
 
 ## Reporting build
 Edit src/engine (money, cash, patterns), src/state (cache, views) and src/services/statements. Run node tools/build.cjs and commit finance.js with its sources. Node tests import source modules directly. The browser still reads one local FolioFinance bundle with no new runtime dependency. The build accepts static relative .cjs imports in acyclic modules. Keep browser and storage access outside the engine.
+
+## Storage boundary
+src/storage/local.cjs owns the connection, current record, stale checks, exclusive device lock, atomic writes, migration and session transactions. src/vault.cjs supplies browser dependencies, codecs and storage key. It still owns encryption, preferences, recovery and startup. Build both finance.js and vault.js with node tools/build.cjs. Commit generated bundles for the static Pages entry. Run node tools/build.cjs --check before review.
