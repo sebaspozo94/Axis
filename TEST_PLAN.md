@@ -7,3 +7,5 @@ Before release run AGENTS.md Node 22 suite, Chromium and mobile WebKit, screensh
 Storage checkpoint passed 82/82 non-browser checks on Node 24 and both browser smoke paths through local index.html. Used temporary single-engine copies of tests/browser-smoke.cjs, Playwright 1.51.1 desktop Chromium and 1.62.1 mobile WebKit (390 × 844). Browser checks included encrypted backup, wrong password, navigation, mocked prices and Chromium offline reload. WebKit used temporary Debian libraries outside the checkout. Pinned WebKit, physical devices, full recovery/sync stress, release upgrade and rollback remain unverified.
 
 85/85 Node checks passed. Local index.html passed Chromium 1.51.1 and WebKit via Playwright 1.62.1, including encrypted reload. Pinned WebKit remains pending.
+
+87/87 Node checks passed with AXIS_BASELINE_DIR pointing at V89 sources. Synthetic 30,000-row series matched V89 for cent and fractional fees. Browser rerun pending.

@@ -10,3 +10,5 @@ Reporting sources and deterministic static build landed after 9252c19. Storage i
 Local store extracted after fcd1f34. Remaining service work includes isolating preferences, recovery and market settings. The prior conversation summary confirms the stage order above.
 
 Completed Extract encrypted device preferences and recovery services after 626081f601. Next Move posting dates, ledger reads, totals and revision caching behind one domain factory.
+
+Completed Centralize ledger reads, postings and revision caches after 5584063f88. Next Extract the design tokens, distribution chart and reusable UI, then separate screen adapters.

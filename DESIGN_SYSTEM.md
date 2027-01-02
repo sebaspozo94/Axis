@@ -4,3 +4,5 @@ The reporting extraction retains the existing shell, CSS and public chart API.
 Checked the synthetic WebKit Dashboard at 390 × 844. Net worth appears once, with January budget and remaining amount above navigation. Exact 375 × 812 PDF comparison still pending.
 
 Settings remains bound to the same public vault methods.
+
+Dashboard, account and reporting adapters share ledger reads without changing labels or periods.

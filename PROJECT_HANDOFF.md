@@ -1,3 +1,6 @@
+## Centralize ledger reads, postings and revision caches · refactor/axis-v1 HEAD after 5584063f88
+87/87 Node checks passed with AXIS_BASELINE_DIR pointing at V89 sources. Synthetic 30,000-row series matched V89 for cent and fractional fees. Browser rerun pending. Next Extract the design tokens, distribution chart and reusable UI, then separate screen adapters. No release approved.
+
 ## Extract encrypted device preferences and recovery services · refactor/axis-v1 HEAD after 626081f601
 85/85 Node checks passed. Local index.html passed Chromium 1.51.1 and WebKit via Playwright 1.62.1, including encrypted reload. Pinned WebKit remains pending. Next Move posting dates, ledger reads, totals and revision caching behind one domain factory. No release approved.
 
