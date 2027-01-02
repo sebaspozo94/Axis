@@ -1,4 +1,4 @@
-// Static build 1ffa4dc9f825
+// Static build 2537a7ab1d91
 // Only static application assets are cached. The encrypted vault lives in IndexedDB.
 const CACHE='axis-app-v1-0-0';
 const ASSETS=['./index.html','./axis18.js?v=axis-1.0.0','./navigation.js?v=axis-1.0.0','./ledger.js?v=axis-1.0.0','./earnings.js?v=axis-1.0.0','./performance.js?v=axis-1.0.0','./entry.js?v=axis-1.0.0','./forecasts.js?v=axis-1.0.0','./imports.js?v=axis-1.0.0','./components.js?v=axis-1.0.0','./app.js?v=axis-1.0.0','./historical.js?v=axis-1.0.0','./activity-audit.js?v=axis-1.0.0','./automation.js?v=axis-1.0.0','./cashflow.js?v=axis-1.0.0','./investment.js?v=axis-1.0.0','./finance.js?v=axis-1.0.0','./v7.js?v=axis-1.0.0','./reliability.js?v=axis-1.0.0','./vault.js?v=axis-1.0.0','./compression.js?v=axis-1.0.0','./sync.js?v=axis-1.0.0','./manifest.webmanifest?v=axis-1.0.0','./icon-192.png','./icon-512.png'];

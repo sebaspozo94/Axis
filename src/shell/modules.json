@@ -1,0 +1,970 @@
+{
+  "widgets": {
+    "inputs": {
+      "path": "widgets/inputs",
+      "exports": [
+        "Conditional24",
+        "TargetAsset65",
+        "V82CategoryFields",
+        "Axis95Templates",
+        "Sale67",
+        "Purchase55",
+        "RepeatPicker54"
+      ]
+    },
+    "classification": {
+      "path": "widgets/classification",
+      "exports": [
+        "V90ClassificationFields",
+        "V90BulkFields",
+        "Axis63CategoryAdmin"
+      ]
+    },
+    "editor": {
+      "path": "widgets/editor",
+      "exports": [
+        "V90TransactionEditor",
+        "Axis120SplitEditor"
+      ]
+    },
+    "payouts": {
+      "path": "widgets/payouts",
+      "exports": [
+        "Earnings412",
+        "V106EarningsEditor",
+        "V106AttributionEditor",
+        "Manage183"
+      ]
+    },
+    "safety": {
+      "path": "widgets/safety",
+      "exports": [
+        "AxisRecoveryPanel",
+        "Axis31BackupVerifier",
+        "Axis76ConflictReview"
+      ]
+    },
+    "charts": {
+      "path": "widgets/charts",
+      "exports": [
+        "ValueChart",
+        "Axis32Carousel",
+        "Axis50Ring",
+        "Axis47ExpenseCarousel",
+        "Axis79Carousel"
+      ]
+    },
+    "insights": {
+      "path": "widgets/insights",
+      "exports": [
+        "TrendDetail47",
+        "Axis130Independence",
+        "Axis50Changes",
+        "Axis111MonthChecklist",
+        "Axis140TaxCenter",
+        "CashComparison"
+      ]
+    },
+    "navigation": {
+      "path": "widgets/navigation",
+      "exports": [
+        "Order22",
+        "Axis76SavedViews",
+        "ToolFinder32",
+        "Axis160History",
+        "Lazy18",
+        "Save18",
+        "Sort181"
+      ]
+    },
+    "receipts": {
+      "path": "widgets/receipts",
+      "exports": [
+        "Receipt18",
+        "Axis120StatementImport",
+        "Axis120PaymentReview",
+        "Screenshot20"
+      ]
+    }
+  },
+  "domains": {
+    "activity": {
+      "path": "engine/activity",
+      "exports": [
+        "v83DateRange",
+        "v89IsLoan",
+        "v89QuickMatch",
+        "combined295",
+        "member295",
+        "v109EarningsSource",
+        "v109ActivityAccountMatch",
+        "v89PostingDate",
+        "activityYears48",
+        "activityPosting48",
+        "v83ActivityRows",
+        "axis140ComputeActivityRows",
+        "chartPeriod59",
+        "chartDates59",
+        "chartGroups59",
+        "axis151Month",
+        "axis151ActivityCalendar",
+        "axis40ActivityTotals",
+        "axis40FilterCaption",
+        "axis75FilterSnapshot",
+        "axis40AccountMatches"
+      ]
+    },
+    "categories": {
+      "path": "engine/categories",
+      "exports": [
+        "refineBroadCategory",
+        "categoryGroup",
+        "incomeCategoryMatch",
+        "groupedCategoryMatch",
+        "categoryItems",
+        "groupCategoryItems",
+        "canonical",
+        "applyRule",
+        "catName",
+        "categoryColor",
+        "categoryOptions",
+        "manageableCategory",
+        "v82Hierarchy",
+        "v82MetaIndex",
+        "v82SubOptions",
+        "v82Subcategory",
+        "v82RecordEdit",
+        "v82CheckMigration",
+        "v82CategoryTotals",
+        "v82Drill",
+        "v89Category",
+        "v89Subcategory",
+        "v891OrdinaryCategories",
+        "v891EditorOptions",
+        "v891ActivityCategories",
+        "v90Hierarchy",
+        "v90Valid",
+        "v90Activity",
+        "v90Match",
+        "v90Categories",
+        "v90Subs",
+        "v107Purpose",
+        "v107Owner",
+        "v107EarningKind",
+        "v107EarningSub",
+        "v107RecordOptions",
+        "v90Record",
+        "v90Migration",
+        "v90Same",
+        "v90Operation",
+        "v90LedgerCategory"
+      ]
+    },
+    "classification": {
+      "path": "engine/classification",
+      "exports": [
+        "changeCategory",
+        "deleteCategory",
+        "axis63MissingRows",
+        "axis63CategoryChange",
+        "editCategory56",
+        "travel56",
+        "preferences56",
+        "capturePrefs56",
+        "axis65MissingClassification",
+        "axis65CanDeleteSub",
+        "axis65SubcategoryAffected",
+        "axis65DeleteSubcategory"
+      ]
+    },
+    "budget": {
+      "path": "engine/budget",
+      "exports": [
+        "budgetSpending",
+        "normalizedBudgets",
+        "effectiveBudgets",
+        "budgetCategoryMatch",
+        "budgetDateRange",
+        "monthlyExpenseHistory",
+        "monthlyExpenseValue",
+        "isClassifiedExpense",
+        "budgetStatus34",
+        "axis121BudgetRange",
+        "axis121BudgetSummary",
+        "axis77BudgetHistory",
+        "axis121HealthSummary",
+        "axis77EssentialSummary",
+        "budgetPct341",
+        "axis51BudgetItems",
+        "axis60BudgetPace",
+        "axis110CashBase",
+        "axis110Spend",
+        "spendingIssue32",
+        "spending24",
+        "budgetSeries182"
+      ]
+    },
+    "reports": {
+      "path": "engine/reports",
+      "exports": [
+        "v93ExpenseReport",
+        "v93PeriodTotals",
+        "v93TripTotals",
+        "v93SavingsReport",
+        "axis22Insights",
+        "axis12Periods",
+        "periodRows47",
+        "trendModel47",
+        "trendCSV47",
+        "axis12ComparableRanges",
+        "axis12WealthParts",
+        "axis30ReportConsistency",
+        "axis48PeriodKey",
+        "axis48PeriodRange",
+        "axis48TravelRows",
+        "axis48AssignTrip",
+        "categoryAmount47",
+        "axis50CategorySeries",
+        "axis45MonthlySummary",
+        "axis111MonthShift",
+        "axis111ChecklistChange",
+        "axis110Wealth",
+        "axis140TaxYear",
+        "axis140TaxScope",
+        "axis140TaxComparison"
+      ]
+    },
+    "planning": {
+      "path": "engine/planning",
+      "exports": [
+        "axis14Eligible",
+        "planningAccounts34",
+        "axis14Scope",
+        "combinedBalances341",
+        "liquidity341",
+        "planningCash34",
+        "planningMap34",
+        "planningSchedules34",
+        "axis14Candidates",
+        "overdue27",
+        "axis14Projection",
+        "scheduleList26",
+        "forecastPayouts83",
+        "axis24Simulate",
+        "axis24CashScenario",
+        "axis130Projection",
+        "axis130RecordedInputs",
+        "axis25ScheduleReview",
+        "axis43GoalRows",
+        "axis91ForecastScenario",
+        "forecastHistory35",
+        "axis120ScheduleKey",
+        "axis120ScheduleFingerprint",
+        "axis120MatchChange",
+        "unpaidCards23",
+        "safeCash23"
+      ]
+    },
+    "accounts": {
+      "path": "engine/accounts",
+      "exports": [
+        "loanDisplayTitle",
+        "accountBalanceHistory",
+        "managed294",
+        "mergeAccounts",
+        "coinbaseName31",
+        "groups29",
+        "scope29",
+        "grouped29",
+        "totals29",
+        "provisional29",
+        "history295",
+        "lendingAccounts",
+        "displayAccounts",
+        "lendingView",
+        "lendingPerformanceRows",
+        "portfolioAccounts",
+        "accountInvestmentSummary",
+        "accountGainHistory",
+        "portfolioScope",
+        "accountCaption84",
+        "v105AccountGroups",
+        "v111HideZero",
+        "v111Growth",
+        "v113DashboardReturns",
+        "v111Status",
+        "v111StatusLabel",
+        "v111AccountStatus",
+        "v111Reconcile",
+        "orderedAccounts22",
+        "accountOverlap23",
+        "yield23",
+        "savingsYield23"
+      ]
+    },
+    "investments": {
+      "path": "engine/investments",
+      "exports": [
+        "dailyAssetHistory",
+        "dailyObservations",
+        "performanceData",
+        "combinePerformance",
+        "performanceBuckets",
+        "v101AccountGrowth",
+        "trading27",
+        "v106AssetPerformance",
+        "v106SourceGroups",
+        "axis13Scope",
+        "axis13Range",
+        "observation34",
+        "axis13Observation",
+        "axis13Flows",
+        "axis13Snapshots",
+        "investmentSnapshots341",
+        "market33",
+        "axis13Report",
+        "report41",
+        "rate341",
+        "priceChange341",
+        "axis77InvestmentBridge",
+        "axis93ReturnParts",
+        "axis23Risk",
+        "axis32AssetCards",
+        "axis32SortAssets",
+        "axis79Items",
+        "axis79AssetCards",
+        "axis60Rebalance",
+        "axis60Overlap",
+        "marketSnapshot34",
+        "coverage27",
+        "priceIssues34"
+      ]
+    },
+    "returns": {
+      "path": "engine/returns",
+      "exports": [
+        "axis44Income",
+        "incomeRecords182",
+        "incomeRange182",
+        "incomeSeries182",
+        "incomeScope65",
+        "validWindow65",
+        "window65",
+        "report65",
+        "result41",
+        "timeline41",
+        "quality41",
+        "amount41",
+        "comparison65",
+        "matched65",
+        "productYield41"
+      ]
+    },
+    "earnings": {
+      "path": "engine/earnings",
+      "exports": [
+        "validatePayouts67",
+        "axis62EarningAssets",
+        "v106Event",
+        "v106EventRows",
+        "v106EventDraft",
+        "reward332",
+        "earningKinds40",
+        "sources412",
+        "assets412",
+        "source412",
+        "destinations67",
+        "expensePath67",
+        "method67",
+        "earnings412",
+        "draft412",
+        "v106CanAttribute"
+      ]
+    },
+    "entry": {
+      "path": "engine/entry",
+      "exports": [
+        "singleRepayment54",
+        "balanceAccounts54",
+        "principal54",
+        "posting331",
+        "v105FundPurchase",
+        "axis77DuplicateDraft",
+        "axis95RecentChoices",
+        "axis95Duplicate",
+        "axis95TemplateValid",
+        "axis95ChangeTemplates",
+        "axis95DescriptionSuggestion",
+        "axis95TransferMatches",
+        "frequent67",
+        "suggestEntry67",
+        "axis81SaleAssets",
+        "axis81RequireExisting",
+        "axis81TargetAssets",
+        "purchaseNumbers55",
+        "purchaseAssets55",
+        "purchase55",
+        "repeat54",
+        "history68",
+        "near68",
+        "postTrade69"
+      ]
+    },
+    "lending": {
+      "path": "engine/lending",
+      "exports": [
+        "lending19",
+        "savings191",
+        "preview19",
+        "v92LendingSummary",
+        "v92LendingMovement",
+        "axis87Virtual",
+        "axis87IsLending",
+        "axis87Route",
+        "axis87RouteTrade",
+        "axis87Draft",
+        "axis87SaveLending",
+        "products40",
+        "validate40",
+        "addProduct40",
+        "balance40",
+        "post40",
+        "rewardModes40"
+      ]
+    },
+    "review": {
+      "path": "engine/review",
+      "exports": [
+        "axis15ReviewRows",
+        "axis15Suggestions",
+        "axis15Apply",
+        "duplicateGroups54",
+        "axis15Duplicates",
+        "changeDuplicate54",
+        "axis15StatementLedger",
+        "axis78ReimbursementRows",
+        "axis78LinkReimbursement",
+        "axis20Audit",
+        "axis31Validation",
+        "axis120CashAccount",
+        "axis120Ordinary",
+        "axis120SplitGroup",
+        "axis120Split",
+        "axis120Bulk",
+        "axis120Import",
+        "axis120Reimbursements",
+        "axis120MarkExpected",
+        "axis120SubscriptionHistory",
+        "issues71",
+        "patterns72"
+      ]
+    },
+    "exchange": {
+      "path": "services/exchange",
+      "exports": [
+        "csvCells28",
+        "accountReview",
+        "axis78ImportAudit",
+        "prepareAccounts",
+        "portableImport",
+        "importPreview",
+        "reconciliationPreview",
+        "exchangeRows",
+        "exchangeAccounts",
+        "portableExport",
+        "exchangeCSV",
+        "v102Context",
+        "v102Effective",
+        "v102Migrate",
+        "v102Rewards",
+        "v92Enabled",
+        "v92Fingerprint",
+        "v92Migration",
+        "v93Migration",
+        "v106SameFullExport",
+        "v106Migrate"
+      ]
+    },
+    "quotes": {
+      "path": "services/quotes",
+      "exports": [
+        "activePriceRows",
+        "quoteTargets",
+        "slots66",
+        "reserve66",
+        "fetchQuote",
+        "quoteDate",
+        "applyQuoteRows",
+        "v111QuoteInfo",
+        "axis34QuoteOutcomes"
+      ]
+    },
+    "imports": {
+      "path": "services/imports",
+      "exports": [
+        "rewardOptions67",
+        "category67",
+        "date20",
+        "lines21",
+        "parse20",
+        "options20",
+        "importAccounts34",
+        "accounts20",
+        "merchant26",
+        "merchant67",
+        "history21",
+        "suggest20",
+        "closeAmount48",
+        "duplicates20",
+        "csv28",
+        "pdfLines28",
+        "pdfRows28",
+        "matches67",
+        "group67",
+        "ungroup67",
+        "refundTarget67",
+        "flagged27",
+        "classify27",
+        "prepare20",
+        "similar21"
+      ]
+    },
+    "selectors": {
+      "path": "state/selectors",
+      "exports": [
+        "v6NetHistory",
+        "axis80Memo",
+        "axis80Snapshot",
+        "axis80DashboardModel",
+        "axis41MonthProgress",
+        "axis42Level",
+        "axis41Signals"
+      ]
+    },
+    "appearance": {
+      "path": "state/appearance",
+      "exports": [
+        "axis21ActivityView",
+        "axis21RememberActivityView",
+        "v111Pref",
+        "v111SetPref",
+        "pref18",
+        "store18",
+        "pref181"
+      ]
+    },
+    "plots": {
+      "path": "ui/plots",
+      "exports": [
+        "gainPlot58",
+        "chartScale",
+        "gainReadout58",
+        "chart",
+        "categoryRing",
+        "barPlot",
+        "v86Distribution",
+        "v88Treemap",
+        "tileBox22",
+        "tileLabel22",
+        "v88DistributionMap",
+        "v86DistributionPanel",
+        "axis25BarChart",
+        "axis25Lines",
+        "axis32Legend",
+        "axis32Spark",
+        "axis47Legend",
+        "categoryPlot592",
+        "axis51BudgetRing",
+        "chart181"
+      ]
+    },
+    "fields": {
+      "path": "ui/fields",
+      "exports": [
+        "categoryPresentation",
+        "categorySelectOptions",
+        "amountField",
+        "table",
+        "progress",
+        "v105GroupedSelect",
+        "axis101Icon",
+        "axis101FieldRow",
+        "v103BackIcon",
+        "input18",
+        "pick18",
+        "lazy18",
+        "growth18",
+        "top181",
+        "growth181",
+        "meter181"
+      ]
+    }
+  },
+  "panels": {
+    "dashboard": {
+      "path": "panels/dashboard",
+      "exports": [
+        "axis80DistributionDetails",
+        "axis80BalanceSlide",
+        "axis90BriefCard",
+        "visibleCards24",
+        "changeCards24",
+        "homeLayout23",
+        "observe49",
+        "load49",
+        "preferences49",
+        "layout50",
+        "homeOrder23",
+        "home23",
+        "Daily18"
+      ]
+    },
+    "household": {
+      "path": "panels/household",
+      "exports": [
+        "householdHealth32",
+        "members40",
+        "household40",
+        "features40",
+        "choices40",
+        "configure40",
+        "simple40",
+        "setup40",
+        "dialog40",
+        "start40",
+        "productEditor40",
+        "entry40",
+        "productPanel40",
+        "breakdown40",
+        "shortcuts40",
+        "catalogBody40",
+        "catalog40",
+        "productReview40"
+      ]
+    },
+    "prices": {
+      "path": "panels/prices",
+      "exports": [
+        "v7PriceCard",
+        "priceCoverage32",
+        "v111PriceBadge",
+        "axis34PriceHeader",
+        "axis40InvestmentCoverage"
+      ]
+    },
+    "accounts": {
+      "path": "panels/accounts",
+      "exports": [
+        "coinbase29",
+        "v101GrowthValue",
+        "axis77TransitCard",
+        "v81HistoryPanel",
+        "v8AssetHistory",
+        "savingsCard191",
+        "lendingCard19",
+        "v111GrowthLabel",
+        "axis77StatementTimeline",
+        "accountViews192",
+        "v111AccountManagement",
+        "axis64StatementLabel",
+        "axis64IdentityFields",
+        "axis64IdentityExtra",
+        "axis64Rename"
+      ]
+    },
+    "investments": {
+      "path": "panels/investments",
+      "exports": [
+        "funding24",
+        "targetKey26",
+        "targetsFor26",
+        "targetAssets65",
+        "targets24",
+        "v106PerformanceCard",
+        "v111AssetColor",
+        "axis101AssetColor",
+        "symbolColor",
+        "axis13Allocation",
+        "axis79ScopeId",
+        "axis79ScopeUpdate",
+        "investmentView35",
+        "axis79Tab",
+        "axis32AssetSlide",
+        "axis33SelectHolding",
+        "axis79AssetSlide",
+        "Axis58Carousel",
+        "axis60Attribution",
+        "portfolioView40",
+        "allocation181",
+        "selected41",
+        "periodBar41",
+        "trend41",
+        "breakdown41",
+        "scopeBar41",
+        "breakdown65"
+      ]
+    },
+    "activity": {
+      "path": "panels/activity",
+      "exports": [
+        "v82Rows",
+        "v83Cumulative",
+        "v89AccountOptions",
+        "v89AccountLabel",
+        "v89Description",
+        "v89Amount",
+        "chartRange59",
+        "duplicatePanel54",
+        "statementReview21",
+        "axis15SuggestionsPanel",
+        "axis85DayHeading",
+        "balanceDot192",
+        "axis151CalendarPanel",
+        "axis40ActivitySummary",
+        "axis83SavedFilters",
+        "startRepeat54"
+      ]
+    },
+    "entry": {
+      "path": "panels/entry",
+      "exports": [
+        "axis95TransferReview",
+        "transferPreview67",
+        "evidence19",
+        "receipt19",
+        "extras67",
+        "slot183",
+        "claim183",
+        "defaults183",
+        "lend183",
+        "selection183",
+        "batch183",
+        "worker20",
+        "image20"
+      ]
+    },
+    "planning": {
+      "path": "panels/planning",
+      "exports": [
+        "axis92LendingLiquidity",
+        "cashChoice27",
+        "cashSettings27",
+        "monthlyCash22",
+        "monthGesture22",
+        "axis24Panel",
+        "meter25",
+        "cashRows25",
+        "axis49CashMovements",
+        "axis41ProgressPanel",
+        "axis43GoalPanel",
+        "axis60BudgetDetail",
+        "axis91ForecastPanel",
+        "spendAction32",
+        "axis110WealthSummary",
+        "axis120SubscriptionPanel",
+        "overlapView23",
+        "yieldView23",
+        "fixed18",
+        "pace18",
+        "targets18",
+        "exposures40",
+        "contributions70",
+        "sourceTools70",
+        "panel70",
+        "panel71",
+        "dailyPanel73"
+      ]
+    },
+    "reports": {
+      "path": "panels/reports",
+      "exports": [
+        "axisWealthReport",
+        "trendDelta47",
+        "history25",
+        "axis30ConsistencyPanel",
+        "axis48CompareSummary",
+        "axis48CompareChanges",
+        "travel25",
+        "travelMap27",
+        "axis47Changes",
+        "axis50Color",
+        "axis47Spending",
+        "axis47ExpenseSlide",
+        "reviewBudget25",
+        "observations25",
+        "savingsExplanation31",
+        "analysisDates26",
+        "cash33",
+        "holdings33",
+        "growth33",
+        "savingsChange31",
+        "duration35"
+      ]
+    },
+    "status": {
+      "path": "panels/status",
+      "exports": [
+        "axis63ReconciliationSummary",
+        "axis63MissingPanel",
+        "axis65Children",
+        "axis65Tabs",
+        "documentSafe181",
+        "statusKind182",
+        "saveDot182",
+        "statusKey182",
+        "privacyButton182"
+      ]
+    },
+    "records": {
+      "path": "services/records",
+      "exports": [
+        "breakdown",
+        "validate",
+        "deleteTransactionRecords",
+        "balanceCorrectionPreview",
+        "clearPortfolioData"
+      ]
+    },
+    "layout": {
+      "path": "ui/layout",
+      "exports": [
+        "txPrimary",
+        "txDisplay",
+        "flow",
+        "v81Children",
+        "swipe22",
+        "proportions181",
+        "scope181",
+        "slide181"
+      ]
+    }
+  },
+  "screenModules": {
+    "dashboard": {
+      "path": "screens/dashboard",
+      "exports": [
+        "axis110SpendCard",
+        "axis90Brief",
+        "compact50",
+        "indicators32",
+        "trends32"
+      ]
+    },
+    "activity": {
+      "path": "screens/activity",
+      "exports": [
+        "v91ActivityDistribution",
+        "axis15Calendar",
+        "calendar22",
+        "repeat181"
+      ]
+    },
+    "entry": {
+      "path": "screens/entry",
+      "exports": [
+        "axis81TradeField",
+        "axis62SourceAssetField",
+        "quick68"
+      ]
+    },
+    "earnings": {
+      "path": "screens/earnings",
+      "exports": [
+        "quickEarnings75"
+      ]
+    },
+    "accounts": {
+      "path": "screens/accounts",
+      "exports": [
+        "v103AccountRows",
+        "v103AccountAnalysis",
+        "axis32AccountInvestments",
+        "accountMetrics41",
+        "accountHistory41"
+      ]
+    },
+    "holdings": {
+      "path": "screens/holdings",
+      "exports": [
+        "v110HoldingsChart",
+        "axis79AllocationView",
+        "holdingUnits76",
+        "holdingsTable65",
+        "allocation65",
+        "section41"
+      ]
+    },
+    "performance": {
+      "path": "screens/performance",
+      "exports": [
+        "axis23RiskPanel",
+        "axis60OverlapPanel",
+        "performance65",
+        "strategyTool41"
+      ]
+    },
+    "income": {
+      "path": "screens/income",
+      "exports": [
+        "axis44IncomePanel",
+        "income65"
+      ]
+    },
+    "prices": {
+      "path": "screens/prices",
+      "exports": [
+        "prices65"
+      ]
+    },
+    "budget": {
+      "path": "screens/budget",
+      "exports": [
+        "budgetGuide31",
+        "budgetDashboard182"
+      ]
+    },
+    "planning": {
+      "path": "screens/planning",
+      "exports": [
+        "axis15Alerts",
+        "axis49Checklist"
+      ]
+    },
+    "reports": {
+      "path": "screens/reports",
+      "exports": [
+        "axis12AttributionCard",
+        "axis111MonthlyReport"
+      ]
+    },
+    "settings": {
+      "path": "screens/settings",
+      "exports": [
+        "privacy18"
+      ]
+    },
+    "advanced": {
+      "path": "screens/advanced",
+      "exports": [
+        "axis78AuditPanel",
+        "axis120ReimbursementPanel"
+      ]
+    },
+    "categories": {
+      "path": "screens/categories",
+      "exports": []
+    },
+    "imports": {
+      "path": "screens/imports",
+      "exports": [
+        "statementPanel69",
+        "csvTable69",
+        "mapping69"
+      ]
+    },
+    "shell": {
+      "path": "screens/shell",
+      "exports": []
+    }
+  }
+}

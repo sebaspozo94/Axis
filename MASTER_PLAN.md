@@ -15,10 +15,12 @@ Completed Centralize ledger reads, postings and revision caches after 5584063f88
 
 Completed Extract responsive styles, shared controls and distribution charts after f8cbc10e3b. Next Extract independent screen modules and route the existing methods through the application composition root.
 
-Completed Separate 18 screen and navigation modules behind explicit adapters after d0712b937a. Next Move remaining reporting, planning and activity calculations into domain modules and reduce shell dependencies.
+Completed Separate 17 screen and navigation modules behind explicit adapters after d0712b937a. Next Move remaining reporting, planning and activity calculations into domain modules and reduce shell dependencies.
 
 Completed Move financial calculations, import and quote services into 20 modules after 675746af46. Next Reduce generated size, remove duplicate exports and complete isolated upgrade, rollback and recovery testing.
 
 Completed Stage V1.0.0 build and rehearse encrypted upgrade and rollback after 80e33d40ce. Next Polish mobile reference differences, repeat pinned tests and verify a clean remote checkout before release review.
 
 Completed Align mobile summary, filter labels and Holdings explanations with the preview after 0814bdce0a. Next Extract remaining editor classes, delete verified dead helpers and rerun final gates on the exact remote branch.
+
+Completed Separate editor widgets, supporting panels and build-time bindings after 6086bb409d. Next Verify the committed tree from a clean checkout with pinned browsers, upgrade rehearsal and benchmarks.

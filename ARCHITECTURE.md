@@ -21,3 +21,11 @@ Domain factories are in src/engine. services/exchange, imports and quotes keep p
 src/shell/release.json drives AXIS_RELEASE, title, query strings and cache key. Build marks sw.js with a digest of static inputs. Duplicate history and account group test exports removed. Compact output preserves line breaks and skips modules with potential multiline strings.
 
 Dashboard budget presents the household scope below the bar. Holdings places related help disclosures together. Upgrade rehearsal now waits for the new service worker to control the page before reload.
+
+## Changing a screen
+1. Start in src/screens. Screen methods use the existing App state and route keys. Edit smaller panels under src/panels and stateful React controls under src/widgets. The shell keeps lifecycle, navigation and the application boundary.
+2. Financial changes belong in src/engine. Check existing root libraries such as investment.js, performance.js, earnings.js and historical.js before adding a formula. The posting, scope, receipt and precision contracts in AGENTS.md still apply.
+3. Each registered factory imports named dependencies through one destructured parameter of simple identifiers. tools/link.cjs reads that declaration and emits static calls. Register new factories in src/shell/modules.json. Expose only names other factories need. Screen helper exports live under helpers. Widget order matters when one class uses another. Cross-module functions bind at call time to allow existing cycles.
+4. Run node tools/build.cjs. Check node tools/build.cjs --check and node tests/module-contracts.cjs, then targeted tests and release checks. Never edit generated app.js to fix an issue in a source module.
+
+58 registered factories cover 9 widget groups, 20 domain and service groups, 12 supporting panel, layout and record groups, and 17 screens. Removed unused projection, display and date helpers and unused imports. Existing module APIs remain callable.
