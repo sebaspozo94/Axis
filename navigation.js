@@ -15,7 +15,7 @@
   ['goals','Goals','plan','plan',{planTab:'goals'},2],
   ['health','Health','plan','health',{},2],
   ['check','Checklist','review','review',{autoTab:'center'},2],
-  ['strategy','Strategy','investments','investments',{intelTab:'analysis',intelAnalysisTab:'risk',tool41:''},2],
+  ['strategy','Strategy','investments','strategy',{},2],
   ['scenario','Scenario','transactions','cashflow',{flow181:'scenario'},3],
   ['tax','Tax','review','analytics',{analyticsTab:'tax'},3]
  ].map(([id,label,icon,page,extra,depth])=>({id,label,icon,page,extra,depth}));
@@ -72,6 +72,7 @@
  }
  function destination(z,section){
   if(z.modal?.kind==='scan20')return 'import';
+  if(z.page==='strategy')return 'strategy';
   if(z.page==='investments')return section==='portfolio'?'holdings':['strategy','income'].includes(section)?section:'';
   if(z.page==='analytics')return z.analyticsTab==='insights'&&z.axis46InsightsView==='month'?'monthly':
    ['trends','compare','tax'].includes(z.analyticsTab)?z.analyticsTab:'';
