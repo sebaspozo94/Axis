@@ -6,7 +6,7 @@
 
 > Continue AXIS in sebaspozo94/Axis. Read PROJECT_HANDOFF.md, AGENTS.md and README.md on current main. Check the latest commit, open pull requests, AXIS_RELEASE, workflow results and live version before editing. Use synthetic data only. Preserve existing vaults and workflows. For implementation requests, test the change, release through a reviewed pull request and verify production. My next request is …
 
-**V87.0 draft · January 1, 2027.** Verification and deployment are pending on work/v77-v87. Built on [V75.0](https://github.com/sebaspozo94/Axis/tree/0c9cf9205cc9ee291aa5b234e850d146749a2c33). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
+**V88.0 · January 1, 2027.** Built on [V87.0](https://github.com/sebaspozo94/Axis/tree/c4114e7a8d7f11d1e456c09cdb13112a90da0cd0). Check [current main](https://github.com/sebaspozo94/Axis/commits/main/) and Actions before editing. [REVIEW.md](REVIEW.md) records the V48 findings.
 
 
 AXIS grew from Folio. It is a mobile-first personal and household finance app with a local encrypted USD ledger. GitHub Pages publishes the static app. The public source contains no user vault needed to run it. The app records what happened elsewhere. Recording a trade, transfer or reward has no effect at a bank, broker or lending provider.
@@ -26,8 +26,8 @@ AXIS grew from Folio. It is a mobile-first personal and household finance app wi
 | Dashboard | Net worth, distribution, growth, budget and accounts | Signed balances and transfer timing matter. Growth may use YTD or lifetime. Household budget is shared. |
 | Activity | Calendar, List, Charts, filters and entry | Day balance equals classified income less net expenses. Transfers can appear in the list without changing that figure. Preserve the selected day and explicit drilldown filters. Imports start in + Activity. |
 | Accounts | Balances, history, account details and identity | Investment performance here stays YTD. Account features govern cash, investing, staking, lending and interest. Cash availability is a separate decision. Preserve archived and closed history. |
-| Investments | Overview, Holdings, Performance, Income, Strategy | Performance compares portfolios, accounts, market assets and periods. Holdings separates Market, Lending and Cash. Income explains sources and destinations. Strategy covers targets, exposure, overlap and scenarios. |
-| Planning | Eight destinations in four groups, followed by the financial briefing and advanced tools | Keep obligations, spendable cash, potential liquidity and net worth distinct. A forecast or proposed recurring item never creates a posting by itself. |
+| Investments | Overview, Holdings, Performance, Income | Performance compares portfolios, accounts, market assets and periods. Holdings separates Market, Lending and Cash. Income explains sources and destinations. |
+| Planning | Investment strategy, spending, financial security, goals, reports and advanced tools | Keep obligations, spendable cash, potential liquidity and net worth distinct. A forecast or proposed recurring item never creates a posting by itself. |
 
 Settings handles household membership, preferences, backup, recovery and sync. Renaming a member preserves identity. Household membership alone grants no device access. Keep a new vault eligible to connect to an existing vault until setup is confirmed.
 
@@ -115,6 +115,7 @@ The encrypted backup is the recovery artifact. A readable transaction export is 
 | V70 | Historical payout projections, staking yield estimate, contributions and recorded cash preview. |
 | V71 | Data quality review with manual follow-up actions. |
 | V72 | Recurring patterns and amount change prompts before schedule approval. |
+| V88 | Simplified activity entry and filters, dashboard alerts below budget, shared holding details, six-decimal display, consolidated performance and Planning → Investment strategy. |
 | V87 | Shared income and recurring indexes, scoped preview caching and offline release manifest. |
 | V86 | Seven browser and CommonJS modules with explicit dependencies. No vault migration. |
 | V85 | Settings search and navigation state for planning and investment views. |

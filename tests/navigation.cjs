@@ -34,11 +34,11 @@ assert.deepEqual(calls.map(c=>c[0]),['appearance','customize','accountTools','ca
  assert.equal(view().filter(n=>n.tag==='input'&&n.props.checked).length,5);
  delete global.localStorage;
 }
-calls.length=0;const hub=app.planning(),links=nodes(hub).filter(n=>n.tag==='button'&&n.props.className==='v6-row');assert.equal(links.length,8);links.forEach(n=>n.props.onClick());assert.deepEqual(calls.map(c=>c[0]),['budget','cashflow','health','review','plan','plan','analytics','analytics']);
-const routes=new Map(calls.slice(0,5).concat([calls[6]]));
-assert.equal(calls[5][1].planTab,'projection');
-assert.equal(calls[7][1].axis46InsightsView,'month');
-assert.equal(calls[6][1].axis46InsightsView,'recent');
+calls.length=0;const hub=app.planning(),links=nodes(hub).filter(n=>n.tag==='button'&&n.props.className==='v6-row');assert.equal(links.length,9);links.forEach(n=>n.props.onClick());assert.deepEqual(calls.map(c=>c[0]),['budget','cashflow','health','review','plan','strategy','plan','analytics','analytics']);
+const routes=new Map(calls.slice(0,5).concat([calls[7]]));
+assert.equal(calls[6][1].planTab,'projection');
+assert.equal(calls[8][1].axis46InsightsView,'month');
+assert.equal(calls[7][1].axis46InsightsView,'recent');
 assert.equal(nodes(hub).find(n=>n.props['aria-label']==='Planning tools').tag,'nav');
 assert.equal(routes.get('health'),undefined);assert.equal(routes.get('cashflow'),undefined);assert.equal(routes.get('budget').v6BudgetTab,'month');
 assert.equal(routes.get('plan').planTab,'goals');assert.equal(routes.get('analytics').analyticsTab,'insights');assert.equal(routes.get('review').autoTab,'center');

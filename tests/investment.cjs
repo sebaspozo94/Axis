@@ -13,6 +13,10 @@ console.log('PASS linked Modified Dietz, XIRR, ambiguity guards, no-growth cash 
 global.window={React:{createElement:(tag,props,...children)=>({tag,props:props||{},children}),Component:class{}},FolioFinance:require('../finance.js'),FolioV7:require('../v7.js'),AxisInvestment:I,FolioVault:{linked:()=>false}};
 require('../app.js');
 const T=window.FolioLedgerTest,s=window.FolioEmpty(),a=(id,name,type,opening,owner='Sebastian')=>({id,name,type,opening,owner});
+assert.equal(T.displayQuantity(4.179464471003042),'4.179464');
+assert.equal(T.displayQuantity(1.567),'1.567');
+assert.equal(T.displayQuantity(0.0000001),'<0.000001');
+assert.equal(T.displayQuantity(0.07292882),'0.072929');
 s.accounts=[a('a','Broker A','Brokerage',1000),a('b','Broker B','Brokerage',500),a('c','Checking','Checking',5000),a('d','Other broker','Brokerage',100,'Claudia')];
 const t=(id,date,type,account,amount,category,extra={})=>({id,date,type,account,amount,category,note:'',...extra});
 s.transactions=[
@@ -41,8 +45,8 @@ assert.equal(JSON.stringify(s),before);
 const app=Object.create(window.FolioApp.prototype);app.state={data:s,householdOwner:'Sebastian',intelTab:'performance',intelPeriod:'all'};app.go=()=>{};app.setState=x=>Object.assign(app.state,x);const txt=x=>x&&typeof x==='object'?(x.children||[]).map(txt).join(' '):typeof x==='string'?x:'';
 let page=app.investments();
 const inspect=x=>x&&typeof x==='object'?[x,...(x.children||[]).flat(Infinity).flatMap(inspect)]:[];
-const advanced=inspect(page).find(x=>x.props?.title==='Market performance & history');
-assert(advanced);page=advanced.props.render();assert(txt(page).includes('Investment returns'));assert(!txt(page).includes('Benchmark comparison'));assert(txt(page).includes('Recent valuation coverage'));assert(txt(page).includes('Monthly return details'));assert(txt(page).includes('Download investment performance'));app.state.intelTab='allocation';page=app.investments();assert(txt(page).includes('Historical allocation'));assert(txt(page).includes('Valuation date'));
+const advanced=inspect(page).find(x=>x.props?.title==='Advanced');
+assert(advanced);page=advanced.props.render();assert(!txt(page).includes('Investment returns'));assert(txt(page).includes('Time-weighted estimate'));assert(!txt(page).includes('Benchmark comparison'));assert(txt(page).includes('Recent valuation coverage'));assert(txt(page).includes('Monthly return details'));assert(txt(page).includes('Download investment performance'));app.state.intelTab='allocation';page=app.investments();assert(txt(page).includes('Historical allocation'));assert(txt(page).includes('Valuation date'));
 console.log('PASS actual ledger account boundaries, delayed transfers, in-kind transfers, externally distributed income, fees, owner filtering, UI and data immutability');
 
 assert.equal(I.xirr([{date:'2025-01-01',amount:100},{date:'2026-01-01',amount:-110}]),null);
