@@ -39,3 +39,5 @@ Display preferences for Dashboard order, Holdings columns and category presentat
 src/services/workspace.cjs owns sync gating, Chicago slot claims, backup verification and guarded restore. tools/link.cjs injects the live vault, comparison provider, browser status and claim storage. Display preferences cover Dashboard summaries, investment periods, appearance and home extras. Screens, widgets and panels receive these interfaces. Preserve asynchronous rechecks and optional methods when changing adapters.
 
 Use node tools/inventory.cjs for a screen method map and CSS cascade inventory. Use node tools/references.cjs with optional acorn 8.19.2 and eslint-scope 8.4.0 available to Node to check registered dependencies against the built shell. Review candidates before deleting anything. Dynamic lookup, named callbacks and compatibility APIs require independent checks.
+
+App.save publishes one settled state after the vault promise resolves or rejects. Failure keeps prior data. The initial busy update remains immediate. IndexedDB transaction checks, the write queue and the immutable snapshot were preserved.

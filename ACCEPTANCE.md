@@ -1,23 +1,23 @@
 # AXIS V1.0.0 acceptance audit
 
-Application [bc80411](https://github.com/sebaspozo94/Axis/commit/bc804113e747f49cf4e757dcd0f33bc89580c819) compared with V89 5d3fede. Scope follows the twelve criteria and adaptability probes relayed from “Continue Axis Implementation”, message 4ed11d93-1fdb-51e4-b9e4-28c8ae5749d2. The implementing session received that checklist, not a verbatim copy of the full original message. Pass means demonstrated within the synthetic scope. Partial identifies at least one remaining gap. Unverified means no direct test. Release remains withheld.
+Application [0d7e05e](https://github.com/sebaspozo94/Axis/commit/0d7e05ec24618208e4851cc3ba91fd0cda98c22e) compared with V89 5d3fede. Scope follows the twelve criteria and adaptability probes relayed from “Continue Axis Implementation”, message 4ed11d93-1fdb-51e4-b9e4-28c8ae5749d2. The implementing session received that checklist, not a verbatim copy of the full original message. Pass means demonstrated within the synthetic scope. Partial identifies at least one remaining gap. Unverified means no direct test. Release remains withheld.
 
 ## Evidence by stage
 
 | Stage | Result | Evidence and remaining action |
 | --- | --- | --- |
-| 1. Inventory and baseline | Partial | ARCHITECTURE.md, the inventory below, tests/v1-baseline.cjs and the paired timings establish major dependencies, script order and a V89 baseline. Finish a selector-by-selector and legacy helper reachability inventory before deleting additional rules. |
+| 1. Inventory and baseline | Pass | V89 baseline, workflow and entry-point map below. tools/inventory.cjs enumerates 111 screen methods, 22 stylesheets and repeated property groups. tools/references.cjs checks 2,695 declared dependencies and flags unread bindings. This is a practical inventory. Dynamic reachability still needs review before removal. |
 | 2. Test infrastructure | Pass | Synthetic expected results in tests, financial comparisons, browser workflows, encrypted backup, mocked synchronization, offline checks, tools/preview.cjs screenshots and separate benchmarks. Visual review is manual. |
 | 3. Project and build | Pass | src and generated Pages assets have distinct ownership. tools/build.cjs --check, release.json, worker manifest and tests/module-contracts.cjs passed. Unchanged root libraries remain standalone. |
-| 4. Data boundaries | Partial | Device storage, display choices, recovery, preferences and record services preserve keys and IDs. tests/display.cjs prevents direct browser storage in screen modules. Advanced still coordinates sync and backup via FolioVault. Move orchestration into injected services and migrate remaining panel preferences. |
-| 5. Financial engine | Partial | Shared postings and ledger replay, 2,000-row reporting comparisons, 30,000-row ledger comparisons, focused investment, earnings, budget, lending and forecast tests passed. No independent oracle covers every cross-report combination. Compare scoped and dated totals across all these consumers before declaring one authoritative path. |
-| 6. State and performance | Partial | src/state separates revision caches, selectors and views. Browser timings and retained heap below. One large save missed the target. Profile serialization, IndexedDB and rerender time separately. Component-local filters and lifecycle updates remain. Audit report loading and targeted rerender coverage. |
-| 7. Design | Partial | Shared responsive defaults verified below. Legacy theme and compact-layout rules remain, including 120 occurrences of !important across src/design. Audit per-theme overrides, motion, elevation and icon variants with visual comparisons. |
-| 8. Components | Partial | Shared fields, controls, layout and isolated gallery passed keyboard selection, both themes and chart styles at 320, 375, 812 and 1280 px. Full keyboard, screen-reader and contrast review across every screen remains unverified. |
-| 9. Charts | Partial | widgets/charts, ui/plots and ui/distribution provide time series, comparisons and allocation views. Browser tests exercise switching, ranges and selection. The shared primary stroke changed in the probe. Secondary paths, bars, progress, labels and legends still use specialized rendering. Verify a common interface and preference propagation for every family. |
-| 10. Screens | Partial | 17 factories cover all requested areas. tests/screen-contracts.cjs compares method descriptors. Browser smoke covers major workflows. Confirm every legacy helper has one active path and extend workflow parity beyond sampled combinations. |
-| 11. Cleanup | Partial | Direct bindings, shared import keys, removed redundant card override and separated device settings. app.js is 1,304,348 bytes versus V89 1,148,106. Complete duplicate/dead-path review before removing compatibility names or splitting initial loads. |
-| 12. Verification and release | Partial | 93/93 Node checks, desktop Chromium, mobile WebKit emulation, gallery, large encrypted recovery and offline rollback passed. See TEST_PLAN.md. Physical iPhone, live services, deployed behavior and final visual sign-off remain unverified. Resolve outstanding criteria with Sebastian before release. No release approval. |
+| 4. Data boundaries | Partial | Injected workspace service owns scheduling, sync execution, verification and guarded restore. Screen, panel and widget source checks prohibit direct vault, sync or storage globals. Preferences use adapters. The shell still binds the vault, early theme startup reads device settings and Prices calls the historical provider. Separate those entry points before claiming end-to-end isolation. |
+| 5. Financial engine | Partial | tests/scope.cjs independently checks dated balances, in-transit transfers, scope, earned interest, net expense, forecasts, a fractional purchase, fee, dividend and marked gain. Focused loan and reimbursement tests exist separately. Extend the cross-report matrix to combined loan, reimbursement and transfer cases. |
+| 6. State and performance | Partial | Revision-aware selectors and caches, one settled UI update per save and retained heap measurements. Large save latency remains variable. Separate preflight and verification timings without dropping safeguards. Audit targeted rendering and remaining local filters. |
+| 7. Design | Partial | Central plot labels, focus, secondary strokes and reduced motion join existing defaults. Four superseded rules removed. 118 !important occurrences remain. Validate compact layouts and remaining theme exceptions before consolidation. |
+| 8. Components | Partial | 16 gallery combinations verify Enter, Space, selected state, pie focus, reduced motion and polite feedback. Broader contrast and screen-reader coverage remains unverified. |
+| 9. Charts | Partial | Fixed inaccessible SVG slice focus. Both allocation styles exercise the shared preference and selection contract. Titles and stroke sizes remain specialized in other families. Consolidate bar, progress, legend and comparison behavior where compatible. |
+| 10. Screens | Partial | All requested areas represented. 111 uniquely installed methods in 17 screen factories. Descriptor comparisons, duplicate guards and browser regression passed. Dynamic navigation and every workflow combination have not been exhaustively verified. |
+| 11. Cleanup | Partial | Static audit found no unexpected captures or unread local candidates after cleanup. Unused private helpers, quote work and an account-history sort were removed. app.js remains 1,304,770 bytes versus V89 1,148,106. Review lazy loading and dynamically referenced compatibility paths. |
+| 12. Verification and release | Partial | Clean build, syntax, 101 Node tests, both pinned browser targets, gallery, encrypted recovery and rollback passed. Performance exceptions below. Physical iPhone, live service and deployed behavior remain unverified. Explicit release approval is required. |
 
 ### Inventory and workflow map
 
@@ -38,7 +38,7 @@ A detached bc80411 checkout was rebuilt and opened via local /Axis/ with a fresh
 
 The isolated screen change exercises one extension option. Adding a new provider, investment metric, report or chart family was not demonstrated. The slot experiment checks eligibility, not a second actual synchronization.
 
-## Paired browser benchmark
+## Earlier paired browser benchmark at bc80411
 
 Use benchmarks/browser.cjs as described in TEST_PLAN.md. Three fresh pairs per layout and size, V89 first in each pair. Playwright 1.51.1 Chromium on one cloud host, desktop 1280 × 812 and touch emulation 375 × 812. Generated demo plus evenly distributed one-cent expenses. No WAN requests in the timed workflows. All values are medians in milliseconds except FPS. Each cell lists V89 → candidate.
 
@@ -56,14 +56,27 @@ Use benchmarks/browser.cjs as described in TEST_PLAN.md. Three fresh pairs per l
 - Post-save JS heap after forced collection was 4 MB in both small cases, 19–20 MB at 50k versus 19 MB on V89. Origin use at 50k was approximately 13.50 MB versus 13.26 MB. No memory or storage improvement is established. Long-session leaks remain unverified.
 - Five alternating Node process runs of tests/historical.cjs gave 120 → 110 ms median. tests/compression.cjs with mocked sync gave 1,434 → 1,510 ms. These include process startup, assertions and cryptography. Shared host load varied. These measurements cannot isolate a provider or sync performance change.
 
-### Save latency follow-up
+### Earlier save latency follow-up at bc80411
 
 Five additional 50k desktop runs used disposable instrumentation around JSON parsing/stringification, IndexedDB transaction completion and FileReader. Median save was 480 ms (394–814), including median vault call 344 ms. Medians of observed intervals were 103 ms JSON, 129 ms IndexedDB, 35 ms Blob encoding and 30 ms Web Crypto. Intervals may overlap and the probes add overhead. The slowest save spent 263 ms in database transactions. Do not remove stale-write checks, readback verification or snapshot isolation for speed. Next compare browser traces for snapshot creation and UI commit under controlled load before changing the persistence contract.
 
-### Boundary and financial follow-up after 1c50fb8
+### Boundary and financial checkpoint 202d185
 
 Stage 4 now has an injected workspace service for synchronization, verification and restore. UI access to direct vault and storage globals is checked automatically. Stage 5 now covers independent owner-level and combined savings, budget and report totals across a month boundary and in-transit transfer. These fixtures do not prove all financial combinations. Local Node suite passed 98 checks before browser verification.
 
-### Inventory and interaction follow-up after 202d185
+### Inventory and interaction checkpoint 0d7e05e
 
 The dependency audit checked 2,695 factory parameters. Static unused-read candidates were reviewed manually. Removed unreferenced private functions, unused values, a redundant account transaction sort and an unused quote lookup. Preserve public aliases. A CSSOM inventory counted 2,082 rules and 213 repeated selector/property groups after removing four superseded rules. The gallery now verifies actual keyboard focus instead of relying on repeated selection. The settled save result uses one state publication. In three preliminary paired trials per layout, this reduced update count without a clear speedup. A 569 ms save included 435 ms in the vault.
+
+### Clean 0d7e05e retest
+
+Three fresh 50,000-row pairs per layout against V89, same host and protocol as above. Values are medians in ms, except frame rate. Clock and data are synthetic. The 14-row and 60k timings above refer to the earlier candidate only.
+
+| Layout | Unlock | Navigate | Filter | Editor | Save | Vault call | Crypto during save | FPS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Touch emulation | 1321 → 465 | 71 → 82 | 33 → 33 | 33 → 33 | 554 → 417 | 414 → 272 | 26 → 29 | 60 → 60 |
+| Desktop | 864 → 405 | 72 → 82 | 31 → 33 | 42 → 47 | 570 → 394 | 425 → 266 | 29 → 30 | 60 → 60 |
+
+Five of six candidate saves were under 500 ms. The desktop maximum was 523 ms, including 409 ms in the vault and 30 ms in Web Crypto. Median unlock crypto took 118/112 ms on touch/desktop. Local document response took 5/5 ms and load 73/70 ms. There was no external network request on the measured path. These results do not establish a device-level guarantee or a consistent improvement from UI batching alone.
+
+The service checkpoint and application checkpoint passed both GitHub workflows. Candidate regression also passed locally with no skips. The CSP-safe polling change in tools/upgrade.cjs was verified with one standard and two expanded offline upgrade and rollback runs. The expanded test previously encountered a Playwright string evaluation refusal waiting for initial V89 worker control. Application CSP was left intact.

@@ -66,7 +66,20 @@ async function run(browser) {
   await page.goto(url);
   assert.match(await page.title(), /V89\.0/);
   await login("Create vault");
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  // Poll from Node. Playwright waitForFunction may compile a string in the
+  // page, which the production Content Security Policy correctly forbids.
+  async function untilReady(check, description) {
+    const deadline = Date.now() + 30000;
+    while (!(await check())) {
+      if (Date.now() >= deadline)
+        throw Error("Timed out waiting for " + description);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+  await untilReady(
+    () => page.evaluate(() => !!navigator.serviceWorker.controller),
+    "the initial service worker",
+  );
   await page.evaluate(
     async (extraRows) => {
       const v = window.FolioVault;
@@ -121,14 +134,14 @@ async function run(browser) {
         ),
       ]);
     });
-    await page.waitForFunction(
-      async (key) =>
-        (await caches.keys()).includes(key) &&
-        !(await caches.keys()).some(
-          (k) => k.startsWith("axis-app-") && k !== key,
-        ),
-      "axis-app-v" + version.replaceAll(".", "-"),
-    );
+    const expectedCache = "axis-app-v" + version.replaceAll(".", "-");
+    await untilReady(async () => {
+      const keys = await page.evaluate(() => caches.keys());
+      return (
+        keys.includes(expectedCache) &&
+        !keys.some((k) => k.startsWith("axis-app-") && k !== expectedCache)
+      );
+    }, expectedCache);
     await page.reload();
     assert((await page.title()).includes("V" + version));
     await login("Unlock");

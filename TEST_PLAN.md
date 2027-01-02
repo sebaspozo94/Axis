@@ -1,17 +1,19 @@
 # V1.0.0 verification
 
-Current application candidate `bc804113e747f49cf4e757dcd0f33bc89580c819` on refactor/axis-v1. Only synthetic fixtures were used. V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` is the comparison and rollback reference.
+Current application candidate `0d7e05ec24618208e4851cc3ba91fd0cda98c22e` on refactor/axis-v1. Only synthetic fixtures were used. V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` is the comparison and rollback reference.
 
 ## GitHub evidence
 
-Application bc80411 passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53302583290) and [browser checks](https://github.com/sebaspozo94/Axis/actions/runs/53302583194). See [ACCEPTANCE.md](ACCEPTANCE.md) for the complete audit. The local large-upgrade test added 3,000 synthetic entries, checked the encrypted buffer threshold, restored offline and verified the backup on V89. Verify the latest docs-only commit separately.
+The service checkpoint 202d185 passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53303944857) and [browser checks](https://github.com/sebaspozo94/Axis/actions/runs/53303944872). Candidate 0d7e05e passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53304814552) and [browser checks](https://github.com/sebaspozo94/Axis/actions/runs/53304814549). Verify later test and documentation heads independently.
+
+Earlier application bc80411 passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53302583290) and [browser checks](https://github.com/sebaspozo94/Axis/actions/runs/53302583194). See [ACCEPTANCE.md](ACCEPTANCE.md) for the complete audit. The local large-upgrade test added 3,000 synthetic entries, checked the encrypted buffer threshold, restored offline and verified the backup on V89. Verify the latest docs-only commit separately.
 
 Earlier draft [PR #129](https://github.com/sebaspozo94/Axis/pull/129) passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53300249738) and [browser smoke](https://github.com/sebaspozo94/Axis/actions/runs/53300249823) at 522d7ac. That V89 comparison covered 136 changed files. The bc80411 comparison covers 139. The diff whitespace check passed. Confirm subsequent documentation-only heads separately in the PR checks.
 
 ## Local evidence
 
 - Clean remote checkout, Node 22.24.0. The deterministic build check passed. Syntax checks passed for root JavaScript, tests, tools, modules and shell scripts.
-- 93/93 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
+- 101/101 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
 - The reporting comparison used 2,000 generated rows. Ledger series matched V89 over 30,000 rows for both cent and fractional fees.
 - Mocked sync covered concurrent edits and conflicts, read-only connection, write isolation, interrupted upload reconciliation, legacy and compressed formats, second-device adoption, rollback protection and the 6 PM Chicago rule.
 - Chromium passed V89 → V1.0.0 → offline reload → V89 at a local /Axis/ path. The service worker changed twice. Ledger content, IDs, saved views, link state and totals matched. Both versions decrypted the candidate recovery point.
@@ -79,3 +81,8 @@ Run node benchmarks/browser.cjs with AXIS_BASELINE_DIR set as above. Set SIZES='
 tests/workspace.cjs exercises scheduled claims across sessions, offline and hidden states, failure cleanup, live adapter replacement, verification, size limits and restore races. tests/scope.cjs checks independently calculated cents across owners, split posting dates, Savings, Trends, budget and ledger. Run both with node --test.
 
 The expanded gallery exercises Enter and Space on different categories, focus indication, reduced motion, selected state, polite feedback and horizontal overflow in 16 combinations. tests/save-state.cjs checks two UI updates per save, reentry rejection, failed data retention and preservation of paused sync. The extended scope fixture adds fractional holdings, mark dates, fees, dividends and forecasts.
+
+
+Run node tools/inventory.cjs to emit the complete screen method and repeated CSS property list as JSON. For the optional static analysis, make acorn 8.19.2 and eslint-scope 8.4.0 available outside the checkout, then run node tools/references.cjs. No production dependencies were added.
+
+The follow-up test-only change uses a host-side deadline for worker control and cache checks. The previous Playwright waitForFunction call intermittently failed against V89 CSP. The replacement passed a normal upgrade and two expanded passes without disabling CSP. On later heads check the PR again.

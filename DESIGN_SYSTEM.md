@@ -25,3 +25,5 @@ The shared card gap, primary plot width and font stack live in src/design/system
 Read panel preferences through displayPrefs. Continue to render the current selection and notify about session-only choices when the browser denies persistence.
 
 Primary and secondary plot widths, label size, focus stroke and slice transition use system.css defaults. Reduced motion disables slice motion. Forced colors use a system focus stroke and outline. Keep SVG tabindex lowercase with this runtime. Mixed-case tabIndex produced an unfocusable path in Chromium. Test focus before pressing Enter and Space.
+
+The 375 × 812 synthetic Dashboard, Activity and Holdings captures matched byte-for-byte across the final CSS cleanup. This comparison does not cover other themes, device engines or physical devices.

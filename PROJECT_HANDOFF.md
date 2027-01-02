@@ -1,22 +1,20 @@
 # AXIS V1.0.0 handoff
 
-Checkpoint after 202d185. Local build, 101 Node checks, gallery and upgrade passed. Next run a clean checkout, full browser suite, timed comparison and exact-head CI.
-Boundary checkpoint after 1c50fb8 on refactor/axis-v1. 98 local checks passed. Next verify the browser entry, inventory and large-save performance. Earlier details below.
 ## Current status
 
-The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [bc80411](https://github.com/sebaspozo94/Axis/commit/bc804113e747f49cf4e757dcd0f33bc89580c819). The follow-up checkpoint updates documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).
+The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [0d7e05e](https://github.com/sebaspozo94/Axis/commit/0d7e05ec24618208e4851cc3ba91fd0cda98c22e). The follow-up checkpoint changes the upgrade test and documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).
 
 Read MASTER_PLAN.md for commit history, ARCHITECTURE.md for the source map and DESIGN_SYSTEM.md for the visual contract. The registry contains 17 screen factories. The earlier commit title citing 18 was a counting error.
 
 ## Verification and known limitations
 
-The clean candidate passed the build, syntax and 93 Node checks. Local Playwright 1.51.1 and both candidate GitHub checks passed, including desktop Chromium and emulated mobile WebKit. The gallery, synthetic V89 comparison, mocked sync, encrypted recovery, offline reload, upgrade, rollback and large-ledger checks passed. TEST_PLAN.md records commands, platform details and timings. The audit used the twelve criteria relayed from the original plan. See [ACCEPTANCE.md](ACCEPTANCE.md) for tested scope, timings and gaps. The three design pages were inspected directly.
+The clean candidate passed the build, syntax and 101 Node checks. Local Playwright 1.51.1 and both candidate GitHub checks passed, including desktop Chromium and emulated mobile WebKit. The gallery, synthetic V89 comparison, mocked sync, encrypted recovery, offline reload, upgrade, rollback and large-ledger checks passed. TEST_PLAN.md records commands, platform details and timings. The audit used the twelve criteria relayed from the original plan. See [ACCEPTANCE.md](ACCEPTANCE.md) for tested scope, timings and gaps. The three design pages were inspected directly.
 
 The generated app.js is about 1.30 MB versus 1.15 MB on V89. Shared dependencies still include compatibility bindings and existing class lifecycle methods. Keep changes in the named sources and rebuild. Performance varies by workload. Avoid promising a blanket speedup or exact visual equivalence. Browser emulation does not cover physical devices. Private financial data and production services were never used.
 
 ## Next action
 
-Use the save profile in ACCEPTANCE.md to compare snapshot creation and UI commit under controlled load. Large saves still exceed 500 ms in some runs. Review the partial stages in ACCEPTANCE.md. Keep [PR #129](https://github.com/sebaspozo94/Axis/pull/129) in draft pending Sebastian’s explicit release approval. See TEST_PLAN.md for the candidate checks and optional device pass. Keep the branch available for review. Before any authorized merge, recheck main and the branch head, inspect the complete diff, run the reviewed pull request checks on the exact head and follow AGENTS.md. If main or the candidate has changed, rerun affected compatibility checks first. Preserve the V89 rollback commit. Never clear browser site data to upgrade.
+Next trace large encrypted saves under controlled load. Split out snapshot construction, IndexedDB preflight and transaction verification. Preserve all three safeguards. Extend the owner/date fixtures to combine repayments and reimbursements across scopes. Large saves still exceed 500 ms in some runs. Review the partial stages in ACCEPTANCE.md. Keep [PR #129](https://github.com/sebaspozo94/Axis/pull/129) in draft pending Sebastian’s explicit release approval. See TEST_PLAN.md for the candidate checks and optional device pass. Keep the branch available for review. Before any authorized merge, recheck main and the branch head, inspect the complete diff, run the reviewed pull request checks on the exact head and follow AGENTS.md. If main or the candidate has changed, rerun affected compatibility checks first. Preserve the V89 rollback commit. Never clear browser site data to upgrade.
 
 ---
 
