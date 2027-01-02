@@ -1,11 +1,15 @@
 # V1.0.0 verification
 
-All reported candidate results use application commit `34eb42420c9bae04a0146b6d99642fc6b8709044` on refactor/axis-v1. Only synthetic fixtures were used. V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` is the comparison and rollback reference.
+Current application candidate `522d7acb4ba8fd1f8b55bf98cbe683f578bbc223` on refactor/axis-v1. Only synthetic fixtures were used. V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` is the comparison and rollback reference.
+
+## GitHub evidence
+
+Draft [PR #129](https://github.com/sebaspozo94/Axis/pull/129) passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53300249738) and [browser smoke](https://github.com/sebaspozo94/Axis/actions/runs/53300249823) at 522d7ac. The complete V89 comparison covers 136 changed files. The diff whitespace check passed. Confirm subsequent documentation-only heads separately in the PR checks.
 
 ## Local evidence
 
 - Clean remote checkout, Node 22.24.0. The deterministic build check passed. Syntax checks passed for root JavaScript, tests, tools, modules and shell scripts.
-- 90/90 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
+- 91/91 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
 - The reporting comparison used 2,000 generated rows. Ledger series matched V89 over 30,000 rows for both cent and fractional fees.
 - Mocked sync covered concurrent edits and conflicts, read-only connection, write isolation, interrupted upload reconciliation, legacy and compressed formats, second-device adoption, rollback protection and the 6 PM Chicago rule.
 - Chromium passed V89 → V1.0.0 → offline reload → V89 at a local /Axis/ path. The service worker changed twice. Ledger content, IDs, saved views, link state and totals matched. Both versions decrypted the candidate recovery point.
@@ -47,7 +51,7 @@ Mobile testing uses emulation. Physical devices, live financial providers, real 
 
 ## Pre-release optimization review
 
-GitHub draft PR #129 ran both checks successfully at 570b4a9. The optimization rerun passed 91 local Node checks including the single-pass merchant index fixture. Full candidate verification follows after publication to the isolated branch.
+GitHub draft PR #129 ran both checks successfully at 570b4a9. The optimization rerun passed 91 local Node checks including the single-pass merchant index fixture. The clean checkout passed both benchmark assertion sets. The transfer median was 38.2 ms during concurrent browser testing.
 
 Seven alternating runs of benchmarks/review.cjs at 50,000 rows gave these local medians in milliseconds.
 
@@ -59,3 +63,11 @@ Seven alternating runs of benchmarks/review.cjs at 50,000 rows gave these local 
 | Twelve monthly filters | 11.0 | 11.2 | 10.4 |
 
 The statement matcher is byte-identical to V89. In a separate 15-run alternating test using prepared rows, matching took 37.2 ms on V89 and 33.1 ms on the candidate. The mixed result gives no clear evidence of a matcher regression or speedup.
+
+
+## Optional physical-device check (unverified)
+
+1. Use an isolated profile and a trusted local test origin serving the candidate at /Axis/ over HTTPS. Never open the production site for this test. Create disposable synthetic data and leave remote sync disconnected.
+2. On iOS Safari and Android Chrome, inspect Dashboard, Activity and Holdings in portrait and landscape. Scroll to the last row, test chart selection and verify the bottom bar clears the safe area.
+3. Open Activity and Earnings with the keyboard visible. Check Save and Cancel, fractional amounts, owner filters, dark mode and larger system text. Confirm totals and linked entries after reopening.
+4. After the worker controls the page, reload offline. Reconnect and restore a synthetic encrypted backup in a second empty test profile. Compare totals, links and IDs. Record model, OS, browser, commit and any failures. Never clear a real profile.

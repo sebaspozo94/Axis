@@ -32,3 +32,4 @@ AxisLedger.createEngine shares the posting rules, decimal replay, in-transit adj
 The revision cache assumes immutable account and transaction arrays. Drafts bypass marked revision caching. Return defensive copies of cached ledger results. Never serialize selectors or cached views.
 
 Device preferences and recovery use the live session and existing write queue. Navigation preferences retain their own queue. Keep category changes atomic with local templates and saved views. Never copy device-only fields into shared ledger records. Preserve stale-tab checks, encryption, storage keys and legacy readers.
+The optimized bundle at 522d7ac is 1,303,098 bytes (377,006 gzip), down from 1,412,933 (398,142 gzip). V89 was 1,148,106 (353,309 gzip). Preserve the standalone factory contracts when changing generated wiring.

@@ -1,23 +1,20 @@
-## Optimization checkpoint · refactor/axis-v1 after 570b4a9
-Draft PR #129 is open. The prior GitHub checks passed and 91 local Node checks passed with the revised binder and merchant index. Next run full browser, upgrade and remote checks on this commit. Do not release.
-
 # AXIS V1.0.0 handoff
 
 ## Current status
 
-The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [34eb424](https://github.com/sebaspozo94/Axis/commit/34eb42420c9bae04a0146b6d99642fc6b8709044). The follow-up checkpoint updates documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).
+The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [522d7ac](https://github.com/sebaspozo94/Axis/commit/522d7acb4ba8fd1f8b55bf98cbe683f578bbc223). The follow-up checkpoint updates documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).
 
 Read MASTER_PLAN.md for commit history, ARCHITECTURE.md for the source map and DESIGN_SYSTEM.md for the visual contract. The registry contains 17 screen factories. The earlier commit title citing 18 was a counting error.
 
 ## Verification and known limitations
 
-A clean checkout passed the deterministic build, syntax checks, 90 Node tests and the full desktop Chromium and mobile WebKit suite using Playwright 1.51.1. The gallery, synthetic V89 comparison, mocked sync, encrypted recovery, offline reload, upgrade, rollback and large-ledger checks passed. TEST_PLAN.md records commands, platform details and timings. The original linked plan was recovered in summary through prior conversation context. The three design pages were inspected directly.
+A clean checkout passed the deterministic build, syntax checks, 91 Node tests and the full desktop Chromium and mobile WebKit suite using Playwright 1.51.1. The gallery, synthetic V89 comparison, mocked sync, encrypted recovery, offline reload, upgrade, rollback and large-ledger checks passed. TEST_PLAN.md records commands, platform details and timings. The original linked plan was recovered in summary through prior conversation context. The three design pages were inspected directly.
 
-The generated app.js is about 1.41 MB versus 1.15 MB on V89. Shared dependencies still include compatibility bindings and existing class lifecycle methods. Keep changes in the named sources and rebuild. Performance varies by workload. Avoid promising a blanket speedup or exact visual equivalence. Browser emulation does not cover physical devices. Private financial data and production services were never used.
+The generated app.js is about 1.30 MB versus 1.15 MB on V89. Shared dependencies still include compatibility bindings and existing class lifecycle methods. Keep changes in the named sources and rebuild. Performance varies by workload. Avoid promising a blanket speedup or exact visual equivalence. Browser emulation does not cover physical devices. Private financial data and production services were never used.
 
 ## Next action
 
-Present the branch and verification results to Sebastian. Await explicit release approval. Keep the branch available for review. Before any authorized merge, recheck main and the branch head, inspect the complete diff, run the reviewed pull request checks on the exact head and follow AGENTS.md. If main or the candidate has changed, rerun affected compatibility checks first. Preserve the V89 rollback commit. Never clear browser site data to upgrade.
+Keep [PR #129](https://github.com/sebaspozo94/Axis/pull/129) in draft pending Sebastian’s explicit release approval. See TEST_PLAN.md for the candidate checks and optional device pass. Keep the branch available for review. Before any authorized merge, recheck main and the branch head, inspect the complete diff, run the reviewed pull request checks on the exact head and follow AGENTS.md. If main or the candidate has changed, rerun affected compatibility checks first. Preserve the V89 rollback commit. Never clear browser site data to upgrade.
 
 ---
 

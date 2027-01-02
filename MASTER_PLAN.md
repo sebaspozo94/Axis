@@ -1,6 +1,6 @@
 # AXIS V1.0.0 candidate
 
-The application is staged on `refactor/axis-v1`. Implementation commit `34eb42420c9bae04a0146b6d99642fc6b8709044` is the reference for verification. Production stays on V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` until Sebastian approves release and the repository checks pass.
+The application is staged on `refactor/axis-v1`. Implementation commit `522d7acb4ba8fd1f8b55bf98cbe683f578bbc223` is the reference for verification. Production stays on V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` until Sebastian approves release and the repository checks pass.
 
 ## Milestones
 
@@ -16,6 +16,7 @@ The application is staged on `refactor/axis-v1`. Implementation commit `34eb4242
 | Versioning and compatibility | One source for release identifiers and a V89 upgrade and rollback rehearsal | 0814bdc |
 | Mobile review | Adjusted Dashboard, Activity and Holdings against the approved PDF | 6086bb4 |
 | Cleanup | Editor classes, supporting panels, build-time wiring, unused code removal and public interface checks | 34eb424 |
+| Pre-release review | Reduce generated wiring and index import keys in one pass | 522d7ac |
 
 ## Release boundary
 
