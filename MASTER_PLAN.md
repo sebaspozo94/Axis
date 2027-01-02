@@ -1,0 +1,8 @@
+# AXIS V1.0.0 · refactor/axis-v1
+V89 rollback point 5d3fedeccfd7022660e431d1f60371f1c3acfc62. No main changes or release without final verification and Sebastian's approval.
+1. Initial dependency inventory and synthetic baseline established. Expand comparison cases during extraction.
+2. Build, storage/services, shared financial engine and revision caches.
+3. Responsive tokens, components, gallery and shared charts.
+4. Dashboard, Activity and entry/earnings, Accounts, Holdings/Performance/Income, Budget/Planning, Reports/Trends, Settings/Advanced.
+5. Remove superseded implementations after parity. Run all release gates.
+Patch for small changes, minor for a complete main area, major for a feature or makeover.

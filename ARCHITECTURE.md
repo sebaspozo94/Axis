@@ -1,0 +1,3 @@
+# AXIS dependency map
+index.html loads reporting and navigation globals before the domain factories. app.js (1,148,106 bytes at V89) connects ledger → earnings → performance, plus entry, forecasts, imports and components. Trace prototype overrides before moving renderers. Preserve the Node fallback and browser globals during extraction.
+Compression, sync and reliability precede vault.js, which owns IndexedDB, trusted sessions, checkpoints and React startup. Keep write concurrency and encrypted preference boundaries intact. sw.js lists versioned local assets. See AGENTS.md for financial contracts.

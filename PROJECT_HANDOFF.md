@@ -1,3 +1,6 @@
+## V1.0.0 branch checkpoint · refactor/axis-v1
+Resume at branch HEAD after 5d3fede. Initial audit and baseline complete. See TEST_PLAN.md. Next build modular sources. Roadmap supplied by delegation, original chat unavailable. Earlier release instructions below are historical. No release approved.
+
 # AXIS project handoff
 
 [Live app](https://sebaspozo94.github.io/Axis/) · [Source](https://github.com/sebaspozo94/Axis) · [User guide](README.md) · [Maintenance and release instructions](AGENTS.md) · [Open work](https://github.com/sebaspozo94/Axis/pulls) · [Actions](https://github.com/sebaspozo94/Axis/actions)
