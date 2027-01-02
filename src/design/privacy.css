@@ -1,0 +1,18 @@
+.a18-shield{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:99999}
+.shell.a18-hidden>*:not(.a18-shield){display:none!important}
+.shell.a18-compact .content .card,.shell.a18-compact .content .axis32-slide{padding:10px}
+.shell.a18-compact .content .stack{gap:8px}
+.shell.a18-compact .content .cash-row{padding-block:5px}
+.shell .save-strip{flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.shell .save-strip button{font-size:12px;min-height:38px;padding:4px 6px;width:auto}
+.shell .toast{pointer-events:none;display:flex;align-items:center;gap:10px}
+.shell .toast button{pointer-events:auto;color:inherit;text-decoration:underline}
+.a18,.a18>*{min-width:0;overflow-wrap:anywhere}
+.a18 input,.a18 select{max-width:100%;min-width:0}
+.a18-big{font-size:24px;letter-spacing:-.5px}
+.axis102-dashboard .axis102-net-worth .axis102-range{grid-template-columns:repeat(6,minmax(0,1fr));max-width:100%}
+.axis102-dashboard .axis102-net-worth .axis102-range button{padding-inline:3px;min-width:0}
+.axis102-dashboard [aria-label="Financial summary"] .axis32-track{align-items:start}
+.a18-growth{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}
+.a18-growth .v111-growth{margin:0}
+.shell .a18-shield{display:flex!important}
