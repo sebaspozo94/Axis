@@ -515,6 +515,7 @@ async function smoke(engine,name,viewport){
  const ticker62=grid62.getByRole('button',{name:'Highlight SPMO',exact:true});
  await grid62.getByRole('columnheader',{name:'Asset / Units',exact:true}).waitFor();
  assert.match(await ticker62.locator('.holding-units76').innerText(),/^\d+(?:\.\d{1,6})?$/);
+ assert.equal(await ticker62.getAttribute('aria-describedby'),await ticker62.locator('.holding-units76').getAttribute('id'));
  assert.equal(await ticker62.evaluate(b=>{
   const range=document.createRange();range.selectNodeContents(b.firstElementChild.firstChild);
   return new Set(Array.from(range.getClientRects(),r=>r.top)).size;
@@ -538,6 +539,7 @@ async function smoke(engine,name,viewport){
  assert.equal(await btn('Clear portfolio').count(),0);await page.locator('.targets66').waitFor();await nav('Investments');await btn('Performance',tabs).click();await advanced41.click();await text('Market data & return methods');assert.equal(await page.getByText('Benchmark comparison',{exact:true}).count(),0);assert.equal(await page.getByText('EST. TIME-WEIGHTED',{exact:true}).count(),0);await openStrategy();await btn('Diversification',page.getByRole('group',{name:'Strategy view'})).click();await btn('Market concentration').click();await text('Portfolio risk');await btn('Allocation',page.getByRole('group',{name:'Strategy view'})).click();await btn('Allocation targets').click();assert.equal(await page.getByLabel('Range',{exact:true}).count(),0);
  assert.equal(await btn('Clear portfolio').count(),0);await page.locator('.targets66').waitFor();await nav('Investments');await btn('Overview',tabs).click();
  await nav('Activity');await text('Activity calendar');assert.equal(await btn('Filters').getAttribute('aria-expanded'),'false');assert.equal(await page.getByRole('searchbox',{name:'Search activity'}).isVisible(),false);for(const name of ['Type','Category','Subcategory'])assert(await page.getByRole('combobox',{name,exact:true}).isVisible());
+ assert.equal(await page.getByRole('combobox',{name:'Type',exact:true}).locator('option[value=""]').innerText(),'All');
  const monthGrid=page.getByRole('group',{name:'Monthly activity calendar'});await monthGrid.waitFor();await testGrid22(monthGrid);
  assert(await monthGrid.evaluate(grid=>{
   const days=[...grid.querySelectorAll('.axis100-calendar-day')],dots=days.map(d=>d.querySelector('.bullet181')).filter(Boolean);
