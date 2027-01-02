@@ -1,10 +1,14 @@
-# AXIS V88.0
+# AXIS V89.0
 
 [Open AXIS](https://sebaspozo94.github.io/Axis/) · [Independent review](REVIEW.md) · [New chat handoff](PROJECT_HANDOFF.md) · [Development and release guide](AGENTS.md)
 
 AXIS is a personal finance app for tracking a household’s accounts, spending, savings and investments. It runs in the browser and saves records in an encrypted vault on your device. GitHub Pages serves the application code.
 
 Touch controls suppress double-tap zoom while retaining pinch-to-zoom, scrolling and chart gestures.
+
+## Mobile design in V89
+
+The Dashboard shows the change beside net worth. Drag the chart slider to inspect an earlier balance and use the periods below the chart to change the range. Activity groups its three selectors above the tabs. In Holdings → Compare, dots beside tickers match the selected chart style. The selected theme still controls accent colors.
 
 ## Find a tool
 
