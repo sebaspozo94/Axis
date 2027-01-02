@@ -1,3 +1,6 @@
+## Align mobile summary, filter labels and Holdings explanations with the preview · refactor/axis-v1 HEAD after 0814bdce0a
+89 Node 22 checks and the revised upgrade rehearsal passed. Playwright 1.51.1 Chromium and WebKit passed the full prior candidate before polish. Used isolated Debian 12 WebKit dependencies on this Debian 13 host. Recheck after cleanup. Next Extract remaining editor classes, delete verified dead helpers and rerun final gates on the exact remote branch. No release approved.
+
 ## Stage V1.0.0 build and rehearse encrypted upgrade and rollback · refactor/axis-v1 HEAD after 80e33d40ce
 Node 22.24 passed 89/89 with V89 comparison, mock sync and recovery checks. Playwright 1.51.1 Chromium passed tools/upgrade.cjs including actual worker replacement, offline reload and rollback with saved views and a V1 recovery file readable by V89. AST parity verified after compacting app.js. Pinned full browser run in progress. Next Polish mobile reference differences, repeat pinned tests and verify a clean remote checkout before release review. No release approved.
 

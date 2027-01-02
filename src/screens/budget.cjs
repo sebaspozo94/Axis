@@ -164,20 +164,26 @@ module.exports = function createBudget({
           "text",
         ),
       ),
-      sub("Household budget · all owners"),
       $(
         "div",
-        { className: "line181" },
-        $("b", null, caption),
-        limited &&
-          $(
-            "b",
-            { className: over ? "negative" : "positive" },
-            usd(Math.abs(b.remaining)) + (over ? " over" : " left"),
-          ),
+        { className: "budget-amount" },
+        limited
+          ? [$("b", { key: "amount" }, usd(amount)), " of " + usd(b.limit)]
+          : caption,
       ),
       limited &&
         bar({ category: "Household", spent: amount, limit: b.limit }, true),
+      $(
+        "div",
+        { className: "line181 budget-scope" },
+        sub("Household budget · all owners"),
+        limited &&
+          $(
+            "b",
+            { className: over ? "negative" : "" },
+            usd(Math.abs(b.remaining)) + (over ? " over" : " left"),
+          ),
+      ),
       ...sorted.slice(0, 3).map((r) => bar(r)),
       sorted.length > 3 &&
         fold(

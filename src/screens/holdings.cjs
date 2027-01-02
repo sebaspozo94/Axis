@@ -91,7 +91,7 @@ module.exports = function createHoldings({
   v92Enabled,
   window65,
 }) {
-  function holdingsTable65(cards, chosen, pick, app, rows, tabs) {
+  function holdingsTable65(cards, chosen, pick, app, rows, tabs, weightsInfo) {
     const pie = v110ChartFormat() === "pie";
     const swatches = new Map(
       rows.map((r, i) => [
@@ -251,11 +251,16 @@ module.exports = function createHoldings({
           ),
         ),
       ),
-      info79(
-        "How returns are calculated",
-        sub(
-          "Daily shows trading gain in dollars. Lifetime return includes dividends and staking, divided by purchases. * Older price.",
+      $(
+        "div",
+        { className: "holding-notes" },
+        info79(
+          "How returns are calculated",
+          sub(
+            "Daily shows trading gain in dollars. Lifetime return includes dividends and staking, divided by purchases. * Older price.",
+          ),
         ),
+        weightsInfo,
       ),
     );
   }

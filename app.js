@@ -18287,19 +18287,35 @@ const start = h?.vals[0],
 change = h?.vals.length ? money(h.vals.at(-1) - start) : null;
 const value = change === null ? "—" : v6Sign(change),
 rate = start > 0 && change !== null ? pct((100 * change) / start) : "—";
+const period =
+{
+ytd: "year to date",
+all: "all time",
+custom: "selected range",
+365: "in 1 year",
+}[z.period] || "in " + z.period + " days";
 return $(
 "div",
 {
-className: "growth25",
+className: "net-change",
 "aria-label": label + " net worth growth " + value + " · " + rate,
 },
-$("span", null, label),
+$(
+"div",
+{ className: "growth25" },
 $(
 "strong",
 { className: change < 0 ? "negative" : change > 0 ? "positive" : "" },
+$(
+"span",
+{ "aria-hidden": true },
+change < 0 ? "↘ " : change > 0 ? "↗ " : "",
+),
 value,
 ),
-$("span", null, rate),
+$("span", null, "· " + rate),
+),
+$("span", { className: "net-period" }, period),
 );
 }
 function top181(app, page, title) {
@@ -26297,7 +26313,7 @@ v88Treemap,
 v92Enabled,
 window65,
 }) {
-function holdingsTable65(cards, chosen, pick, app, rows, tabs) {
+function holdingsTable65(cards, chosen, pick, app, rows, tabs, weightsInfo) {
 const pie = v110ChartFormat() === "pie";
 const swatches = new Map(
 rows.map((r, i) => [
@@ -26457,11 +26473,16 @@ values[k] ?? "—",
 ),
 ),
 ),
+$(
+"div",
+{ className: "holding-notes" },
 info79(
 "How returns are calculated",
 sub(
 "Daily shows trading gain in dollars. Lifetime return includes dividends and staking, divided by purchases. * Older price.",
 ),
+),
+weightsInfo,
 ),
 );
 }
@@ -30666,20 +30687,26 @@ button(
 "text",
 ),
 ),
-sub("Household budget · all owners"),
 $(
 "div",
-{ className: "line181" },
-$("b", null, caption),
-limited &&
-$(
-"b",
-{ className: over ? "negative" : "positive" },
-usd(Math.abs(b.remaining)) + (over ? " over" : " left"),
-),
+{ className: "budget-amount" },
+limited
+? [$("b", { key: "amount" }, usd(amount)), " of " + usd(b.limit)]
+: caption,
 ),
 limited &&
 bar({ category: "Household", spent: amount, limit: b.limit }, true),
+$(
+"div",
+{ className: "line181 budget-scope" },
+sub("Household budget · all owners"),
+limited &&
+$(
+"b",
+{ className: over ? "negative" : "" },
+usd(Math.abs(b.remaining)) + (over ? " over" : " left"),
+),
+),
 ...sorted.slice(0, 3).map((r) => bar(r)),
 sorted.length > 3 &&
 fold(
@@ -42552,6 +42579,7 @@ function holdingsTable65(...args){return screenModules.holdings.helpers.holdings
 
 function allocation181(app,items,rows,map,chosen,pick,accounts,end,historical,region,onSelect,account,cards,mode,direction,change){
  const z=app.state,open=historical?'histSort181':'sort181',toggle=v=>app.setState({[open]:v});
+ const weightsInfo=info79('Weights and prices',sub((items.some(x=>x.symbol==='Cash')?'Positive cash included. ':'Weights exclude cash. ')+'* Older quote. Daily % compares unit prices. Daily $ excludes flows and earnings.'));
  const displayTabs=!historical&&tabs181('Holdings display',[['cards','Cards'],['table','Compare']],z.intelTable65?'table':'cards',v=>app.setState({intelTable65:v==='table'}));
  const val=items.reduce((a,x)=>a+x.value,0);
  return deck(box(null,$('div',{className:'line181 hold181'},$('h2',null,historical?'Allocation':'Holdings'),$('strong',null,usd(val))),
@@ -42559,8 +42587,8 @@ function allocation181(app,items,rows,map,chosen,pick,accounts,end,historical,re
  cards.length>0&&$('div',{className:'sortrow181'},$('button',{type:'button',onClick:()=>toggle(true),'aria-label':historical?'Sort historical assets':'Sort assets'},'Sort assets by',$('b',null,metrics181[mode])),button(direction==='asc'?'↑':'↓',()=>change(mode,direction==='asc'?'desc':'asc'),'text',{'aria-label':historical?'Reverse historical asset sort':'Reverse portfolio asset sort'}))),
  z[open]&&$(Sort181,{mode,direction,apply:change,close:()=>toggle(false)}),
  !z.intelTable65&&displayTabs,
- !historical&&z.intelTable65?holdingsTable65(cards,chosen,pick,app,rows,displayTabs):$(Axis58Carousel,{key:[historical,end,accounts.map(x=>x.id),mode,direction,cards.map(x=>x.symbol)].join('|'),rows:cards,app,account,selected:chosen?.symbol||'',onSelect,region,historical}),
- chosen&&button('Clear selection',()=>pick(chosen),'text'),info79('Weights and prices',sub((items.some(x=>x.symbol==='Cash')?'Positive cash included. ':'Weights exclude cash. ')+'* Older quote. Daily % compares unit prices. Daily $ excludes flows and earnings.')))
+ !historical&&z.intelTable65?holdingsTable65(cards,chosen,pick,app,rows,displayTabs,weightsInfo):$(Axis58Carousel,{key:[historical,end,accounts.map(x=>x.id),mode,direction,cards.map(x=>x.symbol)].join('|'),rows:cards,app,account,selected:chosen?.symbol||'',onSelect,region,historical}),
+ chosen&&button('Clear selection',()=>pick(chosen),'text'),(historical||!z.intelTable65)&&weightsInfo)
 }
 function sharedDetails88(app,key,title,...rows){
  const open=!!app.state[key];

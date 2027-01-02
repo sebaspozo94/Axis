@@ -2972,6 +2972,7 @@ function holdingsTable65(...args){return screenModules.holdings.helpers.holdings
 
 function allocation181(app,items,rows,map,chosen,pick,accounts,end,historical,region,onSelect,account,cards,mode,direction,change){
  const z=app.state,open=historical?'histSort181':'sort181',toggle=v=>app.setState({[open]:v});
+ const weightsInfo=info79('Weights and prices',sub((items.some(x=>x.symbol==='Cash')?'Positive cash included. ':'Weights exclude cash. ')+'* Older quote. Daily % compares unit prices. Daily $ excludes flows and earnings.'));
  const displayTabs=!historical&&tabs181('Holdings display',[['cards','Cards'],['table','Compare']],z.intelTable65?'table':'cards',v=>app.setState({intelTable65:v==='table'}));
  const val=items.reduce((a,x)=>a+x.value,0);
  return deck(box(null,$('div',{className:'line181 hold181'},$('h2',null,historical?'Allocation':'Holdings'),$('strong',null,usd(val))),
@@ -2979,8 +2980,8 @@ function allocation181(app,items,rows,map,chosen,pick,accounts,end,historical,re
  cards.length>0&&$('div',{className:'sortrow181'},$('button',{type:'button',onClick:()=>toggle(true),'aria-label':historical?'Sort historical assets':'Sort assets'},'Sort assets by',$('b',null,metrics181[mode])),button(direction==='asc'?'↑':'↓',()=>change(mode,direction==='asc'?'desc':'asc'),'text',{'aria-label':historical?'Reverse historical asset sort':'Reverse portfolio asset sort'}))),
  z[open]&&$(Sort181,{mode,direction,apply:change,close:()=>toggle(false)}),
  !z.intelTable65&&displayTabs,
- !historical&&z.intelTable65?holdingsTable65(cards,chosen,pick,app,rows,displayTabs):$(Axis58Carousel,{key:[historical,end,accounts.map(x=>x.id),mode,direction,cards.map(x=>x.symbol)].join('|'),rows:cards,app,account,selected:chosen?.symbol||'',onSelect,region,historical}),
- chosen&&button('Clear selection',()=>pick(chosen),'text'),info79('Weights and prices',sub((items.some(x=>x.symbol==='Cash')?'Positive cash included. ':'Weights exclude cash. ')+'* Older quote. Daily % compares unit prices. Daily $ excludes flows and earnings.')))
+ !historical&&z.intelTable65?holdingsTable65(cards,chosen,pick,app,rows,displayTabs,weightsInfo):$(Axis58Carousel,{key:[historical,end,accounts.map(x=>x.id),mode,direction,cards.map(x=>x.symbol)].join('|'),rows:cards,app,account,selected:chosen?.symbol||'',onSelect,region,historical}),
+ chosen&&button('Clear selection',()=>pick(chosen),'text'),(historical||!z.intelTable65)&&weightsInfo)
 }
 function sharedDetails88(app,key,title,...rows){
  const open=!!app.state[key];

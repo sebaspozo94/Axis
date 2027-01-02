@@ -294,19 +294,35 @@ module.exports = function createFields({
       change = h?.vals.length ? money(h.vals.at(-1) - start) : null;
     const value = change === null ? "—" : v6Sign(change),
       rate = start > 0 && change !== null ? pct((100 * change) / start) : "—";
+    const period =
+      {
+        ytd: "year to date",
+        all: "all time",
+        custom: "selected range",
+        365: "in 1 year",
+      }[z.period] || "in " + z.period + " days";
     return $(
       "div",
       {
-        className: "growth25",
+        className: "net-change",
         "aria-label": label + " net worth growth " + value + " · " + rate,
       },
-      $("span", null, label),
       $(
-        "strong",
-        { className: change < 0 ? "negative" : change > 0 ? "positive" : "" },
-        value,
+        "div",
+        { className: "growth25" },
+        $(
+          "strong",
+          { className: change < 0 ? "negative" : change > 0 ? "positive" : "" },
+          $(
+            "span",
+            { "aria-hidden": true },
+            change < 0 ? "↘ " : change > 0 ? "↗ " : "",
+          ),
+          value,
+        ),
+        $("span", null, "· " + rate),
       ),
-      $("span", null, rate),
+      $("span", { className: "net-period" }, period),
     );
   }
   function top181(app, page, title) {

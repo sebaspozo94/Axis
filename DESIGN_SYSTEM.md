@@ -14,3 +14,5 @@ Screen adapters reuse the existing components, distribution chart and shell styl
 src/ui/plots.cjs owns shared time plots, treemaps, legends and rings. src/ui/fields.cjs contains fields and grouped inputs.
 
 Compared all three proposed PDF pages at 375 × 812. Synthetic screenshots generated via AXIS_PREVIEW_DIR. Dashboard and Activity fit. Dashboard budget layout and Holdings help links still differ from the reference.
+
+Reviewed Dashboard, Activity and Holdings at 375 × 812 with a fixed Dec 22 synthetic fixture. Both purchases are visible. The budget amount and remaining amount fit above navigation. Missing daily prices stay unavailable. This is visual review, not a pixel match.

@@ -17,3 +17,5 @@ Storage checkpoint passed 82/82 non-browser checks on Node 24 and both browser s
 89/89 Node checks, Chromium and WebKit smoke passed under the prior version exception. Local 25k transfer history median 37.0 ms vs V89 36.1 ms. The 50k review fixture passed. Generated app.js grew to 1,711,401 bytes, 426,686 gzip.
 
 Node 22.24 passed 89/89 with V89 comparison, mock sync and recovery checks. Playwright 1.51.1 Chromium passed tools/upgrade.cjs including actual worker replacement, offline reload and rollback with saved views and a V1 recovery file readable by V89. AST parity verified after compacting app.js. Pinned full browser run in progress.
+
+89 Node 22 checks and the revised upgrade rehearsal passed. Playwright 1.51.1 Chromium and WebKit passed the full prior candidate before polish. Used isolated Debian 12 WebKit dependencies on this Debian 13 host. Recheck after cleanup.

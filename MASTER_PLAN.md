@@ -20,3 +20,5 @@ Completed Separate 18 screen and navigation modules behind explicit adapters aft
 Completed Move financial calculations, import and quote services into 20 modules after 675746af46. Next Reduce generated size, remove duplicate exports and complete isolated upgrade, rollback and recovery testing.
 
 Completed Stage V1.0.0 build and rehearse encrypted upgrade and rollback after 80e33d40ce. Next Polish mobile reference differences, repeat pinned tests and verify a clean remote checkout before release review.
+
+Completed Align mobile summary, filter labels and Holdings explanations with the preview after 0814bdce0a. Next Extract remaining editor classes, delete verified dead helpers and rerun final gates on the exact remote branch.

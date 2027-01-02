@@ -69,15 +69,16 @@ async function run(browser) {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.evaluate(async () => {
     const v = window.FolioVault;
-    const data=window.FolioDemo()
-    data.demo=false
-    const expenses=data.transactions.filter(t=>t.type==='expense')
-    for(const [i,t] of expenses.entries()){
-      t.date="2026-12-22"
-      t.amount=[48.25,8.5][i]
-      t.note=["Corner market","Coffee"][i]
+    const data = window.FolioDemo();
+    data.demo = false;
+    const expenses = data.transactions.filter((t) => t.type === "expense");
+    for (const [i, t] of expenses.entries()) {
+      t.date = "2026-12-22";
+      t.amount = [48.25, 8.5][i];
+      t.note = ["Corner market", "Coffee"][i];
     }
-    for(const t of data.transactions.filter(t=>t.type==="transfer"))t.date="2026-12-20"
+    for (const t of data.transactions.filter((t) => t.type === "transfer"))
+      t.date = "2026-12-20";
     await v.save(data);
     await v.changeActivityViews({
       kind: "save",
@@ -93,9 +94,20 @@ async function run(browser) {
     root = path.resolve(dir);
     await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.ready;
-      const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",()=>resolve(),{once:true}))
-      await reg.update()
-      await Promise.race([changed,new Promise((_,reject)=>setTimeout(()=>reject(Error("Controller did not update")),15000))])
+      const changed = new Promise((resolve) =>
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => resolve(),
+          { once: true },
+        ),
+      );
+      await reg.update();
+      await Promise.race([
+        changed,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(Error("Controller did not update")), 15000),
+        ),
+      ]);
     });
     await page.waitForFunction(
       async (key) =>

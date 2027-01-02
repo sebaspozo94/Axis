@@ -19,3 +19,5 @@ Edit src/screens/<area>.cjs. Each factory receives its named dependencies, retur
 Domain factories are in src/engine. services/exchange, imports and quotes keep parsing and provider logic separate from forms. state/selectors and appearance isolate view state. UI plots and input helpers now live in src/ui. Shell forwarding functions preserve cross-domain cycles and existing test hooks.
 
 src/shell/release.json drives AXIS_RELEASE, title, query strings and cache key. Build marks sw.js with a digest of static inputs. Duplicate history and account group test exports removed. Compact output preserves line breaks and skips modules with potential multiline strings.
+
+Dashboard budget presents the household scope below the bar. Holdings places related help disclosures together. Upgrade rehearsal now waits for the new service worker to control the page before reload.
