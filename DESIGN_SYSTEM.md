@@ -17,3 +17,4 @@ Use src/ui/controls.cjs and components.cjs for buttons, disclosures, search and 
 ## Gallery
 
 Run `node tools/gallery.cjs > /tmp/axis-gallery.html` after rebuilding. Open the generated file locally. It uses bundled React, real controls and synthetic values with in-memory settings. It does not load the vault, network or service worker. With Playwright installed, run `node tools/check-gallery.cjs` for keyboard, theme, chart style and viewport checks.
+The pre-release optimization preserved screen source and styling. Only a trailing blank CSS line was removed.

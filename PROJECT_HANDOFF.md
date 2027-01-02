@@ -1,3 +1,6 @@
+## Optimization checkpoint · refactor/axis-v1 after 570b4a9
+Draft PR #129 is open. The prior GitHub checks passed and 91 local Node checks passed with the revised binder and merchant index. Next run full browser, upgrade and remote checks on this commit. Do not release.
+
 # AXIS V1.0.0 handoff
 
 ## Current status

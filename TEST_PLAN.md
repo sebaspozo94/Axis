@@ -44,3 +44,18 @@ The initial Playwright 1.51.1 download selected an incompatible Ubuntu build on 
 ## Release gates still separate
 
 Mobile testing uses emulation. Physical devices, live financial providers, real vaults, production sync and deployed Pages are outside this verification. The reviewed pull request, CI for its exact head and explicit release approval must precede any merge. Recheck the deployed shell and cache only after authorized release.
+
+## Pre-release optimization review
+
+GitHub draft PR #129 ran both checks successfully at 570b4a9. The optimization rerun passed 91 local Node checks including the single-pass merchant index fixture. Full candidate verification follows after publication to the isolated branch.
+
+Seven alternating runs of benchmarks/review.cjs at 50,000 rows gave these local medians in milliseconds.
+
+| Workload | V89 | 570b4a9 | Optimized |
+| --- | ---: | ---: | ---: |
+| Suggestions | 59.0 | 65.2 | 40.4 |
+| Duplicate edits | 12.8 | 12.1 | 8.2 |
+| Statement matching including input preparation | 46.0 | 45.9 | 50.4 |
+| Twelve monthly filters | 11.0 | 11.2 | 10.4 |
+
+The statement matcher is byte-identical to V89. In a separate 15-run alternating test using prepared rows, matching took 37.2 ms on V89 and 33.1 ms on the candidate. The mixed result gives no clear evidence of a matcher regression or speedup.

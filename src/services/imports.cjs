@@ -521,14 +521,20 @@ module.exports = function createImports({
     );
   }
   function merchant26(text) {
+    return merchantFromNote(norm20(text));
+  }
+  function merchantFromNote(note) {
     // Strip only explicit reference suffixes. Keep store numbers and account names.
-    return norm20(text).replace(
+    return note.replace(
       / (?:ref|reference|auth|authorization|trace|confirmation) (?:no |number )?[a-z0-9]{5,}$/,
       "",
     );
   }
   function merchant67(text) {
-    const name = merchant26(text)
+    return storeFromMerchant(merchant26(text));
+  }
+  function storeFromMerchant(merchant) {
+    const name = merchant
       .replace(
         /^(?:(?:pos|debit card|visa|mastercard|recurring|online|card|checkcard|purchase|tst|sq|paypal) )+/,
         "",
@@ -558,8 +564,9 @@ module.exports = function createImports({
       const key = norm20(t.note);
       if (key.length >= 3) {
         add(notes, key, t);
-        add(merchants, merchant26(t.note), t);
-        const store = merchant67(t.note);
+        const merchant = merchantFromNote(key);
+        add(merchants, merchant, t);
+        const store = storeFromMerchant(merchant);
         if (store) add(stores, store, t);
       }
       const x = axis87Draft(s, t);
@@ -648,7 +655,7 @@ module.exports = function createImports({
       matches = new Map(),
       recent69 = [],
       loans = loanIds(s);
-    const merchant = merchant26(r.note);
+    const merchant = merchantFromNote(note);
     const related =
       merchant.length >= 3 ? index.merchants.get(merchant) || [] : [];
     const eligible = (t) =>
@@ -664,7 +671,7 @@ module.exports = function createImports({
       ? history
       : reference
         ? related
-        : index.stores.get(merchant67(r.note)) || [];
+        : index.stores.get(storeFromMerchant(merchant)) || [];
     let votes = 0;
     for (const t of pool) {
       if (!eligible(t)) continue;

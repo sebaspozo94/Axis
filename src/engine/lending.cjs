@@ -520,8 +520,8 @@ module.exports = function createLending({
   function axis87IsLending(s, t) {
     return !!(
       t &&
-      v92Enabled(s) &&
       t.symbol === lendingSymbol &&
+      v92Enabled(s) &&
       ["buy", "sell"].includes(t.type) &&
       lendingAccounts(s).some((a) => a.parent === t.account)
     );

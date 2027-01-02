@@ -22,3 +22,4 @@ The application is staged on `refactor/axis-v1`. Implementation commit `34eb4242
 Review TEST_PLAN.md and PROJECT_HANDOFF.md before release. Keep financial data, private repositories and secrets outside this checkout. Do not merge, deploy or change Pages configuration without explicit release approval. Preserve the V89 commit and synthetic rollback fixture.
 
 Future versions use a patch for a small change, a minor increment for a complete main area, and a major increment for a new feature or makeover. Change src/shell/release.json and rebuild as a unit.
+Draft PR #129 opened after checking both read-only workflows. The optimization pass removes duplicate factory wiring and repeated merchant normalization. Repeat GitHub checks after each head change.

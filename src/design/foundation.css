@@ -96,4 +96,3 @@
 :root[data-theme="teal"]{color-scheme:dark;--bg:#101F22;--surface:#1B3033;--surface2:#254044;--line:#365256;--ink:#ECF7F5;--muted:#B0CCCA;--accent:#79D9C6;--positive:#90DEAE;--danger:#F4A2A5;--on-accent:#101F22;--sidebar:#15292C;--sidebar-mobile:#15292CF5;--selected:#284A48;--selected-border:#50827B;--input:#15292C;--hero-start:#254044;--hero-end:#1B3033;--track:#365256;--warning:#E6C98D;--warning-bg:#322B21;--warning-border:#786744;--toast-bg:#ECF7F5;--toast-ink:#101F22;--shadow:#00000022;--chart-marker:#B1EFE2;--chart-grid:#50716F}
 .theme-preview.teal{color:#ECF7F5;background:#101F22;border-color:#365256}
 :root[data-theme="plum"] .v83-activity .v931-day-header,:root[data-theme="teal"] .v83-activity .v931-day-header{background:var(--surface2)}
-
