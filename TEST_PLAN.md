@@ -13,7 +13,7 @@ Earlier draft [PR #129](https://github.com/sebaspozo94/Axis/pull/129) passed [re
 ## Local evidence
 
 - Clean remote checkout, Node 22.24.0. The deterministic build check passed. Syntax checks passed for root JavaScript, tests, tools, modules and shell scripts.
-- 101/101 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
+- 102/102 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
 - The reporting comparison used 2,000 generated rows. Ledger series matched V89 over 30,000 rows for both cent and fractional fees.
 - Mocked sync covered concurrent edits and conflicts, read-only connection, write isolation, interrupted upload reconciliation, legacy and compressed formats, second-device adoption, rollback protection and the 6 PM Chicago rule.
 - Chromium passed V89 → V1.0.0 → offline reload → V89 at a local /Axis/ path. The service worker changed twice. Ledger content, IDs, saved views, link state and totals matched. Both versions decrypted the candidate recovery point.

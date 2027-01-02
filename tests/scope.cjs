@@ -180,3 +180,79 @@ test("fractional holding, fee and distribution agree across history, Dashboard a
   );
   assert.equal(T.result41(d, [d.accounts[0]], "year", dates.at(-1)).gain, 6);
 });
+
+test("principal, reimbursement and delayed transfer reconcile across owner reports", () => {
+  const d = structuredClone(s);
+  d.accounts.push({
+    id: "debt",
+    owner: "A",
+    name: "Loan payable · Fixture",
+    type: "Loan",
+    opening: -20,
+  });
+  d.transactions.push(
+    {
+      id: "repay",
+      date: "2026-02-04",
+      account: "A",
+      to: "debt",
+      type: "transfer",
+      category: "Loan repayment made",
+      amount: 4.25,
+      note: "",
+    },
+    {
+      id: "refund",
+      date: "2026-02-05",
+      account: "A",
+      type: "income",
+      category: "Reimbursement · Housing",
+      amount: 1.14,
+      note: "",
+    },
+  );
+  const meta = d.classificationMetadata;
+  meta.activity_hierarchy["Other Movement"].Reimbursements = ["Housing"];
+  meta.records.push({
+    transaction_id: "refund",
+    activity_type: "Other Movement",
+    activity_category: "Reimbursements",
+    activity_subcategory: "Housing",
+    reimbursed_expense_subcategory: "Rent",
+  });
+  const original = structuredClone(d);
+  // Principal reduces cash and debt equally. The reimbursement reduces
+  // A's expense from 2.34 to 1.20 and does not increase earned interest.
+  for (const [date, total] of [
+    ["2026-02-01", 272.8], // 10.11 in transit
+    ["2026-02-03", 265.22],
+    ["2026-02-04", 265.22],
+    ["2026-02-05", 266.36],
+  ])
+    assert.equal(T.ledgerTotal(T.ledger(d, date)), total, date);
+  const end = "2026-02-28",
+    l = T.ledger(d, end);
+  assert.equal(l.balances.debt, -15.75);
+  for (const [owner, ids, net, spent, interest] of [
+    ["A", ["A", "debt"], 63.83, 1.2, 25],
+    ["B", ["B"], 202.53, 7.89, 31],
+    ["", ["A", "B", "debt"], 266.36, 9.09, 56],
+  ]) {
+    const z = { page: "trends", householdOwner: owner };
+    assert.equal(T.ledgerTotal(l, new Set(ids)), net);
+    assert.deepEqual(T.v93PeriodTotals(d, z, "2026-02-01", end), {
+      everyday: spent,
+      travel: 0,
+    });
+    assert.equal(
+      T.axis121BudgetSummary(d, z, "month", "2026-02", end).spent,
+      spent,
+    );
+    const savings = T.v93SavingsReport(d, z, "2026-02-01", end);
+    assert.equal(
+      savings.reduce((sum, r) => sum + Math.round(r.earnings * 100), 0),
+      interest,
+    );
+  }
+  assert.deepEqual(d, original);
+});
