@@ -1,20 +1,19 @@
-# Mobile reference
-AXIS-Design-Preview.pdf, proposed column, 375 × 812. Dashboard shows net worth once and leaves room for budget and remaining funds. Activity groups three filters and keeps both Dec 22 purchases visible. Holdings pairs chart and table colors with right-aligned gains. Reuse V89 styling. Preserve both chart styles, zoom, touch and keyboard navigation. Visual comparison pending.
-The reporting extraction retains the existing shell, CSS and public chart API.
-Checked the synthetic WebKit Dashboard at 390 × 844. Net worth appears once, with January budget and remaining amount above navigation. Exact 375 × 812 PDF comparison still pending.
+# AXIS visual system
 
-Settings remains bound to the same public vault methods.
+Use the proposed column of AXIS-Design-Preview.pdf at 375 × 812. The candidate was visually reviewed with generated Dec 22 records. The amounts and plotted history differ from the reference data.
 
-Dashboard, account and reporting adapters share ledger reads without changing labels or periods.
+| Screen | Visual contract |
+| --- | --- |
+| Dashboard | Show net worth once. Keep the date and period change near the value. Place range controls below the slider. Show spending above the budget bar, with scope and remaining amount beneath it. |
+| Activity | Group Type, Category and Subcategory. Keep the date grid, balance and two example purchases visible in the five-week reference month. |
+| Holdings | Pair ticker colors with the selected chart, right-align amounts and show units under each ticker. Missing daily quotes stay unavailable. Group related help disclosures under the comparison. |
 
-src/design/system.css defines shared radii, row height, title size, palette and preview layouts. Preserve theme overrides in foundation.css. Generate a standalone development page with node tools/gallery.cjs > /tmp/axis-gallery.html. No vault, network or worker is loaded. Legacy rules still require consolidation.
+## Sources
 
-Screen adapters reuse the existing components, distribution chart and shell styles. No screen-specific chart style preference was introduced.
+The HTML template retains CSS cascade order. Start with src/design/system.css for radii, title size, row geometry, responsive surfaces and preview layouts. Keep the existing palette overrides in foundation.css. Use gestures.css for touch rules and navigation.css and mobile.css for layout constraints. Older feature selectors remain where they protect a workflow or theme. Check both themes, nested scrolling, landscape layout and zoom before changing them.
 
-src/ui/plots.cjs owns shared time plots, treemaps, legends and rings. src/ui/fields.cjs contains fields and grouped inputs.
+Use src/ui/controls.cjs and components.cjs for buttons, disclosures, search and segmented controls. Fields live in fields.cjs. Use plots.cjs and widgets/charts.cjs for chart geometry and interactive React views. The distribution adapter in src/ui/distribution.cjs reads the global Appearance preference. Keep chart selection separate from navigation. Do not store chart format in individual views.
 
-Compared all three proposed PDF pages at 375 × 812. Synthetic screenshots generated via AXIS_PREVIEW_DIR. Dashboard and Activity fit. Dashboard budget layout and Holdings help links still differ from the reference.
+## Gallery
 
-Reviewed Dashboard, Activity and Holdings at 375 × 812 with a fixed Dec 22 synthetic fixture. Both purchases are visible. The budget amount and remaining amount fit above navigation. Missing daily prices stay unavailable. This is visual review, not a pixel match.
-
-The UI split preserves the reviewed 375 × 812 layout. The preceding polish checkpoint passed both pinned browser engines.
+Run `node tools/gallery.cjs > /tmp/axis-gallery.html` after rebuilding. Open the generated file locally. It uses bundled React, real controls and synthetic values with in-memory settings. It does not load the vault, network or service worker. With Playwright installed, run `node tools/check-gallery.cjs` for keyboard, theme, chart style and viewport checks.

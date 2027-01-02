@@ -1,37 +1,26 @@
-## Separate editor widgets, supporting panels and build-time bindings · refactor/axis-v1 HEAD after 6086bb409d
-90 Node 22 checks passed including V89 comparisons. Exact candidate browser and upgrade verification pending. Next Verify the committed tree from a clean checkout with pinned browsers, upgrade rehearsal and benchmarks. No release approved.
+# AXIS V1.0.0 handoff
 
-## Align mobile summary, filter labels and Holdings explanations with the preview · refactor/axis-v1 HEAD after 0814bdce0a
-89 Node 22 checks and the revised upgrade rehearsal passed. Playwright 1.51.1 Chromium and WebKit passed the full prior candidate before polish. Used isolated Debian 12 WebKit dependencies on this Debian 13 host. Recheck after cleanup. Next Extract remaining editor classes, delete verified dead helpers and rerun final gates on the exact remote branch. No release approved.
+## Current status
 
-## Stage V1.0.0 build and rehearse encrypted upgrade and rollback · refactor/axis-v1 HEAD after 80e33d40ce
-Node 22.24 passed 89/89 with V89 comparison, mock sync and recovery checks. Playwright 1.51.1 Chromium passed tools/upgrade.cjs including actual worker replacement, offline reload and rollback with saved views and a V1 recovery file readable by V89. AST parity verified after compacting app.js. Pinned full browser run in progress. Next Polish mobile reference differences, repeat pinned tests and verify a clean remote checkout before release review. No release approved.
+The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [34eb424](https://github.com/sebaspozo94/Axis/commit/34eb42420c9bae04a0146b6d99642fc6b8709044). The follow-up checkpoint updates documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).
 
-## Move financial calculations, import and quote services into 20 modules · refactor/axis-v1 HEAD after 675746af46
-89/89 Node checks, Chromium and WebKit smoke passed under the prior version exception. Local 25k transfer history median 37.0 ms vs V89 36.1 ms. The 50k review fixture passed. Generated app.js grew to 1,711,401 bytes, 426,686 gzip. Next Reduce generated size, remove duplicate exports and complete isolated upgrade, rollback and recovery testing. No release approved.
+Read MASTER_PLAN.md for commit history, ARCHITECTURE.md for the source map and DESIGN_SYSTEM.md for the visual contract. The registry contains 17 screen factories. The earlier commit title citing 18 was a counting error.
 
-## Separate 17 screen and navigation modules behind explicit adapters · refactor/axis-v1 HEAD after d0712b937a
-89/89 Node checks including V89 method contract comparison. Desktop Chromium and mobile WebKit smoke passed with the documented version caveat. Next Move remaining reporting, planning and activity calculations into domain modules and reduce shell dependencies. No release approved.
+## Verification and known limitations
 
-## Extract responsive styles, shared controls and distribution charts · refactor/axis-v1 HEAD after f8cbc10e3b
-87/87 Node checks, desktop Chromium and mobile WebKit smoke passed with the existing Playwright exception. tools/check-gallery.cjs passed widths 320, 375, 812, 1280, light/dark and both chart styles with keyboard selection. Next Extract independent screen modules and route the existing methods through the application composition root. No release approved.
+A clean checkout passed the deterministic build, syntax checks, 90 Node tests and the full desktop Chromium and mobile WebKit suite using Playwright 1.51.1. The gallery, synthetic V89 comparison, mocked sync, encrypted recovery, offline reload, upgrade, rollback and large-ledger checks passed. TEST_PLAN.md records commands, platform details and timings. The original linked plan was recovered in summary through prior conversation context. The three design pages were inspected directly.
 
-## Centralize ledger reads, postings and revision caches · refactor/axis-v1 HEAD after 5584063f88
-87/87 Node checks passed with AXIS_BASELINE_DIR pointing at V89 sources. Synthetic 30,000-row series matched V89 for cent and fractional fees. Browser rerun pending. Next Extract the design tokens, distribution chart and reusable UI, then separate screen adapters. No release approved.
+The generated app.js is about 1.41 MB versus 1.15 MB on V89. Shared dependencies still include compatibility bindings and existing class lifecycle methods. Keep changes in the named sources and rebuild. Performance varies by workload. Avoid promising a blanket speedup or exact visual equivalence. Browser emulation does not cover physical devices. Private financial data and production services were never used.
 
-## Extract encrypted device preferences and recovery services · refactor/axis-v1 HEAD after 626081f601
-85/85 Node checks passed. Local index.html passed Chromium 1.51.1 and WebKit via Playwright 1.62.1, including encrypted reload. Pinned WebKit remains pending. Next Move posting dates, ledger reads, totals and revision caching behind one domain factory. No release approved.
+## Next action
 
-## Storage checkpoint · refactor/axis-v1 HEAD after fcd1f34
-Local store extracted. 82 checks and both browser paths passed with the version exception in TEST_PLAN.md. Next isolate encrypted device preferences and recovery from src/vault.cjs. Run node tools/build.cjs before testing. Prior chat summary recovered, exact message unavailable. No release approved.
+Present the branch and verification results to Sebastian. Await explicit release approval. Keep the branch available for review. Before any authorized merge, recheck main and the branch head, inspect the complete diff, run the reviewed pull request checks on the exact head and follow AGENTS.md. If main or the candidate has changed, rerun affected compatibility checks first. Preserve the V89 rollback commit. Never clear browser site data to upgrade.
 
-## Reporting checkpoint · refactor/axis-v1 HEAD after 9252c19
-Shared reporting build complete. 80 non-browser checks passed. Next isolate vault storage without changing persistence or recovery. Full release gates pending.
+---
 
-## V1.0.0 branch checkpoint · refactor/axis-v1
-Resume at branch HEAD after 5d3fede. Initial audit and baseline complete. See TEST_PLAN.md. Next build modular sources. Roadmap supplied by delegation, original chat unavailable. Earlier release instructions below are historical. No release approved.
+## Historical V89 notes
 
-# AXIS project handoff
+The earlier instructions below describe the previous release. They do not authorize deployment or supersede the current release gate.
 
 [Live app](https://sebaspozo94.github.io/Axis/) · [Source](https://github.com/sebaspozo94/Axis) · [User guide](README.md) · [Maintenance and release instructions](AGENTS.md) · [Open work](https://github.com/sebaspozo94/Axis/pulls) · [Actions](https://github.com/sebaspozo94/Axis/actions)
 

@@ -1,8 +1,8 @@
+# Maintaining AXIS
+
 ## V1.0.0 development
 
 Work in src/. Follow ARCHITECTURE.md for the module map. Run `node tools/build.cjs` then `node tools/build.cjs --check` and include generated changes with their inputs. The release approval gate applies before any deployment.
-
-# Maintaining AXIS
 
 [Production](https://sebaspozo94.github.io/Axis/) uses GitHub Pages from the root of [main](https://github.com/sebaspozo94/Axis). Read README.md for the current user workflows. Check the actual main commit, open PRs, AXIS_RELEASE and workflow results before starting work. Keep both documents current. Use Git history for prior releases.
 

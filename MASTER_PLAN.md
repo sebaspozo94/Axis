@@ -1,26 +1,24 @@
-# AXIS V1.0.0 · refactor/axis-v1
-V89 rollback point 5d3fedeccfd7022660e431d1f60371f1c3acfc62. No main changes or release without final verification and Sebastian's approval.
-1. Initial dependency inventory and synthetic baseline established. Expand comparison cases during extraction.
-2. Build, storage/services, shared financial engine and revision caches.
-3. Responsive tokens, components, gallery and shared charts.
-4. Dashboard, Activity and entry/earnings, Accounts, Holdings/Performance/Income, Budget/Planning, Reports/Trends, Settings/Advanced.
-5. Remove superseded implementations after parity. Run all release gates.
-Patch for small changes, minor for a complete main area, major for a feature or makeover.
-Reporting sources and deterministic static build landed after 9252c19. Storage isolation and the app.js adapters remain.
-Local store extracted after fcd1f34. Remaining service work includes isolating preferences, recovery and market settings. The prior conversation summary confirms the stage order above.
+# AXIS V1.0.0 candidate
 
-Completed Extract encrypted device preferences and recovery services after 626081f601. Next Move posting dates, ledger reads, totals and revision caching behind one domain factory.
+The application is staged on `refactor/axis-v1`. Implementation commit `34eb42420c9bae04a0146b6d99642fc6b8709044` is the reference for verification. Production stays on V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` until Sebastian approves release and the repository checks pass.
 
-Completed Centralize ledger reads, postings and revision caches after 5584063f88. Next Extract the design tokens, distribution chart and reusable UI, then separate screen adapters.
+## Milestones
 
-Completed Extract responsive styles, shared controls and distribution charts after f8cbc10e3b. Next Extract independent screen modules and route the existing methods through the application composition root.
+| Area | Outcome | Commit |
+| --- | --- | --- |
+| Baseline and safeguards | Script order, cache manifest, dated transfer fixture and V89 baseline | 9252c19 |
+| Modular build | Static bundle generation, reporting, views, statements and reference comparisons | fcd1f34 |
+| Encrypted data | IndexedDB adapter, optimistic concurrency, device preferences and recovery | 626081f, 5584063 |
+| Financial engine | Chronological replay, posting dates, scoped totals, revisions and bounded read caches | f8cbc10 |
+| Responsive interface | Shared styles, fields, controls, distribution charts and isolated gallery | d0712b9 |
+| Independent screens | 17 screen factories and registration checks | 675746a |
+| Domain separation | Reporting, activity, budgeting, planning, investment, transaction, import and provider modules | 80e33d4 |
+| Versioning and compatibility | One source for release identifiers and a V89 upgrade and rollback rehearsal | 0814bdc |
+| Mobile review | Adjusted Dashboard, Activity and Holdings against the approved PDF | 6086bb4 |
+| Cleanup | Editor classes, supporting panels, build-time wiring, unused code removal and public interface checks | 34eb424 |
 
-Completed Separate 17 screen and navigation modules behind explicit adapters after d0712b937a. Next Move remaining reporting, planning and activity calculations into domain modules and reduce shell dependencies.
+## Release boundary
 
-Completed Move financial calculations, import and quote services into 20 modules after 675746af46. Next Reduce generated size, remove duplicate exports and complete isolated upgrade, rollback and recovery testing.
+Review TEST_PLAN.md and PROJECT_HANDOFF.md before release. Keep financial data, private repositories and secrets outside this checkout. Do not merge, deploy or change Pages configuration without explicit release approval. Preserve the V89 commit and synthetic rollback fixture.
 
-Completed Stage V1.0.0 build and rehearse encrypted upgrade and rollback after 80e33d40ce. Next Polish mobile reference differences, repeat pinned tests and verify a clean remote checkout before release review.
-
-Completed Align mobile summary, filter labels and Holdings explanations with the preview after 0814bdce0a. Next Extract remaining editor classes, delete verified dead helpers and rerun final gates on the exact remote branch.
-
-Completed Separate editor widgets, supporting panels and build-time bindings after 6086bb409d. Next Verify the committed tree from a clean checkout with pinned browsers, upgrade rehearsal and benchmarks.
+Future versions use a patch for a small change, a minor increment for a complete main area, and a major increment for a new feature or makeover. Change src/shell/release.json and rebuild as a unit.

@@ -1,23 +1,46 @@
-# Synthetic verification
-Baseline on Node 24 produced 76 passing marks with node --test --test-reporter=dot over non-browser tests. node tests/v1-baseline.cjs passed 2/2 for offline manifest membership, script order and scoped transfer timing. These checks do not simulate offline use.
-Before release run AGENTS.md Node 22 suite, Chromium and mobile WebKit, screenshot comparisons, large ledger timing, owner and precision parity, synthetic encrypted recovery, mocked sync, offline reload, upgrade and rollback.
+# V1.0.0 verification
 
-80/80 non-browser checks passed on Node 24. For independent V89 parity, export git show 5d3fede:finance.js to a temporary .cjs file outside the repo and set AXIS_V89_FIXTURE to its absolute path for node tests/finance-parity.cjs. Passed with 2,000 generated records. Without this option the test compares source and bundle only. Pinned WebKit requires missing host libraries.
+All reported candidate results use application commit `34eb42420c9bae04a0146b6d99642fc6b8709044` on refactor/axis-v1. Only synthetic fixtures were used. V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` is the comparison and rollback reference.
 
-Storage checkpoint passed 82/82 non-browser checks on Node 24 and both browser smoke paths through local index.html. Used temporary single-engine copies of tests/browser-smoke.cjs, Playwright 1.51.1 desktop Chromium and 1.62.1 mobile WebKit (390 × 844). Browser checks included encrypted backup, wrong password, navigation, mocked prices and Chromium offline reload. WebKit used temporary Debian libraries outside the checkout. Pinned WebKit, physical devices, full recovery/sync stress, release upgrade and rollback remain unverified.
+## Local evidence
 
-85/85 Node checks passed. Local index.html passed Chromium 1.51.1 and WebKit via Playwright 1.62.1, including encrypted reload. Pinned WebKit remains pending.
+- Clean remote checkout, Node 22.24.0. The deterministic build check passed. Syntax checks passed for root JavaScript, tests, tools, modules and shell scripts.
+- 90/90 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
+- The reporting comparison used 2,000 generated rows. Ledger series matched V89 over 30,000 rows for both cent and fractional fees.
+- Mocked sync covered concurrent edits and conflicts, read-only connection, write isolation, interrupted upload reconciliation, legacy and compressed formats, second-device adoption, rollback protection and the 6 PM Chicago rule.
+- Chromium passed V89 → V1.0.0 → offline reload → V89 at a local /Axis/ path. The service worker changed twice. Ledger content, IDs, saved views, link state and totals matched. Both versions decrypted the candidate recovery point.
+- The complete unmodified tests/browser-smoke.cjs passed on desktop Chromium and mobile WebKit with Playwright 1.51.1. It exercised the local index entry, vault creation, setup, navigation, desktop and mobile layouts, themes, chart selection, household and investment workflows, OCR, fresh-context encrypted backup restore, wrong-password rejection and Chromium offline reload.
+- The isolated gallery passed 320, 375, 812 and 1280 px widths, both themes, both distribution styles and keyboard selection. The three 375 × 812 reference views were reviewed against the approved PDF using simulated Dec 22 data.
+- Local timing is informational. The transfer benchmark checks 365 daily snapshots over 25,000 transfers. The first candidate median was 20.0 ms. A second comparison measured 37.8 ms on V89 and 31.7 ms on the candidate. The 50,000-row review assertions passed. In that comparison month filtering took 15.3 ms versus 10.9 ms on V89. Timing varied across runs and does not establish an overall speedup.
 
-87/87 Node checks passed with AXIS_BASELINE_DIR pointing at V89 sources. Synthetic 30,000-row series matched V89 for cent and fractional fees. Browser rerun pending.
+## Reproduce
 
-87/87 Node checks, desktop Chromium and mobile WebKit smoke passed with the existing Playwright exception. tools/check-gallery.cjs passed widths 320, 375, 812, 1280, light/dark and both chart styles with keyboard selection.
+Use a full clone containing V89. Set up a temporary baseline outside the checkout. The tests below must run against locally generated data. Do not point browser tests at production.
 
-89/89 Node checks including V89 method contract comparison. Desktop Chromium and mobile WebKit smoke passed with the documented version caveat.
+```bash
+set -e
+export AXIS_BASELINE_DIR="$(mktemp -d)"
+git archive 5d3fedeccfd7022660e431d1f60371f1c3acfc62 | tar -x -C "$AXIS_BASELINE_DIR"
+export AXIS_V89_FIXTURE="$AXIS_BASELINE_DIR/finance.js"
+export AXIS_PREVIEW_DIR="$(mktemp -d)"
+node tools/build.cjs --check
+for file in *.js tests/*.cjs tools/*.cjs src/**/*.cjs src/shell/*.js src/vault.cjs; do node --check "$file"; done
+node --test --test-reporter=spec $(find tests -maxdepth 1 -name '*.cjs' ! -name browser-smoke.cjs)
+npm install --no-save --no-package-lock playwright@1.51.1
+npx playwright install --with-deps chromium webkit
+node tools/check-gallery.cjs
+node tools/upgrade.cjs
+node tests/browser-smoke.cjs
+node benchmarks/history.cjs
+node benchmarks/review.cjs
+```
 
-89/89 Node checks, Chromium and WebKit smoke passed under the prior version exception. Local 25k transfer history median 37.0 ms vs V89 36.1 ms. The 50k review fixture passed. Generated app.js grew to 1,711,401 bytes, 426,686 gzip.
+Without the environment variables, the ordinary suite verifies internal consistency and skips independent V89 reference branches. The upgrade tool requires a baseline.
 
-Node 22.24 passed 89/89 with V89 comparison, mock sync and recovery checks. Playwright 1.51.1 Chromium passed tools/upgrade.cjs including actual worker replacement, offline reload and rollback with saved views and a V1 recovery file readable by V89. AST parity verified after compacting app.js. Pinned full browser run in progress.
+## Browser environment
 
-89 Node 22 checks and the revised upgrade rehearsal passed. Playwright 1.51.1 Chromium and WebKit passed the full prior candidate before polish. Used isolated Debian 12 WebKit dependencies on this Debian 13 host. Recheck after cleanup.
+The initial Playwright 1.51.1 download selected an incompatible Ubuntu build on Debian 13. Early mobile smoke runs used Playwright 1.62.1. For final verification, Playwright 1.51.1 used the Debian 12 WebKit 2140 build and local compatibility libraries on Debian 13. These host-only dependencies are outside the repository. Prefer a natively supported host for CI.
 
-90 Node 22 checks passed including V89 comparisons. Exact candidate browser and upgrade verification pending.
+## Release gates still separate
+
+Mobile testing uses emulation. Physical devices, live financial providers, real vaults, production sync and deployed Pages are outside this verification. The reviewed pull request, CI for its exact head and explicit release approval must precede any merge. Recheck the deployed shell and cache only after authorized release.

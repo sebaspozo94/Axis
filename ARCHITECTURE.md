@@ -1,31 +1,34 @@
-# AXIS dependency map
-index.html loads reporting and navigation globals before the domain factories. app.js (1,148,106 bytes at V89) connects ledger → earnings → performance, plus entry, forecasts, imports and components. Trace prototype overrides before moving renderers. Preserve the Node fallback and browser globals during extraction.
-Compression, sync and reliability precede vault.js, which owns IndexedDB, trusted sessions, checkpoints and React startup. Keep write concurrency and encrypted preference boundaries intact. sw.js lists versioned local assets. See AGENTS.md for financial contracts.
+# AXIS source guide
 
-## Reporting build
-Edit src/engine (money, cash, patterns), src/state (cache, views) and src/services/statements. Run node tools/build.cjs and commit finance.js with its sources. Node tests import source modules directly. The browser still reads one local FolioFinance bundle with no new runtime dependency. The build accepts static relative .cjs imports in acyclic modules. Keep browser and storage access outside the engine.
+The Pages entry remains `index.html`. The static site runs locally and offline without a development server dependency. Run `node tools/build.cjs` after editing sources and `node tools/build.cjs --check` before review. Commit generated changes with their inputs. Node 22 is sufficient to build.
 
-## Storage boundary
-src/storage/local.cjs owns the connection, current record, stale checks, exclusive device lock, atomic writes, migration and session transactions. src/vault.cjs supplies browser dependencies, codecs and storage key. It still owns encryption, preferences, recovery and startup. Build both finance.js and vault.js with node tools/build.cjs. Commit generated bundles for the static Pages entry. Run node tools/build.cjs --check before review.
+## Where to edit
 
-src/services/preferences.cjs owns device flags, templates, saved views, category updates, payment reviews and market settings. recovery.cjs handles recovery records, exports and diagnostics. Both receive live session accessors from src/vault.cjs. Keep navigation writes on their independent queue.
+| Task | Source |
+| --- | --- |
+| Change one screen | src/screens, then its smaller panels in src/panels |
+| Change a React class or form | src/widgets, grouped by task |
+| Change controls, charts or formatting | src/ui and src/design, documented in DESIGN_SYSTEM.md |
+| Change lifecycle, route snapshots, calendar helpers or defaults | src/shell/application.js |
+| Change recording, reporting or calculation rules | src/engine and src/services/records.cjs |
+| Change revision selectors and caches | src/state |
+| Change device preferences, imports, exchange, recovery or price adapters | src/services |
+| Change connection, IndexedDB transactions or migration | src/storage/local.cjs |
+| Change locking, vault envelope, setup or sync coordination | src/vault.cjs |
+| Change title, asset queries and worker cache as a unit | src/shell/release.json |
 
-ledger.js is generated from src/engine/portfolio.cjs, postings.cjs, replay.cjs and src/state/revisions.cjs. AxisLedger.createEngine accepts the session calendar functions and numeric adapter. The original replay factory remains callable. Drafts bypass marked revision caching.
+## Composition
 
-The build assembles src/shell/index.html with the original React and boot scripts and local CSS in cascade order. Edit src/ui modules for control, tab, search and distribution behavior. Generated index.html and components.js remain at existing paths.
+The shell loads local libraries before app startup. The app assembles ledger, earnings, performance, entry, forecast, import and component factories. Compression, synchronization and reliability load before the vault opens the UI. Keep existing globals and Node fallbacks for compatibility. Existing root libraries such as investment.js, performance.js, earnings.js, historical.js, sync.js and reliability.js remain source files.
 
-Edit src/screens/<area>.cjs. Each factory receives its named dependencies, returns screen methods and exposes selected helpers to other screens through the shell. src/shell/install.cjs preserves class versus prototype property descriptors and rejects duplicate methods. App.js is generated. The large shell still contains domain rules and supporting UI.
+Generated outputs are app.js, components.js, finance.js, ledger.js, vault.js, index.html and sw.js. The HTML template preserves the original script order and React licenses. The worker cache accepts only listed static assets. Each release has its own cache and versioned script URLs. A build digest updates the worker when static content changes.
 
-Domain factories are in src/engine. services/exchange, imports and quotes keep parsing and provider logic separate from forms. state/selectors and appearance isolate view state. UI plots and input helpers now live in src/ui. Shell forwarding functions preserve cross-domain cycles and existing test hooks.
+The shell registry at src/shell/modules.json lists 58 factories. These comprise 9 widget groups, 20 domain, service and UI groups, 12 panel and support groups, and 17 screens. Each factory declares a single destructured parameter of simple identifiers. tools/link.cjs generates static bindings from those imports. Cross-module calls are deferred to support existing cycles. New widget dependencies must load before their consumers. Add a public name to the registry only when another module needs it. Screen helpers belong in helpers. src/shell/install.cjs rejects duplicate methods and preserves original property descriptors. The basic bundler accepts static relative .cjs imports in acyclic modules.
 
-src/shell/release.json drives AXIS_RELEASE, title, query strings and cache key. Build marks sw.js with a digest of static inputs. Duplicate history and account group test exports removed. Compact output preserves line breaks and skips modules with potential multiline strings.
+## Financial and persistence boundaries
 
-Dashboard budget presents the household scope below the bar. Holdings places related help disclosures together. Upgrade rehearsal now waits for the new service worker to control the page before reload.
+AxisLedger.createEngine shares the posting rules, decimal replay, in-transit adjustments, account balances, history and period totals. Holdings attribution and investment returns retain their original domain libraries. Reuse these paths across screens. Avoid new local arithmetic for report totals. Keep unknown quotes distinct from zero. Check AGENTS.md for owner, lending, fee, classification and linked receipt contracts.
 
-## Changing a screen
-1. Start in src/screens. Screen methods use the existing App state and route keys. Edit smaller panels under src/panels and stateful React controls under src/widgets. The shell keeps lifecycle, navigation and the application boundary.
-2. Financial changes belong in src/engine. Check existing root libraries such as investment.js, performance.js, earnings.js and historical.js before adding a formula. The posting, scope, receipt and precision contracts in AGENTS.md still apply.
-3. Each registered factory imports named dependencies through one destructured parameter of simple identifiers. tools/link.cjs reads that declaration and emits static calls. Register new factories in src/shell/modules.json. Expose only names other factories need. Screen helper exports live under helpers. Widget order matters when one class uses another. Cross-module functions bind at call time to allow existing cycles.
-4. Run node tools/build.cjs. Check node tools/build.cjs --check and node tests/module-contracts.cjs, then targeted tests and release checks. Never edit generated app.js to fix an issue in a source module.
+The revision cache assumes immutable account and transaction arrays. Drafts bypass marked revision caching. Return defensive copies of cached ledger results. Never serialize selectors or cached views.
 
-58 registered factories cover 9 widget groups, 20 domain and service groups, 12 supporting panel, layout and record groups, and 17 screens. Removed unused projection, display and date helpers and unused imports. Existing module APIs remain callable.
+Device preferences and recovery use the live session and existing write queue. Navigation preferences retain their own queue. Keep category changes atomic with local templates and saved views. Never copy device-only fields into shared ledger records. Preserve stale-tab checks, encryption, storage keys and legacy readers.
