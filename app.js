@@ -1559,9 +1559,7 @@ this.setState({ busy: true, saveStatus: "Saving encrypted records…" });
 try {
 await window.FolioVault.save(data, options);
 committed = true;
-this.setState({ data, saveStatus: "Saved" });
 } catch (err) {
-this.setState({ saveStatus: "Save failed — records not committed" });
 throw Error(
 "Could not save: " +
 (err.name === "QuotaExceededError"
@@ -1571,13 +1569,18 @@ throw Error(
 );
 } finally {
 this.saving = false;
-this.setState({ busy: false });
+// React 16 renders each post-await update synchronously. Publish one
+// consistent result after the guarded write has settled.
+const result = committed
+? { data, saveStatus: "Saved" }
+: { saveStatus: "Save failed — records not committed" };
 if (
 committed &&
 window.FolioVault.linked() &&
 !String(this.state.syncStatus || "").startsWith("Sync paused")
 )
-this.setState({ syncStatus: "Sync pending · saved on device" });
+result.syncStatus = "Sync pending · saved on device";
+this.setState({ ...result, busy: false });
 }
 }
 change(k, arr) {
@@ -2099,7 +2102,13 @@ axis164PieLines,
 axis164PieName,
 axis164PieCaption,
 v110Chart,
-} = ui.distribution({ $, usd, colors, v81Children });
+} = ui.distribution({
+$, usd, colors, v81Children,
+storage: () => ({
+getItem: displayPrefs.preference,
+setItem: displayPrefs.savePreference,
+}),
+});
 
 // presentation preferences and explicit account lifecycle metadata.
 const v111LiabilityColors = [
@@ -7055,7 +7064,7 @@ x: L - 7,
 y: y(v) + 3.5,
 textAnchor: "end",
 fill: "var(--muted)",
-fontSize: 12,
+fontSize: "var(--axis-plot-label, 12px)",
 },
 priceMode && Math.abs(v) < 0.01 ? displayPrice(v) : axis(v),
 ),
@@ -7089,7 +7098,7 @@ y(v).toFixed(2),
 .join(" "),
 fill: "none",
 stroke: "var(--warning)",
-strokeWidth: 2,
+strokeWidth: "var(--axis-plot-secondary, 2)",
 strokeDasharray: "1 4",
 strokeLinecap: "round",
 }),
@@ -7112,7 +7121,7 @@ $("path", {
 d: pathFor(dashed),
 fill: "none",
 stroke: "var(--muted)",
-strokeWidth: 2,
+strokeWidth: "var(--axis-plot-secondary, 2)",
 strokeDasharray: "6 4",
 strokeLinejoin: "round",
 }),
@@ -7152,7 +7161,7 @@ key: "date-" + v,
 x: x(v),
 y: H - 9,
 fill: "var(--muted)",
-fontSize: 12,
+fontSize: "var(--axis-plot-label, 12px)",
 textAnchor:
 i === 0 ? "start" : i === a.length - 1 ? "end" : "middle",
 },
@@ -7602,17 +7611,7 @@ super(p);
 this.state = { ...axis130Example, advanced: false, recorded: false };
 }
 render() {
-const { app, s, z } = this.props,
-{
-start,
-monthly,
-spending,
-rate,
-inflation,
-years,
-advanced,
-recorded,
-} = this.state;
+const { start, monthly, spending, rate, inflation, years } = this.state;
 const change = (key, value) => this.setState({ [key]: value }),
 numInput = (label, key, value, max, min = 0) =>
 $(
@@ -12306,8 +12305,7 @@ return r && r.category === t.category && opts.includes(r.subcategory)
 function v82RecordEdit(s, t, sub, old) {
 if (v90Hierarchy(s)) {
 if (t.type === "price") return s;
-const a = v90Activity(s, t),
-r = v82MetaIndex(s).get(t.id);
+const a = v90Activity(s, t);
 if (old && old.category !== t.category) {
 const tmp = {
 ...s,
@@ -14184,7 +14182,6 @@ remaining = subs.filter((x) => x !== u),
 affected = new Set(
 axis65SubcategoryAffected(s, type, c, u).map((t) => t.id),
 ),
-meta = v82MetaIndex(s),
 tx = new Map(s.transactions.map((t) => [t.id, t])),
 stamp = new Date().toISOString(),
 ids = loanIds(s);
@@ -14737,7 +14734,6 @@ const z = { householdOwner: "", cashflowHorizon: horizon },
 l = axis80Snapshot(s, asOf).raw,
 accounts = s.accounts,
 eligible = axis14Scope(s, z),
-ids = new Set(eligible.map((a) => a.id)),
 cardRemaining = new Map(
 accounts
 .filter((a) => a.type === "Credit card")
@@ -17943,18 +17939,6 @@ q.total +
 }
 return result;
 }
-function coverage313(p) {
-if (!p.carried) return "";
-return [
-p.included + " of " + p.count + " included",
-p.missingCurrent.length &&
-"Missing current price for " + p.missingCurrent.join(", "),
-p.missingOpening.length &&
-"Missing comparison price for " + p.missingOpening.join(", "),
-]
-.filter(Boolean)
-.join(" · ");
-}
 function trading27(s, z, end = iso()) {
 return v7Cached(s, JSON.stringify(["trading27", v6Owner(z), end]), () => {
 const rows = v7Cached(s, "comparison27-" + end, () =>
@@ -19287,8 +19271,7 @@ add(all, x);
 return { groups, all };
 }
 function incomeScope65(s, z, today = iso()) {
-const owner = v6Owner(z),
-source = z.intelSource65 || "all";
+const source = z.intelSource65 || "all";
 const receipts = incomeRecords182(s, z, today);
 const accounts = axis13Scope(s, z),
 investments = new Set(accounts.map((a) => a.id));
@@ -23890,7 +23873,6 @@ s.transactions.length &&
 incoming92?.full_history &&
 incoming92.classification_metadata?.v7_1_travel_review
 ) {
-const target = incoming92.classification_metadata.v7_1_travel_review;
 if (s.classificationMetadata?.v7_1_travel_review) {
 if (v106SameFullExport(portableExport(s), incoming92)) {
 const next = axis78ImportAudit(s, incoming92);
@@ -28044,7 +28026,7 @@ axis30PlotLabel(v, format),
 ),
 $(
 "text",
-{ x: L, y: H - 3, fontSize: 12, fill: "var(--muted)" },
+{ x: L, y: H - 3, fontSize: "var(--axis-plot-label, 12px)", fill: "var(--muted)" },
 axis30PlotLabel(lo, format),
 ),
 $(
@@ -28053,7 +28035,7 @@ $(
 x: W - R,
 y: H - 3,
 textAnchor: "end",
-fontSize: 12,
+fontSize: "var(--axis-plot-label, 12px)",
 fill: "var(--muted)",
 },
 axis30PlotLabel(hi, format),
@@ -28120,7 +28102,7 @@ $(
 x: L - 5,
 y: y(v) + 3,
 textAnchor: "end",
-fontSize: 12,
+fontSize: "var(--axis-plot-label, 12px)",
 fill: "var(--muted)",
 },
 axis30PlotLabel(v, format),
@@ -28142,7 +28124,7 @@ x2: x(i + 1),
 y1: y(s.values[i]),
 y2: y(v),
 stroke: s.color,
-strokeWidth: 2,
+strokeWidth: "var(--axis-plot-secondary, 2)",
 strokeDasharray: s.dash || undefined,
 })
 : null,
@@ -28164,7 +28146,7 @@ s.label + " · " + labels[i] + ": " + format(v),
 ),
 $(
 "text",
-{ x: L, y: H - 7, fontSize: 12, fill: "var(--muted)" },
+{ x: L, y: H - 7, fontSize: "var(--axis-plot-label, 12px)", fill: "var(--muted)" },
 labels[0],
 ),
 $(
@@ -28173,7 +28155,7 @@ $(
 x: R,
 y: H - 7,
 textAnchor: "end",
-fontSize: 12,
+fontSize: "var(--axis-plot-label, 12px)",
 fill: "var(--muted)",
 },
 labels.at(-1),
@@ -28301,7 +28283,7 @@ $("polyline", {
 points: data.map((p, i) => x(p, i) + "," + y(p)).join(" "),
 fill: "none",
 stroke: color,
-strokeWidth: 2,
+strokeWidth: "var(--axis-plot-secondary, 2)",
 strokeLinejoin: "round",
 strokeLinecap: "round",
 }),
@@ -33481,7 +33463,7 @@ net > 0
 };
 }
 function axis151CalendarPanel(app, data, set) {
-const { monthKey, days, selected, total, asOf } = data,
+const { selected, total } = data,
 jump = (key) => {
 if (
 /^\d{4}-(0[1-9]|1[0-2])$/.test(key) &&
@@ -33502,21 +33484,6 @@ d.setUTCMonth(d.getUTCMonth() + n);
 jump(d.toISOString().slice(0, 7));
 };
 const pick = (d) => set({ activityCalendarDay: d });
-const short = (v) => {
-const a = Math.abs(v),
-sign = v > 0 ? "+" : v < 0 ? "−" : "";
-return (
-sign +
-"$" +
-(a >= 1000000
-? (a / 1000000).toFixed(a >= 10000000 ? 0 : 1) + "m"
-: a >= 1000
-? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + "k"
-: a >= 100
-? Math.round(a).toString()
-: a.toFixed(2).replace(/\.00$/, ""))
-);
-};
 return $(
 "section",
 {
@@ -34484,7 +34451,6 @@ planning:
 function axis92LendingLiquidity(s, z, asOf = iso(), raw = null) {
 const l = raw || ledger(s, asOf),
 view = lendingView(s, l),
-quote = v111QuoteInfo(s, lendingSymbol, asOf),
 accounts = lendingAccounts(s)
 .filter((a) => !a.closed && !a.archived && v6OwnerMatch(a, z))
 .map((a) => ({
@@ -41301,7 +41267,6 @@ let uiType = this.state.txType,
 type = uiType === "reimbursement" ? "income" : uiType,
 isTrade = trade(type),
 isTransfer = ["transfer", "asset_transfer"].includes(type),
-market = ["buy", "sell"].includes(type),
 assetAccount =
 m.assetAccount ?? x.account ?? sourceOpts[0]?.value ?? "",
 assetDate = m.assetDate ?? x.date ?? iso(),
@@ -42882,7 +42847,6 @@ this.notify(err.message);
 splitExpense(t) {
 if (t.type !== "expense")
 return this.notify("Only expenses can be split.");
-let s = this.state.data;
 this.setState({ splitItem: t });
 },
 basicSplitPanel() {
@@ -43415,18 +43379,6 @@ detailAnalysisSelection: {
 map = (kind, d) => {
 const positive = kind === "income",
 label = positive ? "Income" : "Expenses",
-palette = positive
-? ["#26684e", "#38795e", "#4c856b", "#3b7260", "#567d6c"]
-: [
-"#934e48",
-"#ac6254",
-"#a25560",
-"#96634e",
-"#ad6658",
-"#945a70",
-"#8a5d53",
-"#96746a",
-],
 items = d.items.map((r, i) => ({
 ...r,
 color: axis50Color(s, positive ? "income" : "expense", r.category),
@@ -44423,21 +44375,13 @@ button("Accounts", () => this.go("accounts")),
 const l = lendingView(s, ledger(s, iso())),
 value = l.balances[a.id] || 0,
 cash = l.cash[a.id] || 0,
-holdings = l.holdings.filter((h) => h.account === a.id),
-rows = s.transactions
-.filter((t) => t.type !== "price" && matchesDisplayAccount(t, a))
-.sort((x, y) =>
-accountPostingDate(y, a.id).localeCompare(
-accountPostingDate(x, a.id),
-),
+recordCount = s.transactions.reduce(
+(count, row) => count + Number(row.type !== "price" && !!matchesDisplayAccount(row, a)),
+0,
 ),
 hist = accountBalanceHistory(s, a, this.state.detailPeriod || 30),
-p = this.state.detailHistoryPage || 0,
-size = 40,
-pg = Math.min(p, Math.max(0, Math.ceil(rows.length / size) - 1)),
 stored = s.accounts.find((x) => x.id === a.id),
-inv = portfolioAccounts(s).some((x) => x.id === a.id),
-ids = loanIds(s);
+inv = portfolioAccounts(s).some((x) => x.id === a.id);
 return $(
 "div",
 { className: "stack" },
@@ -44452,7 +44396,7 @@ $(
 { className: "metrics" },
 metric("Cash balance", usd(cash)),
 metric("Invested assets", usd(value - cash)),
-metric("Activity records", String(rows.length)),
+metric("Activity records", String(recordCount)),
 ),
 a.virtualLending &&
 $(
@@ -50499,7 +50443,6 @@ app.state.flow181 || "forecast",
 function axis49Checklist(app, r, over, upcoming, unmatched) {
 const z = app.state,
 s = z.data,
-owner = v6Owner(z),
 near = r.budget.limits.filter(
 (x) => x.limit > 0 && budgetStatus34(x) !== "ok",
 ),

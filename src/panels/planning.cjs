@@ -48,7 +48,6 @@ module.exports = function createPlanning({
   ledger,
   lending19,
   lendingAccounts,
-  lendingSymbol,
   lendingView,
   loanAccount,
   metric,
@@ -73,7 +72,6 @@ module.exports = function createPlanning({
   targetsFor26,
   totals29,
   usd,
-  v111QuoteInfo,
   v6Owner,
   v6OwnerMatch,
   v6Row,
@@ -89,7 +87,6 @@ module.exports = function createPlanning({
   function axis92LendingLiquidity(s, z, asOf = iso(), raw = null) {
     const l = raw || ledger(s, asOf),
       view = lendingView(s, l),
-      quote = v111QuoteInfo(s, lendingSymbol, asOf),
       accounts = lendingAccounts(s)
         .filter((a) => !a.closed && !a.archived && v6OwnerMatch(a, z))
         .map((a) => ({

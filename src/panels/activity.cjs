@@ -439,7 +439,7 @@ module.exports = function createActivity({
     };
   }
   function axis151CalendarPanel(app, data, set) {
-    const { monthKey, days, selected, total, asOf } = data,
+    const { selected, total } = data,
       jump = (key) => {
         if (
           /^\d{4}-(0[1-9]|1[0-2])$/.test(key) &&
@@ -460,21 +460,6 @@ module.exports = function createActivity({
         jump(d.toISOString().slice(0, 7));
       };
     const pick = (d) => set({ activityCalendarDay: d });
-    const short = (v) => {
-      const a = Math.abs(v),
-        sign = v > 0 ? "+" : v < 0 ? "−" : "";
-      return (
-        sign +
-        "$" +
-        (a >= 1000000
-          ? (a / 1000000).toFixed(a >= 10000000 ? 0 : 1) + "m"
-          : a >= 1000
-            ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + "k"
-            : a >= 100
-              ? Math.round(a).toString()
-              : a.toFixed(2).replace(/\.00$/, ""))
-      );
-    };
     return $(
       "section",
       {

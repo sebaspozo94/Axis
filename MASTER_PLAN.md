@@ -29,3 +29,5 @@ Future versions use a patch for a small change, a minor increment for a complete
 Draft PR #129 opened after checking both read-only workflows. The optimization pass removes duplicate factory wiring and repeated merchant normalization. Repeat GitHub checks after each head change.
 
 Following 1c50fb8, the injected workspace service and cross-report fixtures passed 98 local Node checks. Browser and CI confirmation follow in the next checkpoint.
+
+202d185 isolated workspace operations. The next checkpoint removes statically unused calculations, consolidates settled save UI updates and fixes keyboard access to SVG pie slices. Verify the resulting commit before updating the acceptance summary.

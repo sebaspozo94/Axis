@@ -20,9 +20,34 @@ const html = require("./gallery.cjs")();
             name: "Transit",
             exact: true,
           });
+          await page.emulateMedia({ reducedMotion: "reduce" });
           await transit.focus();
           await page.keyboard.press("Enter");
           assert.match(await page.locator("output").innerText(), /Transit/);
+          assert.equal(await transit.getAttribute("aria-pressed"), "true");
+          const food = page.getByRole("button", { name: "Food", exact: true });
+          await food.focus();
+          if (style === "Pie") {
+            const state = await food.evaluate((node) => ({
+              motion: getComputedStyle(node).transitionDuration,
+              stroke: getComputedStyle(node).strokeWidth,
+              visible: node.matches(":focus-visible"),
+            }));
+            assert.deepEqual(state, {
+              motion: "0s",
+              stroke: "3px",
+              visible: true,
+            });
+          }
+          await page.keyboard.press("Space");
+          assert.match(await page.locator("output").innerText(), /Food/);
+          assert.equal(await food.getAttribute("aria-pressed"), "true");
+          assert.equal(await transit.getAttribute("aria-pressed"), "false");
+          assert.equal(
+            await page.locator("output").getAttribute("aria-live"),
+            "polite",
+          );
+          await page.emulateMedia({ reducedMotion: "no-preference" });
           assert.equal(
             await page.evaluate(
               () => document.documentElement.scrollWidth <= innerWidth,

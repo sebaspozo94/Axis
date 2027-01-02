@@ -1,6 +1,10 @@
 :root {
   --axis-card-gap: var(--axis-space-3);
   --axis-plot-width: 2.2;
+  --axis-plot-label: 12px;
+  --axis-plot-secondary: 2;
+  --axis-plot-focus: 3px;
+  --axis-plot-transition: 120ms;
   --axis-font: Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --axis-card-radius: 16px;
   --axis-control-radius: 11px;
@@ -528,5 +532,16 @@
   }
   .shell .quick-row49 .more49 small {
     margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --axis-plot-transition: 0ms;
+  }
+}
+@media (forced-colors: active) {
+  .v110-pie .v110-slice:focus-visible {
+    stroke: Highlight;
+    outline: 2px solid CanvasText;
   }
 }

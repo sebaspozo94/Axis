@@ -437,7 +437,6 @@ module.exports = function createEntry({
             type = uiType === "reimbursement" ? "income" : uiType,
             isTrade = trade(type),
             isTransfer = ["transfer", "asset_transfer"].includes(type),
-            market = ["buy", "sell"].includes(type),
             assetAccount =
               m.assetAccount ?? x.account ?? sourceOpts[0]?.value ?? "",
             assetDate = m.assetDate ?? x.date ?? iso(),
@@ -2018,7 +2017,6 @@ module.exports = function createEntry({
       splitExpense(t) {
         if (t.type !== "expense")
           return this.notify("Only expenses can be split.");
-        let s = this.state.data;
         this.setState({ splitItem: t });
       },
       basicSplitPanel() {

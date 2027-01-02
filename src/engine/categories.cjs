@@ -293,8 +293,7 @@ module.exports = function createCategories({
   function v82RecordEdit(s, t, sub, old) {
     if (v90Hierarchy(s)) {
       if (t.type === "price") return s;
-      const a = v90Activity(s, t),
-        r = v82MetaIndex(s).get(t.id);
+      const a = v90Activity(s, t);
       if (old && old.category !== t.category) {
         const tmp = {
           ...s,

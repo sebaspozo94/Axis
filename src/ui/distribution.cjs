@@ -118,13 +118,13 @@ module.exports = function distribution({
       const cls = p.className || "",
         attrs = {
           role: "button",
-          tabIndex: 0,
-          "aria-label": p["aria-label"],
+          tabindex: 0,
+          "aria-label": p["aria-label"] || p.title || axis164PieName(r),
           "aria-pressed": p["aria-pressed"],
           "data-map-category": p["data-map-category"],
           onClick: p.onClick,
           onKeyDown: (e) => {
-            if (e.key === "Enter" || e.key === " ") {
+            if (!e.repeat && (e.key === "Enter" || e.key === " ")) {
               e.preventDefault();
               p.onClick?.(e);
             }

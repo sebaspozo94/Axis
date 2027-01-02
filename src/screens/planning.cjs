@@ -844,7 +844,6 @@ module.exports = function createPlanning({
   function axis49Checklist(app, r, over, upcoming, unmatched) {
     const z = app.state,
       s = z.data,
-      owner = v6Owner(z),
       near = r.budget.limits.filter(
         (x) => x.limit > 0 && budgetStatus34(x) !== "ok",
       ),

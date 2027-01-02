@@ -52,17 +52,7 @@ module.exports = function createInsights({
       this.state = { ...axis130Example, advanced: false, recorded: false };
     }
     render() {
-      const { app, s, z } = this.props,
-        {
-          start,
-          monthly,
-          spending,
-          rate,
-          inflation,
-          years,
-          advanced,
-          recorded,
-        } = this.state;
+      const { start, monthly, spending, rate, inflation, years } = this.state;
       const change = (key, value) => this.setState({ [key]: value }),
         numInput = (label, key, value, max, min = 0) =>
           $(

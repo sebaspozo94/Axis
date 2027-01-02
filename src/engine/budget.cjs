@@ -535,7 +535,6 @@ module.exports = function createBudget({
         l = axis80Snapshot(s, asOf).raw,
         accounts = s.accounts,
         eligible = axis14Scope(s, z),
-        ids = new Set(eligible.map((a) => a.id)),
         cardRemaining = new Map(
           accounts
             .filter((a) => a.type === "Credit card")

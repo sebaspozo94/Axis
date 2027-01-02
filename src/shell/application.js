@@ -1348,9 +1348,7 @@
       try {
         await window.FolioVault.save(data, options);
         committed = true;
-        this.setState({ data, saveStatus: "Saved" });
       } catch (err) {
-        this.setState({ saveStatus: "Save failed — records not committed" });
         throw Error(
           "Could not save: " +
             (err.name === "QuotaExceededError"
@@ -1360,13 +1358,18 @@
         );
       } finally {
         this.saving = false;
-        this.setState({ busy: false });
+        // React 16 renders each post-await update synchronously. Publish one
+        // consistent result after the guarded write has settled.
+        const result = committed
+          ? { data, saveStatus: "Saved" }
+          : { saveStatus: "Save failed — records not committed" };
         if (
           committed &&
           window.FolioVault.linked() &&
           !String(this.state.syncStatus || "").startsWith("Sync paused")
         )
-          this.setState({ syncStatus: "Sync pending · saved on device" });
+          result.syncStatus = "Sync pending · saved on device";
+        this.setState({ ...result, busy: false });
       }
     }
     change(k, arr) {
@@ -1888,7 +1891,13 @@
     axis164PieName,
     axis164PieCaption,
     v110Chart,
-  } = ui.distribution({ $, usd, colors, v81Children });
+  } = ui.distribution({
+    $, usd, colors, v81Children,
+    storage: () => ({
+      getItem: displayPrefs.preference,
+      setItem: displayPrefs.savePreference,
+    }),
+  });
 
   // presentation preferences and explicit account lifecycle metadata.
   const v111LiabilityColors = [

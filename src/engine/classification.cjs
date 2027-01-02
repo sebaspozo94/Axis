@@ -812,7 +812,6 @@ module.exports = function createClassification({
       affected = new Set(
         axis65SubcategoryAffected(s, type, c, u).map((t) => t.id),
       ),
-      meta = v82MetaIndex(s),
       tx = new Map(s.transactions.map((t) => [t.id, t])),
       stamp = new Date().toISOString(),
       ids = loanIds(s);

@@ -492,7 +492,7 @@ module.exports = function createPlots({
       ),
       $(
         "text",
-        { x: L, y: H - 3, fontSize: 12, fill: "var(--muted)" },
+        { x: L, y: H - 3, fontSize: "var(--axis-plot-label, 12px)", fill: "var(--muted)" },
         axis30PlotLabel(lo, format),
       ),
       $(
@@ -501,7 +501,7 @@ module.exports = function createPlots({
           x: W - R,
           y: H - 3,
           textAnchor: "end",
-          fontSize: 12,
+          fontSize: "var(--axis-plot-label, 12px)",
           fill: "var(--muted)",
         },
         axis30PlotLabel(hi, format),
@@ -568,7 +568,7 @@ module.exports = function createPlots({
                   x: L - 5,
                   y: y(v) + 3,
                   textAnchor: "end",
-                  fontSize: 12,
+                  fontSize: "var(--axis-plot-label, 12px)",
                   fill: "var(--muted)",
                 },
                 axis30PlotLabel(v, format),
@@ -590,7 +590,7 @@ module.exports = function createPlots({
                       y1: y(s.values[i]),
                       y2: y(v),
                       stroke: s.color,
-                      strokeWidth: 2,
+                      strokeWidth: "var(--axis-plot-secondary, 2)",
                       strokeDasharray: s.dash || undefined,
                     })
                   : null,
@@ -612,7 +612,7 @@ module.exports = function createPlots({
         ),
         $(
           "text",
-          { x: L, y: H - 7, fontSize: 12, fill: "var(--muted)" },
+          { x: L, y: H - 7, fontSize: "var(--axis-plot-label, 12px)", fill: "var(--muted)" },
           labels[0],
         ),
         $(
@@ -621,7 +621,7 @@ module.exports = function createPlots({
             x: R,
             y: H - 7,
             textAnchor: "end",
-            fontSize: 12,
+            fontSize: "var(--axis-plot-label, 12px)",
             fill: "var(--muted)",
           },
           labels.at(-1),
@@ -749,7 +749,7 @@ module.exports = function createPlots({
           points: data.map((p, i) => x(p, i) + "," + y(p)).join(" "),
           fill: "none",
           stroke: color,
-          strokeWidth: 2,
+          strokeWidth: "var(--axis-plot-secondary, 2)",
           strokeLinejoin: "round",
           strokeLinecap: "round",
         }),

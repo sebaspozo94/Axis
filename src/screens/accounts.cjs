@@ -10,7 +10,6 @@ module.exports = function createAccounts({
   accountGainHistory,
   accountInvestmentSummary,
   accountOwner,
-  accountPostingDate,
   amount41,
   axis32AssetCards,
   axis32Legend,
@@ -259,18 +258,6 @@ module.exports = function createAccounts({
       map = (kind, d) => {
         const positive = kind === "income",
           label = positive ? "Income" : "Expenses",
-          palette = positive
-            ? ["#26684e", "#38795e", "#4c856b", "#3b7260", "#567d6c"]
-            : [
-                "#934e48",
-                "#ac6254",
-                "#a25560",
-                "#96634e",
-                "#ad6658",
-                "#945a70",
-                "#8a5d53",
-                "#96746a",
-              ],
           items = d.items.map((r, i) => ({
             ...r,
             color: axis50Color(s, positive ? "income" : "expense", r.category),
@@ -1267,21 +1254,13 @@ module.exports = function createAccounts({
         const l = lendingView(s, ledger(s, iso())),
           value = l.balances[a.id] || 0,
           cash = l.cash[a.id] || 0,
-          holdings = l.holdings.filter((h) => h.account === a.id),
-          rows = s.transactions
-            .filter((t) => t.type !== "price" && matchesDisplayAccount(t, a))
-            .sort((x, y) =>
-              accountPostingDate(y, a.id).localeCompare(
-                accountPostingDate(x, a.id),
-              ),
-            ),
+          recordCount = s.transactions.reduce(
+            (count, row) => count + Number(row.type !== "price" && !!matchesDisplayAccount(row, a)),
+            0,
+          ),
           hist = accountBalanceHistory(s, a, this.state.detailPeriod || 30),
-          p = this.state.detailHistoryPage || 0,
-          size = 40,
-          pg = Math.min(p, Math.max(0, Math.ceil(rows.length / size) - 1)),
           stored = s.accounts.find((x) => x.id === a.id),
-          inv = portfolioAccounts(s).some((x) => x.id === a.id),
-          ids = loanIds(s);
+          inv = portfolioAccounts(s).some((x) => x.id === a.id);
         return $(
           "div",
           { className: "stack" },
@@ -1296,7 +1275,7 @@ module.exports = function createAccounts({
               { className: "metrics" },
               metric("Cash balance", usd(cash)),
               metric("Invested assets", usd(value - cash)),
-              metric("Activity records", String(rows.length)),
+              metric("Activity records", String(recordCount)),
             ),
             a.virtualLending &&
               $(

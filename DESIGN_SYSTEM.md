@@ -23,3 +23,5 @@ At 522d7ac the four-width gallery passed again. The synthetic 375 × 812 Dashboa
 The shared card gap, primary plot width and font stack live in src/design/system.css. Responsive workspace cards consume the common gap. Specialized compact layouts remain explicit exceptions.
 
 Read panel preferences through displayPrefs. Continue to render the current selection and notify about session-only choices when the browser denies persistence.
+
+Primary and secondary plot widths, label size, focus stroke and slice transition use system.css defaults. Reduced motion disables slice motion. Forced colors use a system focus stroke and outline. Keep SVG tabindex lowercase with this runtime. Mixed-case tabIndex produced an unfocusable path in Chromium. Test focus before pressing Enter and Space.

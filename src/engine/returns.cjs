@@ -488,8 +488,7 @@ module.exports = function createReturns({
     return { groups, all };
   }
   function incomeScope65(s, z, today = iso()) {
-    const owner = v6Owner(z),
-      source = z.intelSource65 || "all";
+    const source = z.intelSource65 || "all";
     const receipts = incomeRecords182(s, z, today);
     const accounts = axis13Scope(s, z),
       investments = new Set(accounts.map((a) => a.id));

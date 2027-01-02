@@ -77,3 +77,5 @@ The statement matcher is byte-identical to V89. In a separate 15-run alternating
 Run node benchmarks/browser.cjs with AXIS_BASELINE_DIR set as above. Set SIZES='[0,50000,0,50000,0,50000]' for three pairs per viewport. Use AXIS_LARGE_UPGRADE=1 with node tools/upgrade.cjs without AXIS_PREVIEW_DIR for a separate recovery test above the large-buffer threshold.
 
 tests/workspace.cjs exercises scheduled claims across sessions, offline and hidden states, failure cleanup, live adapter replacement, verification, size limits and restore races. tests/scope.cjs checks independently calculated cents across owners, split posting dates, Savings, Trends, budget and ledger. Run both with node --test.
+
+The expanded gallery exercises Enter and Space on different categories, focus indication, reduced motion, selected state, polite feedback and horizontal overflow in 16 combinations. tests/save-state.cjs checks two UI updates per save, reentry rejection, failed data retention and preservation of paused sync. The extended scope fixture adds fractional holdings, mark dates, fees, dividends and forecasts.

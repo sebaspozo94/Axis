@@ -567,18 +567,6 @@ module.exports = function createInvestments({
       }
     return result;
   }
-  function coverage313(p) {
-    if (!p.carried) return "";
-    return [
-      p.included + " of " + p.count + " included",
-      p.missingCurrent.length &&
-        "Missing current price for " + p.missingCurrent.join(", "),
-      p.missingOpening.length &&
-        "Missing comparison price for " + p.missingOpening.join(", "),
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  }
   function trading27(s, z, end = iso()) {
     return v7Cached(s, JSON.stringify(["trading27", v6Owner(z), end]), () => {
       const rows = v7Cached(s, "comparison27-" + end, () =>

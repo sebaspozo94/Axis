@@ -252,7 +252,6 @@ module.exports = function createExchange({
       incoming92?.full_history &&
       incoming92.classification_metadata?.v7_1_travel_review
     ) {
-      const target = incoming92.classification_metadata.v7_1_travel_review;
       if (s.classificationMetadata?.v7_1_travel_review) {
         if (v106SameFullExport(portableExport(s), incoming92)) {
           const next = axis78ImportAudit(s, incoming92);

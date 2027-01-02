@@ -2,6 +2,7 @@ const test = require("node:test"),
   assert = require("node:assert/strict");
 global.window = {
   AxisInvestment: require("../investment.js"),
+  AxisCashFlow: require("../cashflow.js"),
   React: { createElement: () => {}, Component: class {} },
   FolioFinance: require("../finance.js"),
   FolioV7: require("../v7.js"),
@@ -110,4 +111,72 @@ test("settlement in transit belongs only to combined scope and future records st
       assert.equal(T.ledgerTotal(l, new Set(ids)), expected, date);
   }
   assert.equal(JSON.stringify(s), before);
+});
+test("forecast starts from dated savings balances and counts only scoped schedules", () => {
+  const d = structuredClone(s);
+  d.cashFlowSchedules = ["A", "B"].map((account, i) => ({
+    account,
+    id: "payment" + i,
+    name: "Bill",
+    kind: "expense",
+    amount: i ? 5 : 10,
+    start: "2026-03-02",
+    frequency: "once",
+    paused: false,
+  }));
+  for (const [owner, start, end] of [
+    ["A", 82.69, 72.69],
+    ["B", 202.53, 197.53],
+    ["", 285.22, 270.22],
+  ]) {
+    const p = T.axis14Projection(
+      d,
+      { page: "trends", householdOwner: owner },
+      "2026-02-28",
+    );
+    assert.equal(p.start, start);
+    assert.equal(p.end, end);
+  }
+});
+test("fractional holding, fee and distribution agree across history, Dashboard and performance", () => {
+  const d = window.FolioEmpty();
+  d.accounts = [
+    { id: "i", owner: "A", name: "Portfolio", type: "Brokerage", opening: 100 },
+    { id: "b", owner: "B", name: "Checking", type: "Checking", opening: 300 },
+  ];
+  d.transactions = [
+    ["01", "buy", 25, 2.5, 10, 0.25],
+    ["02", "income", 1.25],
+    ["03", "price", 0, 0, 12],
+    ["04", "price", 0, 0, 30],
+  ].map(([day, type, amount, units, price, fee = 0], i) => ({
+    id: "stock" + i,
+    date: "2026-02-" + day,
+    type,
+    account: "i",
+    amount,
+    category:
+      type === "income"
+        ? "Dividends"
+        : type === "buy"
+          ? "Investment purchases"
+          : "Price",
+    ...(type === "income" ? {} : { symbol: "TEST", units, price, fee }),
+  }));
+  const dates = ["2026-02-01", "2026-02-02", "2026-02-03"],
+    scope = new Set(["i"]);
+  const history = T.axis96LedgerSeries(d, dates);
+  assert.deepEqual(
+    history.map((l) => T.ledgerTotal(l, scope)),
+    [99.75, 101, 106],
+  );
+  const l = history.at(-1);
+  assert.equal(T.ledgerTotal(l), 406);
+  assert.equal(
+    T.v113DashboardReturns(d, d.accounts, l, scope, "year", dates.at(-1)).get(
+      "i",
+    ),
+    6,
+  );
+  assert.equal(T.result41(d, [d.accounts[0]], "year", dates.at(-1)).gain, 6);
 });

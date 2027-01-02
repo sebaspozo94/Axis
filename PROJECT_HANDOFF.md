@@ -1,5 +1,6 @@
 # AXIS V1.0.0 handoff
 
+Checkpoint after 202d185. Local build, 101 Node checks, gallery and upgrade passed. Next run a clean checkout, full browser suite, timed comparison and exact-head CI.
 Boundary checkpoint after 1c50fb8 on refactor/axis-v1. 98 local checks passed. Next verify the browser entry, inventory and large-save performance. Earlier details below.
 ## Current status
 

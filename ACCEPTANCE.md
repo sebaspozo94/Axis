@@ -63,3 +63,7 @@ Five additional 50k desktop runs used disposable instrumentation around JSON par
 ### Boundary and financial follow-up after 1c50fb8
 
 Stage 4 now has an injected workspace service for synchronization, verification and restore. UI access to direct vault and storage globals is checked automatically. Stage 5 now covers independent owner-level and combined savings, budget and report totals across a month boundary and in-transit transfer. These fixtures do not prove all financial combinations. Local Node suite passed 98 checks before browser verification.
+
+### Inventory and interaction follow-up after 202d185
+
+The dependency audit checked 2,695 factory parameters. Static unused-read candidates were reviewed manually. Removed unreferenced private functions, unused values, a redundant account transaction sort and an unused quote lookup. Preserve public aliases. A CSSOM inventory counted 2,082 rules and 213 repeated selector/property groups after removing four superseded rules. The gallery now verifies actual keyboard focus instead of relying on repeated selection. The settled save result uses one state publication. In three preliminary paired trials per layout, this reduced update count without a clear speedup. A 569 ms save included 435 ms in the vault.
