@@ -7,3 +7,5 @@ Edit src/engine (money, cash, patterns), src/state (cache, views) and src/servic
 
 ## Storage boundary
 src/storage/local.cjs owns the connection, current record, stale checks, exclusive device lock, atomic writes, migration and session transactions. src/vault.cjs supplies browser dependencies, codecs and storage key. It still owns encryption, preferences, recovery and startup. Build both finance.js and vault.js with node tools/build.cjs. Commit generated bundles for the static Pages entry. Run node tools/build.cjs --check before review.
+
+src/services/preferences.cjs owns device flags, templates, saved views, category updates, payment reviews and market settings. recovery.cjs handles recovery records, exports and diagnostics. Both receive live session accessors from src/vault.cjs. Keep navigation writes on their independent queue.

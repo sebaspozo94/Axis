@@ -8,3 +8,5 @@ V89 rollback point 5d3fedeccfd7022660e431d1f60371f1c3acfc62. No main changes or 
 Patch for small changes, minor for a complete main area, major for a feature or makeover.
 Reporting sources and deterministic static build landed after 9252c19. Storage isolation and the app.js adapters remain.
 Local store extracted after fcd1f34. Remaining service work includes isolating preferences, recovery and market settings. The prior conversation summary confirms the stage order above.
+
+Completed Extract encrypted device preferences and recovery services after 626081f601. Next Move posting dates, ledger reads, totals and revision caching behind one domain factory.

@@ -1,3 +1,6 @@
+## Extract encrypted device preferences and recovery services · refactor/axis-v1 HEAD after 626081f601
+85/85 Node checks passed. Local index.html passed Chromium 1.51.1 and WebKit via Playwright 1.62.1, including encrypted reload. Pinned WebKit remains pending. Next Move posting dates, ledger reads, totals and revision caching behind one domain factory. No release approved.
+
 ## Storage checkpoint · refactor/axis-v1 HEAD after fcd1f34
 Local store extracted. 82 checks and both browser paths passed with the version exception in TEST_PLAN.md. Next isolate encrypted device preferences and recovery from src/vault.cjs. Run node tools/build.cjs before testing. Prior chat summary recovered, exact message unavailable. No release approved.
 

@@ -42,24 +42,6 @@
     migrate,
     sessionStore,
   } = storeLocal;
-  // Write renamed local templates and saved filters in the same transaction as
-  // the ledger. Check all three versions before committing in a second tab.
-  async function categorySlots56(change, k, s) {
-    const writes = [];
-    if (change)
-      for (const [slot, name] of [
-        [templatesSlot, "templates"],
-        [viewsSlot, "views"],
-      ]) {
-        const before = await sessionStore("readonly", (o) => o.get(slot));
-        if (!before) continue;
-        const rows = await unseal(before, k),
-          next = rows.map((row) => change(name, row));
-        if (next.some((row, i) => row !== rows[i]))
-          writes.push({ slot, before, after: await seal(next, k, s) });
-      }
-    return writes;
-  }
   async function derive(password, s) {
     const material = await crypto.subtle.importKey(
       "raw",
@@ -114,59 +96,6 @@
     sessionStore("readwrite", (o) =>
       o.put({ key, salt: encode(salt), expiresAt }, trustedSlot),
     );
-  const recoverySlot = storage + ":axis-recovery-v1",
-    diagnosticSlot = storage + ":axis-sync-diagnostics-v1",
-    backupSlot = storage + ":axis-backup-status-v1",
-    viewsSlot = storage + ":axis-activity-views-v1",
-    templatesSlot = storage + ":axis-transaction-templates-v1",
-    monthlySlot = storage + ":axis-monthly-checklist-v1",
-    paymentsSlot = storage + ":axis-payment-review-v1";
-  async function backupStatus(field) {
-    try {
-      const prev =
-        (await sessionStore("readonly", (o) => o.get(backupSlot))) || {};
-      await sessionStore("readwrite", (o) =>
-        o.put({ ...prev, [field]: Date.now() }, backupSlot),
-      );
-    } catch {
-      /* status is advisory, never block recovery */
-    }
-  }
-  const recoveryRead = async () =>
-    (await sessionStore("readonly", (o) => o.get(recoverySlot))) || [];
-  async function checkpoint(force = false) {
-    if (!key || !vault.data) throw Error("Locked");
-    const points = await recoveryRead(),
-      now = Date.now();
-    if (!force && !window.AxisReliability.due(points, now)) return;
-    await assertCurrent();
-    const record = await seal(vault.data, key, salt);
-    const point = { id: crypto.randomUUID(), createdAt: now, record };
-    await sessionStore("readwrite", (o) =>
-      o.put(window.AxisReliability.append(points, point), recoverySlot),
-    );
-  }
-  let recoveryWarning = "";
-  async function autoCheckpoint() {
-    try {
-      await checkpoint();
-      recoveryWarning = "";
-    } catch {
-      recoveryWarning =
-        "Automatic recovery point could not be saved. Export an encrypted backup.";
-    }
-  }
-  async function recordSync(ok, error) {
-    try {
-      const old = await sessionStore("readonly", (o) => o.get(diagnosticSlot));
-      await sessionStore("readwrite", (o) =>
-        o.put(
-          window.AxisReliability.syncResult(old, ok, Date.now(), error),
-          diagnosticSlot,
-        ),
-      );
-    } catch {}
-  }
   function downloadRecord(record, name) {
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(record)], { type: "application/json" }),
@@ -248,67 +177,68 @@
   }
   // A small sidecar, outside ledger saves, recovery points, exports and sync.
   // Serialize preference edits and count increments even when two tabs are open.
-  const navSlot = storage + ":axis-navigation-v1";
-  let navQueue49 = Promise.resolve();
-  async function navigation49() {
-    const k = key;
-    if (!k || locking) throw Error("Locked");
-    const old = await sessionStore("readonly", (o) => o.get(navSlot));
-    return window.AxisNavigation.clean(
-      old && sameSalt49(old) ? await unseal(old, k) : null,
-    );
-  }
-  function sameSalt49(record) {
-    return (
-      !!salt && JSON.stringify(record.salt) === JSON.stringify(encode(salt))
-    );
-  }
-  function changeNavigation49(op) {
-    const k = key;
-    if (!k || locking) return Promise.reject(Error("Locked"));
-    const task = navQueue49.then(async () => {
-      for (let retry = 0; retry < 3; retry++) {
-        if (k !== key || !salt) throw Error("Locked");
-        const before = await sessionStore("readonly", (o) => o.get(navSlot));
-        const prefs =
-          before && sameSalt49(before) ? await unseal(before, k) : null;
-        const next = window.AxisNavigation.change(prefs, op);
-        if (
-          op.type === "visit" &&
-          (!next.show || !next.learn || next.hidden.includes(op.id))
-        )
-          return next;
-        const record = await seal(next, k, salt),
-          d = await db();
-        const saved = await new Promise((resolve, reject) => {
-          const tx = d.transaction("vault", "readwrite"),
-            store = tx.objectStore("vault"),
-            get = store.get(navSlot);
-          let ok = false;
-          get.onsuccess = () => {
-            if (k === key && sameRecord(get.result || null, before || null)) {
-              store.put(record, navSlot);
-              ok = true;
-            }
-          };
-          tx.oncomplete = () => resolve(ok);
-          tx.onerror = tx.onabort = () =>
-            reject(tx.error || Error("Shortcut preferences unavailable."));
-        });
-        if (saved) return next;
-      }
-      throw Error("Shortcut preferences changed in another tab.");
-    });
-    navQueue49 = task.then(
-      () => {},
-      () => {},
-    );
-    return task;
-  }
+  const session = {
+    get key() {
+      return key;
+    },
+    get salt() {
+      return salt;
+    },
+    get meta() {
+      return meta;
+    },
+    get market() {
+      return market;
+    },
+    set market(value) {
+      market = value;
+    },
+    get locking() {
+      return locking;
+    },
+    get queue() {
+      return queue;
+    },
+    set queue(value) {
+      queue = value;
+    },
+    get vault() {
+      return vault;
+    },
+  };
+  const preferences = require("./services/preferences.cjs")(session, {
+    storage,
+    sessionStore,
+    unseal,
+    seal,
+    window,
+    encode,
+    db,
+    sameRecord,
+    deviceLock,
+    assertCurrent,
+    writeDB,
+  });
+  const recovery = require("./services/recovery.cjs")(session, {
+    storage,
+    sessionStore,
+    window,
+    assertCurrent,
+    seal,
+    crypto,
+    sameRecord,
+    readDB,
+    storeLocal,
+    navigator,
+    deviceLock,
+    downloadRecord,
+  });
+  const { categorySlots56 } = preferences;
+  const { backupStatus, recordSync, checkpoint, autoCheckpoint } = recovery;
   const vault = {
     data: null,
-    navigation49,
-    changeNavigation49,
+    ...preferences.api,
+    ...recovery.api,
     async receipt18(id, file) {
       if (!key || locking) throw Error("Locked");
       const k = key,
@@ -364,197 +294,6 @@
       );
       return task;
     },
-    async paymentReviews() {
-      if (!key || locking) throw Error("Locked");
-      const record = await sessionStore("readonly", (o) => o.get(paymentsSlot));
-      return record ? await unseal(record, key) : [];
-    },
-    changePaymentReview(op) {
-      if (!key || locking) return Promise.reject(Error("Locked"));
-      const task = queue
-        .catch(() => {})
-        .then(() =>
-          deviceLock(async () => {
-            if (!key || locking) throw Error("Locked");
-            await assertCurrent();
-            const previous = await sessionStore("readonly", (o) =>
-                o.get(paymentsSlot),
-              ),
-              rows = window.FolioLedgerTest.axis120MatchChange(
-                vault.data,
-                previous ? await unseal(previous, key) : [],
-                op,
-              ),
-              record = await seal(rows, key, salt),
-              d = await db();
-            await new Promise((resolve, reject) => {
-              const tx = d.transaction("vault", "readwrite"),
-                o = tx.objectStore("vault"),
-                r = o.get(paymentsSlot);
-              let failure;
-              r.onsuccess = () => {
-                if (!sameRecord(r.result || null, previous || null)) {
-                  failure = Error(
-                    "Payment review changed in another tab. Reopen the review.",
-                  );
-                  tx.abort();
-                  return;
-                }
-                o.put(record, paymentsSlot);
-              };
-              tx.oncomplete = resolve;
-              tx.onabort = tx.onerror = () =>
-                reject(
-                  failure || tx.error || Error("Payment review save failed"),
-                );
-            });
-            return rows;
-          }),
-        );
-      queue = task.then(
-        () => {},
-        () => {},
-      );
-      return task;
-    },
-    async monthlyChecklist() {
-      if (!key || locking) throw Error("Locked");
-      const record = await sessionStore("readonly", (o) => o.get(monthlySlot));
-      return record ? await unseal(record, key) : {};
-    },
-    changeMonthlyChecklist(op) {
-      if (!key || locking) return Promise.reject(Error("Locked"));
-      const task = queue
-        .catch(() => {})
-        .then(() =>
-          deviceLock(async () => {
-            if (!key || locking) throw Error("Locked");
-            await assertCurrent();
-            const previous = await sessionStore("readonly", (o) =>
-                o.get(monthlySlot),
-              ),
-              rows = window.FolioLedgerTest.axis111ChecklistChange(
-                previous ? await unseal(previous, key) : {},
-                op,
-              ),
-              record = await seal(rows, key, salt);
-            const d = await db();
-            await new Promise((resolve, reject) => {
-              const tx = d.transaction("vault", "readwrite"),
-                o = tx.objectStore("vault"),
-                r = o.get(monthlySlot);
-              let failure;
-              r.onsuccess = () => {
-                if (!sameRecord(r.result || null, previous || null)) {
-                  failure = Error(
-                    "Checklist changed in another tab. Reopen the review.",
-                  );
-                  tx.abort();
-                  return;
-                }
-                o.put(record, monthlySlot);
-              };
-              tx.oncomplete = resolve;
-              tx.onabort = tx.onerror = () =>
-                reject(failure || tx.error || Error("Checklist save failed"));
-            });
-            return rows;
-          }),
-        );
-      queue = task.then(
-        () => {},
-        () => {},
-      );
-      return task;
-    },
-    async csvMaps69() {
-      if (!key || locking) throw Error("Locked");
-      const row = await sessionStore("readonly", (o) =>
-        o.get(storage + ":csvMaps69"),
-      );
-      return row && sameSalt49(row) ? await unseal(row, key) : [];
-    },
-    saveCsvMap69(mapping) {
-      const task = queue
-        .catch(() => {})
-        .then(() =>
-          deviceLock(async () => {
-            if (!key || locking) throw Error("Locked");
-            await assertCurrent();
-            const prior = await vault.csvMaps69(),
-              rows = [
-                mapping,
-                ...prior.filter((x) => x.signature !== mapping.signature),
-              ].slice(0, 12);
-            const row = await seal(rows, key, salt);
-            await sessionStore("readwrite", (o) =>
-              o.put(row, storage + ":csvMaps69"),
-            );
-          }),
-        );
-      queue = task.catch(() => {});
-      return task;
-    },
-    async transactionTemplates() {
-      if (!key || locking) throw Error("Locked");
-      const record = await sessionStore("readonly", (o) =>
-        o.get(templatesSlot),
-      );
-      return record ? await unseal(record, key) : [];
-    },
-    changeTransactionTemplates(op) {
-      if (!key || locking) return Promise.reject(Error("Locked"));
-      const task = queue
-        .catch(() => {})
-        .then(() =>
-          deviceLock(async () => {
-            if (!key || locking) throw Error("Locked");
-            await assertCurrent();
-            const rows = window.FolioLedgerTest.axis95ChangeTemplates(
-                vault.data,
-                await vault.transactionTemplates(),
-                op,
-              ),
-              record = await seal(rows, key, salt);
-            await sessionStore("readwrite", (o) =>
-              o.put(record, templatesSlot),
-            );
-            return rows;
-          }),
-        );
-      queue = task.then(
-        () => {},
-        () => {},
-      );
-      return task;
-    },
-    async activityViews() {
-      if (!key || locking) throw Error("Locked");
-      const record = await sessionStore("readonly", (o) => o.get(viewsSlot));
-      return record ? await unseal(record, key) : [];
-    },
-    changeActivityViews(op) {
-      if (!key || locking) return Promise.reject(Error("Locked"));
-      const task = queue
-        .catch(() => {})
-        .then(() =>
-          deviceLock(async () => {
-            if (!key || locking) throw Error("Locked");
-            const rows = window.FolioFinance.changeViews(
-              await vault.activityViews(),
-              op,
-            );
-            const record = await seal(rows, key, salt);
-            await sessionStore("readwrite", (o) => o.put(record, viewsSlot));
-            return rows;
-          }),
-        );
-      queue = task.then(
-        () => {},
-        () => {},
-      );
-      return task;
-    },
     previewConflicts(progress) {
       if (!key || locking || !meta)
         return Promise.reject(Error("Connect synchronization first."));
@@ -575,86 +314,6 @@
         () => {},
         () => {},
       );
-      return task;
-    },
-    async recoveryInfo() {
-      if (!key || locking) throw Error("Locked");
-      return {
-        points: (await recoveryRead()).map(({ id, createdAt }) => ({
-          id,
-          createdAt,
-        })),
-        warning: recoveryWarning,
-        sync: await sessionStore("readonly", (o) => o.get(diagnosticSlot)),
-        backup: await sessionStore("readonly", (o) => o.get(backupSlot)),
-        current: sameRecord(await readDB(), storeLocal.expectedRecord),
-        crossTabLock: !!navigator.locks?.request,
-        pending: meta
-          ? !window.FolioSync.eq(window.FolioSync.clean(vault.data), meta.base)
-          : null,
-      };
-    },
-    markBackupVerified() {
-      return backupStatus("verifiedAt");
-    },
-    createRecovery() {
-      if (!key || locking) return Promise.reject(Error("Locked"));
-      const task = queue
-        .catch(() => {})
-        .then(() =>
-          deviceLock(async () => {
-            await checkpoint(true);
-            recoveryWarning = "";
-          }),
-        );
-      queue = task;
-      return task;
-    },
-    async downloadRecovery(id) {
-      if (!key || locking) throw Error("Locked");
-      const point = (await recoveryRead()).find((p) => p.id === id);
-      if (!point || !key || locking) throw Error("Recovery point unavailable");
-      downloadRecord(
-        point.record,
-        "axis-recovery-" +
-          new Date(point.createdAt).toISOString().replace(/[:.]/g, "-") +
-          ".json",
-      );
-    },
-    marketPrefs: () => ({ ...market }),
-    saveMarketPrefs(p) {
-      if (!key || locking) return Promise.reject(Error("Locked"));
-      const next = {
-        key: String(p.key || "").slice(0, 256),
-        historyKey:
-          typeof p.historyKey === "string"
-            ? p.historyKey.slice(0, 256)
-            : market.historyKey || "",
-        auto: p.auto !== false,
-        lastAttempt: Number.isFinite(p.lastAttempt) ? p.lastAttempt : 0,
-        fill66: p.fill66 ?? market.fill66,
-      };
-      const task = queue
-        .catch(() => {})
-        .then(() =>
-          deviceLock(async () => {
-            if (!key || locking) throw Error("Locked");
-            await assertCurrent();
-            await writeDB(
-              await seal(
-                {
-                  ...vault.data,
-                  ...(meta ? { _folioSync: meta } : {}),
-                  _folioMarket: next,
-                },
-                key,
-                salt,
-              ),
-            );
-            market = next;
-          }),
-        );
-      queue = task;
       return task;
     },
     linked: () => !!meta,
@@ -828,7 +487,7 @@
       clearTimeout(timer);
       try {
         await queue;
-        await navQueue49;
+        await preferences.drain();
       } catch {
         locking = false;
         alert("Last save failed. Please retry before locking.");
