@@ -6,3 +6,4 @@ V89 rollback point 5d3fedeccfd7022660e431d1f60371f1c3acfc62. No main changes or 
 4. Dashboard, Activity and entry/earnings, Accounts, Holdings/Performance/Income, Budget/Planning, Reports/Trends, Settings/Advanced.
 5. Remove superseded implementations after parity. Run all release gates.
 Patch for small changes, minor for a complete main area, major for a feature or makeover.
+Reporting sources and deterministic static build landed after 9252c19. Storage isolation and the app.js adapters remain.

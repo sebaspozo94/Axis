@@ -1,3 +1,6 @@
+## Reporting checkpoint · refactor/axis-v1 HEAD after 9252c19
+Shared reporting build complete. 80 non-browser checks passed. Next isolate vault storage without changing persistence or recovery. Full release gates pending.
+
 ## V1.0.0 branch checkpoint · refactor/axis-v1
 Resume at branch HEAD after 5d3fede. Initial audit and baseline complete. See TEST_PLAN.md. Next build modular sources. Roadmap supplied by delegation, original chat unavailable. Earlier release instructions below are historical. No release approved.
 

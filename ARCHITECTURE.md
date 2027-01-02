@@ -1,3 +1,6 @@
 # AXIS dependency map
 index.html loads reporting and navigation globals before the domain factories. app.js (1,148,106 bytes at V89) connects ledger → earnings → performance, plus entry, forecasts, imports and components. Trace prototype overrides before moving renderers. Preserve the Node fallback and browser globals during extraction.
 Compression, sync and reliability precede vault.js, which owns IndexedDB, trusted sessions, checkpoints and React startup. Keep write concurrency and encrypted preference boundaries intact. sw.js lists versioned local assets. See AGENTS.md for financial contracts.
+
+## Reporting build
+Edit src/engine (money, cash, patterns), src/state (cache, views) and src/services/statements. Run node tools/build.cjs and commit finance.js with its sources. Node tests import source modules directly. The browser still reads one local FolioFinance bundle with no new runtime dependency. The build accepts static relative .cjs imports in acyclic modules. Keep browser and storage access outside the engine.
