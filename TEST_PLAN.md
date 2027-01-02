@@ -13,3 +13,5 @@ Storage checkpoint passed 82/82 non-browser checks on Node 24 and both browser s
 87/87 Node checks, desktop Chromium and mobile WebKit smoke passed with the existing Playwright exception. tools/check-gallery.cjs passed widths 320, 375, 812, 1280, light/dark and both chart styles with keyboard selection.
 
 89/89 Node checks including V89 method contract comparison. Desktop Chromium and mobile WebKit smoke passed with the documented version caveat.
+
+89/89 Node checks, Chromium and WebKit smoke passed under the prior version exception. Local 25k transfer history median 37.0 ms vs V89 36.1 ms. The 50k review fixture passed. Generated app.js grew to 1,711,401 bytes, 426,686 gzip.

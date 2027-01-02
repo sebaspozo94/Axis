@@ -16,3 +16,5 @@ Completed Centralize ledger reads, postings and revision caches after 5584063f88
 Completed Extract responsive styles, shared controls and distribution charts after f8cbc10e3b. Next Extract independent screen modules and route the existing methods through the application composition root.
 
 Completed Separate 18 screen and navigation modules behind explicit adapters after d0712b937a. Next Move remaining reporting, planning and activity calculations into domain modules and reduce shell dependencies.
+
+Completed Move financial calculations, import and quote services into 20 modules after 675746af46. Next Reduce generated size, remove duplicate exports and complete isolated upgrade, rollback and recovery testing.

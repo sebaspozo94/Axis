@@ -15,3 +15,5 @@ ledger.js is generated from src/engine/portfolio.cjs, postings.cjs, replay.cjs a
 The build assembles src/shell/index.html with the original React and boot scripts and local CSS in cascade order. Edit src/ui modules for control, tab, search and distribution behavior. Generated index.html and components.js remain at existing paths.
 
 Edit src/screens/<area>.cjs. Each factory receives its named dependencies, returns screen methods and exposes selected helpers to other screens through the shell. src/shell/install.cjs preserves class versus prototype property descriptors and rejects duplicate methods. App.js is generated. The large shell still contains domain rules and supporting UI.
+
+Domain factories are in src/engine. services/exchange, imports and quotes keep parsing and provider logic separate from forms. state/selectors and appearance isolate view state. UI plots and input helpers now live in src/ui. Shell forwarding functions preserve cross-domain cycles and existing test hooks.

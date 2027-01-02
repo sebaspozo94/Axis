@@ -1,3 +1,6 @@
+## Move financial calculations, import and quote services into 20 modules · refactor/axis-v1 HEAD after 675746af46
+89/89 Node checks, Chromium and WebKit smoke passed under the prior version exception. Local 25k transfer history median 37.0 ms vs V89 36.1 ms. The 50k review fixture passed. Generated app.js grew to 1,711,401 bytes, 426,686 gzip. Next Reduce generated size, remove duplicate exports and complete isolated upgrade, rollback and recovery testing. No release approved.
+
 ## Separate 18 screen and navigation modules behind explicit adapters · refactor/axis-v1 HEAD after d0712b937a
 89/89 Node checks including V89 method contract comparison. Desktop Chromium and mobile WebKit smoke passed with the documented version caveat. Next Move remaining reporting, planning and activity calculations into domain modules and reduce shell dependencies. No release approved.
 
