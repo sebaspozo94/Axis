@@ -1,15 +1,17 @@
 # V1.0.0 verification
 
-Current application candidate `522d7acb4ba8fd1f8b55bf98cbe683f578bbc223` on refactor/axis-v1. Only synthetic fixtures were used. V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` is the comparison and rollback reference.
+Current application candidate `bc804113e747f49cf4e757dcd0f33bc89580c819` on refactor/axis-v1. Only synthetic fixtures were used. V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` is the comparison and rollback reference.
 
 ## GitHub evidence
 
-Draft [PR #129](https://github.com/sebaspozo94/Axis/pull/129) passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53300249738) and [browser smoke](https://github.com/sebaspozo94/Axis/actions/runs/53300249823) at 522d7ac. The complete V89 comparison covers 136 changed files. The diff whitespace check passed. Confirm subsequent documentation-only heads separately in the PR checks.
+Application bc80411 passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53302583290) and [browser checks](https://github.com/sebaspozo94/Axis/actions/runs/53302583194). See [ACCEPTANCE.md](ACCEPTANCE.md) for the complete audit. The local large-upgrade test added 3,000 synthetic entries, checked the encrypted buffer threshold, restored offline and verified the backup on V89. Verify the latest docs-only commit separately.
+
+Earlier draft [PR #129](https://github.com/sebaspozo94/Axis/pull/129) passed [regression](https://github.com/sebaspozo94/Axis/actions/runs/53300249738) and [browser smoke](https://github.com/sebaspozo94/Axis/actions/runs/53300249823) at 522d7ac. That V89 comparison covered 136 changed files. The bc80411 comparison covers 139. The diff whitespace check passed. Confirm subsequent documentation-only heads separately in the PR checks.
 
 ## Local evidence
 
 - Clean remote checkout, Node 22.24.0. The deterministic build check passed. Syntax checks passed for root JavaScript, tests, tools, modules and shell scripts.
-- 91/91 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
+- 93/93 non-browser checks passed with the two baseline environment variables set. Zero skips and cancellations. Coverage includes transfer postings, owner and account filters, linked income and acquisition, fees and fractional quantities, missing quotes, reimbursements, budget periods, imports, category edits, device preferences, method descriptors and module interfaces.
 - The reporting comparison used 2,000 generated rows. Ledger series matched V89 over 30,000 rows for both cent and fractional fees.
 - Mocked sync covered concurrent edits and conflicts, read-only connection, write isolation, interrupted upload reconciliation, legacy and compressed formats, second-device adoption, rollback protection and the 6 PM Chicago rule.
 - Chromium passed V89 → V1.0.0 → offline reload → V89 at a local /Axis/ path. The service worker changed twice. Ledger content, IDs, saved views, link state and totals matched. Both versions decrypted the candidate recovery point.
@@ -49,7 +51,7 @@ The initial Playwright 1.51.1 download selected an incompatible Ubuntu build on 
 
 Mobile testing uses emulation. Physical devices, live financial providers, real vaults, production sync and deployed Pages are outside this verification. The reviewed pull request, CI for its exact head and explicit release approval must precede any merge. Recheck the deployed shell and cache only after authorized release.
 
-## Pre-release optimization review
+## Earlier pre-release optimization review
 
 GitHub draft PR #129 ran both checks successfully at 570b4a9. The optimization rerun passed 91 local Node checks including the single-pass merchant index fixture. The clean checkout passed both benchmark assertion sets. The transfer median was 38.2 ms during concurrent browser testing.
 

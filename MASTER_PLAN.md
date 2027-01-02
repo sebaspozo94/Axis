@@ -1,6 +1,8 @@
 # AXIS V1.0.0 candidate
 
-The application is staged on `refactor/axis-v1`. Implementation commit `522d7acb4ba8fd1f8b55bf98cbe683f578bbc223` is the reference for verification. Production stays on V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` until Sebastian approves release and the repository checks pass.
+The application is staged on `refactor/axis-v1`. Implementation commit `bc804113e747f49cf4e757dcd0f33bc89580c819` is the reference for verification. Production stays on V89 at `5d3fedeccfd7022660e431d1f60371f1c3acfc62` until Sebastian approves release and the repository checks pass.
+
+Read the [twelve-stage acceptance matrix](ACCEPTANCE.md) before release review. Build and regression success do not resolve every acceptance gap. The strict save latency target is still open.
 
 ## Milestones
 
@@ -17,6 +19,7 @@ The application is staged on `refactor/axis-v1`. Implementation commit `522d7acb
 | Mobile review | Adjusted Dashboard, Activity and Holdings against the approved PDF | 6086bb4 |
 | Cleanup | Editor classes, supporting panels, build-time wiring, unused code removal and public interface checks | 34eb424 |
 | Pre-release review | Reduce generated wiring and index import keys in one pass | 522d7ac |
+| Acceptance audit | Display storage isolation, configurable defaults, optimized encrypted buffers and paired browser benchmark | bc80411 |
 
 ## Release boundary
 
@@ -24,7 +27,3 @@ Review TEST_PLAN.md and PROJECT_HANDOFF.md before release. Keep financial data, 
 
 Future versions use a patch for a small change, a minor increment for a complete main area, and a major increment for a new feature or makeover. Change src/shell/release.json and rebuild as a unit.
 Draft PR #129 opened after checking both read-only workflows. The optimization pass removes duplicate factory wiring and repeated merchant normalization. Repeat GitHub checks after each head change.
-
-## Acceptance audit in progress
-
-The earlier checkpoint reported regression coverage. It did not establish all twelve acceptance criteria. The current follow-up adds an interactive benchmark, configurable defaults, display storage isolation and large-record round-trip testing. See the forthcoming evidence matrix before any release decision.

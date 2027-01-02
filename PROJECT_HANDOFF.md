@@ -1,22 +1,20 @@
 # AXIS V1.0.0 handoff
 
-> Acceptance audit supersedes the previous review below. 93 Node checks and the large encrypted upgrade / rollback pass locally. Next verify browser results, CI and the twelve-stage matrix before release review.
-
 ## Current status
 
-The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [522d7ac](https://github.com/sebaspozo94/Axis/commit/522d7acb4ba8fd1f8b55bf98cbe683f578bbc223). The follow-up checkpoint updates documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).
+The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [bc80411](https://github.com/sebaspozo94/Axis/commit/bc804113e747f49cf4e757dcd0f33bc89580c819). The follow-up checkpoint updates documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).
 
 Read MASTER_PLAN.md for commit history, ARCHITECTURE.md for the source map and DESIGN_SYSTEM.md for the visual contract. The registry contains 17 screen factories. The earlier commit title citing 18 was a counting error.
 
 ## Verification and known limitations
 
-A clean checkout passed the deterministic build, syntax checks, 91 Node tests and the full desktop Chromium and mobile WebKit suite using Playwright 1.51.1. The gallery, synthetic V89 comparison, mocked sync, encrypted recovery, offline reload, upgrade, rollback and large-ledger checks passed. TEST_PLAN.md records commands, platform details and timings. The original linked plan was recovered in summary through prior conversation context. The three design pages were inspected directly.
+The clean candidate passed the build, syntax and 93 Node checks. Local Playwright 1.51.1 and both candidate GitHub checks passed, including desktop Chromium and emulated mobile WebKit. The gallery, synthetic V89 comparison, mocked sync, encrypted recovery, offline reload, upgrade, rollback and large-ledger checks passed. TEST_PLAN.md records commands, platform details and timings. The audit used the twelve criteria relayed from the original plan. See [ACCEPTANCE.md](ACCEPTANCE.md) for tested scope, timings and gaps. The three design pages were inspected directly.
 
 The generated app.js is about 1.30 MB versus 1.15 MB on V89. Shared dependencies still include compatibility bindings and existing class lifecycle methods. Keep changes in the named sources and rebuild. Performance varies by workload. Avoid promising a blanket speedup or exact visual equivalence. Browser emulation does not cover physical devices. Private financial data and production services were never used.
 
 ## Next action
 
-Keep [PR #129](https://github.com/sebaspozo94/Axis/pull/129) in draft pending Sebastian’s explicit release approval. See TEST_PLAN.md for the candidate checks and optional device pass. Keep the branch available for review. Before any authorized merge, recheck main and the branch head, inspect the complete diff, run the reviewed pull request checks on the exact head and follow AGENTS.md. If main or the candidate has changed, rerun affected compatibility checks first. Preserve the V89 rollback commit. Never clear browser site data to upgrade.
+Use the save profile in ACCEPTANCE.md to compare snapshot creation and UI commit under controlled load. Large saves still exceed 500 ms in some runs. Review the partial stages in ACCEPTANCE.md. Keep [PR #129](https://github.com/sebaspozo94/Axis/pull/129) in draft pending Sebastian’s explicit release approval. See TEST_PLAN.md for the candidate checks and optional device pass. Keep the branch available for review. Before any authorized merge, recheck main and the branch head, inspect the complete diff, run the reviewed pull request checks on the exact head and follow AGENTS.md. If main or the candidate has changed, rerun affected compatibility checks first. Preserve the V89 rollback commit. Never clear browser site data to upgrade.
 
 ---
 
