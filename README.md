@@ -1,3 +1,5 @@
+> Edit screen factories in src/screens and shared wiring in src/shell/application.js. Run `node tools/build.cjs` to update app.js, index.html, components.js, ledger.js, finance.js and vault.js together.
+
 > Development on refactor/axis-v1 targets AXIS V1.0.0. Edit the reporting and storage sources in src/, regenerate finance.js and vault.js with `node tools/build.cjs`, then run `node tools/build.cjs --check`. See ARCHITECTURE.md and TEST_PLAN.md. V89 remains the stable app.
 
 # AXIS V89.0

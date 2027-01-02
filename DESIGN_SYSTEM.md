@@ -8,3 +8,5 @@ Settings remains bound to the same public vault methods.
 Dashboard, account and reporting adapters share ledger reads without changing labels or periods.
 
 src/design/system.css defines shared radii, row height, title size, palette and preview layouts. Preserve theme overrides in foundation.css. Generate a standalone development page with node tools/gallery.cjs > /tmp/axis-gallery.html. No vault, network or worker is loaded. Legacy rules still require consolidation.
+
+Screen adapters reuse the existing components, distribution chart and shell styles. No screen-specific chart style preference was introduced.

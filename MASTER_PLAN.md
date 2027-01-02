@@ -14,3 +14,5 @@ Completed Extract encrypted device preferences and recovery services after 62608
 Completed Centralize ledger reads, postings and revision caches after 5584063f88. Next Extract the design tokens, distribution chart and reusable UI, then separate screen adapters.
 
 Completed Extract responsive styles, shared controls and distribution charts after f8cbc10e3b. Next Extract independent screen modules and route the existing methods through the application composition root.
+
+Completed Separate 18 screen and navigation modules behind explicit adapters after d0712b937a. Next Move remaining reporting, planning and activity calculations into domain modules and reduce shell dependencies.

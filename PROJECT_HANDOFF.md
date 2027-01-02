@@ -1,3 +1,6 @@
+## Separate 18 screen and navigation modules behind explicit adapters · refactor/axis-v1 HEAD after d0712b937a
+89/89 Node checks including V89 method contract comparison. Desktop Chromium and mobile WebKit smoke passed with the documented version caveat. Next Move remaining reporting, planning and activity calculations into domain modules and reduce shell dependencies. No release approved.
+
 ## Extract responsive styles, shared controls and distribution charts · refactor/axis-v1 HEAD after f8cbc10e3b
 87/87 Node checks, desktop Chromium and mobile WebKit smoke passed with the existing Playwright exception. tools/check-gallery.cjs passed widths 320, 375, 812, 1280, light/dark and both chart styles with keyboard selection. Next Extract independent screen modules and route the existing methods through the application composition root. No release approved.
 
