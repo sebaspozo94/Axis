@@ -23,7 +23,7 @@ module.exports = function createDashboard({
   displayAccounts,
   fold,
   hint18,
-  homeLayoutKey23,
+  displayPrefs,
   homeOptions23,
   iso,
   loanAccount,
@@ -475,10 +475,7 @@ module.exports = function createDashboard({
   }
   function homeOrder23(app) {
     let order = app.state.home23;
-    if (!order)
-      try {
-        order = JSON.parse(localStorage.getItem(homeLayoutKey23));
-      } catch {}
+    if (!order) order = displayPrefs.layout();
     return homeLayout23(order);
   }
   function home23(app, hero, ...sections) {

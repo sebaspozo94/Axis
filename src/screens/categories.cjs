@@ -1,6 +1,7 @@
 "use strict";
 module.exports = function createCategories({
   $,
+  displayPrefs,
   Axis63CategoryAdmin,
   applyRule,
   button,
@@ -400,9 +401,7 @@ module.exports = function createCategories({
             button(
               v === "simple" ? "Simplified" : "Detailed",
               () => {
-                try {
-                  localStorage.setItem("folio-category-presentation", v);
-                } catch {}
+                displayPrefs.saveCategory(v);
                 this.setState({ categoryPresentation: v });
               },
               mode === v ? "selected" : "text",

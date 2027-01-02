@@ -71,3 +71,5 @@ The statement matcher is byte-identical to V89. In a separate 15-run alternating
 2. On iOS Safari and Android Chrome, inspect Dashboard, Activity and Holdings in portrait and landscape. Scroll to the last row, test chart selection and verify the bottom bar clears the safe area.
 3. Open Activity and Earnings with the keyboard visible. Check Save and Cancel, fractional amounts, owner filters, dark mode and larger system text. Confirm totals and linked entries after reopening.
 4. After the worker controls the page, reload offline. Reconnect and restore a synthetic encrypted backup in a second empty test profile. Compare totals, links and IDs. Record model, OS, browser, commit and any failures. Never clear a real profile.
+
+Run node benchmarks/browser.cjs with AXIS_BASELINE_DIR set as above. Set SIZES='[0,50000,0,50000,0,50000]' for three pairs per viewport. Use AXIS_LARGE_UPGRADE=1 with node tools/upgrade.cjs without AXIS_PREVIEW_DIR for a separate recovery test above the large-buffer threshold.

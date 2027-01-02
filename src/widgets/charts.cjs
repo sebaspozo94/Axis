@@ -245,7 +245,7 @@ module.exports = function createCharts({
             d: path,
             fill: "none",
             stroke: color,
-            strokeWidth: 2.2,
+            strokeWidth: "var(--axis-plot-width, 2.2)",
             strokeLinejoin: "round",
             strokeLinecap: "round",
           }),

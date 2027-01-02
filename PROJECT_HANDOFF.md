@@ -1,5 +1,7 @@
 # AXIS V1.0.0 handoff
 
+> Acceptance audit supersedes the previous review below. 93 Node checks and the large encrypted upgrade / rollback pass locally. Next verify browser results, CI and the twelve-stage matrix before release review.
+
 ## Current status
 
 The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [522d7ac](https://github.com/sebaspozo94/Axis/commit/522d7acb4ba8fd1f8b55bf98cbe683f578bbc223). The follow-up checkpoint updates documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).

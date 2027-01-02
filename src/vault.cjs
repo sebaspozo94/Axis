@@ -13,10 +13,13 @@
     timer = null,
     locking = false;
   const encode = (b) => Array.from(new Uint8Array(b));
-  const decode = (b) =>
-    typeof b === "string"
-      ? Uint8Array.from(atob(b), (c) => c.charCodeAt(0))
-      : new Uint8Array(b);
+  const decode = (b) => {
+    if (typeof b !== "string") return new Uint8Array(b);
+    const binary = atob(b);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  };
   const compact = (b) => {
     let u = new Uint8Array(b),
       parts = [];
@@ -58,6 +61,20 @@
       ["encrypt", "decrypt"],
     );
   }
+  // Large ciphertexts otherwise require expanding every byte into JS arguments.
+  async function encodeCipher(cipher) {
+    const bytes = new Uint8Array(cipher);
+    if (bytes.toBase64) return bytes.toBase64();
+    if (bytes.length < 262144 || typeof FileReader === "undefined")
+      return compact(cipher);
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(",") + 1));
+      reader.onerror = () => reject(reader.error);
+      reader.onabort = () => reject(Error("Cipher encoding interrupted"));
+      reader.readAsDataURL(new Blob([cipher]));
+    });
+  }
   async function seal(data, k, s) {
     const iv = crypto.getRandomValues(new Uint8Array(12)),
       cipher = await crypto.subtle.encrypt(
@@ -70,7 +87,7 @@
       iterations: 600000,
       salt: encode(s),
       iv: encode(iv),
-      cipher: compact(cipher),
+      cipher: await encodeCipher(cipher),
     };
   }
   async function unseal(record, k) {

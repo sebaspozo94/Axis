@@ -1,5 +1,12 @@
 (function () {
   "use strict";
+  // Presentation precision never changes stored amounts or posting arithmetic.
+  const currencyDigits = 2;
+  // Local Chicago hours. Preserve the legacy claim key for the existing slot.
+  const syncHours = Object.freeze([18]);
+  const syncLabel = syncHours.map(hour =>
+    (hour % 12 || 12) + (hour < 12 ? " AM" : " PM")
+  ).join(" and ") + " Chicago time";
   const axis80Formats = new Map();
   function axis80Format(options) {
     const key = JSON.stringify(options);
@@ -15,7 +22,8 @@
       axis80Format({
         style: "currency",
         currency: "USD",
-        maximumFractionDigits: 2,
+        minimumFractionDigits: currencyDigits,
+        maximumFractionDigits: currencyDigits,
       }).format(n(v)),
     pct = (v) => `${n(v).toFixed(1)}%`,
     id = () =>
@@ -2165,7 +2173,7 @@
   // Only explicit screen changes contribute to the tally. No account, search,
   // amount, transaction, scroll position or other route state goes to storage.
 
-  const homeLayoutKey23 = "axis-home-layout-23";
+
 
   // Cash and reinvested income, counted once by source. Principal and trading proceeds stay out.
   const sources182 = [
@@ -2296,7 +2304,7 @@
 
   // Use the same spending and reimbursement rules as Budget, including older category groups.
 
-  // Only the 18:00 Chicago minute is eligible. Never catch up on launch.
+  // Only the configured Chicago minute is eligible. Never catch up on launch.
   const clock183 = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Chicago",
     year: "numeric",

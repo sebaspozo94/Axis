@@ -1,6 +1,7 @@
 "use strict";
 module.exports = function createFields({
   $,
+  displayPrefs,
   Lazy18,
   axis34PriceHeader,
   big181,
@@ -121,13 +122,7 @@ module.exports = function createFields({
     );
   }
   function categoryPresentation() {
-    try {
-      return localStorage.getItem("folio-category-presentation") === "detail"
-        ? "detail"
-        : "simple";
-    } catch {
-      return "simple";
-    }
+    return displayPrefs.category() === "detail" ? "detail" : "simple";
   }
   function table(head, rows, emptyText = "No records yet.") {
     return rows.length

@@ -1,6 +1,7 @@
 "use strict";
 module.exports = function createHoldings({
   $,
+  displayPrefs,
   Axis79Carousel,
   accountInvestmentSummary,
   activePriceRows,
@@ -111,17 +112,12 @@ module.exports = function createHoldings({
       "Earnings",
     ];
     let visible = app.state.columns81;
-    if (!visible)
-      try {
-        visible = JSON.parse(localStorage.getItem("axis-holdings-columns"));
-      } catch {}
+    if (!visible) visible = displayPrefs.columns();
     if (!Array.isArray(visible) || !visible.includes("Value"))
       visible = defaults;
     const update = (list) => {
       app.setState({ columns81: list });
-      try {
-        localStorage.setItem("axis-holdings-columns", JSON.stringify(list));
-      } catch {}
+      displayPrefs.saveColumns(list);
     };
     const columns = fields.filter((k) => k !== "Units" && visible.includes(k));
     const fmt = (v, f) => (Number.isFinite(v) ? f(v) : "—");

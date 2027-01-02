@@ -24,3 +24,7 @@ Review TEST_PLAN.md and PROJECT_HANDOFF.md before release. Keep financial data, 
 
 Future versions use a patch for a small change, a minor increment for a complete main area, and a major increment for a new feature or makeover. Change src/shell/release.json and rebuild as a unit.
 Draft PR #129 opened after checking both read-only workflows. The optimization pass removes duplicate factory wiring and repeated merchant normalization. Repeat GitHub checks after each head change.
+
+## Acceptance audit in progress
+
+The earlier checkpoint reported regression coverage. It did not establish all twelve acceptance criteria. The current follow-up adds an interactive benchmark, configurable defaults, display storage isolation and large-record round-trip testing. See the forthcoming evidence matrix before any release decision.

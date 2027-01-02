@@ -19,6 +19,7 @@ module.exports = function createAdvanced({
   button,
   card,
   claim183,
+  syncLabel,
   deleteTransactionRecords,
   demo,
   downloadReport,
@@ -1299,7 +1300,7 @@ module.exports = function createAdvanced({
           d = this.syncDraft || {};
         return card(
           "GitHub synchronization",
-          linked ? "Connected · 6 PM Chicago time" : "Not connected",
+          linked ? "Connected · " + syncLabel : "Not connected",
           $(
             "p",
             { className: "fine", role: "status", "aria-live": "polite" },
@@ -1377,7 +1378,7 @@ module.exports = function createAdvanced({
           $(
             "p",
             { className: "fine" },
-            "Test Connection is read-only. Test Write Access creates and removes a non-financial test file (two commits); neither test needs a passphrase. New vaults use lossless compression when supported; update all devices. Private repository · Contents read/write only. Never share your token. Edits are saved immediately in the encrypted device vault. Daily sync runs at 6 PM Chicago time when open, unlocked, online and idle. If missed, use Sync now or wait for tomorrow. Use Sync now before switching devices. Conflicts pause sync to protect both copies.",
+            "Test Connection is read-only. Test Write Access creates and removes a non-financial test file (two commits); neither test needs a passphrase. New vaults use lossless compression when supported; update all devices. Private repository · Contents read/write only. Never share your token. Edits are saved immediately in the encrypted device vault. Daily sync runs at " + syncLabel + " when open, unlocked, online and idle. If missed, use Sync now or wait for the next scheduled time. Use Sync now before switching devices. Conflicts pause sync to protect both copies.",
           ),
         );
       },

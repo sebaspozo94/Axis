@@ -39,7 +39,7 @@ module.exports = function createDashboard({
   hint18,
   home23,
   homeLayout23,
-  homeLayoutKey23,
+  displayPrefs,
   homeOptions23,
   homeOrder23,
   input18,
@@ -1200,9 +1200,7 @@ module.exports = function createDashboard({
         ];
         const save = (next) => {
           const layout = homeLayout23(next);
-          try {
-            localStorage.setItem(homeLayoutKey23, JSON.stringify(layout));
-          } catch {
+          if (!displayPrefs.saveLayout(layout)) {
             this.notify("Layout applies to this session only.");
           }
           this.setState({ home23: layout });

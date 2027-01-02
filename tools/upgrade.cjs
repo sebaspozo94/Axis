@@ -67,26 +67,38 @@ async function run(browser) {
   assert.match(await page.title(), /V89\.0/);
   await login("Create vault");
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  await page.evaluate(async () => {
-    const v = window.FolioVault;
-    const data = window.FolioDemo();
-    data.demo = false;
-    const expenses = data.transactions.filter((t) => t.type === "expense");
-    for (const [i, t] of expenses.entries()) {
-      t.date = "2026-12-22";
-      t.amount = [48.25, 8.5][i];
-      t.note = ["Corner market", "Coffee"][i];
-    }
-    for (const t of data.transactions.filter((t) => t.type === "transfer"))
-      t.date = "2026-12-20";
-    await v.save(data);
-    await v.changeActivityViews({
-      kind: "save",
-      name: "Fixture",
-      filters: { activityView: "charts" },
-    });
-    await v.createRecovery();
-  });
+  await page.evaluate(
+    async (extraRows) => {
+      const v = window.FolioVault;
+      const data = window.FolioDemo();
+      data.demo = false;
+      const expenses = data.transactions.filter((t) => t.type === "expense");
+      for (const [i, t] of expenses.entries()) {
+        t.date = "2026-12-22";
+        t.amount = [48.25, 8.5][i];
+        t.note = ["Corner market", "Coffee"][i];
+      }
+      for (const t of data.transactions.filter((t) => t.type === "transfer"))
+        t.date = "2026-12-20";
+      // Exercise the large-cipher path and V89 rollback without changing preview data.
+      for (let i = 0; i < extraRows; i++)
+        data.transactions.push({
+          ...expenses[0],
+          id: "upgrade-fixture-" + i,
+          note: "Synthetic round-trip " + i,
+          amount: 0.01,
+          date: "2026-10-01",
+        });
+      await v.save(data);
+      await v.changeActivityViews({
+        kind: "save",
+        name: "Fixture",
+        filters: { activityView: "charts" },
+      });
+      await v.createRecovery();
+    },
+    process.env.AXIS_LARGE_UPGRADE === "1" ? 3000 : 0,
+  );
   const original = await state();
   assert.ok(original.data.transactions.length);
   assert.equal(original.views.length, 1);
@@ -143,6 +155,8 @@ async function run(browser) {
   const record = JSON.parse(
     await fs.readFile(await (await download).path(), "utf8"),
   );
+  if (process.env.AXIS_LARGE_UPGRADE === "1")
+    assert(Buffer.from(record.cipher, "base64").length >= 262144);
   assert.deepEqual(
     await page.evaluate(
       ([r, p]) => window.FolioVault.readBackup(r, p),

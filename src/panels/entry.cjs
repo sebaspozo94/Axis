@@ -10,6 +10,7 @@ module.exports = function createEntry({
   chronological,
   clearMove67,
   clock183,
+  syncHours,
   deleteTransactionRecords,
   destinations67,
   displayAccounts,
@@ -219,9 +220,9 @@ module.exports = function createEntry({
     const p = Object.fromEntries(
       clock183.formatToParts(now).map((x) => [x.type, x.value]),
     );
-    return p.hour === "18" && p.minute === "00"
-      ? [p.year, p.month, p.day].join("-")
-      : "";
+    if (p.minute !== "00" || !syncHours.includes(Number(p.hour))) return "";
+    const date = [p.year, p.month, p.day].join("-");
+    return p.hour === "18" ? date : date + "T" + p.hour;
   }
   function claim183(app) {
     const day = slot183(Date.now()),

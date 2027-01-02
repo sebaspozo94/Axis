@@ -114,6 +114,7 @@ module.exports = function link(compile, readSource, compact) {
         throw Error("Unregistered " + folder + "/" + file);
     }
   }
+  lines.unshift("const displayPrefs=" + compile("services/display") + "();");
   lines.push(...bindings);
   lines.push(compile("shell/install") + "(App,screenModules);");
   return lines.join("\n");
