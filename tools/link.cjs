@@ -114,6 +114,8 @@ module.exports = function link(compile, readSource, compact) {
         throw Error("Unregistered " + folder + "/" + file);
     }
   }
+  lines.unshift("const workspace=" + compile("services/workspace") +
+    "({getVault:()=>window.FolioVault,getSync:()=>window.FolioSync,clock183,syncHours,iso,axis66BackupLimit,storage:()=>localStorage,online:()=>navigator.onLine,visible:()=>!document.hidden});const {slot183}=workspace;");
   lines.unshift("const displayPrefs=" + compile("services/display") + "();");
   lines.push(...bindings);
   lines.push(compile("shell/install") + "(App,screenModules);");

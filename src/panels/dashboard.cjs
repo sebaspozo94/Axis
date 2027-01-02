@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createDashboard({
+  workspace,
   $,
   Axis79Carousel,
   R,
@@ -57,19 +58,14 @@ module.exports = function createDashboard({
 }) {
   function visibleCards24(z) {
     let ids = z.cards24;
-    if (!ids)
-      try {
-        ids = JSON.parse(localStorage.getItem("axis-summary-24"));
-      } catch {}
+    if (!ids) ids = displayPrefs.summary();
     const shown = summary24.filter(
       (k) => Array.isArray(ids) && ids.includes(k),
     );
     return shown.length ? shown : summary24;
   }
   function changeCards24(app, cards24) {
-    try {
-      localStorage.setItem("axis-summary-24", JSON.stringify(cards24));
-    } catch {
+    if (!displayPrefs.saveSummary(cards24)) {
       app.notify("Card preferences apply to this session only.");
     }
     app.setState({ cards24 });
@@ -204,9 +200,9 @@ module.exports = function createDashboard({
       update49(app, { type: "visit", id });
   }
   async function load49(app) {
-    if (!window.FolioVault.navigation49) return;
+    if (!workspace.navigation49) return;
     try {
-      const prefs = await window.FolioVault.navigation49();
+      const prefs = await workspace.navigation49();
       if (app.alive) app.setState({ quick49: prefs, week49: UX.week() });
     } catch {
       if (app.alive) app.setState({ quickError49: true });
@@ -214,7 +210,7 @@ module.exports = function createDashboard({
   }
   async function update49(app, op) {
     try {
-      const prefs = await window.FolioVault.changeNavigation49(op);
+      const prefs = await workspace.changeNavigation49(op);
       if (!app.alive) return;
       // Keep the same order on screen until the next visit to Dashboard.
       if (op.type === "visit") {

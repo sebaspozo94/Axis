@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createInputs({
+  workspace,
   $,
   Find80,
   R,
@@ -191,7 +192,7 @@ module.exports = function createInputs({
     }
     async refresh() {
       try {
-        const rows = await window.FolioVault.transactionTemplates();
+        const rows = await workspace.transactionTemplates();
         if (this.live) this.setState({ rows });
       } catch (e) {
         if (this.live)
@@ -204,7 +205,7 @@ module.exports = function createInputs({
       if (this.state.busy) return;
       this.setState({ busy: true, error: "" });
       try {
-        const rows = await window.FolioVault.changeTransactionTemplates({
+        const rows = await workspace.changeTransactionTemplates({
           kind,
           name,
           pin: this.state.pin,

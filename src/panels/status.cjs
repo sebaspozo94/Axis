@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createStatus({
+  workspace,
   $,
   F6,
   R,
@@ -177,7 +178,7 @@ module.exports = function createStatus({
         : "wait";
   }
   function saveDot182(app, status) {
-    const k = statusKind182(app.state, window.FolioVault.linked());
+    const k = statusKind182(app.state, workspace.linked());
     return $(
       "button",
       {

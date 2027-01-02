@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createHoldings({
+  workspace,
   $,
   displayPrefs,
   Axis79Carousel,
@@ -1324,7 +1325,7 @@ module.exports = function createHoldings({
         if (!confirm(msg)) return;
         try {
           const next = clearPortfolioData(s);
-          await window.FolioVault.backup();
+          await workspace.backup();
           if (this.state.data !== s || this.saving || this.quoteBusy)
             throw Error(
               "Data changed while preparing the backup. Nothing was cleared; try again.",

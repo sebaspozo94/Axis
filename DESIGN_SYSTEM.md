@@ -21,3 +21,5 @@ The pre-release optimization preserved screen source and styling. Only a trailin
 At 522d7ac the four-width gallery passed again. The synthetic 375 × 812 Dashboard, Activity and Holdings screenshots were reviewed again. Physical device behavior remains unverified.
 
 The shared card gap, primary plot width and font stack live in src/design/system.css. Responsive workspace cards consume the common gap. Specialized compact layouts remain explicit exceptions.
+
+Read panel preferences through displayPrefs. Continue to render the current selection and notify about session-only choices when the browser denies persistence.

@@ -1274,13 +1274,7 @@
         saveStatus: "Saved",
         activityBulk: false,
         categoryPresentation: categoryPresentation(),
-        v6HomeExtras: (() => {
-          try {
-            return localStorage.getItem("folio-v6-home-extras") === "true";
-          } catch {
-            return false;
-          }
-        })(),
+        v6HomeExtras: displayPrefs.homeExtras(),
       };
       if (p?.start27 === "join") this.syncDraft = { mode: "join" };
       this.file = { current: null };

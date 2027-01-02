@@ -59,3 +59,7 @@ Use benchmarks/browser.cjs as described in TEST_PLAN.md. Three fresh pairs per l
 ### Save latency follow-up
 
 Five additional 50k desktop runs used disposable instrumentation around JSON parsing/stringification, IndexedDB transaction completion and FileReader. Median save was 480 ms (394–814), including median vault call 344 ms. Medians of observed intervals were 103 ms JSON, 129 ms IndexedDB, 35 ms Blob encoding and 30 ms Web Crypto. Intervals may overlap and the probes add overhead. The slowest save spent 263 ms in database transactions. Do not remove stale-write checks, readback verification or snapshot isolation for speed. Next compare browser traces for snapshot creation and UI commit under controlled load before changing the persistence contract.
+
+### Boundary and financial follow-up after 1c50fb8
+
+Stage 4 now has an injected workspace service for synchronization, verification and restore. UI access to direct vault and storage globals is checked automatically. Stage 5 now covers independent owner-level and combined savings, budget and report totals across a month boundary and in-transit transfer. These fixtures do not prove all financial combinations. Local Node suite passed 98 checks before browser verification.

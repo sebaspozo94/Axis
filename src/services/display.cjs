@@ -21,6 +21,13 @@ module.exports = function displayPreferences(getStorage = () => localStorage) {
     }
   };
   return {
+    summary: () => read("axis-summary-24", JSON.parse),
+    saveSummary: (list) => write("axis-summary-24", list, JSON.stringify),
+    period: () => read("axis-period-41"),
+    savePeriod: (value) => write("axis-period-41", value),
+    homeExtras: () => read("folio-v6-home-extras") === "true",
+    preference: (key) => read(key),
+    savePreference: (key, value) => write(key, value),
     columns: () => read(columns, JSON.parse),
     saveColumns: (list) => write(columns, list, JSON.stringify),
     layout: () => read(layout, JSON.parse),

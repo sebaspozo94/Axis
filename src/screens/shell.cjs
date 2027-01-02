@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createShell({
+  workspace,
   $,
   AXIS_RELEASE,
   Save18,
@@ -217,7 +218,7 @@ module.exports = function createShell({
                       : "",
           status =
             this.state.saveStatus +
-            (window.FolioVault.linked()
+            (workspace.linked()
               ? " · " + (this.state.syncStatus || "Sync pending")
               : ""),
           warn = /failed|paused|error/i.test(status),

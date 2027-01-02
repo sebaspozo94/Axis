@@ -27,3 +27,5 @@ Review TEST_PLAN.md and PROJECT_HANDOFF.md before release. Keep financial data, 
 
 Future versions use a patch for a small change, a minor increment for a complete main area, and a major increment for a new feature or makeover. Change src/shell/release.json and rebuild as a unit.
 Draft PR #129 opened after checking both read-only workflows. The optimization pass removes duplicate factory wiring and repeated merchant normalization. Repeat GitHub checks after each head change.
+
+Following 1c50fb8, the injected workspace service and cross-report fixtures passed 98 local Node checks. Browser and CI confirmation follow in the next checkpoint.

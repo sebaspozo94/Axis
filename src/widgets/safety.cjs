@@ -1,13 +1,12 @@
 "use strict";
 module.exports = function createSafety({
+  workspace,
   $,
   R,
-  axis66BackupLimit,
   button,
   card,
   field,
   fold,
-  iso,
   v7Line,
 }) {
   class AxisRecoveryPanel extends R.Component {
@@ -24,7 +23,7 @@ module.exports = function createSafety({
     }
     async refresh() {
       try {
-        const info = await window.FolioVault.recoveryInfo();
+        const info = await workspace.recoveryInfo();
         if (this.live) this.setState({ info, error: "" });
       } catch (e) {
         if (this.live)
@@ -34,7 +33,7 @@ module.exports = function createSafety({
     async create() {
       this.setState({ busy: true });
       try {
-        await window.FolioVault.createRecovery();
+        await workspace.createRecovery();
         await this.refresh();
       } catch (e) {
         if (this.live)
@@ -118,7 +117,7 @@ module.exports = function createSafety({
             $("span", null, fmt(p.createdAt)),
             button("Download", async () => {
               try {
-                await window.FolioVault.downloadRecovery(p.id);
+                await workspace.downloadRecovery(p.id);
               } catch {
                 if (this.live)
                   this.setState({ error: "Recovery point unavailable." });
@@ -164,26 +163,7 @@ module.exports = function createSafety({
       f.elements.verifyPassword.value = "";
       this.setState({ busy: true, result: null, error: "" });
       try {
-        if (file.size > axis66BackupLimit)
-          throw Error("Backup exceeds the 100 MB file limit.");
-        const data = await window.FolioVault.readBackup(
-            JSON.parse(await file.text()),
-            password,
-          ),
-          current = window.FolioVault.data;
-        if (!current) throw Error("Vault locked.");
-        const result = {
-          accounts: data.accounts.length,
-          activities: data.transactions.filter((t) => t.type !== "price")
-            .length,
-          prices: data.transactions.filter((t) => t.type === "price").length,
-          same: window.FolioSync.eq(
-            window.FolioSync.clean(data),
-            window.FolioSync.clean(current),
-          ),
-          date: iso(),
-        };
-        await window.FolioVault.markBackupVerified?.();
+        const result = await workspace.verify(file, password);
         if (this.live) this.setState({ result });
       } catch (err) {
         if (this.live)
@@ -271,7 +251,7 @@ module.exports = function createSafety({
       if (this.state.busy) return;
       this.setState({ review: null, choices: {}, busy: true, error: "" });
       try {
-        const review = await window.FolioVault.previewConflicts((progress) => {
+        const review = await workspace.previewConflicts((progress) => {
           if (this.live) this.setState({ progress });
         });
         if (this.live) this.setState({ review, busy: false, progress: "" });
@@ -342,7 +322,7 @@ module.exports = function createSafety({
           "secondary",
           {
             disabled:
-              busy || this.props.app.state.busy || !window.FolioVault.linked(),
+              busy || this.props.app.state.busy || !workspace.linked(),
           },
         ),
         progress && $("p", { role: "status" }, progress),

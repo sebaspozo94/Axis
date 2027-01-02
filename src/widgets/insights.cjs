@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createInsights({
+  workspace,
   $,
   R,
   accountOwner,
@@ -406,7 +407,7 @@ module.exports = function createInsights({
     }
     async load() {
       try {
-        const rows = await window.FolioVault.monthlyChecklist();
+        const rows = await workspace.monthlyChecklist();
         if (this.live) this.setState({ rows, ready: true, error: "" });
       } catch (e) {
         if (this.live)
@@ -422,7 +423,7 @@ module.exports = function createInsights({
         error: "",
       });
       try {
-        const rows = await window.FolioVault.changeMonthlyChecklist({
+        const rows = await workspace.changeMonthlyChecklist({
           month: this.props.month,
           task,
           checked,

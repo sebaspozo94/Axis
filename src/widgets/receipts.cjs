@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createReceipts({
+  workspace,
   $,
   R,
   V90ClassificationFields,
@@ -74,7 +75,7 @@ module.exports = function createReceipts({
     async run(file) {
       this.setState({ busy: true, error: "" });
       try {
-        const data = await window.FolioVault.receipt18(this.props.id, file);
+        const data = await workspace.receipt18(this.props.id, file);
         if (this.live) this.setState({ data, busy: false });
       } catch (e) {
         if (this.live) this.setState({ busy: false, error: e.message });
@@ -344,7 +345,7 @@ module.exports = function createReceipts({
     }
     async load() {
       try {
-        const rows = await window.FolioVault.paymentReviews();
+        const rows = await workspace.paymentReviews();
         if (this.live) this.setState({ rows, ready: true, error: "" });
       } catch (e) {
         if (this.live)
@@ -355,7 +356,7 @@ module.exports = function createReceipts({
       if (this.state.busy) return;
       this.setState({ busy: true, error: "" });
       try {
-        const rows = await window.FolioVault.changePaymentReview({
+        const rows = await workspace.changePaymentReview({
           ...x,
           checked,
         });
@@ -579,7 +580,7 @@ module.exports = function createReceipts({
           if (file.size > 2000000) throw Error("Choose a CSV under 2 MB.");
           const text = await file.text(),
             meta = csvTable69(text),
-            vault = window.FolioVault;
+            vault = workspace;
           const remembered = await vault.csvMaps69?.(),
             saved = remembered?.find((m) => m.signature === meta.signature);
           const columns = mapped || saved?.columns;

@@ -1,8 +1,8 @@
 "use strict";
-module.exports = function createAppearance({ documentSafe181, v111Prefs }) {
+module.exports = function createAppearance({ displayPrefs, documentSafe181, v111Prefs }) {
   function axis21ActivityView() {
     try {
-      const v = localStorage.getItem("axis-activity-view-v83");
+      const v = displayPrefs.preference("axis-activity-view-v83");
       return ["list", "charts"].includes(v) ? v : "calendar";
     } catch {
       return "calendar";
@@ -10,12 +10,12 @@ module.exports = function createAppearance({ documentSafe181, v111Prefs }) {
   }
   function axis21RememberActivityView(view) {
     try {
-      localStorage.setItem("axis-activity-view-v83", view);
+      displayPrefs.savePreference("axis-activity-view-v83", view);
     } catch {}
   }
   function v111Pref(key) {
     try {
-      const val = localStorage.getItem("folio-v111-" + key);
+      const val = displayPrefs.preference("folio-v111-" + key);
       if (key === "period" && ["year", "lifetime"].includes(val)) return val;
       if (key === "hideZero" && (val === "true" || val === "false"))
         return val === "true";
@@ -25,19 +25,19 @@ module.exports = function createAppearance({ documentSafe181, v111Prefs }) {
   function v111SetPref(key, val) {
     v111Prefs[key] = val;
     try {
-      localStorage.setItem("folio-v111-" + key, String(val));
+      displayPrefs.savePreference("folio-v111-" + key, String(val));
     } catch {}
   }
   function pref18(k, def = "") {
     try {
-      return localStorage.getItem("axis18-" + k) || def;
+      return displayPrefs.preference("axis18-" + k) || def;
     } catch {
       return def;
     }
   }
   function store18(k, v) {
     try {
-      localStorage.setItem("axis18-" + k, v);
+      displayPrefs.savePreference("axis18-" + k, v);
     } catch {}
   }
   function pref181(i, fallback) {

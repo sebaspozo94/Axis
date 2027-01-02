@@ -1,5 +1,6 @@
 # AXIS V1.0.0 handoff
 
+Boundary checkpoint after 1c50fb8 on refactor/axis-v1. 98 local checks passed. Next verify the browser entry, inventory and large-save performance. Earlier details below.
 ## Current status
 
 The refactor is staged for review on [refactor/axis-v1](https://github.com/sebaspozo94/Axis/tree/refactor/axis-v1). The implementation and verification target is [bc80411](https://github.com/sebaspozo94/Axis/commit/bc804113e747f49cf4e757dcd0f33bc89580c819). The follow-up checkpoint updates documentation only. No production release is approved. Main remains [V89](https://github.com/sebaspozo94/Axis/commit/5d3fedeccfd7022660e431d1f60371f1c3acfc62).

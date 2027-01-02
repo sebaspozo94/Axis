@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createAdvanced({
+  workspace,
   $,
   Axis31BackupVerifier,
   Axis76ConflictReview,
@@ -15,10 +16,8 @@ module.exports = function createAdvanced({
   axis63MissingPanel,
   axis65Children,
   axis65Tabs,
-  axis66BackupLimit,
   button,
   card,
-  claim183,
   syncLabel,
   deleteTransactionRecords,
   demo,
@@ -795,7 +794,7 @@ module.exports = function createAdvanced({
                       a.ratio >= 0.85 ? "#b65b5b" : undefined,
                     ),
                     a.ratio >= 0.85 &&
-                      window.FolioVault.syncFormat?.() !== 2 &&
+                      workspace.syncFormat?.() !== 2 &&
                       $(
                         "p",
                         { className: "negative", role: "alert" },
@@ -853,7 +852,7 @@ module.exports = function createAdvanced({
       backupTools: function () {
         const app = this,
           z = this.state,
-          linked = window.FolioVault.linked(),
+          linked = workspace.linked(),
           busy = !!(z.busy || z.axis66Restoring);
         return axis65Tabs(
           this,
@@ -961,7 +960,7 @@ module.exports = function createAdvanced({
                 "Local encrypted storage",
                 button(
                   "Lock vault",
-                  () => window.FolioVault.lock(),
+                  () => workspace.lock(),
                   "primary",
                   { disabled: busy },
                 ),
@@ -1041,7 +1040,7 @@ module.exports = function createAdvanced({
               : tab === "diagnostics"
                 ? [
                     base[1],
-                    window.FolioVault.linked() &&
+                    workspace.linked() &&
                       $(Axis76ConflictReview, { app: this }),
                   ]
                 : [c[1]];
@@ -1060,8 +1059,8 @@ module.exports = function createAdvanced({
         const app = this,
           z = this.state,
           s = z.data,
-          linked = window.FolioVault.linked(),
-          format = window.FolioVault.syncFormat?.(),
+          linked = workspace.linked(),
+          format = workspace.syncFormat?.(),
           supported = window.AxisCompression.supported(),
           estimate =
             z.axis201Estimate?.base === s ? z.axis201Estimate.value : null,
@@ -1069,7 +1068,7 @@ module.exports = function createAdvanced({
         const measure = async () => {
           try {
             const value = await window.AxisCompression.estimate(
-              window.FolioSync.clean(s),
+              workspace.clean(s),
             );
             if (app.state.data === s)
               app.setState({ axis201Estimate: { base: s, value } });
@@ -1179,40 +1178,7 @@ module.exports = function createAdvanced({
         );
       },
       async syncNow(opts, scheduled = false) {
-        if (
-          !this.alive ||
-          this.saving ||
-          this.quoteBusy ||
-          this.state.quotePreview ||
-          this.state.modal ||
-          this.state.exchangePreview ||
-          this.state.accountReview ||
-          (!opts &&
-            (!window.FolioVault.linked() ||
-              document.hidden ||
-              !navigator.onLine))
-        )
-          return;
-        if (!claim183(this) && scheduled) return;
-        this.saving = true;
-        this.setState({ busy: true, syncStatus: "Syncing…" });
-        try {
-          let data = await window.FolioVault.sync(opts, (status) => {
-            if (this.alive) this.setState({ syncStatus: status });
-          });
-          if (this.alive)
-            this.setState({
-              data,
-              syncStatus: "Synced · " + new Date().toLocaleTimeString(),
-            });
-          return true;
-        } catch (e) {
-          if (this.alive)
-            this.setState({ syncStatus: "Sync paused · " + e.message });
-        } finally {
-          this.saving = false;
-          if (this.alive) this.setState({ busy: false });
-        }
+        return workspace.synchronize(this, opts, scheduled);
       },
       syncDraftFrom(opts) {
         this.syncDraft = {
@@ -1227,7 +1193,7 @@ module.exports = function createAdvanced({
           opts = Object.fromEntries(new FormData(f));
         this.syncDraftFrom(opts);
         if (
-          !window.FolioVault.linked() &&
+          !workspace.linked() &&
           !confirm(
             opts.mode === "publish"
               ? "Publish an encrypted copy of this device’s ledger?"
@@ -1262,7 +1228,7 @@ module.exports = function createAdvanced({
             if (this.alive) this.setState({ syncStatus: status });
           };
           if (write) {
-            const result = await window.FolioSync.testWrite(opts, progress);
+            const result = await workspace.testWrite(opts, progress);
             if (this.alive)
               this.setState({
                 syncStatus:
@@ -1273,7 +1239,7 @@ module.exports = function createAdvanced({
               });
             return;
           }
-          const r = await window.FolioSync.testConnection(opts, progress);
+          const r = await workspace.testConnection(opts, progress);
           if (this.alive)
             this.setState({
               syncStatus:
@@ -1296,7 +1262,7 @@ module.exports = function createAdvanced({
         }
       },
       syncConnectionPanel() {
-        let linked = window.FolioVault.linked(),
+        let linked = workspace.linked(),
           d = this.syncDraft || {};
         return card(
           "GitHub synchronization",
@@ -1383,7 +1349,7 @@ module.exports = function createAdvanced({
         );
       },
       export() {
-        window.FolioVault.backup()
+        workspace.backup()
           .then(() =>
             this.notify(
               "Encrypted backup prepared. Confirm the file is saved outside this browser.",
@@ -1394,7 +1360,7 @@ module.exports = function createAdvanced({
       async restore(e) {
         e.preventDefault();
         if (this.saving || this.axis66Restoring) return;
-        if (window.FolioVault.linked())
+        if (workspace.linked())
           return this.notify(
             "Restore is disabled while linked to avoid overwriting synced records.",
           );
@@ -1416,21 +1382,7 @@ module.exports = function createAdvanced({
         form.elements.backupPassword.value = "";
         this.setState({ axis66Restoring: true });
         try {
-          if (file.size > axis66BackupLimit)
-            throw Error("Backup exceeds the 100 MB file limit.");
-          const data = await window.FolioVault.readBackup(
-            JSON.parse(await file.text()),
-            pass,
-          );
-          if (
-            window.FolioVault.linked() ||
-            this.state.data !== base ||
-            this.saving
-          )
-            throw Error(
-              "Workspace changed during verification. Nothing was restored. Reopen recovery and try again.",
-            );
-          await this.save(data, { forceRecovery: true, requireUnlinked: true });
+          await workspace.restore(this, base, file, pass);
           form.reset();
           this.go("overview");
           this.notify("Backup restored and saved.");
@@ -1442,7 +1394,7 @@ module.exports = function createAdvanced({
         }
       },
       async reset(data) {
-        if (window.FolioVault.linked())
+        if (workspace.linked())
           return this.notify(
             "Reset is disabled while linked to avoid erasing records on other devices.",
           );

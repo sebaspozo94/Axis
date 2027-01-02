@@ -1,6 +1,7 @@
 "use strict";
 module.exports = function createInvestments({
   $,
+  displayPrefs,
   Axis79Carousel,
   F6,
   Sort181,
@@ -829,10 +830,7 @@ module.exports = function createInvestments({
   }
   function selected41(z) {
     let key = z.period41;
-    if (!key)
-      try {
-        key = localStorage.getItem("axis-period-41");
-      } catch {}
+    if (!key) key = displayPrefs.period();
     return periods41.some(([k]) => k === key)
       ? key
       : v111Pref("period") === "lifetime"
@@ -859,9 +857,7 @@ module.exports = function createInvestments({
       "div",
       { className: "time41 range65" },
       tabs181("Performance period", periods41, w.k, (period41) => {
-        try {
-          localStorage.setItem("axis-period-41", period41);
-        } catch {}
+        displayPrefs.savePeriod(period41);
         change({
           period41,
           intelWindow65: "",

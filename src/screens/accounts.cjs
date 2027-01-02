@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createAccounts({
+  workspace,
   $,
   Axis32Carousel,
   Order22,
@@ -1665,7 +1666,7 @@ module.exports = function createAccounts({
       },
       undoStructure() {
         let u = this.structuralUndo;
-        if (!u || !window.FolioSync.eq(u.after, this.state.data))
+        if (!u || !workspace.eq(u.after, this.state.data))
           return this.notify(
             "Undo unavailable after another save or synchronization.",
           );

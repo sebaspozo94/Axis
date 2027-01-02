@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createPrices({
+  workspace,
   $,
   Axis160History,
   activePriceRows,
@@ -67,7 +68,7 @@ module.exports = function createPrices({
           return;
         this.startupBusy = true;
         try {
-          if (window.FolioVault.linked() && slot183(Date.now()))
+          if (workspace.linked() && slot183(Date.now()))
             await this.syncNow(undefined, true);
           if (
             this.alive &&
@@ -105,7 +106,7 @@ module.exports = function createPrices({
       },
       async fillPrices66() {
         const H = window.AxisHistorical,
-          vault = window.FolioVault;
+          vault = workspace;
         if (
           !H ||
           this.fillController66 ||
@@ -245,7 +246,7 @@ module.exports = function createPrices({
         const base = this.state.data,
           today = iso(),
           key = this.marketKey || "",
-          historyKey = window.FolioVault.marketPrefs?.()?.historyKey || "";
+          historyKey = workspace.marketPrefs?.()?.historyKey || "";
         if (
           automatic &&
           this.lastQuoteAttempt &&
@@ -303,7 +304,7 @@ module.exports = function createPrices({
         });
         try {
           try {
-            await window.FolioVault.saveMarketPrefs?.({
+            await workspace.saveMarketPrefs?.({
               key,
               auto: this.autoPrices,
               lastAttempt: this.lastQuoteAttempt,
@@ -436,7 +437,7 @@ module.exports = function createPrices({
         this.marketPrefsPending = true;
         this.setState({ marketPrefsPending: true });
         try {
-          await window.FolioVault.saveMarketPrefs({
+          await workspace.saveMarketPrefs({
             key,
             auto,
             lastAttempt: this.lastQuoteAttempt,
@@ -480,7 +481,7 @@ module.exports = function createPrices({
         }
       },
       priceFillStatus66() {
-        const prefs = window.FolioVault.marketPrefs?.() || {},
+        const prefs = workspace.marketPrefs?.() || {},
           p = prefs.fill66,
           z = this.state;
         const summary =

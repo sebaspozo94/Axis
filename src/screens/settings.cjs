@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createSettings({
+  workspace,
   $,
   AXIS_RELEASE,
   button,
@@ -239,7 +240,7 @@ module.exports = function createSettings({
               ],
               [
                 "Synchronization",
-                window.FolioVault.linked() ? "Connected" : "Not connected",
+                workspace.linked() ? "Connected" : "Not connected",
                 "sync",
                 "sync",
                 "diagnostics github",
@@ -311,7 +312,7 @@ module.exports = function createSettings({
             ),
           ),
           !results.length && sub("No matching settings."),
-          button("Lock AXIS", () => window.FolioVault.lock(), "primary"),
+          button("Lock AXIS", () => workspace.lock(), "primary"),
           $("small", null, "AXIS " + AXIS_RELEASE),
         );
       },

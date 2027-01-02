@@ -9,8 +9,6 @@ module.exports = function createEntry({
   button,
   chronological,
   clearMove67,
-  clock183,
-  syncHours,
   deleteTransactionRecords,
   destinations67,
   displayAccounts,
@@ -215,25 +213,6 @@ module.exports = function createEntry({
       ),
       preview,
     ];
-  }
-  function slot183(now) {
-    const p = Object.fromEntries(
-      clock183.formatToParts(now).map((x) => [x.type, x.value]),
-    );
-    if (p.minute !== "00" || !syncHours.includes(Number(p.hour))) return "";
-    const date = [p.year, p.month, p.day].join("-");
-    return p.hour === "18" ? date : date + "T" + p.hour;
-  }
-  function claim183(app) {
-    const day = slot183(Date.now()),
-      key = "axis:scheduled-sync:chicago";
-    if (!day || app.daily183 === day) return false;
-    try {
-      if (localStorage.getItem(key) === day) return false;
-      localStorage.setItem(key, day);
-    } catch {}
-    app.daily183 = day;
-    return true;
   }
   function choices183(s, source) {
     const vault = lendingAccounts(s).find((a) => a.id === source);
@@ -501,8 +480,6 @@ module.exports = function createEntry({
     evidence19,
     receipt19,
     extras67,
-    slot183,
-    claim183,
     defaults183,
     lend183,
     selection183,

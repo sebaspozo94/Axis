@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createEntry({
+  workspace,
   $,
   Axis120SplitEditor,
   Conditional24,
@@ -1820,7 +1821,7 @@ module.exports = function createEntry({
           activityAgain67(this, f, a, op);
           if (receipt)
             try {
-              await window.FolioVault.receipt18(obj.id, receipt);
+              await workspace.receipt18(obj.id, receipt);
             } catch (err) {
               this.notify(
                 "Activity saved. Receipt failed. Reattach from transaction details.",

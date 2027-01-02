@@ -1,5 +1,6 @@
 "use strict";
 module.exports = function createNavigation({
+  workspace,
   $,
   F6,
   R,
@@ -111,7 +112,7 @@ module.exports = function createNavigation({
     }
     async refresh() {
       try {
-        const rows = await window.FolioVault.activityViews();
+        const rows = await workspace.activityViews();
         if (this.live) this.setState({ rows, error: "" });
       } catch (e) {
         if (this.live)
@@ -125,7 +126,7 @@ module.exports = function createNavigation({
       if (this.state.busy) return;
       this.setState({ busy: true, error: "" });
       try {
-        const rows = await window.FolioVault.changeActivityViews({
+        const rows = await workspace.changeActivityViews({
           kind,
           name,
           filters: this.props.filters,
@@ -318,8 +319,8 @@ module.exports = function createNavigation({
       app.marketPrefsPending = true;
       this.setState({ busy: true, message: "" });
       try {
-        await window.FolioVault.saveMarketPrefs({
-          ...window.FolioVault.marketPrefs(),
+        await workspace.saveMarketPrefs({
+          ...workspace.marketPrefs(),
           historyKey: key,
         });
         if (app.alive) app.setState({ fillError66: "" });
@@ -360,7 +361,7 @@ module.exports = function createNavigation({
       } catch (e) {
         return this.setState({ message: e.message, preview: null });
       }
-      const key = window.FolioVault.marketPrefs()?.historyKey || "";
+      const key = workspace.marketPrefs()?.historyKey || "";
       if (t.kind === "stock" && !key)
         return this.setState({
           message:
@@ -489,7 +490,7 @@ module.exports = function createNavigation({
         p = this.state.preview,
         busy = this.state.busy,
         targets = this.targets,
-        key = window.FolioVault.marketPrefs?.()?.historyKey;
+        key = workspace.marketPrefs?.()?.historyKey;
       return card(
         "Fill missing prices",
         "Stocks, ETFs and funds via Twelve Data · Crypto via Coinbase Exchange",
@@ -766,7 +767,7 @@ module.exports = function createNavigation({
     async refresh() {
       const k = ++this.req;
       try {
-        const data = await window.FolioVault.recoveryInfo();
+        const data = await workspace.recoveryInfo();
         if (this.req === k) this.setState({ data, error: false });
       } catch {
         if (this.req === k) this.setState({ error: true });
